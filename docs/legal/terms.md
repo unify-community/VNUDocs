@@ -1,0 +1,79 @@
+<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
+CHECKLIST TRƯỚC KHI CÔNG BỐ:
+1. Điền thông tin thật vào toàn bộ các chỗ [...].
+2. Hỏi luật sư 2 rủi ro nền tảng:
+   - Rủi ro bị xếp loại là Mạng xã hội theo NĐ 147/2024/NĐ-CP (cá nhân có thể không đủ tư cách vận hành, yêu cầu xác thực SĐT/định danh).
+   - Cơ chế miễn trừ trách nhiệm trung gian (Điều 114 NĐ 17/2023/NĐ-CP) viết cho "doanh nghiệp", cá nhân vận hành có được bảo vệ không.
+3. Cân nhắc xin ý kiến ĐHQGHN (VNU) về việc sử dụng tên "VNUDocs" dù đã có điều khoản phủ nhận liên kết.
+-->
+
+# Điều Khoản Sử Dụng (Terms of Service)
+
+**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+
+---
+
+## 1. Giới thiệu & Tư cách vận hành
+
+- **VNUDocs** là nền tảng lưu trữ và chia sẻ tài liệu học tập phi thương mại, do cá nhân sinh viên `[Họ tên người vận hành]` phát triển và vận hành độc lập nhằm hỗ trợ sinh viên Đại học Quốc gia Hà Nội (ĐHQGHN — VNU).
+- **Tuyên bố độc lập:** VNUDocs **KHÔNG** phải là trang web, dịch vụ hay kênh thông tin chính thức của ĐHQGHN (VNU) hoặc bất kỳ trường thành viên, viện, khoa nào trực thuộc ĐHQGHN. Mọi nội dung do người dùng đóng góp không đại diện cho quan điểm hay chính sách của ĐHQGHN.
+
+## 2. Điều kiện sử dụng & Độ tuổi
+
+- **Độ tuổi:** Người dùng phải từ **đủ 16 tuổi trở lên** và có đầy đủ năng lực hành vi dân sự để tự xác nhận đồng ý sử dụng dịch vụ (nền tảng không dành cho học sinh phổ thông dưới 16 tuổi).
+- **Tài khoản hợp lệ:** Người dùng phải sở hữu tài khoản email chính thức thuộc tên miền được phép của ĐHQGHN/trường thành viên (ví dụ: `@vnu.edu.vn`, `@sv.ussh.edu.vn`...) và đã được xác minh qua Google OAuth.
+- **Xác nhận điều khoản:** Khi đăng nhập lần đầu, người dùng phải tự nguyện đọc và xác nhận đồng ý **riêng biệt** (hai ô checkbox tách biệt, không tick sẵn) với:
+  1. **Điều khoản sử dụng** (văn bản này).
+  2. **Chính sách bảo mật & Xử lý dữ liệu cá nhân** (`/privacy`).
+- **Hiệu lực khi thay đổi phiên bản:** Khi VNUDocs cập nhật điều khoản hoặc chính sách mới, hệ thống sẽ chặn các API nghiệp vụ (đăng tải, xem/tải tài liệu, vote, bookmark) cho đến khi người dùng xác nhận lại, **ngoại trừ** các chức năng bảo vệ quyền của người dùng gồm: **đăng xuất, xem/thực hiện quyền dữ liệu cá nhân (xem, sửa, rút đồng ý, xóa tài khoản) và gửi khiếu nại**.
+
+## 3. Quyền và Trách nhiệm đối với Tài liệu đăng tải
+
+### 3.1. Quyền sở hữu & Phạm vi cấp phép
+- Người dùng giữ nguyên toàn bộ quyền tác giả đối với tài liệu do chính mình tự soạn.
+- Khi tải lên VNUDocs, người dùng cấp cho VNUDocs quyền **phi độc quyền, miễn phí bản quyền, có thể thu hồi** để:
+  1. Lưu trữ và sao lưu kỹ thuật trên hạ tầng của hệ thống.
+  2. Hiển thị cho **các thành viên VNU đã đăng nhập** (chỉ lưu hành nội bộ giữa các tài khoản đã xác thực, không công khai ra internet).
+  3. Cho phép **các thành viên VNU đã đăng nhập tải xuống** để phục vụ mục đích học tập, nghiên cứu cá nhân.
+- **Xóa và Ẩn danh tài liệu:**
+  - Người dùng có thể xóa tài liệu của mình bất kỳ lúc nào, **ngoại trừ** trường hợp tài liệu đang trong quá trình giải quyết tranh chấp bản quyền (Takedown) hoặc có yêu cầu bảo toàn chứng cứ từ cơ quan nhà nước có thẩm quyền. Trong thời gian này, tài liệu sẽ bị ẩn khỏi thành viên khác nhưng tệp và nhật ký liên quan vẫn được lưu giữ để giải quyết vụ việc.
+  - Khi xóa tài khoản, nếu người dùng chọn **ẩn danh hóa tài liệu** thay vì xóa hẳn, tài liệu đó tiếp tục được lưu trữ, hiển thị và cho phép tải xuống nội bộ dưới danh nghĩa `"Người dùng đã xóa tài khoản"` theo đúng giấy phép đã cấp ở trên (trừ khi tài liệu bị gỡ theo quy trình Takedown sau này).
+
+### 3.2. Cam kết bản quyền & Chứng cứ được phép
+- Với **mỗi** tài liệu tải lên, người dùng phải xác nhận cam kết rằng:
+  - Tài liệu tuân thủ [Quy chuẩn nội dung](/guidelines), không vi phạm quyền sở hữu trí tuệ, không thuộc danh mục đề thi/tài liệu bảo mật.
+  - Người đăng có đầy đủ quyền hợp pháp để cấp phép hiển thị và tải xuống theo Mục 3.1.
+  - Đối với **slide bài giảng** hoặc **đề thi các kỳ cũ**, người đăng bắt buộc phải đính kèm bằng chứng cho thấy giảng viên hoặc đơn vị đào tạo đã cho phép/công bố công khai cho chia sẻ.
+- **Người đăng tự chịu hoàn toàn trách nhiệm pháp lý** nếu phát sinh tranh chấp bản quyền hoặc vi phạm quy chế đào tạo liên quan đến tài liệu mình đăng tải.
+
+### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản
+- Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị cho các thành viên khác (`published`).
+- Ban quản trị có quyền tạm ẩn ngay hoặc gỡ bỏ tài liệu vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+- **Chế tài xử lý tài khoản (thống nhất 3 mức):**
+  1. **Vi phạm lần đầu (mức độ nhẹ):** Ẩn/xóa tài liệu vi phạm + Gửi cảnh cáo.
+  2. **Tái phạm:** Xóa tài liệu + **Khóa tài khoản tạm thời** (từ 7 đến 30 ngày tùy mức độ).
+  3. **Vi phạm nghiêm trọng hoặc tiếp tục tái phạm sau khi đã bị khóa tạm thời:** Xóa tài liệu + **Khóa tài khoản vĩnh viễn** (áp dụng ngay cho hành vi đăng đề thi bảo mật, phát tán mã độc, lộ dữ liệu cá nhân, hoặc tấn công hệ thống).
+- **Quyền khiếu nại:** Nếu cho rằng việc khóa tài khoản hoặc xử lý tài liệu là nhầm lẫn, người dùng có quyền gửi khiếu nại qua email `Sovereignos.contact@gmail.com` trong vòng 15 ngày kể từ ngày nhận thông báo. Ban quản trị sẽ xem xét và phản hồi trong vòng **5 ngày làm việc**.
+
+## 4. Hành vi bị cấm
+
+Ngoài các loại tài liệu bị cấm nêu tại [Quy chuẩn nội dung](/guidelines), người dùng tuyệt đối không được:
+- Sử dụng công cụ tự động (bot, script, crawler) để tải hàng loạt tài liệu hoặc spam yêu cầu lên hệ thống.
+- Lợi dụng chức năng Báo cáo (Report) hoặc quy trình Takedown để báo cáo sai sự thật, quấy rối người dùng khác.
+- Cố tình vượt qua giới hạn tải lên/tải xuống (rate limit), giả mạo loại tệp hoặc can thiệp trái phép vào hạ tầng lưu trữ.
+
+## 5. Miễn trừ trách nhiệm
+
+- VNUDocs là nền tảng lưu trữ trung gian cho nội dung do người dùng tự đóng góp, không bảo đảm tính chính xác, đầy đủ hay cập nhật của mọi tài liệu, bài giải hay ghi chú trên hệ thống.
+- Người dùng tự chịu rủi ro khi tham khảo và sử dụng tài liệu học tập trên VNUDocs. **Trong phạm vi tối đa pháp luật cho phép**, người vận hành VNUDocs không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp hay gián tiếp nào phát sinh từ việc sử dụng hoặc không thể sử dụng tài liệu trên nền tảng.
+- VNUDocs tiếp nhận và xử lý yêu cầu gỡ bỏ nội dung vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+
+## 6. Thay đổi điều khoản & Ngừng hoạt động nền tảng
+
+- **Thay đổi điều khoản:** Khi có sửa đổi, VNUDocs sẽ thông báo rõ nội dung thay đổi, cập nhật số phiên bản (`terms_version`), ngày hiệu lực và yêu cầu người dùng xác nhận lại trước khi tiếp tục sử dụng các tính năng chính. Người dùng không đồng ý có thể đăng xuất, rút đồng ý hoặc xóa tài khoản ngay trên hệ thống.
+- **Ngừng hoạt động nền tảng:** Trường hợp VNUDocs ngừng vận hành vĩnh viễn, ban quản trị sẽ thông báo trên trang chủ và qua email tối thiểu **30 ngày** trước ngày đóng cửa để thành viên chủ động tải về tài liệu của mình. Sau khi ngừng hoạt động, toàn bộ dữ liệu tài khoản và tài liệu sẽ được xóa bỏ (chỉ giữ lại hồ sơ pháp lý bắt buộc trong thời hạn luật định nếu có).
+
+## 7. Giải quyết tranh chấp
+
+- Mọi khiếu nại hoặc tranh chấp phát sinh liên quan đến việc sử dụng VNUDocs sẽ được ưu tiên giải quyết bằng thương lượng trên tinh thần thiện chí qua email `Sovereignos.contact@gmail.com`.
+- Trường hợp không đạt được thỏa thuận, tranh chấp sẽ được giải quyết theo pháp luật nước Cộng hòa Xã hội Chủ nghĩa Việt Nam.

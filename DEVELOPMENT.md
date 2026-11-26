@@ -10,7 +10,7 @@
 ### 1.1. Điểm khác biệt cốt lõi
 - **Chuẩn hóa theo VNU:** Phân loại tài liệu theo **Trường thành viên / Khoa trực thuộc**, **Mã học phần** (VD: `INT2210`, `MAT1093`, `PHI1006`), **Giảng viên**, và **Kỳ học/Khóa**.
 - **Tìm kiếm theo ngôn ngữ sinh viên:** Hỗ trợ tìm không dấu, gõ tắt tên môn quen thuộc (VD: `CTDL`, `MMT`, `HDH`, `OOP`, `Triết`, `GT1`) thông qua bảng `course_aliases`.
-- **Xác thực nội bộ VNU:** Chỉ tài khoản email thuộc danh sách domain VNU hợp lệ (cấu hình trong config/env, VD: `@vnu.edu.vn`, `@sv.ussh.edu.vn`...) đã xác minh mới được đăng nhập, upload và tải tài liệu. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
+- **Xác thực nội bộ VNU:** Sinh viên chính quy toàn ĐHQGHN (UET, HUS, USSH, UEB, ULIS, UMP, VJU, UL, UEd, HSB...) hiện dùng thống nhất đuôi **`@vnu.edu.vn`** trên nền tảng Google Workspace. Tuy nhiên hệ thống vẫn lưu danh sách domain hợp lệ trong biến môi trường (`ALLOWED_EMAIL_DOMAINS="vnu.edu.vn"`) để dễ mở rộng cho các chương trình liên kết/đặc thù (hoặc tên miền phụ như `@sv.ussh.edu.vn` nếu có). Chỉ email đã xác minh thuộc danh sách mới được đăng nhập, upload và tải tài liệu. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
 
 ### 1.2. Định dạng tài liệu hỗ trợ (MVP)
 - **PDF** (tài liệu ôn tập, đề cương, đề thi được phép công bố, slide đã xuất PDF được phép chia sẻ) — xem trực tiếp bằng `PDF.js`.
@@ -56,7 +56,7 @@
    - Chọn **Trường thành viên / Khoa** thuộc ĐHQGHN.
    - Hiển thị **2 ô checkbox tách biệt** (không tick sẵn): (1) Đồng ý *Điều khoản sử dụng* và (2) Đồng ý *Xử lý dữ liệu cá nhân* (theo Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP).
    - Lưu bằng chứng vào bảng `consent_logs` (`user_id`, `document_id` nullable, `doc_type`, `version`, `purpose`, `action`, `created_at`). **Không** cấu hình `ON DELETE CASCADE` từ `users` sang `consent_logs`.
-   - **Chặn API khi chưa đồng ý:** Kiểm tra consent ở server cho mọi API; hỏi lại khi đổi phiên bản điều khoản; tự dọn các tài khoản bỏ dở onboarding.
+   - **Chặn API khi chưa đồng ý:** Kiểm tra consent ở server cho mọi API nghiệp vụ; hỏi lại khi đổi phiên bản điều khoản; tự dọn các tài khoản bỏ dở onboarding. **Ngoại trừ** các API bảo vệ quyền người dùng (đăng xuất, xem/sửa/rút đồng ý/xóa tài khoản, khiếu nại).
 
 ### 3.2. Luồng Upload File (Client $\rightarrow$ `tmp/` R2 $\rightarrow$ Key chính thức)
 1. Client gửi metadata (tên file, dung lượng, MIME type, mã môn, cam kết bản quyền...) lên Next.js API.
@@ -86,12 +86,14 @@
 - **Quy chuẩn nội dung nghiêm ngặt:**
   - Chỉ cho đăng đề thi khi giảng viên/đơn vị đào tạo cho phép hoặc đã công bố công khai.
   - Cấm tuyệt đối đề thi HSA (kể cả chép lại theo trí nhớ), đề thi đang diễn ra, giáo trình scan nguyên cuốn và code lab vi phạm liêm chính học thuật.
-- **Quy trình Takedown (Ẩn trước, xóa sau):**
-  - Mọi tài liệu đều có nút **Report**; công khai trang `/takedown`, bảng `takedown_requests` lưu đầy đủ: giờ nhận, giờ ẩn, phản đối, kết quả.
-  - **Mốc xử lý:** Cơ quan thẩm quyền yêu cầu thì xử lý trong **24 giờ**; chủ thể quyền yêu cầu thì tạm ẩn chậm nhất **72 giờ**, thông báo cho người đăng để tiếp nhận phản đối (kiểm tra mốc 10 ngày làm việc theo bản NĐ 17 đã sửa) và **khôi phục trong 72 giờ** khi phản đối có chứng cứ.
+- **Quy trình Takedown (Ẩn trước, xóa sau & Luồng khẩn cấp):**
+  - Mọi tài liệu đều có nút **Report**; công khai biểu mẫu trên `/takedown` **không cần đăng nhập** (cho giảng viên/tổ chức ngoài); bảng `takedown_requests` lưu đầy đủ: hồ sơ bên yêu cầu (kể cả SĐT, số giấy tờ tùy thân, chứng cứ), giờ nhận, giờ ẩn, hồ sơ phản đối, kết quả. Trong thời gian tranh chấp, người đăng **không thể tự xóa** tài liệu gốc để bảo toàn chứng cứ.
+  - **Luồng khẩn cấp (phi bản quyền):** Đề thi bảo mật (HSA...), mã độc, lộ dữ liệu cá nhân $\rightarrow$ ẩn/gỡ ngay lập tức, không áp dụng vòng phản đối.
+  - **Luồng bản quyền (Điều 114 NĐ 17/2023):** Cơ quan thẩm quyền yêu cầu thì xử lý trong **24 giờ**; chủ thể quyền yêu cầu thì tạm ẩn chậm nhất **72 giờ**, gửi thông báo cho **cả hai bên** (kèm chứng cứ của bên yêu cầu cho người đăng); tiếp nhận phản đối trong **10 ngày làm việc**; **khôi phục trong 72 giờ** khi phản đối có chứng cứ và chuyển hồ sơ phản đối cho bên yêu cầu; sau khôi phục giữ nguyên trừ khi có quyết định thụ lý của Tòa án/cơ quan thẩm quyền.
 - **Dữ liệu cá nhân (Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP):**
-  - Công khai trang `/privacy` nêu rõ danh tính người vận hành, bên nhận dữ liệu & máy chủ ở nước ngoài (Vercel, Neon, R2, **Google**, **Sentry** — đã tắt gửi PII), quyền xem/sửa/xóa/rút đồng ý và thời hạn: **phản hồi 2 ngày làm việc, xem/sửa 10 ngày, rút đồng ý 15 ngày, xóa 20 ngày**.
-  - Trang **Cài đặt tài khoản** cho phép xóa tài khoản (xóa thông tin cá nhân, session, liên kết Google; cho chọn xóa hoặc ẩn danh tài liệu; chỉ giữ bằng chứng consent và takedown tối thiểu có thời hạn).
+  - Giới hạn độ tuổi từ **đủ 16 tuổi trở lên**. Lưu IP/access log tối đa **90 ngày**. Cam kết báo cáo sự cố lộ dữ liệu cá nhân trong **72 giờ**.
+  - Công khai trang `/privacy` nêu rõ danh tính người vận hành, nhóm dữ liệu thành viên và nhóm dữ liệu hồ sơ Takedown, bên nhận dữ liệu & máy chủ ở nước ngoài (Vercel, Neon, R2, **Google**, **Sentry** — kiểm tra thực tế đã tắt PII/IP), đầy đủ quyền (gồm quyền cung cấp dữ liệu, khiếu nại A05/khởi kiện/đòi bồi thường) và thời hạn: **phản hồi 2 ngày làm việc, xem/sửa/cung cấp 10 ngày, rút đồng ý/hạn chế/phản đối 15 ngày, xóa 20 ngày (30 ngày nếu qua bên thứ ba); chỉ gia hạn tối đa 1 lần**.
+  - Trang **Cài đặt tài khoản** cho phép xóa tài khoản (xóa thông tin cá nhân, session, liên kết Google; cho chọn xóa hoặc ẩn danh tài liệu trừ trường hợp đang tranh chấp; chỉ giữ bằng chứng consent và takedown tối thiểu có thời hạn).
 
 ---
 
