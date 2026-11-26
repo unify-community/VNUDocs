@@ -1,12 +1,3 @@
-<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
-CHECKLIST TRƯỚC KHI CÔNG BỐ:
-1. Điền thông tin thật vào toàn bộ các chỗ [...].
-2. Hỏi luật sư 2 rủi ro nền tảng:
-   - Rủi ro bị xếp loại là Mạng xã hội theo NĐ 147/2024/NĐ-CP (cá nhân có thể không đủ tư cách vận hành, yêu cầu xác thực SĐT/định danh).
-   - Cơ chế miễn trừ trách nhiệm trung gian (Điều 114 NĐ 17/2023/NĐ-CP) viết cho "doanh nghiệp", cá nhân vận hành có được bảo vệ không.
-3. Cân nhắc xin ý kiến ĐHQGHN (VNU) về việc sử dụng tên "VNUDocs" dù đã có điều khoản phủ nhận liên kết.
--->
-
 # Điều Khoản Sử Dụng (Terms of Service)
 
 **Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
