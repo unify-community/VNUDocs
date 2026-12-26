@@ -1,0 +1,147 @@
+"use client";
+
+import { useState, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
+import {
+  CommandPalette,
+  CommandPaletteFooter,
+  CommandPaletteInput,
+  useCommandPaletteContext,
+} from "@astryxdesign/core/CommandPalette";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Text } from "@astryxdesign/core/Text";
+import type { SearchSource } from "@astryxdesign/core/Typeahead";
+import { VStack } from "@astryxdesign/core/VStack";
+import { DocumentTypeTag } from "@/components/document-type-tag";
+import { attachLens } from "@/components/glass/attach-lens";
+import { getSearchHref, type QuickSearchResponse } from "@/lib/quick-search";
+import type { DocumentType } from "@/lib/types";
+
+const DEBOUNCE_MS = 200;
+
+interface ResultItem {
+  /** Cũng là đường dẫn sẽ mở khi chọn. */
+  id: string;
+  label: string;
+  auxiliaryData: { group: string; courseCode: string; type?: DocumentType };
+}
+
+function toItems({ courses, documents }: QuickSearchResponse): ResultItem[] {
+  return [
+    ...courses.map(({ slug, code, name }) => ({
+      id: `/courses/${slug}`,
+      label: name,
+      auxiliaryData: { group: "Môn học", courseCode: code },
+    })),
+    ...documents.map(({ id, title, type, courseCode }) => ({
+      id: `/documents/${id}`,
+      label: title,
+      auxiliaryData: { group: "Tài liệu", courseCode, type },
+    })),
+  ];
+}
+
+/** CommandPalette nuốt lỗi của nguồn tìm kiếm, nên phải tự báo lỗi qua onError. */
+function createSearchSource(
+  onError: (hasError: boolean) => void,
+): SearchSource<ResultItem> {
+  let controller: AbortController | undefined;
+  return {
+    bootstrap: () => [],
+    cancel: () => controller?.abort(),
+    search: async (query) => {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      await new Promise((resolve) => setTimeout(resolve, DEBOUNCE_MS));
+      if (signal.aborted || query.trim() === "") return [];
+      try {
+        const params = new URLSearchParams({ q: query });
+        const response = await fetch(`/api/search?${params}`, { signal });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const items = toItems(await response.json());
+        onError(false);
+        return items;
+      } catch {
+        if (!signal.aborted) onError(true);
+        return [];
+      }
+    },
+  };
+}
+
+export interface QuickSearchProps {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+}
+
+export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
+  const router = useRouter();
+  const [hasError, setHasError] = useState(false);
+  const [source] = useState(() => createSearchSource(setHasError));
+
+  return (
+    <CommandPalette
+      ref={attachLens}
+      // Neo phía trên để hộp không nhảy khi số kết quả thay đổi.
+      className="glass glass-dense mt-24 mb-auto"
+      label="Tìm nhanh"
+      isOpen={isOpen}
+      onOpenChange={onOpenChange}
+      searchSource={source}
+      value=""
+      onValueChange={(href) => router.push(href)}
+      input={<QuickSearchInput />}
+      emptyBootstrapText="Nhập mã môn, tên môn hoặc tên tài liệu"
+      emptySearchText={<EmptyMessage hasError={hasError} />}
+      renderItem={(item) => <ResultRow item={item} />}
+      footer={<CommandPaletteFooter />}
+    />
+  );
+}
+
+function QuickSearchInput() {
+  const palette = useCommandPaletteContext();
+  const router = useRouter();
+
+  const openSearchPage = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (palette === null || palette.highlightedIndex >= 0) return;
+    event.preventDefault();
+    if (palette.search.trim() === "") return;
+    router.push(getSearchHref(palette.search));
+    palette.onClose();
+  };
+
+  return (
+    <CommandPaletteInput
+      label="Tìm môn học hoặc tài liệu"
+      placeholder="Tìm môn học hoặc tài liệu"
+      onKeyDown={openSearchPage}
+    />
+  );
+}
+
+function EmptyMessage({ hasError }: { hasError: boolean }) {
+  const isBusy = useCommandPaletteContext()?.isBusy;
+  if (isBusy) return "Đang tìm";
+  return hasError
+    ? "Chưa tìm được do lỗi kết nối. Hãy sửa từ khóa để thử lại, hoặc nhấn Enter để mở trang tìm kiếm."
+    : "Không có kết quả. Thử mã môn hoặc từ khóa ngắn hơn.";
+}
+
+function ResultRow({ item }: { item: ResultItem }) {
+  const { courseCode, type } = item.auxiliaryData;
+  return (
+    <HStack gap={3} vAlign="center" hAlign="between" width="100%">
+      <VStack gap={0} className="min-w-0">
+        <Text wordBreak="break-word">{item.label}</Text>
+        {/* Chữ phụ trên dòng đang chọn không đủ 4.5:1 khi nền sau kính là đen. */}
+        <Text type="supporting" color="primary">
+          {courseCode}
+        </Text>
+      </VStack>
+      {type !== undefined && <DocumentTypeTag type={type} />}
+    </HStack>
+  );
+}

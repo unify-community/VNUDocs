@@ -37,6 +37,9 @@ import { mockTakedownRequests } from "./mock/takedowns";
 import { mockUsers } from "./mock/users";
 import { mockVotes } from "./mock/votes";
 
+/** Backend đổi thành false khi đã có dữ liệu thật. */
+export const isSampleData = true;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REJECTED_FILE_RETENTION_DAYS = 30;
 
@@ -62,6 +65,11 @@ export interface DocumentFilters {
   lecturer?: string;
   sort?: "newest" | "upvotes";
   limit?: number;
+}
+
+export interface CourseWithCount {
+  course: Course;
+  documentCount: number;
 }
 
 export interface SearchResults {
@@ -151,6 +159,22 @@ export async function getCourses({
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   return coursesBySlug.get(slug) ?? null;
+}
+
+/** Môn có nhiều tài liệu published nhất đứng trước, bỏ môn chưa có tài liệu. */
+export async function getTopCourses(limit = 6): Promise<CourseWithCount[]> {
+  const counts = Map.groupBy(getPublishedViews(), (view) => view.courseSlug);
+  return courses
+    .flatMap((course) => {
+      const documentCount = counts.get(course.slug)?.length ?? 0;
+      return documentCount === 0 ? [] : [{ course, documentCount }];
+    })
+    .toSorted(
+      (a, b) =>
+        b.documentCount - a.documentCount ||
+        a.course.code.localeCompare(b.course.code),
+    )
+    .slice(0, limit);
 }
 
 export async function getDocuments({

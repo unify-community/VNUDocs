@@ -13,6 +13,7 @@ import {
   getRankingTerms,
   getRelatedDocuments,
   getSchoolsWithCourses,
+  getTopCourses,
   searchAll,
 } from ".";
 import { mockBookmarks, mockDocumentRequests, mockReports } from "./mock/activity";
@@ -25,6 +26,27 @@ import { mockVotes } from "./mock/votes";
 import { courses } from "./courses";
 
 const unpublished = mockDocuments.filter(({ status }) => status !== "published");
+
+describe("getTopCourses", () => {
+  it("đếm đúng tài liệu published, nhiều nhất đứng trước", async () => {
+    const top = await getTopCourses(courses.length);
+    const published = await getDocuments();
+    expect(top.length).toBeGreaterThan(1);
+    for (const { course, documentCount } of top) {
+      expect(documentCount).toBe(
+        published.filter(({ courseSlug }) => courseSlug === course.slug).length,
+      );
+      expect(documentCount).toBeGreaterThan(0);
+    }
+    const counts = top.map(({ documentCount }) => documentCount);
+    expect(counts).toEqual(counts.toSorted((a, b) => b - a));
+    expect(counts.reduce((sum, count) => sum + count)).toBe(published.length);
+  });
+
+  it("giới hạn số môn", async () => {
+    expect(await getTopCourses(2)).toEqual((await getTopCourses()).slice(0, 2));
+  });
+});
 
 describe("hàm công khai chỉ trả tài liệu published", () => {
   it("dữ liệu mẫu có đủ các trạng thái chưa công khai", () => {

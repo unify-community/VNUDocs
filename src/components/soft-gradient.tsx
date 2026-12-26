@@ -1,11 +1,7 @@
+import { Drift } from "./glass/drift";
+
 type GradientColor =
-  | "sky"
-  | "mist"
-  | "haze"
-  | "peach"
-  | "coral"
-  | "iris"
-  | "plum";
+  "sky" | "mist" | "haze" | "peach" | "coral" | "iris" | "plum";
 
 /** Một quầng màu: vị trí tâm, bán kính ngang x dọc và độ đậm ở tâm (%). */
 interface Glow {
@@ -20,66 +16,67 @@ const token = (color: GradientColor) => `var(--vnudocs-gradient-${color})`;
 const fade = (color: GradientColor, percent: number) =>
   `color-mix(in srgb, ${token(color)} ${percent}%, transparent)`;
 
-// Bốn điểm dừng giảm dần gần giống đường cong mờ, nên không cần filter blur.
+// Giữ màu đậm tới gần nửa bán kính rồi mới tan, để ranh giới các mảng rõ mà vẫn
+// mềm và không cần filter blur.
 const glow = ({ color, at, radius, strength }: Glow) =>
   `radial-gradient(${radius} at ${at}, ${fade(color, strength)} 0%, ` +
-  `${fade(color, strength * 0.72)} 30%, ${fade(color, strength * 0.26)} 65%, ` +
+  `${fade(color, strength * 0.9)} 34%, ${fade(color, strength * 0.42)} 66%, ` +
   "transparent 100%)";
 
-// Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, che vệt dải màu.
+// Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">' +
-    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" ' +
-    'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="' +
-    '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.32 0 0 0 -0.12"/></filter>' +
-    '<rect width="128" height="128" filter="url(#n)"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
+    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.7" ' +
+    'numOctaves="1" stitchTiles="stitch"/><feColorMatrix values="' +
+    '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.055 0 0 0 -0.01"/></filter>' +
+    '<rect width="160" height="160" filter="url(#n)"/></svg>',
 )}")`;
 
 // Quầng khai báo trước nằm trên. Mận chỉ là vệt nhỏ sát mép, không nằm dưới chữ.
 const layouts = {
-  /** Trang chủ: trời xanh phía trên, đào ấm dâng từ dưới. */
+  /** Trang chủ: trời xanh phía trên, đào ấm dâng từ dưới, tím ở mép phải. */
   horizon: {
-    base: "mist",
+    base: "haze",
     glows: [
-      { color: "plum", at: "106% 116%", radius: "30% 38%", strength: 46 },
-      { color: "coral", at: "80% 108%", radius: "52% 62%", strength: 95 },
-      { color: "peach", at: "38% 112%", radius: "70% 66%", strength: 100 },
-      { color: "iris", at: "102% 34%", radius: "38% 60%", strength: 60 },
-      { color: "haze", at: "46% 40%", radius: "62% 46%", strength: 100 },
-      { color: "sky", at: "8% 0%", radius: "72% 80%", strength: 100 },
+      { color: "plum", at: "108% 122%", radius: "26% 34%", strength: 40 },
+      { color: "coral", at: "78% 112%", radius: "46% 58%", strength: 100 },
+      { color: "peach", at: "30% 116%", radius: "62% 60%", strength: 100 },
+      { color: "iris", at: "104% 24%", radius: "42% 66%", strength: 92 },
+      { color: "sky", at: "4% 6%", radius: "64% 84%", strength: 100 },
+      { color: "mist", at: "52% 0%", radius: "60% 60%", strength: 100 },
     ],
   },
   /** Đăng nhập: màu dồn về một góc, phần còn lại rất nhạt. */
   corner: {
     base: "haze",
     glows: [
-      { color: "plum", at: "-10% 114%", radius: "36% 34%", strength: 46 },
-      { color: "iris", at: "6% 84%", radius: "62% 46%", strength: 80 },
-      { color: "coral", at: "48% 104%", radius: "62% 44%", strength: 90 },
-      { color: "peach", at: "82% 88%", radius: "70% 56%", strength: 90 },
-      { color: "sky", at: "100% 0%", radius: "90% 60%", strength: 90 },
+      { color: "plum", at: "-10% 118%", radius: "32% 32%", strength: 40 },
+      { color: "iris", at: "0% 88%", radius: "56% 50%", strength: 96 },
+      { color: "coral", at: "56% 110%", radius: "54% 48%", strength: 100 },
+      { color: "peach", at: "94% 92%", radius: "58% 58%", strength: 96 },
+      { color: "sky", at: "100% 0%", radius: "78% 62%", strength: 100 },
     ],
   },
-  /** Bảng xếp hạng: đào từ trên xuống, xanh hai bên. */
+  /** Bảng xếp hạng: đào từ trên xuống, xanh và tím hai bên. */
   crest: {
     base: "haze",
     glows: [
-      { color: "plum", at: "50% -28%", radius: "30% 42%", strength: 44 },
-      { color: "coral", at: "52% -10%", radius: "52% 76%", strength: 92 },
-      { color: "peach", at: "46% 10%", radius: "72% 88%", strength: 90 },
-      { color: "sky", at: "0% 70%", radius: "56% 92%", strength: 100 },
-      { color: "iris", at: "104% 88%", radius: "44% 78%", strength: 62 },
+      { color: "plum", at: "50% -32%", radius: "26% 40%", strength: 38 },
+      { color: "coral", at: "54% -14%", radius: "46% 70%", strength: 100 },
+      { color: "peach", at: "42% 4%", radius: "60% 78%", strength: 100 },
+      { color: "iris", at: "106% 80%", radius: "48% 84%", strength: 92 },
+      { color: "sky", at: "-4% 78%", radius: "62% 92%", strength: 100 },
     ],
   },
-  /** Bố cục phụ: dải màu chéo cho trang chủ hoặc trạng thái khác. */
+  /** Bố cục phụ: dải màu chéo. */
   drift: {
-    base: "sky",
+    base: "mist",
     glows: [
-      { color: "plum", at: "110% -16%", radius: "30% 44%", strength: 46 },
-      { color: "iris", at: "88% 6%", radius: "46% 66%", strength: 78 },
-      { color: "peach", at: "64% 46%", radius: "46% 58%", strength: 95 },
-      { color: "coral", at: "28% 100%", radius: "46% 56%", strength: 72 },
-      { color: "haze", at: "20% 30%", radius: "56% 70%", strength: 90 },
+      { color: "plum", at: "112% -18%", radius: "26% 40%", strength: 40 },
+      { color: "iris", at: "94% 0%", radius: "48% 68%", strength: 96 },
+      { color: "peach", at: "66% 56%", radius: "40% 54%", strength: 100 },
+      { color: "coral", at: "20% 108%", radius: "50% 58%", strength: 100 },
+      { color: "sky", at: "0% 0%", radius: "70% 78%", strength: 100 },
     ],
   },
 } satisfies Record<string, { base: GradientColor; glows: Glow[] }>;
@@ -95,11 +92,18 @@ export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{
-        backgroundColor: token(base),
-        backgroundImage: [noiseTile, ...glows.map(glow)].join(", "),
-      }}
-    />
+      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+      style={{ backgroundColor: token(base) }}
+    >
+      {/* Rộng hơn khung 32px mỗi phía, nên khi dời 25px vẫn không hở mép. */}
+      <Drift
+        className="absolute -inset-8"
+        style={{ backgroundImage: glows.map(glow).join(", ") }}
+      />
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: noiseTile }}
+      />
+    </div>
   );
 }

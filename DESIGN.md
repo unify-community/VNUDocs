@@ -48,7 +48,34 @@ Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) 
 
 ## Gradient
 
-`SoftGradient` chỉ dùng ở ba nơi: trang chủ (`horizon`, phụ là `drift`), đăng nhập (`corner`), bảng xếp hạng (`crest`). Mỗi trang tối đa một mảng. Gradient đứng yên và chỉ để trang trí. Chữ đặt trên gradient là đen và không nằm trên vùng mận ở mép.
+`SoftGradient` chỉ dùng ở ba nơi: trang chủ (`horizon`, phụ là `drift`), đăng nhập (`corner`), bảng xếp hạng (`crest`).
+
+- Mỗi trang tối đa một mảng. Riêng trang chủ có hai: `horizon` ở phần mở đầu và `crest` ở phần Bảng xếp hạng cuối trang. Hai mảng luôn cách nhau bằng các phần nền xám, không cùng hiện trọn trên một màn hình.
+- Gradient dời nhẹ theo chuột, tối đa 25px mỗi hướng, và chỉ khi có chuột thật. Màn hình cảm ứng và `prefers-reduced-motion` thì đứng yên. Không tự chuyển động khi người dùng không làm gì.
+- Hạt nhiễu chỉ đủ che vệt dải màu, không được nhìn ra thành kết cấu.
+- Chữ đặt trên gradient là đen và không nằm trên vùng mận ở mép.
+
+## Kính
+
+Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn khung (hộp thoại, menu, tìm nhanh). Mã nằm trong `src/components/glass/`.
+
+| Loại | Dùng cho | Lớp trắng |
+| --- | --- | --- |
+| `lens` | Navbar | 56% |
+| `lens` với `isDense` | Tìm nhanh, menu, hộp thoại | 85% |
+| `frost` | Thẻ đặt trên gradient | 58% |
+
+- Không dùng kính cho thẻ trên nền xám, bảng, ô nhập, nút hay footer. Ở trang đọc tài liệu, upload và admin, chỉ navbar là kính.
+- Mỗi màn hình có tối đa hai kính `lens`: navbar và một lớp nổi đang mở.
+- Không lồng kính trong kính, vì kính bên trong không lấy được nền phía ngoài. Menu và cửa sổ nổi phải ở top layer.
+- Chữ trên navbar và thẻ `frost` luôn là màu chữ chính. Màu chữ phụ chỉ dùng trên lớp trắng 85%, và không dùng trên dòng đang được chọn. Không giảm lớp trắng nếu chưa tính lại tương phản với nền đen phía sau.
+- Ánh sáng trên thẻ `frost` theo chuột, dùng chung một bộ lắng nghe trong `pointer.ts`. Không đặt `will-change`.
+
+Mức dự phòng, từ đầy đủ đến đơn giản:
+
+1. Trình duyệt nhân Chromium: mép kính bẻ cong nội dung phía sau.
+2. Safari, Firefox, mọi trình duyệt trên iOS, và lần vẽ đầu tiên: kính mờ thường.
+3. `prefers-reduced-transparency` hoặc `prefers-contrast: more`: nền trắng đặc, viền rõ.
 
 ## Trạng thái component
 
@@ -64,7 +91,8 @@ Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) 
 
 - Luôn dùng `SchoolBadge`, file gốc nằm trong `public/schools/`.
 - Không vẽ lại, đổi màu, bóp méo hay cắt logo. Logo nằm trọn trong vòng tròn trắng viền mảnh.
-- Trường khác thuộc VNU hiện chữ "VNU", không dùng logo.
+- Trường khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
+- Không đặt logo trường hay logo ĐHQGHN ở navbar và footer.
 - Logo chỉ cho biết người dùng thuộc trường nào. Không đặt logo ở chỗ khiến người xem hiểu là trường bảo trợ trang.
 
 ## Câu chữ

@@ -1,0 +1,20 @@
+"use client";
+
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "./globals.css";
+import { ErrorMessage } from "@/components/site/error-message";
+
+/** Chỉ hiện khi chính layout gốc bị lỗi, nên không dùng navbar hay Providers. */
+export default function GlobalError({ retry }: { retry: () => void }) {
+  return (
+    <html lang="vi" data-theme="light" data-astryx-theme="vnudocs">
+      <body className="min-h-dvh bg-body">
+        <title>Trang gặp lỗi | VNUDocs</title>
+        <main>
+          <ErrorMessage onRetry={retry} />
+        </main>
+      </body>
+    </html>
+  );
+}

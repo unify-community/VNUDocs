@@ -19,6 +19,7 @@ import { documentTypeLabels, schoolLabels } from "@/lib/labels";
 import { getRankingTermLabel } from "@/lib/scoring";
 import type { DocumentType, School } from "@/lib/types";
 import { ButtonSamples } from "./button-samples";
+import { GlassSamples } from "./glass-samples";
 import { DocumentBrowser } from "./document-browser";
 import { LeaderboardTable } from "./leaderboard-table";
 
@@ -200,6 +201,10 @@ export async function StyleGuide() {
             <LeaderboardTable entries={entries} />
           </Card>
         </VStack>
+      </GuideSection>
+
+      <GuideSection title="Kính">
+        <GlassSamples />
       </GuideSection>
 
       <GuideSection title="Nền gradient">

@@ -1,0 +1,103 @@
+/*
+ * Mặc định là kính mờ, chạy được ở mọi trình duyệt và ngay từ HTML của server.
+ * attach-lens.ts thêm data-lens khi trình duyệt vẽ được phần bẻ cong.
+ * Mức trắng phải giữ chữ đen đạt 4.5:1 kể cả khi nút đen cuộn qua phía dưới.
+ */
+@layer components {
+  .glass {
+    --glass-white: 56%;
+    --glass-edge: color-mix(
+      in srgb,
+      var(--color-background-card) 85%,
+      transparent
+    );
+    background-color: color-mix(
+      in srgb,
+      var(--color-background-card) var(--glass-white),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 1px 3px var(--glass-edge),
+      var(--shadow-med);
+  }
+
+  .glass-dense {
+    --glass-white: 85%;
+  }
+
+  .glass[data-lens] {
+    -webkit-backdrop-filter: var(--glass-lens);
+    backdrop-filter: var(--glass-lens);
+  }
+
+  /* Popover của Astryx tự vẽ nền trắng, che mất kính của menu bên trong. */
+  [popover]:has(.glass),
+  [popover] :has(> .glass) {
+    background-color: transparent;
+    box-shadow: none;
+    /* Astryx đặt will-change: opacity bằng inline style khi mở, làm kính bên
+       trong mất nền phía ngoài trong khoảng 0,7 giây. */
+    will-change: auto !important;
+  }
+
+  .glass-frost {
+    --glass-white: 58%;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Vệt sáng trắng chỉ làm nền sáng hơn, không làm chữ khó đọc. */
+  .glass-frost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-image: radial-gradient(
+      18rem circle at var(--light-x, 50%) var(--light-y, 0),
+      var(--glass-edge),
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+    pointer-events: none;
+  }
+
+  .drift {
+    transform: translate3d(var(--drift-x, 0), var(--drift-y, 0), 0);
+    transition: transform 400ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .glass-frost:hover::before {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-frost::before,
+    .drift {
+      transform: none;
+      transition: none;
+    }
+
+    .glass-frost:hover::before {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass,
+    .glass[data-lens] {
+      background-color: var(--color-background-card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow:
+        inset 0 0 0 1px var(--color-border-control),
+        var(--shadow-med);
+    }
+  }
+}
