@@ -22,10 +22,10 @@
 ### 1.3. Tính năng cốt lõi MVP
 1. **Đăng nhập & Onboarding:** Google OAuth (kiểm tra danh sách domain VNU), chọn **Trường thành viên / Khoa / Khóa** lần đầu (UET, HUS, USSH hoặc "Trường khác thuộc VNU"). Trường chỉ dùng cho hồ sơ và bảng xếp hạng, không giới hạn tài liệu được xem.
 2. **Trang Môn học:** Lọc tài liệu theo loại (*Đề thi được phép công bố*, *Slide PDF*, *Bài tập/Lab*, *Ghi chú tự soạn*). Có nút **Yêu cầu tài liệu**: mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
-3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu. Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do).
-4. **Trình xem tài liệu:** Xem PDF/Markdown/Code trực tiếp trên web + nút tải xuống, không cần đăng nhập. Cuối trang có **Tài liệu liên quan**: cùng môn trước, rồi môn tương tự ở trường khác.
+3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu. Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do; người đăng được sửa và gửi lại trong 30 ngày).
+4. **Trình xem tài liệu:** Xem PDF/Markdown/Code trực tiếp trên web + nút tải xuống, không cần đăng nhập. Cuối trang có **Tài liệu liên quan**: cùng môn trước, rồi môn tương tự ở trường khác (so tên môn sau khi bỏ dấu và chuyển chữ thường, chưa cần đổi schema).
 5. **Tương tác, Cài đặt & Kiểm duyệt:** Upvote/Downvote, Bookmark, trang **Cài đặt tài khoản** (xem, sửa, xóa tài khoản, rút đồng ý), nút **Báo cáo (Report)** và trang **Admin duyệt/từ chối/ẩn/gỡ bài**.
-   - *Tạm ẩn tính năng **Bình luận** công khai ở giai đoạn MVP để giảm rủi ro bị xếp loại là mạng xã hội (theo NĐ 147/2024/NĐ-CP). Cũng không có tính năng đánh giá giảng viên.*
+   - *Không có tính năng **Bình luận / Hỏi đáp** công khai ở mọi giai đoạn để giảm rủi ro bị xếp loại là mạng xã hội (theo NĐ 147/2024/NĐ-CP). Cũng không có tính năng đánh giá giảng viên.*
 6. **Điểm đóng góp & Bảng xếp hạng (`/leaderboard`):** Xem quy tắc ở mục 1.5.
 
 ### 1.4. Quyền truy cập
@@ -39,9 +39,13 @@
 
 ### 1.5. Điểm đóng góp & Bảng xếp hạng
 - Tài liệu chuyển sang `published`: **+10**. Bộ nhiều ảnh ghép lại tính là 1 tài liệu.
-- Mỗi upvote đang có hiệu lực: **+1**. Downvote không trừ điểm. Không được tự vote tài liệu của mình.
+- Mỗi upvote đang có hiệu lực: **+1**. Mỗi downvote đang có hiệu lực: **-1**. Không được tự vote tài liệu của mình.
+- Tổng điểm của một người trong một kỳ thấp nhất là **0**.
 - Tài liệu `hidden` tạm ngừng tính điểm; tài liệu `removed` hoặc bị người đăng xóa thì mất toàn bộ điểm của tài liệu đó.
-- Bảng xếp hạng công khai, xem theo **tháng / học kỳ / tất cả**, lọc theo trường, chỉ hiện **nickname và trường**. Người dùng có thể ẩn mình khỏi bảng trong `/settings`.
+- **Kỳ xếp hạng:** mỗi năm có 2 kỳ, theo giờ Việt Nam: **"Nửa đầu năm"** từ 01/01 đến hết 30/06 và **"Nửa cuối năm"** từ 01/07 đến hết 31/12. Kỳ xếp hạng khác với "Kỳ học" gắn trên tài liệu.
+- **Mốc tính điểm:** +10 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, nếu đổi vote thì lấy ngày đổi.
+- Bảng xếp hạng công khai, mặc định mở kỳ hiện tại, chọn xem được các kỳ trước, lọc theo trường. Các cột: **thứ hạng, nickname, trường, điểm**.
+- **Chỉ hiện người đã chọn tham gia:** ô "Hiện tôi trên bảng xếp hạng" ở onboarding không bắt buộc và không tick sẵn; đổi được trong `/settings`. Tài khoản đang bị khóa không hiện trên bảng.
 
 ---
 
@@ -72,6 +76,7 @@
 3. Lần đầu đăng nhập (Onboarding):
    - Chọn **Trường thành viên / Khoa** thuộc ĐHQGHN: UET, HUS, USSH hoặc "Trường khác thuộc VNU" (chỉ dùng cho hồ sơ và bảng xếp hạng).
    - Hiển thị **2 ô checkbox tách biệt** (không tick sẵn): (1) Đồng ý *Điều khoản sử dụng* và (2) Đồng ý *Xử lý dữ liệu cá nhân* (theo Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP).
+   - Hiển thị thêm ô thứ ba **"Hiện tôi trên bảng xếp hạng"**: không bắt buộc, không tick sẵn, tách khỏi 2 ô đồng ý ở trên.
    - Lưu bằng chứng vào bảng `consent_logs` (`user_id`, `document_id` nullable, `doc_type`, `version`, `purpose`, `action`, `created_at`). **Không** cấu hình `ON DELETE CASCADE` từ `users` sang `consent_logs`.
    - **Chặn API khi chưa đồng ý:** Kiểm tra consent ở server cho mọi API của **tính năng cần tài khoản** (upload, vote, bookmark, yêu cầu tài liệu, Report); **không** chặn tìm kiếm, xem, tải tài liệu `published` và xem bảng xếp hạng, kể cả khi người dùng đã đăng nhập nhưng chưa đồng ý; hỏi lại khi đổi phiên bản điều khoản; tự dọn các tài khoản bỏ dở onboarding. **Ngoại trừ** các API bảo vệ quyền người dùng (đăng xuất, xem/sửa/rút đồng ý/xóa tài khoản, khiếu nại).
 
@@ -86,6 +91,7 @@
      - **Với PDF:** Kiểm tra dung lượng và **magic bytes**.
      - **Với Markdown / Code:** Kiểm tra đuôi file hợp lệ, giải mã **UTF-8** được; khi trả về để xem/tải phải dùng `text/plain` hoặc ép tải xuống, không để trình duyệt chạy như HTML.
    - Lưu metadata với `status = 'pending'` (chờ duyệt) và ghi `consent_logs` gắn với `document_id`. Tự động dọn dẹp các file trong `tmp/` hoặc trạng thái `uploading` bị bỏ dở.
+7. **Khi tài liệu bị từ chối (`rejected`):** giữ file **30 ngày**. Trong thời gian đó người đăng được sửa và gửi lại (trạng thái về `pending`; nếu thay file thì đi lại luồng upload từ bước 1). Quá hạn thì hệ thống tự xóa file.
 
 ### 3.3. Luồng Xem & Tải File (Private Bucket)
 1. Bất kỳ ai, kể cả khách không đăng nhập, yêu cầu xem/tải tài liệu (`status = 'published'`).
@@ -122,7 +128,7 @@
   - Hỏi luật sư về việc **cho mọi người xem và tải tài liệu công khai**: rủi ro bản quyền, phạm vi giấy phép người đăng cấp, và căn cứ pháp lý để xử lý dữ liệu của khách (IP, access log, lượt tải).
   - Setup Next.js + TypeScript + Tailwind, kết nối Neon + Drizzle, tích hợp Better Auth (Google OAuth + danh sách domain VNU) và luồng Onboarding + `consent_logs`.
 - **Giai đoạn 2 — Database Schema & Dữ liệu Môn học:**
-  - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối), `votes`, `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm tùy chọn ẩn khỏi bảng xếp hạng.
+  - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối, thời điểm duyệt và thời điểm từ chối), `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm lựa chọn hiện trên bảng xếp hạng, mặc định là **không hiện**.
   - **Điểm đóng góp tính từ `documents` và `votes`** khi truy vấn, không lưu một con số tổng riêng có thể bị lệch.
   - Bật `unaccent` (kèm hàm bọc `IMMUTABLE`) + `pg_trgm`, seed trước trường, môn học và bộ lọc cho **UET, HUS, USSH** (thêm trường sau chỉ cần bổ sung dữ liệu, không đổi schema).
 - **Giai đoạn 3 — Storage & Viewer:**

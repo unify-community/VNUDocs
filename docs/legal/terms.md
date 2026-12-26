@@ -50,7 +50,7 @@
 ### 3.4. Điểm đóng góp & Bảng xếp hạng
 - Điểm đóng góp chỉ nhằm ghi nhận đóng góp cho cộng đồng, **không quy đổi thành tiền**, hiện vật hay quyền lợi tài chính nào và không thể chuyển nhượng.
 - Điểm gắn với một tài liệu tạm ngừng tính khi tài liệu bị tạm ẩn (`hidden`) và **bị thu hồi** khi tài liệu bị gỡ (`removed`), bị người đăng xóa, hoặc khi có gian lận (ví dụ: tạo upvote giả, dùng nhiều tài khoản để tự vote).
-- Bảng xếp hạng hiển thị công khai nickname và trường. Người dùng có thể ẩn mình khỏi bảng trong trang Cài đặt tài khoản (`/settings`).
+- Bảng xếp hạng hiển thị công khai thứ hạng, nickname, trường và điểm của những người dùng **đã tự chọn** "Hiện tôi trên bảng xếp hạng". Lựa chọn này không bắt buộc, mặc định tắt và đổi được bất kỳ lúc nào trong trang Cài đặt tài khoản (`/settings`). Tài khoản đang bị khóa không hiện trên bảng.
 
 ## 4. Hành vi bị cấm
 

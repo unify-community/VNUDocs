@@ -37,7 +37,7 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 | **Lịch sử hoạt động** | Lịch sử tải lên/tải xuống, vote, bookmark, lịch sử đồng ý điều khoản (`consent_logs`) | Chống lạm dụng (rate limit), vận hành tính năng, lưu bằng chứng đồng ý |
 | **Điểm, thứ hạng & Yêu cầu tài liệu** | Điểm đóng góp, thứ hạng trên bảng xếp hạng, các môn học bạn đã gửi yêu cầu tài liệu | Ghi nhận đóng góp, xác định môn học đang thiếu tài liệu |
 
-**Hiển thị công khai:** **Nickname và trường** của bạn, cùng điểm và thứ hạng, được hiển thị công khai trên bảng xếp hạng `/leaderboard`, kể cả với người không đăng nhập. Bạn có thể ẩn mình khỏi bảng bất kỳ lúc nào trong trang **Cài đặt tài khoản** (`/settings`).
+**Hiển thị công khai (tùy chọn):** Theo mặc định, bạn **không** xuất hiện trên bảng xếp hạng. Chỉ khi bạn tự chọn "Hiện tôi trên bảng xếp hạng", **nickname và trường** của bạn, cùng điểm và thứ hạng, mới được hiển thị công khai tại `/leaderboard`, kể cả với người không đăng nhập. Bạn có thể bật hoặc tắt lựa chọn này bất kỳ lúc nào trong trang **Cài đặt tài khoản** (`/settings`).
 
 *Đối với Nhóm A, VNUDocs **không** thu thập số CCCD/CMND, số điện thoại, địa chỉ nhà, thông tin tài chính hay dữ liệu nhạy cảm.*
 
@@ -79,7 +79,7 @@ Chúng tôi **KHÔNG** bán, cho thuê hoặc chia sẻ dữ liệu cá nhân ch
 | **Google LLC** (Google OAuth) | Xác thực tài khoản email | Email VNU, tên hiển thị Google | Hoa Kỳ / Toàn cầu |
 | **Vercel Inc.** | Máy chủ chạy ứng dụng web | Địa chỉ IP, session, request log | Hoa Kỳ / Edge toàn cầu |
 | **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, vote, yêu cầu tài liệu, `consent_logs`, `takedown_requests` | `[Khu vực máy chủ đã chọn khi tạo Neon]` |
-| **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu (Private Bucket), DNS | Tệp tài liệu đã tải lên, truy vấn DNS | Toàn cầu |
+| **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu (Private Bucket), DNS | Tệp tài liệu đã tải lên, truy vấn DNS, địa chỉ IP | Toàn cầu |
 | **Sentry** (Functional Software Inc.) | Theo dõi lỗi kỹ thuật ứng dụng | Stack trace lỗi kỹ thuật (**đã tắt gửi PII** — không gửi email, tên, IP, cookie) | Hoa Kỳ |
 
 Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu cầu bằng văn bản từ cơ quan nhà nước có thẩm quyền theo quy định pháp luật Việt Nam, hoặc chuyển tiếp hồ sơ Takedown/phản đối cho các bên tranh chấp theo đúng Điều 114 Nghị định 17/2023/NĐ-CP.
@@ -90,6 +90,7 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 | :--- | :--- |
 | **Địa chỉ IP & Access log / Rate limit log** (gồm lượt tải của khách truy cập) | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa hoặc ẩn danh hóa |
 | **Thông tin tài khoản đang hoạt động** | Lưu giữ trong suốt thời gian tài khoản tồn tại |
+| **Tệp tài liệu bị từ chối (`rejected`)** | Giữ **30 ngày** để người đăng sửa và gửi lại, quá hạn thì tự động xóa tệp |
 | **Bằng chứng đồng ý (`consent_logs`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** sau khi rút đồng ý/xóa tài khoản để chứng minh tính hợp pháp của quá trình xử lý trước đó |
 | **Hồ sơ Takedown (`takedown_requests`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** để đối chiếu pháp lý khi có tranh chấp bản quyền |
 | **Bản sao lưu dự phòng (Database Backup)** | Tự động hết hạn và bị ghi đè/xóa theo chu kỳ **`30 ngày`** |
