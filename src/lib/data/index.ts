@@ -1,5 +1,12 @@
 // Lớp truy cập dữ liệu. Trang chỉ gọi các hàm ở đây, không import từ ./mock.
 // Backend sẽ thay phần thân hàm, giữ nguyên chữ ký.
+import { filterCourses, type CourseFilters } from "../course-filters";
+import {
+  byNewest,
+  filterDocuments,
+  sortDocuments,
+  type DocumentListFilters,
+} from "../document-filters";
 import {
   buildLeaderboard,
   calculateTermPoints,
@@ -10,17 +17,15 @@ import {
   type LeaderboardEntry,
   type RankingTerm,
 } from "../scoring";
-import { findSimilarCourses, matchesText, searchCourses } from "../search";
+import { findSimilarCourses, matchesText } from "../search";
 import type {
   ConsentLog,
   Course,
   Document,
   DocumentStatus,
-  DocumentType,
   IsoDateTime,
   Report,
   School,
-  Semester,
   TakedownRequest,
   User,
 } from "../types";
@@ -37,6 +42,9 @@ import { mockTakedownRequests } from "./mock/takedowns";
 import { mockUsers } from "./mock/users";
 import { mockVotes } from "./mock/votes";
 
+/** Backend đổi thành false khi đã có dữ liệu thật. */
+export const isSampleData = true;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REJECTED_FILE_RETENTION_DAYS = 30;
 
@@ -48,19 +56,9 @@ export interface DocumentView extends Document {
   downvotes: number;
 }
 
-export interface CourseFilters {
-  school?: School;
-  semester?: Semester;
-  query?: string;
-}
-
-export interface DocumentFilters {
+export interface DocumentFilters extends Partial<DocumentListFilters> {
   school?: School;
   courseSlug?: string;
-  type?: DocumentType;
-  studyTerm?: string;
-  lecturer?: string;
-  sort?: "newest" | "upvotes";
   limit?: number;
 }
 
@@ -109,13 +107,6 @@ function toView(document: Document): DocumentView {
   };
 }
 
-function byNewest(a: Document, b: Document): number {
-  return (
-    toTimestamp(b.approvedAt ?? b.uploadedAt) -
-      toTimestamp(a.approvedAt ?? a.uploadedAt) || a.id.localeCompare(b.id)
-  );
-}
-
 function getPublishedViews(): DocumentView[] {
   return mockDocuments
     .filter((document) => document.status === "published")
@@ -136,17 +127,22 @@ export async function getSchoolsWithCourses(): Promise<School[]> {
   return [...new Set(courses.map((course) => course.school))];
 }
 
-export async function getCourses({
-  school,
-  semester,
-  query = "",
-}: CourseFilters = {}): Promise<Course[]> {
-  const matched = query.trim() === "" ? courses : searchCourses(courses, query);
-  return matched.filter(
-    (course) =>
-      (school === undefined || course.school === school) &&
-      (semester === undefined || course.semesters.includes(semester)),
-  );
+export async function getCourses(
+  filters: CourseFilters = {},
+): Promise<Course[]> {
+  return filterCourses(courses, filters);
+}
+
+/** Số tài liệu published theo slug của môn. Môn chưa có tài liệu không có khóa. */
+export async function getPublishedDocumentCounts(): Promise<
+  Record<string, number>
+> {
+  const counts: Record<string, number> = {};
+  for (const { status, courseSlug } of mockDocuments) {
+    if (status !== "published") continue;
+    counts[courseSlug] = (counts[courseSlug] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
@@ -156,22 +152,16 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 export async function getDocuments({
   school,
   courseSlug,
-  type,
-  studyTerm,
-  lecturer,
   sort = "newest",
   limit,
+  ...filters
 }: DocumentFilters = {}): Promise<DocumentView[]> {
-  const documents = getPublishedViews().filter(
+  const documents = filterDocuments(getPublishedViews(), filters).filter(
     (document) =>
       (school === undefined || document.course.school === school) &&
-      (courseSlug === undefined || document.courseSlug === courseSlug) &&
-      (type === undefined || document.type === type) &&
-      (studyTerm === undefined || document.studyTerm === studyTerm) &&
-      (lecturer === undefined || document.lecturer === lecturer),
+      (courseSlug === undefined || document.courseSlug === courseSlug),
   );
-  if (sort === "upvotes") documents.sort((a, b) => b.upvotes - a.upvotes);
-  return documents.slice(0, limit);
+  return sortDocuments(documents, sort).slice(0, limit);
 }
 
 export async function getDocumentById(

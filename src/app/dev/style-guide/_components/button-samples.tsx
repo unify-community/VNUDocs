@@ -3,13 +3,16 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
-const variants: { variant: NonNullable<ButtonProps["variant"]>; label: string }[] =
-  [
-    { variant: "primary", label: "Tải tài liệu lên" },
-    { variant: "secondary", label: "Lưu tài liệu" },
-    { variant: "ghost", label: "Để sau" },
-    { variant: "destructive", label: "Xóa tài liệu" },
-  ];
+const variants: {
+  variant: NonNullable<ButtonProps["variant"]>;
+  label: string;
+}[] = [
+  { variant: "primary", label: "Tải tài liệu lên" },
+  { variant: "search", label: "Tìm" },
+  { variant: "secondary", label: "Lưu tài liệu" },
+  { variant: "ghost", label: "Để sau" },
+  { variant: "destructive", label: "Xóa tài liệu" },
+];
 
 export function ButtonSamples() {
   return (

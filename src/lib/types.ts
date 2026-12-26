@@ -4,10 +4,12 @@ export type IsoDateTime = string;
 export type School = "UET" | "HUS" | "USSH" | "OTHER";
 
 /** Học kỳ dự kiến của môn trong chương trình, không phải "Kỳ học" của tài liệu. */
+/** Học kỳ của chương trình trong dữ liệu gốc. Giao diện gộp thành năm học. */
 export type Semester = "HK1" | "HK2" | "HK3" | "HK4";
+export type StudyYear = "1" | "2";
 
 export interface Course {
-  /** Mã viết thường, dấu chấm đổi thành gạch ngang. Dùng cho /courses/[code]. */
+  /** Mã viết thường, dấu chấm đổi thành gạch ngang. Dùng cho /courses/[slug]. */
   slug: string;
   code: string;
   name: string;

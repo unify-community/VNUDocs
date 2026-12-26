@@ -1,0 +1,24 @@
+import type { IsoDateTime } from "./types";
+
+const dateFormat = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
+
+/** Ngày theo giờ Việt Nam, ví dụ "04/06/2026". */
+export function formatDate(value: IsoDateTime): string {
+  return dateFormat.format(new Date(value));
+}
+
+/** "năm 1 hoặc năm 2". */
+export function joinWithOr(items: readonly string[]): string {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} hoặc ${items.at(-1)}`;
+}
+
+/** Bỏ tiền tố "[Mẫu]" ở nơi đã ghi chung một lần "Dữ liệu mẫu". */
+export function stripSamplePrefix(title: string): string {
+  return title.replace(/^\[Mẫu\]\s*/, "");
+}

@@ -1,105 +1,147 @@
-type GradientColor =
-  | "sky"
-  | "mist"
-  | "haze"
-  | "peach"
-  | "coral"
-  | "iris"
-  | "plum";
+import { Drift } from "./glass/drift";
 
-/** Một quầng màu: vị trí tâm, bán kính ngang x dọc và độ đậm ở tâm (%). */
+/** Một quầng màu: tâm, bán kính ngang x dọc, màu ở tâm rồi màu ở điểm giữa. */
 interface Glow {
-  color: GradientColor;
   at: string;
   radius: string;
-  strength: number;
+  core: string;
+  middle?: { color: string; stop: string };
 }
 
-const token = (color: GradientColor) => `var(--vnudocs-gradient-${color})`;
+const color = (name: string) => `var(--vnudocs-${name})`;
 
-const fade = (color: GradientColor, percent: number) =>
-  `color-mix(in srgb, ${token(color)} ${percent}%, transparent)`;
+const glow = ({ at, radius, core, middle }: Glow) => {
+  const stops = [`${color(core)} 0%`];
+  if (middle) stops.push(`${color(middle.color)} ${middle.stop}`);
+  return `radial-gradient(${radius} at ${at}, ${stops.join(", ")}, transparent 100%)`;
+};
 
-// Bốn điểm dừng giảm dần gần giống đường cong mờ, nên không cần filter blur.
-const glow = ({ color, at, radius, strength }: Glow) =>
-  `radial-gradient(${radius} at ${at}, ${fade(color, strength)} 0%, ` +
-  `${fade(color, strength * 0.72)} 30%, ${fade(color, strength * 0.26)} 65%, ` +
-  "transparent 100%)";
+const paint = (glows: Glow[]) => glows.map(glow).join(", ");
 
-// Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, che vệt dải màu.
+// Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
     '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" ' +
     'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="' +
-    '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.32 0 0 0 -0.12"/></filter>' +
-    '<rect width="128" height="128" filter="url(#n)"/></svg>',
+    '0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0.2 0 0 0 -0.07"/></filter>' +
+    '<rect width="160" height="160" filter="url(#n)"/></svg>',
 )}")`;
 
-// Quầng khai báo trước nằm trên. Mận chỉ là vệt nhỏ sát mép, không nằm dưới chữ.
+// Quầng khai báo trước nằm trên.
 const layouts = {
-  /** Trang chủ: trời xanh phía trên, đào ấm dâng từ dưới. */
+  /** Trang chủ: đào bên trái, tím bên phải, trời xanh phía trên, giữa sáng. */
   horizon: {
-    base: "mist",
+    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 70%, ${color("haze")})`,
     glows: [
-      { color: "plum", at: "106% 116%", radius: "30% 38%", strength: 46 },
-      { color: "coral", at: "80% 108%", radius: "52% 62%", strength: 95 },
-      { color: "peach", at: "38% 112%", radius: "70% 66%", strength: 100 },
-      { color: "iris", at: "102% 34%", radius: "38% 60%", strength: 60 },
-      { color: "haze", at: "46% 40%", radius: "62% 46%", strength: 100 },
-      { color: "sky", at: "8% 0%", radius: "72% 80%", strength: 100 },
+      { at: "50% 30%", radius: "38% 30%", core: "haze" },
+      {
+        at: "2% 34%",
+        radius: "44% 52%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      {
+        at: "100% 22%",
+        radius: "46% 50%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "34% -4%",
+        radius: "60% 40%",
+        core: "sky-bright",
+        middle: { color: "sky-mid", stop: "45%" },
+      },
+      { at: "88% 78%", radius: "50% 40%", core: "blush-deep" },
+      { at: "12% 86%", radius: "50% 40%", core: "sky-mid" },
+    ],
+  },
+  /** Dải đầu trang: cùng ba quầng với trang chủ, chân dải nhạt dần về nền trang. */
+  band: {
+    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 60%, ${color("haze")})`,
+    glows: [
+      {
+        at: "0% 40%",
+        radius: "44% 90%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      {
+        at: "100% 20%",
+        radius: "46% 90%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "40% -10%",
+        radius: "60% 80%",
+        core: "sky-bright",
+        middle: { color: "sky-mid", stop: "45%" },
+      },
     ],
   },
   /** Đăng nhập: màu dồn về một góc, phần còn lại rất nhạt. */
   corner: {
-    base: "haze",
+    base: color("haze"),
     glows: [
-      { color: "plum", at: "-10% 114%", radius: "36% 34%", strength: 46 },
-      { color: "iris", at: "6% 84%", radius: "62% 46%", strength: 80 },
-      { color: "coral", at: "48% 104%", radius: "62% 44%", strength: 90 },
-      { color: "peach", at: "82% 88%", radius: "70% 56%", strength: 90 },
-      { color: "sky", at: "100% 0%", radius: "90% 60%", strength: 90 },
+      {
+        at: "0% 88%",
+        radius: "56% 50%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "56% 110%",
+        radius: "54% 48%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      { at: "94% 92%", radius: "58% 58%", core: "blush" },
+      { at: "100% 0%", radius: "78% 62%", core: "sky-mid" },
     ],
   },
-  /** Bảng xếp hạng: đào từ trên xuống, xanh hai bên. */
-  crest: {
-    base: "haze",
+  /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */
+  dusk: {
+    base: color("plum"),
     glows: [
-      { color: "plum", at: "50% -28%", radius: "30% 42%", strength: 44 },
-      { color: "coral", at: "52% -10%", radius: "52% 76%", strength: 92 },
-      { color: "peach", at: "46% 10%", radius: "72% 88%", strength: 90 },
-      { color: "sky", at: "0% 70%", radius: "56% 92%", strength: 100 },
-      { color: "iris", at: "104% 88%", radius: "44% 78%", strength: 62 },
+      { at: "16% 0%", radius: "60% 80%", core: "violet-soft" },
+      { at: "100% 100%", radius: "50% 80%", core: "rose" },
     ],
   },
-  /** Bố cục phụ: dải màu chéo cho trang chủ hoặc trạng thái khác. */
-  drift: {
-    base: "sky",
-    glows: [
-      { color: "plum", at: "110% -16%", radius: "30% 44%", strength: 46 },
-      { color: "iris", at: "88% 6%", radius: "46% 66%", strength: 78 },
-      { color: "peach", at: "64% 46%", radius: "46% 58%", strength: 95 },
-      { color: "coral", at: "28% 100%", radius: "46% 56%", strength: 72 },
-      { color: "haze", at: "20% 30%", radius: "56% 70%", strength: 90 },
-    ],
-  },
-} satisfies Record<string, { base: GradientColor; glows: Glow[] }>;
+} satisfies Record<string, { base: string; glows: Glow[] }>;
 
 export type SoftGradientLayout = keyof typeof layouts;
 
 /**
- * Nền trang trí, phủ kín phần tử cha có `relative`. Chỉ dùng ở trang chủ, đăng
- * nhập và bảng xếp hạng. Chữ đặt trên nền này phải là màu chữ chính.
+ * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên
+ * horizon, band và corner là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
  */
 export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];
+  const middle = Math.ceil(glows.length / 2);
+  const front = glows.slice(0, middle);
+  const back = glows.slice(middle);
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{
-        backgroundColor: token(base),
-        backgroundImage: [noiseTile, ...glows.map(glow)].join(", "),
-      }}
-    />
+      className="pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-[inherit]"
+      style={{ background: base }}
+    >
+      {/* Hai lớp quầng trôi ngược nhau. Rộng hơn khung để trôi không hở mép. */}
+      <Drift className="absolute -inset-8">
+        <div
+          className="flow flow-back"
+          style={{ backgroundImage: paint(back) }}
+        />
+        <div
+          className="flow flow-front"
+          style={{ backgroundImage: paint(front) }}
+        />
+      </Drift>
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: noiseTile }}
+      />
+    </div>
   );
 }
