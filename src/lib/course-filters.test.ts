@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   filterCourses,
+  getStudyYears,
   groupCourses,
   parseCourseFilters,
   toCourseSearch,
@@ -11,21 +12,20 @@ const parse = (search: string) =>
   parseCourseFilters(new URLSearchParams(search), ["UET"]);
 
 describe("parseCourseFilters", () => {
-  it("đọc từ khóa, học kỳ và trường", () => {
-    expect(parse("?q=giải tích&hk=HK2&school=UET")).toEqual({
+  it("đọc từ khóa, năm và trường", () => {
+    expect(parse("?q=giải tích&nam=2&school=UET")).toEqual({
       query: "giải tích",
-      semester: "HK2",
+      year: "2",
       school: "UET",
     });
-    expect(parse("?hk=hk3").semester).toBe("HK3");
   });
 
-  it.each(["", "?hk=9", "?hk=HK9", "?hk=", "?school=HUS", "?school=abc"])(
+  it.each(["", "?nam=9", "?nam=", "?hk=HK2", "?school=HUS", "?school=abc"])(
     "giá trị thiếu hoặc sai coi như không lọc: %s",
     (search) => {
       expect(parse(search)).toEqual({
         query: "",
-        semester: undefined,
+        year: undefined,
         school: undefined,
       });
     },
@@ -35,10 +35,10 @@ describe("parseCourseFilters", () => {
 describe("toCourseSearch", () => {
   it("bỏ phần trống và đọc lại ra đúng bộ lọc", () => {
     expect(toCourseSearch({ query: "  " })).toBe("");
-    expect(toCourseSearch({ semester: "HK1" })).toBe("?hk=HK1");
+    expect(toCourseSearch({ year: "1" })).toBe("?nam=1");
     const filters = {
       query: "c++ & đại số",
-      semester: "HK4",
+      year: "2",
       school: "UET",
     } as const;
     expect(parse(toCourseSearch(filters))).toEqual(filters);
@@ -46,15 +46,24 @@ describe("toCourseSearch", () => {
 });
 
 describe("filterCourses", () => {
-  it("lọc theo tên, mã, tên tắt và học kỳ", () => {
+  it("lọc theo tên, mã, tên tắt và năm", () => {
     const codes = (query: string) =>
       filterCourses(courses, { query }).map(({ code }) => code);
     expect(codes("cấu trúc dữ liệu")).toContain("UET.CS1058");
     expect(codes("cs1058")).toEqual(["UET.CS1058"]);
     expect(codes("CTDL")).toContain("UET.CS1058");
     expect(
-      filterCourses(courses, { query: "CTDL", semester: "HK1" }),
-    ).not.toContainEqual(expect.objectContaining({ code: "UET.CS1058" }));
+      filterCourses(courses, { query: "GT2", year: "2" }),
+    ).not.toContainEqual(expect.objectContaining({ code: "UET.MAT1051" }));
+  });
+
+  it("học kỳ 1, 2 là năm 1; học kỳ 3, 4 là năm 2", () => {
+    expect(getStudyYears({ semesters: ["HK1", "HK2"] })).toEqual(["1"]);
+    expect(getStudyYears({ semesters: ["HK3", "HK4"] })).toEqual(["2"]);
+    expect(getStudyYears({ semesters: ["HK2", "HK3", "HK4"] })).toEqual([
+      "1",
+      "2",
+    ]);
   });
 });
 

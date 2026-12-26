@@ -9,8 +9,10 @@ describe("format", () => {
 
   it("nối danh sách bằng chữ hoặc", () => {
     expect(joinWithOr([])).toBe("");
-    expect(joinWithOr(["HK1"])).toBe("HK1");
-    expect(joinWithOr(["HK2", "HK3", "HK4"])).toBe("HK2, HK3 hoặc HK4");
+    expect(joinWithOr(["năm 1"])).toBe("năm 1");
+    expect(joinWithOr(["năm 2", "năm 3", "năm 4"])).toBe(
+      "năm 2, năm 3 hoặc năm 4",
+    );
   });
 
   it("chỉ bỏ tiền tố ở đầu tên", () => {

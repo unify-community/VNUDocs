@@ -667,7 +667,7 @@ export const vnudocsTheme = {
       "base": {
         "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
         "minHeight": "2.75rem",
-        "paddingInline": "min(max(0.5rem, 17vw - 3rem), max(0.8125rem, 1.25vw))",
+        "paddingInline": "max(0.8125rem, 1.25vw)",
         "color": "var(--color-text-primary)",
         "borderRadius": "var(--radius-full)",
         "fontSize": "1rem",

@@ -87,7 +87,7 @@
   /* Bìa sách */
 
   .course-group {
-    padding: 2.5rem var(--gutter-right) 1.5rem var(--gutter-left);
+    padding: 1rem var(--gutter-right) 1.5rem var(--gutter-left);
   }
 
   .course-group + .course-group {
@@ -95,7 +95,7 @@
   }
 
   .course-group:last-child {
-    padding-bottom: 5.5rem;
+    padding-bottom: 3rem;
   }
 
   .book-covers {
@@ -279,7 +279,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-    padding: 5.25rem var(--gutter-right) 5.5rem var(--gutter-left);
+    padding: 3.5rem var(--gutter-right) 3rem var(--gutter-left);
   }
 
   .course-content > * {
@@ -349,7 +349,7 @@
     }
 
     .course-content {
-      padding-top: 2rem;
+      padding-top: 0.5rem;
     }
   }
 

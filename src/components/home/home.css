@@ -68,7 +68,35 @@
     padding: calc(
         env(safe-area-inset-top, 0px) + 4.5rem + clamp(3.25rem, 6vw, 5.25rem)
       )
-      var(--gutter-right) clamp(2.5rem, 4vw, 4rem) var(--gutter-left);
+      var(--gutter-right) clamp(5rem, 9vw, 8rem) var(--gutter-left);
+  }
+
+  /*
+   * Hai mảng nền cạnh nhau không được lộ mép. Phần trên tan dần vào màu mở đầu
+   * của phần dưới; lớp này nằm trên gradient và dưới nội dung.
+   */
+  .hero::after,
+  .page-banner::after,
+  .contributors::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    height: var(--fade-height);
+    background: linear-gradient(
+      to top,
+      var(--fade-to),
+      color-mix(in srgb, var(--fade-to) 74%, transparent) 30%,
+      color-mix(in srgb, var(--fade-to) 26%, transparent) 66%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .hero,
+  .page-banner {
+    --fade-to: var(--color-background-body);
+    --fade-height: 14rem;
   }
 
   .hero-copy {
@@ -560,12 +588,18 @@
   /* Bảng tin */
 
   .notice-section {
+    --dusk-height: clamp(12rem, 20vw, 18rem);
     overflow-x: clip;
     padding: clamp(3.5rem, 6vw, 6rem) var(--gutter-right)
-      clamp(4rem, 7vw, 6.875rem) var(--gutter-left);
+      calc(var(--dusk-height) + 2rem) var(--gutter-left);
+    /* Từ nền trang sang hồng, rồi tối dần như chiều xuống để nối bảng xếp hạng. */
     background: linear-gradient(
-      var(--vnudocs-blush-light),
-      var(--vnudocs-blush-deep)
+      in oklab,
+      var(--color-background-body),
+      var(--vnudocs-blush-light) 12rem,
+      var(--vnudocs-blush-deep) calc(100% - var(--dusk-height)),
+      var(--vnudocs-rose) calc(100% - var(--dusk-height) * 0.55),
+      var(--vnudocs-plum)
     );
   }
 
@@ -633,10 +667,21 @@
   /* Bảng xếp hạng */
 
   .contributors {
+    --fade-to: var(--color-accent);
+    --fade-height: 12rem;
     position: relative;
     isolation: isolate;
-    padding: clamp(3.5rem, 6vw, 6rem) var(--gutter-right)
-      clamp(3.5rem, 6vw, 6rem) var(--gutter-left);
+    padding: clamp(2rem, 3vw, 3rem) var(--gutter-right) clamp(5rem, 9vw, 8rem)
+      var(--gutter-left);
+  }
+
+  /* Tan ở cả hai đầu: trên nối bảng tin, dưới nối footer. */
+  .contributors::after {
+    inset: 0;
+    height: auto;
+    background:
+      linear-gradient(var(--vnudocs-plum), transparent var(--fade-height)),
+      linear-gradient(to top, var(--fade-to), transparent var(--fade-height));
   }
 
   .contributors-grid {
@@ -844,8 +889,22 @@
   /* Footer */
 
   .site-footer {
-    padding: 3rem var(--gutter-right)
+    --dusk-height: clamp(12rem, 20vw, 18rem);
+    padding: calc(var(--dusk-height) + 1rem) var(--gutter-right)
       calc(env(safe-area-inset-bottom, 0px) + 3rem) var(--gutter-left);
+    background: linear-gradient(
+      in oklab,
+      var(--color-background-body),
+      var(--vnudocs-lilac) calc(var(--dusk-height) * 0.28),
+      var(--vnudocs-violet-soft) calc(var(--dusk-height) * 0.6),
+      var(--vnudocs-plum) calc(var(--dusk-height) * 0.82),
+      var(--color-accent) var(--dusk-height)
+    );
+  }
+
+  /* Bảng xếp hạng đã tối dần xuống màu mực. */
+  main:has(> .contributors:last-child) + .site-footer {
+    padding-top: 1rem;
     background: var(--color-accent);
   }
 

@@ -19,10 +19,10 @@ interface DocumentSelectorsProps {
   isStacked?: boolean;
 }
 
-/** Ô chọn kỳ học, giảng viên và cách sắp xếp. Không có gì để chọn thì ẩn ô đó. */
+/** Ô chọn kỳ học và cách sắp xếp. Không có gì để chọn thì ẩn ô đó. */
 export function DocumentSelectors({
-  options: { studyTerms, lecturers },
-  filters: { studyTerm, lecturer, sort },
+  options: { studyTerms },
+  filters: { studyTerm, sort },
   onChange,
   isStacked = false,
 }: DocumentSelectorsProps) {
@@ -33,11 +33,6 @@ export function DocumentSelectors({
     width: isStacked ? "100%" : undefined,
     containerClassName: isStacked ? undefined : "folder-select",
   } as const;
-  const withAll = (label: string, values: string[]) => [
-    { value: ALL, label },
-    ...values.map((value) => ({ value, label: value })),
-  ];
-  const toFilter = (value: string) => (value === ALL ? undefined : value);
 
   return (
     <>
@@ -45,18 +40,14 @@ export function DocumentSelectors({
         <Selector
           {...shared}
           label="Kỳ học"
-          options={withAll("Mọi kỳ học", studyTerms)}
+          options={[
+            { value: ALL, label: "Mọi kỳ học" },
+            ...studyTerms.map((value) => ({ value, label: value })),
+          ]}
           value={studyTerm ?? ALL}
-          onChange={(value) => onChange({ studyTerm: toFilter(value) })}
-        />
-      )}
-      {lecturers.length > 0 && (
-        <Selector
-          {...shared}
-          label="Giảng viên"
-          options={withAll("Mọi giảng viên", lecturers)}
-          value={lecturer ?? ALL}
-          onChange={(value) => onChange({ lecturer: toFilter(value) })}
+          onChange={(value) =>
+            onChange({ studyTerm: value === ALL ? undefined : value })
+          }
         />
       )}
       <Selector

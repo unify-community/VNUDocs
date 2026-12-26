@@ -2,11 +2,11 @@ import { toTimestamp } from "./scoring";
 import type { Document, DocumentType } from "./types";
 import { buildSearch, type SearchParamsReader } from "./url-filters";
 
-export const documentTypes: readonly DocumentType[] = [
+/** Loại có thẻ lọc riêng. Ghi chú không có thẻ, chỉ nằm trong "Tất cả". */
+export const filterableTypes: readonly DocumentType[] = [
   "exam",
   "slide",
   "lab",
-  "note",
 ];
 
 export type DocumentSort = "upvotes" | "newest";
@@ -14,13 +14,11 @@ export type DocumentSort = "upvotes" | "newest";
 export interface DocumentListFilters {
   type?: DocumentType;
   studyTerm?: string;
-  lecturer?: string;
   sort: DocumentSort;
 }
 
 export interface DocumentFilterOptions {
   studyTerms: string[];
-  lecturers: string[];
 }
 
 export const defaultDocumentFilters: DocumentListFilters = { sort: "upvotes" };
@@ -51,30 +49,25 @@ const toTermKey = (term: string) => term.split(", ").toReversed().join(" ");
 
 /** Lựa chọn có trong chính danh sách này. Kỳ gần nhất đứng trước. */
 export function getDocumentFilterOptions(
-  documents: readonly Pick<Document, "studyTerm" | "lecturer">[],
+  documents: readonly Pick<Document, "studyTerm">[],
 ): DocumentFilterOptions {
   return {
     studyTerms: [
       ...new Set(documents.flatMap(({ studyTerm }) => studyTerm ?? [])),
     ].toSorted((a, b) => toTermKey(b).localeCompare(toTermKey(a), "vi")),
-    lecturers: [
-      ...new Set(documents.flatMap(({ lecturer }) => lecturer ?? [])),
-    ].toSorted((a, b) => a.localeCompare(b, "vi")),
   };
 }
 
 /** Giá trị không có trong danh sách lựa chọn coi như không lọc. */
 export function parseDocumentFilters(
   params: SearchParamsReader,
-  { studyTerms, lecturers }: DocumentFilterOptions,
+  { studyTerms }: DocumentFilterOptions,
 ): DocumentListFilters {
   const type = params.get("type");
   const studyTerm = params.get("term");
-  const lecturer = params.get("lecturer");
   return {
-    type: documentTypes.find((item) => item === type),
+    type: filterableTypes.find((item) => item === type),
     studyTerm: studyTerms.find((item) => item === studyTerm),
-    lecturer: lecturers.find((item) => item === lecturer),
     sort: params.get("sort") === "newest" ? "newest" : "upvotes",
   };
 }
@@ -82,27 +75,22 @@ export function parseDocumentFilters(
 export function toDocumentSearch({
   type,
   studyTerm,
-  lecturer,
   sort,
 }: DocumentListFilters): string {
   return buildSearch({
     type,
     term: studyTerm,
-    lecturer,
     sort: sort === defaultDocumentFilters.sort ? undefined : sort,
   });
 }
 
-export function filterDocuments<
-  T extends Pick<Document, "type" | "studyTerm" | "lecturer">,
->(
+export function filterDocuments<T extends Pick<Document, "type" | "studyTerm">>(
   documents: readonly T[],
-  { type, studyTerm, lecturer }: Partial<DocumentListFilters>,
+  { type, studyTerm }: Partial<DocumentListFilters>,
 ): T[] {
   return documents.filter(
     (document) =>
       (type === undefined || document.type === type) &&
-      (studyTerm === undefined || document.studyTerm === studyTerm) &&
-      (lecturer === undefined || document.lecturer === lecturer),
+      (studyTerm === undefined || document.studyTerm === studyTerm),
   );
 }

@@ -23,9 +23,6 @@ interface FilterSheetProps {
 /** Bộ lọc trên điện thoại: chọn xong bấm "Áp dụng" thì danh sách mới đổi. */
 export function FilterSheet({ options, filters, onApply }: FilterSheetProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const activeCount = [filters.studyTerm, filters.lecturer].filter(
-    (value) => value !== undefined,
-  ).length;
   const apply = (next: SheetFilters) => {
     onApply(next);
     setIsOpen(false);
@@ -34,7 +31,7 @@ export function FilterSheet({ options, filters, onApply }: FilterSheetProps) {
     <>
       <Button
         size="lg"
-        label={activeCount === 0 ? "Bộ lọc" : `Bộ lọc (${activeCount})`}
+        label={filters.studyTerm === undefined ? "Bộ lọc" : "Bộ lọc (1)"}
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
         className="folder-sheet-button px-5"
@@ -57,7 +54,6 @@ export function FilterSheet({ options, filters, onApply }: FilterSheetProps) {
 function FilterForm({ options, filters, onApply }: FilterSheetProps) {
   const [draft, setDraft] = useState<SheetFilters>({
     studyTerm: filters.studyTerm,
-    lecturer: filters.lecturer,
     sort: filters.sort,
   });
   return (
@@ -84,7 +80,6 @@ function FilterForm({ options, filters, onApply }: FilterSheetProps) {
           onClick={() =>
             onApply({
               studyTerm: undefined,
-              lecturer: undefined,
               sort: defaultDocumentFilters.sort,
             })
           }

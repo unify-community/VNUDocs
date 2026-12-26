@@ -101,8 +101,8 @@ describe("tra cứu", () => {
     expect(await getSchoolsWithCourses()).toEqual(["UET"]);
   });
 
-  it("lọc môn theo học kỳ dự kiến và từ khóa", async () => {
-    expect(await getCourses({ semester: "HK1" })).toHaveLength(9);
+  it("lọc môn theo năm và từ khóa", async () => {
+    expect(await getCourses({ year: "1" })).toHaveLength(20);
     expect(await getCourses({ school: "HUS" })).toEqual([]);
     expect((await getCourses({ query: "ctdl" }))[0]?.code).toBe("UET.CS1058");
     expect((await getCourseBySlug("uet-cs1058"))?.code).toBe("UET.CS1058");

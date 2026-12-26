@@ -1,50 +1,65 @@
 import { searchCourses } from "./search";
-import type { Course, School, Semester } from "./types";
+import type { Course, School, Semester, StudyYear } from "./types";
 import { buildSearch, type SearchParamsReader } from "./url-filters";
 
-export const semesters: readonly Semester[] = ["HK1", "HK2", "HK3", "HK4"];
+export const studyYears: readonly StudyYear[] = ["1", "2"];
+
+/** Mỗi năm có hai học kỳ. */
+const yearBySemester: Record<Semester, StudyYear> = {
+  HK1: "1",
+  HK2: "1",
+  HK3: "2",
+  HK4: "2",
+};
+
+/** Các năm một môn thường được xếp học, không lặp lại. */
+export function getStudyYears({
+  semesters,
+}: Pick<Course, "semesters">): StudyYear[] {
+  return [...new Set(semesters.map((semester) => yearBySemester[semester]))];
+}
 
 export interface CourseFilters {
   school?: School;
-  semester?: Semester;
+  year?: StudyYear;
   query?: string;
 }
 
-/** Giá trị sai, ví dụ hk=9, coi như không lọc. */
+/** Giá trị sai, ví dụ nam=9, coi như không lọc. */
 export function parseCourseFilters(
   params: SearchParamsReader,
   schools: readonly School[],
 ): CourseFilters {
-  const semester = params.get("hk")?.toUpperCase();
+  const year = params.get("nam");
   const school = params.get("school")?.toUpperCase();
   return {
     query: params.get("q") ?? "",
-    semester: semesters.find((item) => item === semester),
+    year: studyYears.find((item) => item === year),
     school: schools.find((item) => item === school),
   };
 }
 
 export function toCourseSearch({
   query = "",
-  semester,
+  year,
   school,
 }: CourseFilters): string {
   return buildSearch({
     q: query.trim() === "" ? undefined : query,
-    hk: semester,
+    nam: year,
     school,
   });
 }
 
 export function filterCourses(
   courses: readonly Course[],
-  { school, semester, query = "" }: CourseFilters,
+  { school, year, query = "" }: CourseFilters,
 ): Course[] {
   const matched = query.trim() === "" ? courses : searchCourses(courses, query);
   return matched.filter(
     (course) =>
       (school === undefined || course.school === school) &&
-      (semester === undefined || course.semesters.includes(semester)),
+      (year === undefined || getStudyYears(course).includes(year)),
   );
 }
 

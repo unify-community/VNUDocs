@@ -75,9 +75,11 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 | --- | --- |
 | Mở đầu | `SoftGradient` `horizon` |
 | Kệ sách | Nền trang |
-| Bảng tin | Chuyển nhẹ từ `blush-light` sang `blush-deep` |
+| Bảng tin | Từ nền trang sang `blush`, cuối phần tối dần sang `plum` |
 | Bảng xếp hạng | `SoftGradient` `dusk`, chữ trắng |
-| Footer | Mực, chữ trắng |
+| Footer | Mực, chữ trắng. Ở các trang khác, footer tự chuyển từ nền trang qua tím rồi mới tới mực |
+
+Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan dần vào màu mở đầu của phần dưới (`--fade-to` trong `home.css`). Trang mới dùng `PageBanner` và footer chung thì đã có sẵn.
 
 `SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
 
@@ -106,7 +108,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Tên dài thì sách dày thêm, không cắt chữ.
 - `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
 - `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
-- Thẻ kẹp hồ sơ chọn loại tài liệu. Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học, giảng viên và cách sắp xếp nằm trong ngăn kéo.
+- Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Slide PDF, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
 - Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
 - Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy.
 

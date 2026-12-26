@@ -8,7 +8,7 @@ import type {
   ReportReason,
   ReportStatus,
   School,
-  Semester,
+  StudyYear,
   TakedownRequesterType,
   TakedownStatus,
   TakedownTrack,
@@ -22,11 +22,9 @@ export const schoolLabels: Record<School, string> = {
   OTHER: "Trường khác thuộc VNU",
 };
 
-export const semesterLabels: Record<Semester, string> = {
-  HK1: "Học kỳ 1",
-  HK2: "Học kỳ 2",
-  HK3: "Học kỳ 3",
-  HK4: "Học kỳ 4",
+export const studyYearLabels: Record<StudyYear, string> = {
+  "1": "Năm 1",
+  "2": "Năm 2",
 };
 
 export const documentTypeLabels: Record<DocumentType, string> = {

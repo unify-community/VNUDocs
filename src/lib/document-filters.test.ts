@@ -14,7 +14,6 @@ const createDocument = (
   approvedAt: string,
   type: DocumentType = "note",
   studyTerm: string | null = null,
-  lecturer: string | null = null,
 ) => ({
   id,
   upvotes,
@@ -22,7 +21,6 @@ const createDocument = (
   uploadedAt: approvedAt,
   type,
   studyTerm,
-  lecturer,
 });
 
 const documents = [
@@ -32,7 +30,6 @@ const documents = [
     "2026-03-03T10:00:00+07:00",
     "slide",
     "Kỳ 1, 2025-2026",
-    "B",
   ),
   createDocument(
     "b",
@@ -40,7 +37,6 @@ const documents = [
     "2026-01-01T10:00:00+07:00",
     "exam",
     "Kỳ 2, 2025-2026",
-    "A",
   ),
   createDocument("c", 2, "2026-10-06T10:00:00+07:00"),
   createDocument(
@@ -49,7 +45,6 @@ const documents = [
     "2026-12-01T10:00:00+07:00",
     "note",
     "Kỳ 1, 2026-2027",
-    "A",
   ),
 ];
 const options = getDocumentFilterOptions(documents);
@@ -61,7 +56,6 @@ describe("getDocumentFilterOptions", () => {
   it("chỉ lấy giá trị có trong danh sách, kỳ gần nhất đứng trước", () => {
     expect(options).toEqual({
       studyTerms: ["Kỳ 1, 2026-2027", "Kỳ 2, 2025-2026", "Kỳ 1, 2025-2026"],
-      lecturers: ["A", "B"],
     });
   });
 });
@@ -71,19 +65,17 @@ describe("parseDocumentFilters", () => {
     const filters = {
       type: "exam",
       studyTerm: "Kỳ 2, 2025-2026",
-      lecturer: "A",
       sort: "newest",
     } as const;
     expect(parse(toDocumentSearch(filters))).toEqual(filters);
   });
 
-  it.each(["", "?type=video&term=9&lecturer=Z&sort=random"])(
+  it.each(["", "?type=video&term=9&sort=random", "?type=note"])(
     "giá trị thiếu hoặc sai thì về mặc định: %s",
     (search) => {
       expect(parse(search)).toEqual({
         type: undefined,
         studyTerm: undefined,
-        lecturer: undefined,
         sort: "upvotes",
       });
     },
@@ -108,9 +100,14 @@ describe("sortDocuments", () => {
 describe("filterDocuments", () => {
   it("các điều kiện áp dụng cùng lúc", () => {
     expect(ids(filterDocuments(documents, {}))).toBe("abcd");
-    expect(ids(filterDocuments(documents, { lecturer: "A" }))).toBe("bd");
+    expect(ids(filterDocuments(documents, { type: "note" }))).toBe("cd");
     expect(
-      ids(filterDocuments(documents, { lecturer: "A", type: "exam" })),
-    ).toBe("b");
+      ids(
+        filterDocuments(documents, {
+          studyTerm: "Kỳ 1, 2026-2027",
+          type: "note",
+        }),
+      ),
+    ).toBe("d");
   });
 });

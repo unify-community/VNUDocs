@@ -14,6 +14,7 @@ import {
 } from "@/components/documents/documents-folder";
 import { PageBanner } from "@/components/site/page-banner";
 import { UploadButton } from "@/components/site/upload-button";
+import { getStudyYears } from "@/lib/course-filters";
 import {
   getCourseBySlug,
   getCourses,
@@ -21,6 +22,7 @@ import {
   isSampleData,
 } from "@/lib/data";
 import { joinWithOr } from "@/lib/format";
+import { studyYearLabels } from "@/lib/labels";
 import type { Course } from "@/lib/types";
 
 // Slug lạ được dựng xong mới trả về, nên trang 404 có đúng mã 404.
@@ -43,8 +45,12 @@ export async function generateMetadata({
   };
 }
 
-const describeCourse = ({ code, credits, semesters }: Course) =>
-  `${code}, ${credits} tín chỉ. Thường học ở ${joinWithOr(semesters)}.`;
+function describeCourse(course: Course): string {
+  const years = getStudyYears(course).map((year) =>
+    studyYearLabels[year].toLowerCase(),
+  );
+  return `${course.code}, ${course.credits} tín chỉ. Thường học ở ${joinWithOr(years)}.`;
+}
 
 export default async function CoursePage({
   params,

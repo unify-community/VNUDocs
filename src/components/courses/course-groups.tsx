@@ -12,7 +12,7 @@ import {
   parseCourseFilters,
   type CourseFilters,
 } from "@/lib/course-filters";
-import { schoolLabels, semesterLabels } from "@/lib/labels";
+import { schoolLabels, studyYearLabels } from "@/lib/labels";
 import type { Course, School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { BookCover } from "./book-cover";
@@ -26,11 +26,11 @@ interface CourseGroupsProps {
   isSample: boolean;
 }
 
-/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" ở học kỳ 2. */
-function describeFilters({ query = "", semester, school }: CourseFilters) {
+/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" ở năm 2. */
+function describeFilters({ query = "", year, school }: CourseFilters) {
   return [
     query.trim() !== "" && `khớp "${query.trim()}"`,
-    semester && `ở ${semesterLabels[semester].toLowerCase()}`,
+    year && `ở ${studyYearLabels[year].toLowerCase()}`,
     school && `của ${schoolLabels[school]}`,
   ]
     .filter(Boolean)

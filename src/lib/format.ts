@@ -12,7 +12,7 @@ export function formatDate(value: IsoDateTime): string {
   return dateFormat.format(new Date(value));
 }
 
-/** "HK2, HK3 hoặc HK4". */
+/** "năm 1 hoặc năm 2". */
 export function joinWithOr(items: readonly string[]): string {
   if (items.length < 2) return items.join("");
   return `${items.slice(0, -1).join(", ")} hoặc ${items.at(-1)}`;

@@ -11,8 +11,8 @@ import { createScrollHint } from "@/components/scroll-hint";
 import type { DocumentView } from "@/lib/data";
 import {
   defaultDocumentFilters,
-  documentTypes,
   filterDocuments,
+  filterableTypes,
   getDocumentFilterOptions,
   parseDocumentFilters,
   sortDocuments,
@@ -29,7 +29,7 @@ import { FilterSheet } from "./filter-sheet";
 const attachTabs = createScrollHint(".folder-tabs", ".folder-tab:last-child");
 const tabs: { type: DocumentType | undefined; label: string }[] = [
   { type: undefined, label: "Tất cả" },
-  ...documentTypes.map((type) => ({ type, label: documentTypeLabels[type] })),
+  ...filterableTypes.map((type) => ({ type, label: documentTypeLabels[type] })),
 ];
 
 interface DocumentsFolderProps {
@@ -49,10 +49,10 @@ function FolderView({
   onChange,
 }: FolderViewProps) {
   const tabsRef = useRef<HTMLDivElement>(null);
-  const { type, studyTerm, lecturer, sort } = filters;
+  const { type, studyTerm, sort } = filters;
   const options = getDocumentFilterOptions(documents);
   // Số trên thẻ là số tài liệu sẽ thấy khi bấm vào thẻ đó.
-  const candidates = filterDocuments(documents, { studyTerm, lecturer });
+  const candidates = filterDocuments(documents, { studyTerm });
   const visible = sortDocuments(filterDocuments(candidates, { type }), sort);
 
   // Mở trang với thẻ ở cuối thì cuộn riêng hàng thẻ, không cuộn trang.
@@ -68,7 +68,7 @@ function FolderView({
   }, [type]);
 
   const clearFilters = () => {
-    onChange({ type: undefined, studyTerm: undefined, lecturer: undefined });
+    onChange({ type: undefined, studyTerm: undefined });
     // Nút vừa bấm sẽ biến mất, nên đưa focus về thẻ đầu tiên.
     tabsRef.current?.querySelector("button")?.focus();
   };
@@ -109,7 +109,7 @@ function FolderView({
             headingLevel={3}
             className="text-balance"
             title="Không có tài liệu nào khớp bộ lọc"
-            description="Chọn loại, kỳ học hoặc giảng viên khác, hoặc xem lại tất cả."
+            description="Chọn loại hoặc kỳ học khác, hoặc xem lại tất cả."
             actions={
               <Button
                 size="lg"

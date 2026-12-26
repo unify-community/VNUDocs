@@ -12,11 +12,11 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Glass } from "@/components/glass/glass";
 import {
   parseCourseFilters,
-  semesters,
+  studyYears,
   toCourseSearch,
   type CourseFilters,
 } from "@/lib/course-filters";
-import { schoolLabels } from "@/lib/labels";
+import { schoolLabels, studyYearLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { COURSE_RESULTS_ID, COURSE_SEARCH_ID } from "./element-ids";
@@ -32,10 +32,10 @@ interface CourseSearchFormProps {
   filters: CourseFilters;
 }
 
-/** Ô lọc và nhóm nút học kỳ. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
+/** Ô lọc và nhóm nút năm. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
 export function CourseSearchForm({ schools, filters }: CourseSearchFormProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const { query = "", semester, school } = filters;
+  const { query = "", year, school } = filters;
 
   // Ô nhập không bị điều khiển để bộ gõ tiếng Việt không mất dấu. Chỉ ghi lại
   // khi URL đổi từ nơi khác: nút Back, nút xóa bộ lọc hay liên kết trên navbar.
@@ -86,16 +86,20 @@ export function CourseSearchForm({ schools, filters }: CourseSearchFormProps) {
         </Glass>
       </form>
       <SegmentedControl
-        label="Học kỳ"
+        label="Năm học"
         size="lg"
-        value={semester ?? ALL}
+        value={year ?? ALL}
         onChange={(value) =>
-          change({ semester: semesters.find((item) => item === value) }, "push")
+          change({ year: studyYears.find((item) => item === value) }, "push")
         }
       >
         <SegmentedControlItem value={ALL} label="Tất cả" />
-        {semesters.map((item) => (
-          <SegmentedControlItem key={item} value={item} label={item} />
+        {studyYears.map((item) => (
+          <SegmentedControlItem
+            key={item}
+            value={item}
+            label={studyYearLabels[item]}
+          />
         ))}
       </SegmentedControl>
       {schools.length > 1 && (

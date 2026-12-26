@@ -752,7 +752,7 @@
   .astryx-segmented-control-item {
     --color-text-secondary: light-dark(#474747, #c6c6c6);
     min-height: 2.75rem;
-    padding-inline: min(max(0.5rem, 17vw - 3rem), max(0.8125rem, 1.25vw));
+    padding-inline: max(0.8125rem, 1.25vw);
     color: var(--color-text-primary);
     border-radius: var(--radius-full);
     font-size: 1rem;
