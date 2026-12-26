@@ -62,6 +62,8 @@ export interface AccountLock {
 export interface User {
   id: string;
   nickname: string;
+  /** Ảnh vuông 256 x 256 do người dùng tự tải lên. null thì hiện ký tự. */
+  avatarUrl: string | null;
   school: School;
   faculty: string;
   cohort: string;

@@ -40,12 +40,19 @@
 ### 1.5. Điểm đóng góp & Bảng xếp hạng
 - Tài liệu chuyển sang `published`: **+10**. Bộ nhiều ảnh ghép lại tính là 1 tài liệu.
 - Mỗi upvote đang có hiệu lực: **+1**. Mỗi downvote đang có hiệu lực: **-1**. Không được tự vote tài liệu của mình.
+- **Vote của tài khoản bị khóa vĩnh viễn không được tính**, cả trong điểm lẫn số vote hiển thị trên tài liệu. Vote của tài khoản khóa tạm hoặc bị cảnh cáo vẫn được tính. Vote không bị xóa, nên được tính lại nếu khiếu nại thành công và tài khoản được mở khóa.
 - Tổng điểm của một người trong một kỳ thấp nhất là **0**.
 - Tài liệu `hidden` tạm ngừng tính điểm; tài liệu `removed` hoặc bị người đăng xóa thì mất toàn bộ điểm của tài liệu đó.
 - **Kỳ xếp hạng:** mỗi năm có 2 kỳ, theo giờ Việt Nam: **"Nửa đầu năm"** từ 01/01 đến hết 30/06 và **"Nửa cuối năm"** từ 01/07 đến hết 31/12. Kỳ xếp hạng khác với "Kỳ học" gắn trên tài liệu.
 - **Mốc tính điểm:** +10 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, nếu đổi vote thì lấy ngày đổi.
-- Bảng xếp hạng công khai, mặc định mở kỳ hiện tại, chọn xem được các kỳ trước, lọc theo trường. Các cột: **thứ hạng, nickname, trường, điểm**.
+- Bảng xếp hạng công khai, mặc định mở kỳ hiện tại, chọn xem được các kỳ trước. **Không lọc theo trường**, thứ hạng luôn tính trên toàn bảng. Các cột: **thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm**.
 - **Chỉ hiện người đã chọn tham gia:** ô "Hiện tôi trên bảng xếp hạng" ở onboarding không bắt buộc và không tick sẵn; đổi được trong `/settings`. Tài khoản đang bị khóa không hiện trên bảng.
+
+### 1.6. Avatar người dùng
+- Không bắt buộc. Chưa có ảnh thì hiện ký tự lấy từ nickname trên nền pastel. **Không lấy ảnh từ tài khoản Google.**
+- Nhận **JPG, PNG, WebP tối đa 5 MB**. Trình duyệt cắt vuông, thu về **256 x 256**, xóa metadata gồm vị trí GPS rồi mới tải lên. Server kiểm tra lại định dạng thật và dung lượng.
+- Hiện ngay, không chờ duyệt. Người dùng đổi hoặc xóa trong `/settings`; admin gỡ được ở `/admin/users`.
+- Xóa tài khoản thì xóa file avatar ngay lập tức.
 
 ---
 
@@ -128,7 +135,7 @@
   - Hỏi luật sư về việc **cho mọi người xem và tải tài liệu công khai**: rủi ro bản quyền, phạm vi giấy phép người đăng cấp, và căn cứ pháp lý để xử lý dữ liệu của khách (IP, access log, lượt tải).
   - Setup Next.js + TypeScript + Tailwind, kết nối Neon + Drizzle, tích hợp Better Auth (Google OAuth + danh sách domain VNU) và luồng Onboarding + `consent_logs`.
 - **Giai đoạn 2 — Database Schema & Dữ liệu Môn học:**
-  - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối, thời điểm duyệt và thời điểm từ chối), `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm lựa chọn hiện trên bảng xếp hạng, mặc định là **không hiện**.
+  - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối, thời điểm duyệt và thời điểm từ chối), `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm lựa chọn hiện trên bảng xếp hạng, mặc định là **không hiện**, và `avatar_url` cho phép null.
   - **Điểm đóng góp tính từ `documents` và `votes`** khi truy vấn, không lưu một con số tổng riêng có thể bị lệch.
   - Bật `unaccent` (kèm hàm bọc `IMMUTABLE`) + `pg_trgm`, seed môn học của **UET** trước, **HUS** và **USSH** bổ sung sau (thêm trường chỉ cần bổ sung dữ liệu, không đổi schema). Bộ lọc chỉ hiện trường đã có môn học.
 - **Giai đoạn 3 — Storage & Viewer:**

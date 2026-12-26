@@ -5,6 +5,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-01",
     nickname: "sinhvienmau01",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu A",
     cohort: "K68",
@@ -15,6 +16,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-02",
     nickname: "sinhvienmau02",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu A",
     cohort: "K69",
@@ -25,6 +27,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-03",
     nickname: "sinhvienmau03",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu B",
     cohort: "K69",
@@ -35,6 +38,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-04",
     nickname: "sinhvienmau04",
+    avatarUrl: null,
     school: "HUS",
     faculty: "Khoa mẫu C",
     cohort: "K68",
@@ -45,6 +49,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-05",
     nickname: "sinhvienmau05",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu B",
     cohort: "K70",
@@ -55,6 +60,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-06",
     nickname: "sinhvienmau06",
+    avatarUrl: null,
     school: "USSH",
     faculty: "Khoa mẫu D",
     cohort: "K69",
@@ -65,6 +71,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-07",
     nickname: "sinhvienmau07",
+    avatarUrl: null,
     school: "OTHER",
     faculty: "Khoa mẫu E",
     cohort: "K68",
@@ -75,6 +82,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-08",
     nickname: "sinhvienmau08",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu A",
     cohort: "K70",
@@ -89,6 +97,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-09",
     nickname: "sinhvienmau09",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu B",
     cohort: "K68",
@@ -103,6 +112,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-10",
     nickname: "sinhvienmau10",
+    avatarUrl: null,
     school: "HUS",
     faculty: "Khoa mẫu C",
     cohort: "K67",
@@ -117,6 +127,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-11",
     nickname: "sinhvienmau11",
+    avatarUrl: null,
     school: "USSH",
     faculty: "Khoa mẫu D",
     cohort: "K70",
@@ -127,6 +138,7 @@ export const mockUsers: readonly User[] = [
   {
     id: "user-12",
     nickname: "sinhvienmau12",
+    avatarUrl: null,
     school: "UET",
     faculty: "Khoa mẫu A",
     cohort: "K67",

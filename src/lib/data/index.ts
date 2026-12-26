@@ -85,7 +85,7 @@ export interface Library {
 
 const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
 const usersById = new Map(mockUsers.map((user) => [user.id, user]));
-const effectiveVotes = getEffectiveVotes(mockVotes);
+const effectiveVotes = getEffectiveVotes(mockVotes, mockUsers);
 
 function toView(document: Document): DocumentView {
   const course = coursesBySlug.get(document.courseSlug);
@@ -234,15 +234,13 @@ export async function getRankingTerms(): Promise<RankingTerm[]> {
 
 export async function getLeaderboard({
   term = getRankingTerm(MOCK_NOW),
-  school,
-}: { term?: RankingTerm; school?: School } = {}): Promise<LeaderboardEntry[]> {
+}: { term?: RankingTerm } = {}): Promise<LeaderboardEntry[]> {
   return buildLeaderboard({
     users: mockUsers,
     documents: mockDocuments,
     votes: mockVotes,
     term,
     now: MOCK_NOW,
-    school,
   });
 }
 
@@ -257,6 +255,7 @@ export async function getLibrary(userId: string): Promise<Library> {
   const points = calculateTermPoints(
     mockDocuments,
     mockVotes,
+    mockUsers,
     getRankingTerm(MOCK_NOW),
   );
   return {

@@ -16,6 +16,7 @@ export interface LeaderboardEntry {
   rank: number;
   userId: string;
   nickname: string;
+  avatarUrl: string | null;
   school: School;
   points: number;
 }
@@ -71,10 +72,22 @@ export function isUserLocked(user: User, now: IsoDateTime): boolean {
   return toTimestamp(now) < toTimestamp(user.lock.unlockAt);
 }
 
-/** Mỗi người chỉ có một vote có hiệu lực cho mỗi tài liệu: lần vote mới nhất. */
-export function getEffectiveVotes(votes: readonly Vote[]): Vote[] {
+/**
+ * Vote đang có hiệu lực: lần vote mới nhất của mỗi người cho mỗi tài liệu, trừ
+ * vote của tài khoản bị khóa vĩnh viễn. Khóa tạm và cảnh cáo vẫn được tính.
+ */
+export function getEffectiveVotes(
+  votes: readonly Vote[],
+  users: readonly User[],
+): Vote[] {
+  const excludedUserIds = new Set(
+    users
+      .filter((user) => user.lock?.level === "permanent")
+      .map((user) => user.id),
+  );
   const latest = new Map<string, Vote>();
   for (const vote of votes) {
+    if (excludedUserIds.has(vote.userId)) continue;
     const key = JSON.stringify([vote.userId, vote.documentId]);
     const current = latest.get(key);
     if (
@@ -91,6 +104,7 @@ export function getEffectiveVotes(votes: readonly Vote[]): Vote[] {
 export function calculateTermPoints(
   documents: readonly Document[],
   votes: readonly Vote[],
+  users: readonly User[],
   term: RankingTerm,
 ): Map<string, number> {
   const uploaderByDocument = new Map<string, string>();
@@ -111,7 +125,7 @@ export function calculateTermPoints(
     }
   }
 
-  for (const vote of getEffectiveVotes(votes)) {
+  for (const vote of getEffectiveVotes(votes, users)) {
     const uploaderId = uploaderByDocument.get(vote.documentId);
     if (uploaderId === undefined || uploaderId === vote.userId) continue;
     if (isSameTerm(getRankingTerm(vote.votedAt), term)) {
@@ -132,29 +146,23 @@ export interface LeaderboardInput {
   votes: readonly Vote[];
   term: RankingTerm;
   now: IsoDateTime;
-  /** Có trường thì thứ hạng được tính trong phạm vi trường đó. */
-  school?: School;
 }
 
+/** Thứ hạng luôn tính trên toàn bảng, không tách theo trường. */
 export function buildLeaderboard({
   users,
   documents,
   votes,
   term,
   now,
-  school,
 }: LeaderboardInput): LeaderboardEntry[] {
-  const points = calculateTermPoints(documents, votes, term);
+  const points = calculateTermPoints(documents, votes, users, term);
   const entries = users
-    .filter(
-      (user) =>
-        user.showOnLeaderboard &&
-        !isUserLocked(user, now) &&
-        (school === undefined || user.school === school),
-    )
+    .filter((user) => user.showOnLeaderboard && !isUserLocked(user, now))
     .map((user) => ({
       userId: user.id,
       nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
       school: user.school,
       points: points.get(user.id) ?? 0,
     }))

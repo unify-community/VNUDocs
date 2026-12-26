@@ -314,4 +314,17 @@ export const mockVotes: readonly Vote[] = [
     value: 1,
     votedAt: "2026-06-15T20:00:00+07:00",
   },
+  // Hai vote của tài khoản bị khóa: khóa tạm vẫn tính, khóa vĩnh viễn thì không.
+  {
+    userId: "user-09",
+    documentId: "tai-lieu-mau-01",
+    value: 1,
+    votedAt: "2026-10-05T20:00:00+07:00",
+  },
+  {
+    userId: "user-10",
+    documentId: "tai-lieu-mau-01",
+    value: 1,
+    votedAt: "2026-10-06T20:00:00+07:00",
+  },
 ];

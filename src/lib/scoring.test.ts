@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   buildLeaderboard,
   calculateTermPoints,
+  getEffectiveVotes,
   getRankingTerm,
   getRankingTermLabel,
   isUserLocked,
   listRankingTerms,
   type RankingTerm,
 } from "./scoring";
-import type { Document, User, Vote, VoteValue } from "./types";
+import type { Document, LockLevel, User, Vote, VoteValue } from "./types";
 
 const H1: RankingTerm = { year: 2026, half: 1 };
 const H2: RankingTerm = { year: 2026, half: 2 };
@@ -19,6 +20,7 @@ const JULY = "2026-07-15T09:00:00+07:00";
 const makeUser = (id: string, overrides: Partial<User> = {}): User => ({
   id,
   nickname: id,
+  avatarUrl: null,
   school: "UET",
   faculty: "Khoa mẫu",
   cohort: "K68",
@@ -64,7 +66,9 @@ const ownerPoints = (
   documents: Document[],
   votes: Vote[],
   term: RankingTerm,
-): number => calculateTermPoints(documents, votes, term).get("owner") ?? 0;
+  users: User[] = [],
+): number =>
+  calculateTermPoints(documents, votes, users, term).get("owner") ?? 0;
 
 describe("kỳ xếp hạng theo giờ Việt Nam", () => {
   it.each([
@@ -154,6 +158,46 @@ describe("điểm trong kỳ", () => {
   );
 });
 
+describe("vote của tài khoản bị xử lý", () => {
+  const votes = [
+    ...makeVotes(1, 1, JUNE, "binh-thuong"),
+    ...makeVotes(1, 1, JUNE, "bi-xu-ly"),
+  ];
+  const withLevel = (level: LockLevel, unlockAt: string | null = null) => [
+    makeUser("bi-xu-ly-0", { lock: { level, reason: "", unlockAt } }),
+  ];
+
+  it.each([
+    ["warning", 2],
+    ["temporary", 2],
+    ["permanent", 1],
+  ] as const)("%s: còn %i vote có hiệu lực", (level, count) => {
+    const users = withLevel(level, level === "temporary" ? JULY : null);
+    expect(getEffectiveVotes(votes, users)).toHaveLength(count);
+    expect(ownerPoints([makeDocument()], votes, H1, users)).toBe(10 + count);
+  });
+
+  it("bỏ cả downvote của tài khoản khóa vĩnh viễn", () => {
+    const down = makeVotes(1, -1, JUNE, "bi-xu-ly");
+    const users = withLevel("permanent");
+    expect(ownerPoints([makeDocument()], down, H1)).toBe(9);
+    expect(ownerPoints([makeDocument()], down, H1, users)).toBe(10);
+  });
+
+  it("bảng xếp hạng cũng bỏ các vote này", () => {
+    const board = buildLeaderboard({
+      users: [makeUser("owner"), ...withLevel("permanent")],
+      documents: [makeDocument()],
+      votes,
+      term: H1,
+      now: NOW,
+    });
+    expect(board.map(({ nickname, points }) => [nickname, points])).toEqual([
+      ["owner", 11],
+    ]);
+  });
+});
+
 describe("khóa tài khoản", () => {
   const withLock = (lock: User["lock"]) => makeUser("a", { lock });
 
@@ -181,7 +225,7 @@ describe("bảng xếp hạng", () => {
     };
   };
 
-  const build = (users: User[], upvotes: number[], school?: User["school"]) => {
+  const build = (users: User[], upvotes: number[]) => {
     const items = users.map((user, i) => pointsFor(user.id, upvotes[i] ?? 0));
     return buildLeaderboard({
       users,
@@ -189,7 +233,6 @@ describe("bảng xếp hạng", () => {
       votes: items.flatMap(({ votes }) => votes),
       term: H1,
       now: NOW,
-      school,
     });
   };
 
@@ -235,18 +278,5 @@ describe("bảng xếp hạng", () => {
       now: NOW,
     });
     expect(board).toEqual([]);
-  });
-
-  it("lọc theo trường và tính hạng trong trường đó", () => {
-    const users = [
-      makeUser("a"),
-      makeUser("b", { school: "HUS" }),
-      makeUser("c", { school: "HUS" }),
-    ];
-    const board = build(users, [5, 3, 1], "HUS");
-    expect(board.map(({ rank, nickname }) => [rank, nickname])).toEqual([
-      [1, "b"],
-      [2, "c"],
-    ]);
   });
 });

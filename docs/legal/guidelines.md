@@ -40,6 +40,7 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 5. **Dữ liệu cá nhân & Nội dung độc hại:**
    - Cấm đăng bảng điểm, danh sách lớp có chứa họ tên gắn với mã sinh viên, số điện thoại, email, số CCCD/CMND hoặc thông tin riêng tư của người khác.
    - Cấm đăng mã độc, phần mềm bẻ khóa (crack), liên kết lừa đảo hoặc nội dung vi phạm pháp luật Việt Nam.
+   - Cấm dùng ảnh đại diện phản cảm, mạo danh người hoặc tổ chức khác, hoặc dùng ảnh của người khác khi chưa được họ đồng ý.
 
 ## 3. Chế tài xử lý vi phạm (Thống nhất 3 mức)
 

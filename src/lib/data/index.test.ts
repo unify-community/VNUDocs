@@ -116,6 +116,16 @@ describe("bảng xếp hạng, tủ tài liệu, admin", () => {
     }
   });
 
+  it("số vote hiển thị bỏ vote của tài khoản khóa vĩnh viễn", async () => {
+    const raw = mockVotes.filter(
+      ({ documentId, value }) => documentId === "tai-lieu-mau-01" && value === 1,
+    );
+    const voters = raw.map(({ userId }) => userId);
+    expect(voters).toEqual(expect.arrayContaining(["user-09", "user-10"]));
+    const document = await getDocumentById("tai-lieu-mau-01");
+    expect(document?.upvotes).toBe(raw.length - 1);
+  });
+
   it("tài liệu bị từ chối có số ngày còn lại", async () => {
     const { contributions } = await getLibrary("user-01");
     const rejected = contributions.find(

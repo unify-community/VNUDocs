@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" data-theme="light">
-      <body>
+    // Khai báo theme ngay trên html để nền trang đúng màu từ lần vẽ đầu tiên.
+    <html lang="vi" data-theme="light" data-astryx-theme="vnudocs">
+      <body className="min-h-dvh bg-body">
         <Providers>{children}</Providers>
       </body>
     </html>

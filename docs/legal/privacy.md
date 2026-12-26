@@ -32,12 +32,15 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 | Loại dữ liệu | Chi tiết | Mục đích |
 | :--- | :--- | :--- |
 | **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh), Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
+| **Ảnh đại diện (tùy chọn)** | Ảnh bạn tự tải lên, đã cắt vuông, thu nhỏ và xóa metadata (gồm vị trí GPS) ngay trên trình duyệt trước khi gửi. Chúng tôi không lấy ảnh từ tài khoản Google của bạn | Hiển thị cạnh nickname của bạn |
 | **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log) | Bảo vệ an ninh hệ thống, chống tấn công/spam |
 | **Cookie** | Cookie phiên đăng nhập (session) | Duy trì trạng thái đăng nhập (không dùng cookie quảng cáo) |
 | **Lịch sử hoạt động** | Lịch sử tải lên/tải xuống, vote, bookmark, lịch sử đồng ý điều khoản (`consent_logs`) | Chống lạm dụng (rate limit), vận hành tính năng, lưu bằng chứng đồng ý |
 | **Điểm, thứ hạng & Yêu cầu tài liệu** | Điểm đóng góp, thứ hạng trên bảng xếp hạng, các môn học bạn đã gửi yêu cầu tài liệu | Ghi nhận đóng góp, xác định môn học đang thiếu tài liệu |
 
 **Hiển thị công khai (tùy chọn):** Theo mặc định, bạn **không** xuất hiện trên bảng xếp hạng. Chỉ khi bạn tự chọn "Hiện tôi trên bảng xếp hạng", **nickname và trường** của bạn, cùng điểm và thứ hạng, mới được hiển thị công khai tại `/leaderboard`, kể cả với người không đăng nhập. Bạn có thể bật hoặc tắt lựa chọn này bất kỳ lúc nào trong trang **Cài đặt tài khoản** (`/settings`).
+
+**Ảnh đại diện hiện công khai:** Nếu bạn tải ảnh đại diện lên, ảnh hiện công khai ở những nơi có nickname của bạn, kể cả với người không đăng nhập. Nếu muốn ẩn danh, bạn **không nên** dùng ảnh khuôn mặt hoặc ảnh có thể nhận ra bạn. Bạn có thể đổi hoặc xóa ảnh bất kỳ lúc nào trong `/settings`.
 
 *Đối với Nhóm A, VNUDocs **không** thu thập số CCCD/CMND, số điện thoại, địa chỉ nhà, thông tin tài chính hay dữ liệu nhạy cảm.*
 
@@ -79,7 +82,7 @@ Chúng tôi **KHÔNG** bán, cho thuê hoặc chia sẻ dữ liệu cá nhân ch
 | **Google LLC** (Google OAuth) | Xác thực tài khoản email | Email VNU, tên hiển thị Google | Hoa Kỳ / Toàn cầu |
 | **Vercel Inc.** | Máy chủ chạy ứng dụng web | Địa chỉ IP, session, request log | Hoa Kỳ / Edge toàn cầu |
 | **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, vote, yêu cầu tài liệu, `consent_logs`, `takedown_requests` | `[Khu vực máy chủ đã chọn khi tạo Neon]` |
-| **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu (Private Bucket), DNS | Tệp tài liệu đã tải lên, truy vấn DNS, địa chỉ IP | Toàn cầu |
+| **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu và ảnh đại diện (Private Bucket), DNS | Tệp tài liệu đã tải lên, ảnh đại diện (nếu có), truy vấn DNS, địa chỉ IP | Toàn cầu |
 | **Sentry** (Functional Software Inc.) | Theo dõi lỗi kỹ thuật ứng dụng | Stack trace lỗi kỹ thuật (**đã tắt gửi PII** — không gửi email, tên, IP, cookie) | Hoa Kỳ |
 
 Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu cầu bằng văn bản từ cơ quan nhà nước có thẩm quyền theo quy định pháp luật Việt Nam, hoặc chuyển tiếp hồ sơ Takedown/phản đối cho các bên tranh chấp theo đúng Điều 114 Nghị định 17/2023/NĐ-CP.
@@ -96,7 +99,7 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 | **Bản sao lưu dự phòng (Database Backup)** | Tự động hết hạn và bị ghi đè/xóa theo chu kỳ **`30 ngày`** |
 
 **Khi bạn bấm Xóa tài khoản tại trang Cài đặt:**
-- Email, tên hiển thị, liên kết Google OAuth và toàn bộ session đăng nhập được **xóa ngay lập tức**.
+- Email, tên hiển thị, ảnh đại diện, liên kết Google OAuth và toàn bộ session đăng nhập được **xóa ngay lập tức**.
 - Đối với tài liệu bạn đã đăng (không đang trong tranh chấp Takedown): bạn được quyền chọn **Xóa hẳn** hoặc **Ẩn danh hóa** (gắn nhãn `"Người dùng đã xóa tài khoản"`). Tài liệu đang có tranh chấp sẽ được ẩn khỏi người dùng khác và giữ lại cho đến khi xử lý xong tranh chấp.
 
 ## 6. Quy trình thông báo sự cố vi phạm dữ liệu cá nhân

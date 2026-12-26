@@ -34,9 +34,10 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
 5. **Tương tác tối thiểu *(Không có bình luận công khai, không có đánh giá giảng viên)*:**
    - Upvote / Downvote đánh giá chất lượng tài liệu, không được tự vote tài liệu của mình.
    - Bookmark lưu vào Tủ tài liệu cá nhân.
-   - **Điểm đóng góp:** tài liệu chuyển sang `published` được +10 (bộ nhiều ảnh ghép lại tính là 1 tài liệu); mỗi upvote đang có hiệu lực +1; mỗi downvote đang có hiệu lực -1; tổng điểm trong một kỳ thấp nhất là 0. Tài liệu `hidden` tạm ngừng tính điểm; tài liệu `removed` hoặc bị người đăng xóa thì mất toàn bộ điểm của nó.
-   - **Bảng xếp hạng:** mỗi năm có 2 kỳ theo giờ Việt Nam, "Nửa đầu năm" (01/01 đến hết 30/06) và "Nửa cuối năm" (01/07 đến hết 31/12); mặc định mở kỳ hiện tại, chọn xem được các kỳ trước; lọc theo trường. +10 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, đổi vote thì lấy ngày đổi.
+   - **Điểm đóng góp:** tài liệu chuyển sang `published` được +10 (bộ nhiều ảnh ghép lại tính là 1 tài liệu); mỗi upvote đang có hiệu lực +1; mỗi downvote đang có hiệu lực -1; vote của tài khoản bị khóa vĩnh viễn không được tính, cả trong điểm lẫn số vote hiển thị (khóa tạm và cảnh cáo vẫn tính); tổng điểm trong một kỳ thấp nhất là 0. Tài liệu `hidden` tạm ngừng tính điểm; tài liệu `removed` hoặc bị người đăng xóa thì mất toàn bộ điểm của nó.
+   - **Bảng xếp hạng:** mỗi năm có 2 kỳ theo giờ Việt Nam, "Nửa đầu năm" (01/01 đến hết 30/06) và "Nửa cuối năm" (01/07 đến hết 31/12); mặc định mở kỳ hiện tại, chọn xem được các kỳ trước; không lọc theo trường, thứ hạng luôn tính trên toàn bảng. +10 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, đổi vote thì lấy ngày đổi.
    - Bảng chỉ hiện người đã chọn "Hiện tôi trên bảng xếp hạng"; tài khoản đang bị khóa không hiện.
+   - **Avatar:** không bắt buộc, không lấy ảnh Google. Nhận JPG, PNG, WebP tối đa 5 MB; trình duyệt cắt vuông, thu về 256 x 256, xóa metadata gồm vị trí GPS rồi mới tải lên; server kiểm tra lại định dạng và dung lượng. Hiện ngay, không chờ duyệt; admin gỡ được. Chưa có ảnh thì hiện ký tự lấy từ nickname.
 6. **Cài đặt tài khoản & Quyền dữ liệu cá nhân (Luật 91/2025/QH15):**
    - Xem/sửa thông tin, xem lịch sử `consent_logs`, rút lại đồng ý.
    - Xóa tài khoản (xóa thông tin cá nhân, session, liên kết Google; cho chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu trừ tài liệu đang tranh chấp).
@@ -67,11 +68,11 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **học kỳ dự kiến** HK1 đến HK4, tìm nhanh theo mã môn/tên tắt. |
 | `/courses/[code]` | **Trang Môn học** | Công khai | Tab theo loại (*Đề thi*, *Slide PDF*, *Lab/Code*, *Ghi chú*), lọc theo kỳ học/giảng viên, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
-| `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại), lọc theo trường. Các cột: thứ hạng, nickname, trường, điểm. |
+| `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Các cột: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm. |
 | `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, ô đính kèm bằng chứng được phép, checkbox cam kết bản quyền. |
 | `/library` | **Tủ Tài liệu Cá nhân (User Dashboard)** | Đăng nhập | Tab *Đã lưu (Bookmarks)* và Tab *Đã đóng góp* (theo dõi trạng thái `pending` / `published` / `rejected` kèm lý do / `hidden` / `removed`, điểm đóng góp, nút xóa nếu không tranh chấp). Với tài liệu `rejected`: hiện số ngày còn lại trước khi file bị xóa (30 ngày) và nút **Sửa và gửi lại**. |
 | `/library/disputes/[id]` | **Hồ sơ Tranh chấp** | Đăng nhập (chỉ người đăng) | Lý do tạm ẩn, chứng cứ của bên yêu cầu, hạn phản đối 10 ngày làm việc, biểu mẫu gửi phản đối kèm chứng cứ, kết quả xử lý. |
-| `/settings` | **Cài đặt & Quyền Dữ liệu** | Đăng nhập | Sửa nickname/trường, bật/tắt **"Hiện tôi trên bảng xếp hạng"** (mặc định tắt), xem lịch sử consent, rút lại đồng ý, nút **Xóa tài khoản** (chọn xóa hẳn hoặc ẩn danh tài liệu). |
+| `/settings` | **Cài đặt & Quyền Dữ liệu** | Đăng nhập | Đổi/xóa avatar, sửa nickname/trường, bật/tắt **"Hiện tôi trên bảng xếp hạng"** (mặc định tắt), xem lịch sử consent, rút lại đồng ý, nút **Xóa tài khoản** (chọn xóa hẳn hoặc ẩn danh tài liệu). |
 
 #### C. Nhóm Quản trị (`admin/` — Chỉ `role = 'admin'`)
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
@@ -79,7 +80,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/admin` | **Admin Overview Dashboard** | Admin | Thống kê số bài `pending`, số report mới, hồ sơ Takedown đang mở và cảnh báo mốc thời hạn (24h / 72h). |
 | `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Xem trước file `pending` + bằng chứng cho phép $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do. |
 | `/admin/takedown` | **Xử lý Report & Takedown** | Admin | Quản lý Luồng A (ẩn ngay) và Luồng B (đếm hạn 72h tạm ẩn, 10 ngày làm việc phản đối, 72h khôi phục; lưu chứng cứ 2 chiều). |
-| `/admin/users` | **Quản lý Tài khoản** | Admin | Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa. |
+| `/admin/users` | **Quản lý Tài khoản** | Admin | Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. |
 | `/admin/courses` | **Quản lý Môn học** | Admin | Thêm/sửa trường, môn học, mã học phần và tên viết tắt (`course_aliases`). |
 | `/admin/requests` | **Yêu cầu Tài liệu** | Admin | Danh sách môn đang thiếu, xếp theo số tài khoản yêu cầu (`document_requests`), lọc theo trường. |
 
@@ -91,6 +92,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn lý do, mô tả vi phạm, nút gửi. |
 | **Bộ lọc trên mobile** | `/search`, `/courses`, `/courses/[code]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
 | **Xác nhận xóa tài liệu** | `/library` | Đăng nhập | Cảnh báo mất toàn bộ điểm của tài liệu; không cho xóa khi đang tranh chấp. |
+| **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
 | **Xác nhận xóa tài khoản** | `/settings` | Đăng nhập | Chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu, nêu dữ liệu bị xóa và dữ liệu phải giữ lại. |
 | **Rút đồng ý** | `/settings` | Đăng nhập | Nêu hệ quả: các tính năng cần tài khoản bị chặn, vẫn tìm, xem, tải công khai được. |
 | **Lý do từ chối** | `/admin/moderation` | Admin | Nhập lý do bắt buộc trước khi chuyển sang `rejected`. |
