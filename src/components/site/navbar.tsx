@@ -53,7 +53,7 @@ export function Navbar() {
       <Glass
         as="header"
         variant="lens"
-        className="fixed inset-x-3 top-3.5 z-40 mx-auto rounded-full sm:w-fit"
+        className="site-header fixed z-40 mx-auto rounded-full sm:w-fit"
       >
         <HStack
           as="nav"
@@ -114,13 +114,14 @@ export function Navbar() {
           <HStack className="lg:hidden">
             <GlassMenu
               label="Menu"
+              className="nav-menu"
               renderTrigger={(props) => (
                 <IconButton
                   variant="ghost"
                   size="lg"
                   label="Menu"
                   icon={<Icon icon="menu" />}
-                  className="size-11"
+                  className="size-11.5"
                   {...props}
                 />
               )}

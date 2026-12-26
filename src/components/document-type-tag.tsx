@@ -13,7 +13,7 @@ export function DocumentTypeTag({ type }: { type: DocumentType }) {
   return (
     <Token
       label={documentTypeLabels[type]}
-      className={`rounded-full px-3 font-semibold ${toneClassNames[type]}`}
+      className={`shrink-0 rounded-full px-3 font-semibold ${toneClassNames[type]}`}
     />
   );
 }

@@ -62,8 +62,10 @@
     position: relative;
     isolation: isolate;
     overflow-x: clip;
-    padding: calc(4.5rem + clamp(3.25rem, 6vw, 5.25rem)) clamp(1rem, 4vw, 3rem)
-      clamp(2.5rem, 4vw, 4rem);
+    padding: calc(
+        env(safe-area-inset-top, 0px) + 4.5rem + clamp(3.25rem, 6vw, 5.25rem)
+      )
+      var(--gutter-right) clamp(2.5rem, 4vw, 4rem) var(--gutter-left);
   }
 
   .hero-copy {
@@ -108,6 +110,13 @@
     background: transparent;
     font-size: 1.125rem;
     outline: none;
+  }
+
+  .search-pill-button {
+    flex-shrink: 0;
+    height: 3.375rem;
+    padding-inline: 1.875rem;
+    font-size: 1.125rem;
   }
 
   .search-pill input::placeholder {
@@ -417,15 +426,20 @@
 
   /* Kệ sách */
 
+  .shelf-frame {
+    position: relative;
+  }
+
   .shelf-section {
-    padding: clamp(3rem, 6vw, 6rem) clamp(1rem, 4vw, 3rem)
-      clamp(4rem, 7vw, 6.875rem);
+    padding: clamp(3rem, 6vw, 6rem) var(--gutter-right)
+      clamp(4rem, 7vw, 6.875rem) var(--gutter-left);
   }
 
   .shelf-scroll {
     margin-top: 0.75rem;
     padding-top: 2rem;
-    overflow-x: auto;
+    /* Khóa trục dọc để vuốt lên xuống trên kệ vẫn cuộn trang. */
+    overflow: auto hidden;
     overscroll-behavior-x: contain;
     /* Chừa chỗ cho bóng của mặt kệ. */
     padding-bottom: 1.25rem;
@@ -572,8 +586,8 @@
 
   .notice-section {
     overflow-x: clip;
-    padding: clamp(3.5rem, 6vw, 6rem) clamp(1rem, 4vw, 3rem)
-      clamp(4rem, 7vw, 6.875rem);
+    padding: clamp(3.5rem, 6vw, 6rem) var(--gutter-right)
+      clamp(4rem, 7vw, 6.875rem) var(--gutter-left);
     background: linear-gradient(
       var(--vnudocs-blush-light),
       var(--vnudocs-blush-deep)
@@ -646,7 +660,8 @@
   .contributors {
     position: relative;
     isolation: isolate;
-    padding: clamp(3.5rem, 6vw, 6rem) clamp(1rem, 4vw, 3rem);
+    padding: clamp(3.5rem, 6vw, 6rem) var(--gutter-right)
+      clamp(3.5rem, 6vw, 6rem) var(--gutter-left);
   }
 
   .contributors-grid {
@@ -849,7 +864,8 @@
   /* Footer */
 
   .site-footer {
-    padding: 3rem clamp(1rem, 4vw, 3rem);
+    padding: 3rem var(--gutter-right)
+      calc(env(safe-area-inset-bottom, 0px) + 3rem) var(--gutter-left);
     background: var(--color-accent);
   }
 
@@ -886,7 +902,7 @@
     }
   }
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .type-card-face,
     .spine,
     .notice {
@@ -897,6 +913,52 @@
     .spine:hover,
     .notice:hover {
       transform: translateY(-0.875rem);
+    }
+  }
+
+  /*
+   * Nhấn bằng ngón tay: thu nhỏ ngay khi chạm, nhả ra chậm hơn một chút. Đã có
+   * phản hồi riêng nên bỏ vệt sáng mặc định của trình duyệt.
+   */
+  @media (hover: none), (pointer: coarse) {
+    .type-card,
+    .spine,
+    .notice,
+    .account-button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .type-card-face,
+    .spine,
+    .notice,
+    .account-button {
+      transition:
+        transform 160ms var(--ease-enter),
+        opacity 160ms var(--ease-enter);
+    }
+
+    /* Sách đứng trên kệ nên thu về phía chân. */
+    .spine {
+      transform-origin: bottom;
+    }
+
+    .type-card:active .type-card-face,
+    .spine:active,
+    .notice:active,
+    .account-button:active {
+      transform: scale(0.96);
+      opacity: 0.88;
+      transition-duration: 80ms;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .type-card:active .type-card-face,
+    .spine:active,
+    .notice:active,
+    .account-button:active {
+      transform: none;
     }
   }
 
@@ -1038,6 +1100,26 @@
       display: none;
     }
 
+    /* Mép phải mờ dần khi còn sách, hết sách thì rõ lại. */
+    .shelf-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 4rem;
+      background: linear-gradient(
+        to right,
+        transparent,
+        var(--color-background-body)
+      );
+      opacity: 0;
+      transition: opacity 200ms ease;
+      pointer-events: none;
+    }
+
+    .shelf-frame[data-more]::after {
+      opacity: 1;
+    }
+
     .notice-grid {
       gap: 1.5rem;
     }
@@ -1093,9 +1175,27 @@
     }
   }
 
+  /* Vừa đủ để chữ gợi ý không bị cắt trên máy hẹp. */
+  @media (max-width: 389px) {
+    .search-pill {
+      gap: 0;
+      padding: 0.3125rem;
+    }
+
+    .search-pill input {
+      padding-inline: 0.75rem 0.375rem;
+      font-size: 1rem;
+    }
+
+    .search-pill-button {
+      padding-inline: 1rem;
+      font-size: 1rem;
+    }
+  }
+
   @media (max-width: 720px) {
     .hero {
-      padding-top: 7rem;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 7rem);
     }
 
     .hero-lead {
@@ -1173,14 +1273,25 @@
     }
 
     /* Kệ chạy sát mép màn hình để thấy còn sách phía sau. */
+    .shelf-frame {
+      margin-inline: calc(-1 * var(--gutter-left))
+        calc(-1 * var(--gutter-right));
+    }
+
     .shelf-scroll {
-      margin-inline: calc(-1 * clamp(1rem, 4vw, 3rem));
-      padding-inline: clamp(1rem, 4vw, 3rem);
+      padding-inline: var(--gutter-left) var(--gutter-right);
       scrollbar-width: none;
     }
 
     .shelf-books {
       padding-inline: 0.5rem;
+    }
+
+    /* Không để rơi một chữ lẻ xuống dòng cuối của tiêu đề. */
+    .hero-title,
+    .home-header h2,
+    .invite-card h2 {
+      text-wrap: balance;
     }
 
     /* Tờ giấy nằm ngang: hình bên trái, chữ bên phải. */

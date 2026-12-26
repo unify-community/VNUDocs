@@ -58,6 +58,16 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Không trang nào được cuộn ngang ở 320px trở lên. Kệ sách cuộn ngang trong khung của nó.
 - Điện thoại (dưới 720px): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, giấy dán nằm ngang (hình trái, chữ phải), kệ sách chạy sát mép.
 
+## Điện thoại và cảm ứng
+
+- Kiểm tra bằng giả lập cảm ứng (`pointer: coarse`), không chỉ thu nhỏ cửa sổ: dưới 1024px Astryx dùng khối token riêng cho cảm ứng. Token chữ nào sửa trong theme thì đặt trong `typeTokens` để có ở cả hai khối.
+- Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
+- Thẻ, gáy sách và tờ giấy thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Chỉ tắt vệt sáng mặc định ở phần tử đã có phản hồi riêng.
+- Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
+- Menu cách navbar 8px, thẳng mép phải navbar. Hộp thoại nằm sát đáy, các nút rộng bằng nhau. Tìm nhanh neo phía trên và co theo bàn phím ảo (`visible-area.ts`).
+- Kệ sách mờ dần ở mép phải khi còn sách phía sau.
+- Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
+
 ## Nền từng phần của trang chủ
 
 | Phần | Nền |

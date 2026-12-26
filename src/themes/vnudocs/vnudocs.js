@@ -93,7 +93,7 @@ export const vnudocsTheme = {
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
     "--font-family-body": "\"Be Vietnam Pro\", system-ui, sans-serif",
-    "--font-family-heading": "var(--font-bricolage, \"Be Vietnam Pro\"), \"Be Vietnam Pro\", system-ui, sans-serif",
+    "--font-family-heading": "var(--font-bricolage), \"Be Vietnam Pro\", system-ui, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -860,6 +860,9 @@ export const vnudocsTheme = {
             "--font-size-sm": "0.875rem",
             "--text-heading-1-leading": "1.3",
             "--text-heading-2-leading": "1.3",
+            "--text-heading-5-leading": "1.5385",
+            "--text-heading-6-leading": "1.4545",
+            "--text-supporting-leading": "1.5385",
             "--text-heading-1-weight": "var(--font-weight-bold)",
             "--text-heading-2-weight": "var(--font-weight-bold)",
             "--text-heading-3-weight": "var(--font-weight-bold)",
@@ -891,8 +894,8 @@ export const vnudocsTheme = {
         "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Be Vietnam Pro",
-        "fallbacks": "system-ui, sans-serif"
+        "family": "var(--font-bricolage)",
+        "fallbacks": "\"Be Vietnam Pro\", system-ui, sans-serif"
       },
       "code": {
         "family": "ui-monospace",

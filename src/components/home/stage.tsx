@@ -20,38 +20,69 @@ const FIRST_TYPE: DocumentType = "note";
 const tour: DocumentType[] = ["slide", "lab", "exam", FIRST_TYPE];
 const TOUR_STEP_MS = 3200;
 
+/**
+ * Lần lượt mở từng trang, chỉ khi laptop đang trên màn hình. Chạm vào phần mở
+ * đầu là dừng hẳn.
+ */
+function startTour(stage: HTMLElement, open: (type: DocumentType) => void) {
+  let step = 0;
+  let timer: number | undefined;
+  const pause = () => window.clearInterval(timer);
+  const advance = () => {
+    open(tour[step]);
+    step += 1;
+    if (step === tour.length) stop();
+  };
+  const observer = new IntersectionObserver(([{ isIntersecting }]) => {
+    pause();
+    if (isIntersecting) timer = window.setInterval(advance, TOUR_STEP_MS);
+  });
+  const hero = stage.closest(".hero");
+  const handlePointerDown = (event: Event) => {
+    if ((event as PointerEvent).pointerType !== "mouse") stop();
+  };
+  const stop = () => {
+    pause();
+    observer.disconnect();
+    hero?.removeEventListener("pointerdown", handlePointerDown);
+  };
+
+  hero?.addEventListener("pointerdown", handlePointerDown, { passive: true });
+  observer.observe(stage.querySelector(".laptop") ?? stage);
+  return stop;
+}
+
 /** Laptop và bốn thẻ. Rê chuột hay focus vào thẻ nào, laptop mở loại đó. */
 export function Stage() {
   const [active, setActive] = useState<DocumentType>(FIRST_TYPE);
-  const isTouched = useRef(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stopTour = useRef<() => void>(undefined);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timers = tour.map((type, index) =>
-      setTimeout(
-        () => {
-          if (!isTouched.current) setActive(type);
-        },
-        TOUR_STEP_MS * (index + 1),
-      ),
-    );
-    return () => timers.forEach(clearTimeout);
+    if (stageRef.current === null) return;
+    const stop = startTour(stageRef.current, setActive);
+    stopTour.current = stop;
+    return stop;
   }, []);
 
   const open = (type: DocumentType) => {
-    isTouched.current = true;
+    stopTour.current?.();
     setActive(type);
   };
 
   return (
-    <div className="stage">
+    <div ref={stageRef} className="stage">
       <Laptop active={active} />
       {typeCards.map(({ type, description, depth }) => (
         <Link
           key={type}
           href={`/search?loai=${type}`}
           data-depth={depth}
-          onPointerEnter={() => open(type)}
+          onPointerEnter={(event) => {
+            // Ngón tay lướt qua để cuộn trang không phải là rê chuột.
+            if (event.pointerType !== "touch") open(type);
+          }}
           onFocus={() => open(type)}
           className={`type-card type-card-${type}`}
         >

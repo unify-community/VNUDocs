@@ -15,6 +15,7 @@ import { DocumentTypeTag } from "@/components/document-type-tag";
 import { attachLens } from "@/components/glass/attach-lens";
 import { getSearchHref, type QuickSearchResponse } from "@/lib/quick-search";
 import type { DocumentType } from "@/lib/types";
+import { attachVisibleArea } from "./visible-area";
 
 const DEBOUNCE_MS = 200;
 
@@ -69,6 +70,15 @@ function createSearchSource(
   };
 }
 
+function attachPalette(dialog: HTMLElement | null) {
+  const detachLens = attachLens(dialog);
+  const detachVisibleArea = attachVisibleArea(dialog);
+  return () => {
+    detachLens?.();
+    detachVisibleArea?.();
+  };
+}
+
 export interface QuickSearchProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
@@ -81,9 +91,10 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
 
   return (
     <CommandPalette
-      ref={attachLens}
-      // Neo phía trên để hộp không nhảy khi số kết quả thay đổi.
-      className="glass glass-dense mt-24 mb-auto"
+      ref={attachPalette}
+      className="glass glass-dense quick-search"
+      // Astryx dùng giá trị này cho cả hộp lẫn danh sách cuộn bên trong.
+      maxHeight="var(--quick-search-height)"
       label="Tìm nhanh"
       isOpen={isOpen}
       onOpenChange={onOpenChange}

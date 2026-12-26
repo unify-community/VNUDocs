@@ -10,6 +10,7 @@ import { Plant } from "@/components/illustrations/plant";
 import { Reveal } from "@/components/motion/reveal";
 import { getBookSpine } from "@/lib/book-spine";
 import { pickCourses, type ShelfCourse } from "@/lib/course-picker";
+import { attachShelf } from "./attach-shelf";
 
 const SHELF_SIZE = 14;
 const listeners = new Set<() => void>();
@@ -59,27 +60,32 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
 
         <Reveal>
           {/* key để kệ mới bắt đầu từ cuốn đầu tiên và xếp lại từng cuốn. */}
-          <div key={currentSeed} className="shelf-scroll">
-            <div className="shelf">
-              <ul className="shelf-books">
-                {pickCourses(courses, SHELF_SIZE, currentSeed).map(
-                  ({ slug, name }, index) => {
-                    const { tone, height, width } = getBookSpine(slug, name);
-                    return (
-                      <li key={slug} style={{ "--i": index } as CSSProperties}>
-                        <Link
-                          href={`/courses/${slug}`}
-                          className={`spine spine-${tone} spine-${width} spine-h${height}`}
+          <div key={currentSeed} ref={attachShelf} className="shelf-frame">
+            <div className="shelf-scroll">
+              <div className="shelf">
+                <ul className="shelf-books">
+                  {pickCourses(courses, SHELF_SIZE, currentSeed).map(
+                    ({ slug, name }, index) => {
+                      const { tone, height, width } = getBookSpine(slug, name);
+                      return (
+                        <li
+                          key={slug}
+                          style={{ "--i": index } as CSSProperties}
                         >
-                          <span>{name}</span>
-                        </Link>
-                      </li>
-                    );
-                  },
-                )}
-              </ul>
-              <Plant className="shelf-plant" />
-              <div aria-hidden className="shelf-board" />
+                          <Link
+                            href={`/courses/${slug}`}
+                            className={`spine spine-${tone} spine-${width} spine-h${height}`}
+                          >
+                            <span>{name}</span>
+                          </Link>
+                        </li>
+                      );
+                    },
+                  )}
+                </ul>
+                <Plant className="shelf-plant" />
+                <div aria-hidden className="shelf-board" />
+              </div>
             </div>
           </div>
         </Reveal>

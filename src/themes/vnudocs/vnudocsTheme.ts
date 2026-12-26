@@ -8,8 +8,10 @@ const beVietnamPro = {
 };
 
 // next/font đặt biến này trên thẻ html, xem src/app/fonts.ts.
-const headingFamily =
-  'var(--font-bricolage, "Be Vietnam Pro"), "Be Vietnam Pro", system-ui, sans-serif';
+const bricolage = {
+  family: "var(--font-bricolage)",
+  fallbacks: '"Be Vietnam Pro", system-ui, sans-serif',
+};
 
 const ink = "#1c1628";
 const inkMuted = "#5a5468";
@@ -59,12 +61,16 @@ const displayHeadingStyles = Object.fromEntries(
 );
 
 const headingLeading = "1.3";
+const smallLeading = "1.5385";
 
 const typeTokens = {
   "--font-size-xs": "0.8125rem",
   "--font-size-sm": "0.875rem",
   "--text-heading-1-leading": headingLeading,
   "--text-heading-2-leading": headingLeading,
+  "--text-heading-5-leading": smallLeading,
+  "--text-heading-6-leading": "1.4545",
+  "--text-supporting-leading": smallLeading,
   ...Object.fromEntries(
     headingLevels.map((level) => [
       `--text-heading-${level}-weight`,
@@ -100,12 +106,10 @@ export const vnudocsTheme = defineTheme({
   typography: {
     scale: { base: 16, ratio: 1.2 },
     body: beVietnamPro,
-    heading: beVietnamPro,
+    heading: bricolage,
   },
   tokens: {
     ...inkOnPastel,
-
-    "--font-family-heading": headingFamily,
 
     "--color-background-body": "#f5f4fb",
     "--color-background-surface": white,

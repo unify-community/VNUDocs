@@ -22,7 +22,7 @@ export function UploadInvite({ isOpen, onOpenChange }: UploadInviteProps) {
       onOpenChange={onOpenChange}
       width={560}
       padding={6}
-      className="glass glass-dense"
+      className="glass glass-dense invite"
     >
       <VStack gap={5}>
         <DialogHeader
@@ -33,7 +33,7 @@ export function UploadInvite({ isOpen, onOpenChange }: UploadInviteProps) {
           Tài liệu bạn tải lên cần gắn với một tài khoản email VNU. Xem và tải
           tài liệu về thì không cần đăng nhập.
         </Text>
-        <HStack gap={2} wrap="wrap">
+        <HStack gap={2} wrap="wrap" className="invite-actions">
           <Button
             variant="primary"
             size="lg"

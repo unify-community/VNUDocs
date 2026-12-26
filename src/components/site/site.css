@@ -1,0 +1,101 @@
+/*
+ * Navbar, menu và cửa sổ nổi trên màn hình cảm ứng: vùng an toàn, bàn phím ảo.
+ * Máy không có tai thỏ thì env() bằng 0 và mọi thứ đứng nguyên chỗ cũ.
+ */
+@layer components {
+  :root {
+    --page-gutter: clamp(1rem, 4vw, 3rem);
+    --gutter-left: max(
+      var(--page-gutter),
+      calc(env(safe-area-inset-left, 0px) + 0.75rem)
+    );
+    --gutter-right: max(
+      var(--page-gutter),
+      calc(env(safe-area-inset-right, 0px) + 0.75rem)
+    );
+    --navbar-top: calc(env(safe-area-inset-top, 0px) + 0.875rem);
+  }
+
+  .site-header {
+    top: var(--navbar-top);
+    right: calc(env(safe-area-inset-right, 0px) + 0.75rem);
+    left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
+  }
+
+  /*
+   * Astryx neo menu vào nút, còn nút nằm lọt trong navbar 0.375rem. Bù phần đó
+   * để menu cách navbar 0.5rem và thẳng mép phải navbar.
+   */
+  [popover]:has(.nav-menu) {
+    margin-block-start: 0.875rem;
+    margin-inline-end: -0.375rem;
+  }
+
+  /* Màn hình xoay ngang thấp hơn menu: menu tự cuộn thay vì đè lên navbar. */
+  [popover]:has(.nav-menu),
+  .nav-menu {
+    max-block-size: calc(
+      100dvh - var(--navbar-top) - 5rem - env(safe-area-inset-bottom, 0px)
+    );
+    overscroll-behavior: contain;
+  }
+
+  dialog.glass {
+    max-width: min(
+      100%,
+      calc(
+        100dvw - 2 *
+          max(
+            var(--spacing-4),
+            env(safe-area-inset-left, 0px),
+            env(safe-area-inset-right, 0px)
+          )
+      )
+    );
+  }
+
+  /*
+   * Neo phía trên để hộp không nhảy khi số kết quả thay đổi. visible-area.ts
+   * ghi phần màn hình còn lại phía trên bàn phím ảo.
+   */
+  .quick-search {
+    --quick-search-top: 6rem;
+    margin-block: calc(var(--visible-top, 0px) + var(--quick-search-top)) auto;
+    --quick-search-height: min(
+      30rem,
+      calc(
+        var(--visible-height, 100dvh) - var(--quick-search-top) -
+          max(0.75rem, env(safe-area-inset-bottom, 0px))
+      )
+    );
+  }
+
+  @media (max-width: 720px), (max-height: 500px) {
+    .quick-search {
+      --quick-search-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    }
+  }
+
+  @media (pointer: coarse) {
+    dialog.glass button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+
+  /* Hai nút rộng bằng nhau: xếp dọc khi hẹp, cạnh nhau khi xoay ngang. */
+  @media (max-width: 720px), (pointer: coarse) {
+    .invite-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    }
+  }
+
+  /* Đặt sát đáy, trong tầm ngón cái. */
+  @media (max-width: 720px) {
+    .invite {
+      margin-block: auto
+        max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
+    }
+  }
+}

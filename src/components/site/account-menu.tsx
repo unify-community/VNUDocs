@@ -19,12 +19,18 @@ const attachMenuLens = (anchor: HTMLElement | null) =>
 
 export interface GlassMenuProps {
   label: string;
+  className?: string;
   renderTrigger: (props: DropdownMenuTriggerProps) => ReactNode;
   children: ReactNode;
 }
 
 /** Popover nằm ở top layer, nên kính của menu không bị lồng trong kính navbar. */
-export function GlassMenu({ label, renderTrigger, children }: GlassMenuProps) {
+export function GlassMenu({
+  label,
+  className = "",
+  renderTrigger,
+  children,
+}: GlassMenuProps) {
   return (
     <DropdownMenu
       renderTrigger={renderTrigger}
@@ -32,7 +38,7 @@ export function GlassMenu({ label, renderTrigger, children }: GlassMenuProps) {
       alignment="end"
       menuWidth={224}
       menuMaxHeight={480}
-      className="glass glass-dense"
+      className={`glass glass-dense ${className}`}
     >
       <span ref={attachMenuLens} hidden />
       {children}
@@ -92,7 +98,7 @@ export function AccountMenu({
           type="button"
           aria-label={label}
           {...props}
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--focus-outline-color)"
+          className="account-button flex size-11 cursor-pointer items-center justify-center rounded-full outline-offset-2 focus-visible:outline-2 focus-visible:outline-(--focus-outline-color)"
         >
           <UserAvatar
             userId={user.id}

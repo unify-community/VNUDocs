@@ -7,11 +7,12 @@
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "../components/glass/glass.css";
 @import "../components/home/home.css";
+@import "../components/site/site.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Navbar nổi không được che phần tử vừa nhận focus hay đích của liên kết. */
 html {
-  scroll-padding-top: 6rem;
+  scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 6rem);
 }
 
 /* Kéo quá đầu hay cuối trang thì đứng yên, không nảy ra khoảng trắng. */
