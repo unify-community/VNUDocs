@@ -39,7 +39,7 @@
 - **Người đăng tự chịu hoàn toàn trách nhiệm pháp lý** nếu phát sinh tranh chấp bản quyền hoặc vi phạm quy chế đào tạo liên quan đến tài liệu mình đăng tải.
 
 ### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản
-- Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do.
+- Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do. Tệp bị từ chối được giữ 30 ngày để người đăng sửa và gửi lại, quá hạn sẽ tự động bị xóa.
 - Ban quản trị có quyền tạm ẩn ngay hoặc gỡ bỏ tài liệu vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
 - **Chế tài xử lý tài khoản (thống nhất 3 mức):**
   1. **Vi phạm lần đầu (mức độ nhẹ):** Ẩn/xóa tài liệu vi phạm + Gửi cảnh cáo.
@@ -50,7 +50,7 @@
 ### 3.4. Điểm đóng góp & Bảng xếp hạng
 - Điểm đóng góp chỉ nhằm ghi nhận đóng góp cho cộng đồng, **không quy đổi thành tiền**, hiện vật hay quyền lợi tài chính nào và không thể chuyển nhượng.
 - Điểm gắn với một tài liệu tạm ngừng tính khi tài liệu bị tạm ẩn (`hidden`) và **bị thu hồi** khi tài liệu bị gỡ (`removed`), bị người đăng xóa, hoặc khi có gian lận (ví dụ: tạo upvote giả, dùng nhiều tài khoản để tự vote).
-- Bảng xếp hạng hiển thị công khai nickname và trường. Người dùng có thể ẩn mình khỏi bảng trong trang Cài đặt tài khoản (`/settings`).
+- Bảng xếp hạng hiển thị công khai thứ hạng, nickname, trường và điểm của những người dùng **đã tự chọn** "Hiện tôi trên bảng xếp hạng". Lựa chọn này không bắt buộc, mặc định tắt và đổi được bất kỳ lúc nào trong trang Cài đặt tài khoản (`/settings`). Tài khoản đang bị khóa không hiện trên bảng.
 
 ## 4. Hành vi bị cấm
 
