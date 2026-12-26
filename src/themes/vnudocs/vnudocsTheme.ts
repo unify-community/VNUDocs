@@ -7,8 +7,19 @@ const beVietnamPro = {
   fallbacks: "system-ui, sans-serif",
 };
 
-const ink = "#0b0b0b";
+// next/font đặt biến này trên thẻ html, xem src/app/fonts.ts.
+const headingFamily =
+  'var(--font-bricolage, "Be Vietnam Pro"), "Be Vietnam Pro", system-ui, sans-serif';
+
+const ink = "#1c1628";
+const inkMuted = "#5a5468";
 const white = "#ffffff";
+const violet = "#5549c4";
+const sky = "#a9c1fa";
+const skySoft = "#d3e0fc";
+const lilac = "#cfd0f7";
+const blush = "#fbd0c7";
+const butterSoft = "#ffebc4";
 
 const pastelHues = [
   "blue",
@@ -34,7 +45,7 @@ const inkOnPastel = Object.fromEntries(
 const headingLevels = [1, 2, 3, 4, 5, 6];
 const displayTypes = ["display-1", "display-2", "display-3"];
 const displayStyle = {
-  fontWeight: "var(--font-weight-normal)",
+  fontWeight: "800",
   letterSpacing: "-0.02em",
 };
 const displayTextStyles = Object.fromEntries(
@@ -43,15 +54,11 @@ const displayTextStyles = Object.fromEntries(
 // Heading có độ đậm riêng theo level, nên phải ghi rõ cho từng cặp.
 const displayHeadingStyles = Object.fromEntries(
   displayTypes.flatMap((type) =>
-    headingLevels.map((level) => [
-      `type:${type}+level:${level}`,
-      displayStyle,
-    ]),
+    headingLevels.map((level) => [`type:${type}+level:${level}`, displayStyle]),
   ),
 );
 
-// Be Vietnam Pro cần 1.39em để dấu chồng (Ẵ, Ỗ) không chạm chân chữ dòng trên.
-const headingLeading = "1.4";
+const headingLeading = "1.3";
 
 const typeTokens = {
   "--font-size-xs": "0.8125rem",
@@ -61,16 +68,21 @@ const typeTokens = {
   ...Object.fromEntries(
     headingLevels.map((level) => [
       `--text-heading-${level}-weight`,
-      "var(--font-weight-medium)",
+      "var(--font-weight-bold)",
     ]),
   ),
-  ...Object.fromEntries(
-    displayTypes.map((type) => [`--text-${type}-leading`, headingLeading]),
-  ),
+  "--text-display-1-size": "clamp(2.25rem, 5.2vw, 4.625rem)",
+  "--text-display-1-leading": "1.18",
+  "--text-display-2-size": "clamp(2rem, 3.8vw, 3.25rem)",
+  "--text-display-2-leading": "1.2",
+  "--text-display-3-size": "clamp(1.625rem, 2.5vw, 2.125rem)",
+  "--text-display-3-leading": "1.25",
+  "--text-large-size": "1.125rem",
+  "--text-large-leading": "1.6",
   "--text-large-weight": "var(--font-weight-normal)",
 };
 
-// Mặc định ô nhập chỉ đổi màu viền khi focus, khó thấy trên nền xám.
+// Mặc định ô nhập chỉ đổi màu viền khi focus, khó thấy.
 const fieldFocusRing = {
   outline: "2px solid var(--focus-outline-color)",
   outlineOffset: "1px",
@@ -93,31 +105,34 @@ export const vnudocsTheme = defineTheme({
   tokens: {
     ...inkOnPastel,
 
-    "--color-background-body": "#e0e0e0",
+    "--font-family-heading": headingFamily,
+
+    "--color-background-body": "#f5f4fb",
     "--color-background-surface": white,
     "--color-background-card": white,
     "--color-background-popover": white,
-    "--color-background-muted": "#f1f1f2",
+    "--color-background-muted": "#ebe9f6",
     "--color-background-inverted": ink,
-    "--color-background-blue": "#c3d3fb",
-    "--color-background-pink": "#fbc9c0",
-    "--color-background-purple": "#dcdef8",
-    "--color-background-gray": "#ececee",
+    "--color-background-blue": skySoft,
+    "--color-background-pink": blush,
+    "--color-background-purple": lilac,
+    "--color-background-yellow": butterSoft,
+    "--color-background-gray": "#e0def2",
 
     "--color-accent": ink,
     "--color-on-accent": white,
     "--color-on-light": ink,
     "--color-text-primary": ink,
     "--color-text-accent": ink,
-    "--color-text-secondary": "#5a5a61",
+    "--color-text-secondary": inkMuted,
     "--color-icon-primary": ink,
     "--color-icon-accent": ink,
-    "--color-icon-secondary": "#5a5a61",
-    "--color-border-control": "#6f6f77",
-    "--color-border-emphasized": "#b9b9bf",
-    "--color-skeleton": "#d0d0d4",
+    "--color-icon-secondary": inkMuted,
+    "--color-border-control": "#777089",
+    "--color-border-emphasized": "#bdb8d2",
+    "--color-skeleton": "#dcd9ec",
 
-    // Đậm hơn neutralTheme để đạt 4.5:1 cả khi nằm trực tiếp trên nền xám.
+    // Đậm hơn neutralTheme để đạt 4.5:1 cả khi nằm trực tiếp trên nền trang.
     "--color-text-info": "#0055ad",
     "--color-text-success": "#1f6324",
     "--color-text-warning": "#6b5400",
@@ -138,21 +153,55 @@ export const vnudocsTheme = defineTheme({
     "--size-element-md": "40px",
     "--size-element-lg": "48px",
 
-    "--shadow-low": "0 1px 2px #0b0b0b0f",
-    "--shadow-med": "0 2px 8px #0b0b0b14",
-    "--shadow-high": "0 4px 16px #0b0b0b1a",
+    "--shadow-low": "0 1px 2px #2d1e6e14",
+    "--shadow-med": "0 14px 34px -12px #2d1e6e59",
+    "--shadow-high": "0 26px 44px -18px #2d1e6e73",
 
     ...typeTokens,
   },
   localTokens: {
-    // Chỉ dành cho SoftGradient, không dùng làm nền chữ hay nút.
-    "--vnudocs-gradient-sky": "#c3d3fb",
-    "--vnudocs-gradient-mist": "#d3e1fb",
-    "--vnudocs-gradient-haze": "#f1f0fa",
-    "--vnudocs-gradient-peach": "#fbc9c0",
-    "--vnudocs-gradient-coral": "#f4b0a6",
-    "--vnudocs-gradient-iris": "#9ca3e8",
-    "--vnudocs-gradient-plum": "#5a3f5f",
+    // Bảng màu minh họa: hình SVG, gáy sách, bục, nền từng phần của trang chủ.
+    "--vnudocs-violet": violet,
+    "--vnudocs-violet-soft": "#665cbd",
+    "--vnudocs-plum": "#3a2d5c",
+    "--vnudocs-plum-light": "#43356b",
+    "--vnudocs-plum-dark": "#211838",
+    "--vnudocs-plum-edge": "#46397a",
+    "--vnudocs-screen": "#1a1230",
+    "--vnudocs-iris": "#9397ee",
+    "--vnudocs-iris-soft": "#b3b6f6",
+    "--vnudocs-lilac": lilac,
+    "--vnudocs-sky": sky,
+    "--vnudocs-sky-bright": "#a2bdfa",
+    "--vnudocs-sky-mid": "#bccefb",
+    "--vnudocs-sky-soft": skySoft,
+    "--vnudocs-sky-deep": "#7d98dc",
+    "--vnudocs-sky-floor": "#7088cf",
+    "--vnudocs-coral": "#f8b0a3",
+    "--vnudocs-coral-mid": "#fac3b8",
+    "--vnudocs-coral-deep": "#ec9384",
+    "--vnudocs-blush": blush,
+    "--vnudocs-blush-light": "#fde6e0",
+    "--vnudocs-blush-deep": "#fbd2c9",
+    "--vnudocs-wine": "#a65f72",
+    "--vnudocs-mulberry": "#8f5068",
+    "--vnudocs-rose": "#b9788c",
+    "--vnudocs-butter": "#ffdf9e",
+    "--vnudocs-butter-soft": butterSoft,
+    "--vnudocs-butter-pale": "#fff3d6",
+    "--vnudocs-butter-deep": "#e6bb68",
+    "--vnudocs-wood": "#d9ae74",
+    "--vnudocs-leaf": "#3f8f6b",
+    "--vnudocs-leaf-light": "#56ad84",
+    "--vnudocs-leaf-dark": "#2f7356",
+    "--vnudocs-shelf-light": "#a29bdc",
+    "--vnudocs-shelf-dark": "#776cb9",
+    "--vnudocs-metal-light": "#cfcbea",
+    "--vnudocs-metal-dark": "#9a94c4",
+    "--vnudocs-haze": "#f7f6ff",
+    "--vnudocs-mist": "#e9e7ff",
+    "--vnudocs-shadow-tint": "#2d1e6e",
+    "--vnudocs-shadow-warm": "#78281e",
     // UserAvatar chọn lại màu này theo id người dùng.
     "--vnudocs-avatar-fill": "var(--color-background-blue)",
   },
@@ -162,7 +211,9 @@ export const vnudocsTheme = defineTheme({
     "avatar-fallback": {
       base: {
         backgroundColor: "var(--vnudocs-avatar-fill)",
-        color: "var(--color-text-primary)",
+        color: "var(--color-on-light)",
+        fontFamily: "var(--font-family-heading)",
+        fontWeight: "var(--font-weight-bold)",
       },
     },
     "text-input": { base: { ":focus-within": fieldFocusRing } },
@@ -171,6 +222,16 @@ export const vnudocsTheme = defineTheme({
     "table-header-cell": { base: compactCell },
     selector: { base: { ":focus-within": fieldFocusRing } },
     button: {
+      base: { borderRadius: "var(--radius-full)" },
+      // Nút tím: chỉ cho tìm kiếm.
+      "variant:search": {
+        backgroundColor: "var(--vnudocs-violet)",
+        color: "var(--color-on-accent)",
+        ":hover": {
+          backgroundColor:
+            "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
+        },
+      },
       // Lớp phủ hover mặc định là màu đen, không thấy được trên nút đen.
       "variant:primary": {
         ":hover": {
@@ -187,16 +248,6 @@ export const vnudocsTheme = defineTheme({
         when: { width: { below: "lg" }, pointer: "coarse" },
         value: {
           tokens: typeTokens,
-        },
-      },
-      {
-        when: { width: { below: "md" } },
-        value: {
-          tokens: {
-            "--font-size-5xl": "2.25rem",
-            "--font-size-4xl": "2rem",
-            "--font-size-3xl": "1.75rem",
-          },
         },
       },
     ],

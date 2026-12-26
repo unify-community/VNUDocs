@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNUDocs - bản vẽ trang chủ (bản 2)</title>
+<!-- Bản vẽ tham chiếu đã được duyệt. Chỉ để đối chiếu, không import vào ứng dụng. Kệ sách đang hiện HK2. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+
+<style>
+body{margin:0}
+a{color:#1c1628}a:hover{color:#473caf}
+button,input{font-family:inherit}
+:focus-visible{outline:3px solid #1c1628;outline-offset:3px}
+.up{transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+.up:hover{transform:translateY(-14px)}
+.fl{animation:fl 7s ease-in-out infinite alternate}
+@keyframes fl{from{translate:0 0}to{translate:0 -16px}}
+@media (max-width:1080px){.tile{display:none!important}.side{position:static!important;width:auto!important}.stage{height:auto!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.lap{position:static!important;transform:none!important;width:100%!important;grid-column:1/-1}}
+@media (max-width:720px){.wide{display:none!important}.stage{gap:12px}}
+@media (prefers-reduced-motion:reduce){.fl{animation:none}.up{transition:none}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Be Vietnam Pro', sans-serif; color: #1c1628; background: #e4eafd; overflow-x: clip; position: relative">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 0.45 -0.2"></feColorMatrix></filter></defs></svg>
+
+<section id="top" style="position: relative; padding: 14px clamp(16px, 4vw, 48px) clamp(40px, 4vw, 64px)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(38% 30% at 50% 30%, #f7f6ff 0%, #f7f6ff99 45%, transparent 100%), radial-gradient(44% 52% at 2% 34%, #f8b0a3 0%, #fac3b8 34%, transparent 100%), radial-gradient(46% 50% at 100% 22%, #9397ee 0%, #b3b6f6 38%, transparent 100%), radial-gradient(60% 40% at 34% -4%, #a2bdfa 0%, #c0d2fc 45%, transparent 100%), radial-gradient(50% 40% at 88% 78%, #fbc9c0 0%, transparent 100%), radial-gradient(50% 40% at 12% 86%, #bccefb 0%, transparent 100%), linear-gradient(#cfdcff, #e9e7ff 70%, #f5f4fb)"></div>
+<svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0"><rect width="100%" height="100%" filter="url(#grain)"></rect></svg>
+
+<nav aria-label="Chính" style="position: relative; z-index: 5; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 6px; padding-left: 20px; border-radius: 999px; background: rgba(255,255,255,0.62); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px #ffffff, inset 0 0 0 1px rgba(255,255,255,0.7), 0 14px 34px -12px rgba(45,30,110,0.35); font-size: 16px; font-weight: 500">
+<a href="#top" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.02em; text-decoration: none; margin-right: 12px">VNUDocs</a>
+<a class="wide" href="#mon" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Môn học</a>
+<a class="wide" href="#moi" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Tài liệu mới</a>
+<a class="wide" href="#bxh" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Bảng xếp hạng</a>
+<a class="wide" href="#top" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Đăng nhập</a>
+<button type="button" style="height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #1c1628; color: #ffffff; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap">Tải tài liệu lên</button>
+</nav>
+
+<div class="tile fl" aria-hidden="true" style="position: absolute; left: 4.5%; top: 150px; width: 124px; height: 124px; border-radius: 32px; transform: rotate(-12deg) skewY(3deg); background: #ffffff; box-shadow: 9px 10px 0 #ec9384, 0 34px 40px -14px rgba(90,30,60,0.35); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 80 80" width="84" height="84"><path d="M52 10C40 4 38 18 38 30V52C38 66 32 76 22 69" fill="none" stroke="#1c1628" stroke-width="7" stroke-linecap="round"></path><path d="M54 40L70 58M70 40L54 58" stroke="#ec9384" stroke-width="6" stroke-linecap="round"></path></svg></div>
+<div class="tile fl" aria-hidden="true" style="position: absolute; left: 13%; top: 390px; width: 70px; height: 70px; border-radius: 20px; transform: rotate(18deg); background: #ffdf9e; box-shadow: 6px 7px 0 #e6bb68, 0 22px 26px -10px rgba(90,60,10,0.35); animation-delay: -3s"></div>
+<div class="tile fl" aria-hidden="true" style="position: absolute; right: 4.5%; top: 128px; width: 132px; height: 132px; border-radius: 34px; transform: rotate(11deg) skewY(-3deg); background: #3a2d5c; box-shadow: -9px 10px 0 #211838, 0 34px 40px -14px rgba(30,15,90,0.5); display: flex; align-items: center; justify-content: center; animation-delay: -2s"><svg viewBox="0 0 80 80" width="92" height="92"><path d="M40 16L20 42M40 16L60 42M20 42L10 64M20 42L30 64M60 42L70 64" stroke="#ffffff" stroke-width="4"></path><circle cx="40" cy="16" r="9" fill="#ffdf9e"></circle><circle cx="20" cy="42" r="8" fill="#a9c1fa"></circle><circle cx="60" cy="42" r="8" fill="#a9c1fa"></circle><circle cx="10" cy="65" r="7" fill="#f8b0a3"></circle><circle cx="30" cy="65" r="7" fill="#f8b0a3"></circle><circle cx="70" cy="65" r="7" fill="#f8b0a3"></circle></svg></div>
+<div class="tile fl" aria-hidden="true" style="position: absolute; right: 13.5%; top: 380px; width: 78px; height: 78px; border-radius: 22px; transform: rotate(-14deg); background: #a9c1fa; box-shadow: -6px 7px 0 #7d98dc, 0 22px 26px -10px rgba(30,40,110,0.4); display: flex; align-items: center; justify-content: center; animation-delay: -5s"><svg viewBox="0 0 60 60" width="50" height="50"><path d="M20 12L6 30L20 48M40 12L54 30L40 48" fill="none" stroke="#1c1628" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
+
+<div style="position: relative; text-align: center; max-width: 1080px; margin: clamp(52px, 6vw, 84px) auto 0">
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(36px, 5.2vw, 74px); line-height: 1.18; letter-spacing: -0.025em">Tài liệu ôn thi,<br>sinh viên VNU góp cho nhau</h1>
+<p style="margin: 20px auto 0; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.6; max-width: 34em; text-wrap: balance">Đề thi, slide, lab và ghi chú theo từng môn. Ai cũng xem và tải được, không cần đăng nhập.</p>
+<form action="#mon" style="margin: 32px auto 0; max-width: 640px; display: flex; gap: 6px; padding: 7px; border-radius: 999px; background: rgba(255,255,255,0.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px #ffffff, inset 0 0 0 1px #ffffff, 0 22px 44px -14px rgba(45,30,110,0.4)">
+<label for="q2" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Tìm tài liệu</label>
+<input id="q2" type="search" placeholder="Thử gõ CTDL hoặc GT1" style="flex: 1; min-width: 0; height: 54px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; font-size: 18px; color: #1c1628">
+<button type="submit" style="height: 54px; padding: 0 30px; border: 0; border-radius: 999px; background: #5549c4; color: #ffffff; font-size: 18px; font-weight: 600; cursor: pointer">Tìm</button>
+</form>
+</div>
+
+<div class="stage" style="position: relative; max-width: 1240px; height: 590px; margin: clamp(48px, 5vw, 72px) auto 0">
+<div class="lap" style="position: absolute; left: 50%; top: 0; width: 640px; transform: translateX(-50%) perspective(1800px) rotateX(7deg); z-index: 2">
+<div style="background: #1c1628; border-radius: 26px; padding: 14px; box-shadow: 0 50px 80px -30px rgba(35,20,90,0.6), inset 0 0 0 2px #46397a">
+<div style="background: #f4f3ff; border-radius: 14px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #ffffff; font-size: 15px"><span style="font-weight: 600; flex: 1; min-width: 0">Ghi chú độ phức tạp thuật toán</span><span style="padding: 8px 16px; border-radius: 999px; background: #1c1628; color: #ffffff; font-weight: 600">Tải xuống</span></div>
+<div style="display: flex; gap: 16px; padding: 18px; align-items: flex-start">
+<div class="wide" style="display: flex; flex-direction: column; gap: 10px" aria-hidden="true"><div style="width: 62px; height: 82px; background: #ffffff; border-radius: 6px; box-shadow: 0 0 0 3px #5549c4"></div><div style="width: 62px; height: 82px; background: #ffffff; border-radius: 6px"></div><div style="width: 62px; height: 82px; background: #ffffff; border-radius: 6px"></div></div>
+<div style="flex: 1; min-width: 0; background: #ffffff; border-radius: 8px; padding: 24px 26px; min-height: 340px; box-sizing: border-box">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 25px; line-height: 1.3">Cây nhị phân tìm kiếm</div>
+<svg viewBox="0 0 400 170" width="100%" role="img" aria-label="Hình vẽ cây nhị phân tìm kiếm" style="margin-top: 14px; display: block"><path d="M200 26L110 82M200 26L290 82M110 82L62 140M110 82L158 140M290 82L338 140" stroke="#1c1628" stroke-width="3"></path><g font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="18" text-anchor="middle"><circle cx="200" cy="26" r="22" fill="#5549c4"></circle><text x="200" y="32" fill="#ffffff">8</text><circle cx="110" cy="82" r="21" fill="#d3e0fc"></circle><text x="110" y="88" fill="#1c1628">3</text><circle cx="290" cy="82" r="21" fill="#d3e0fc"></circle><text x="290" y="88" fill="#1c1628">10</text><circle cx="62" cy="142" r="20" fill="#fbd0c7"></circle><text x="62" y="148" fill="#1c1628">1</text><circle cx="158" cy="142" r="20" fill="#fbd0c7"></circle><text x="158" y="148" fill="#1c1628">6</text><circle cx="338" cy="142" r="20" fill="#fbd0c7"></circle><text x="338" y="148" fill="#1c1628">14</text></g></svg>
+<div style="margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: #fff3d6; font-size: 16px; line-height: 1.5">Cây cân bằng: tìm kiếm mất O(log n)</div>
+</div>
+</div>
+</div>
+</div>
+<div aria-hidden="true" style="height: 20px; margin: 0 -44px; border-radius: 4px 4px 22px 22px; background: linear-gradient(#cfcbea, #9a94c4)"></div>
+</div>
+
+<a href="#moi" class="side" style="position: absolute; left: 0; top: 16px; width: 282px; text-decoration: none; transform: rotate(-5deg)"><div class="up" style="background: #ffffff; border-radius: 22px; padding: 10px 10px 18px; box-shadow: 0 26px 44px -18px rgba(45,30,110,0.45)">
+<svg viewBox="0 0 260 150" width="100%" aria-hidden="true" style="display: block; border-radius: 14px"><rect width="260" height="150" fill="#fac3b8"></rect><rect y="106" width="260" height="44" fill="#a65f72"></rect><circle cx="204" cy="46" r="27" fill="#ffffff"></circle><circle cx="204" cy="46" r="27" fill="none" stroke="#1c1628" stroke-width="5"></circle><path d="M204 30V46L215 53" stroke="#1c1628" stroke-width="5" fill="none" stroke-linecap="round"></path><g transform="rotate(-6 100 84)"><rect x="52" y="28" width="92" height="108" rx="4" fill="#ffffff"></rect><path d="M64 46H112M64 62H132M64 72H126M64 90H132M64 100H118" stroke="#1c1628" stroke-width="4" stroke-linecap="round"></path></g><g transform="rotate(32 170 112)"><rect x="140" y="106" width="66" height="12" fill="#ffdf9e"></rect><path d="M206 106L222 112L206 118Z" fill="#1c1628"></path><rect x="130" y="106" width="12" height="12" fill="#9397ee"></rect></g></svg>
+<div style="padding: 14px 8px 0"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px">Đề thi</div><div style="font-size: 15px; line-height: 1.5; margin-top: 2px">Đề đã được phép chia sẻ</div></div></div></a>
+
+<a href="#moi" class="side" style="position: absolute; left: 40px; top: 330px; width: 272px; text-decoration: none; transform: rotate(4deg); z-index: 3"><div class="up" style="background: #ffffff; border-radius: 22px; padding: 10px 10px 18px; box-shadow: 0 26px 44px -18px rgba(45,30,110,0.45)">
+<svg viewBox="0 0 260 150" width="100%" aria-hidden="true" style="display: block; border-radius: 14px"><rect width="260" height="150" fill="#ffebc4"></rect><rect y="112" width="260" height="38" fill="#d9ae74"></rect><path d="M28 112V52L58 30" stroke="#1c1628" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"></path><path d="M48 16L84 40L62 58L40 40Z" fill="#ec9384"></path><path d="M62 56L84 42L128 112H48Z" fill="#fff6d8" opacity="0.8"></path><path d="M130 58C110 48 92 50 78 54V122C94 116 112 116 130 126C148 116 166 116 182 122V54C168 50 150 48 130 58Z" fill="#ffffff"></path><path d="M130 58V126" stroke="#1c1628" stroke-width="3"></path><path d="M90 68C100 66 110 67 120 71M90 82C100 80 110 81 120 85M140 71C150 67 160 66 170 68M140 85C150 81 158 80 164 81" stroke="#9397ee" stroke-width="4" fill="none" stroke-linecap="round"></path><rect x="206" y="84" width="30" height="34" rx="4" fill="#a65f72"></rect><path d="M221 84C221 64 208 58 202 56C202 70 210 78 221 84C221 60 232 50 242 48C242 66 232 78 221 84Z" fill="#3f8f6b"></path></svg>
+<div style="padding: 14px 8px 0"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px">Ghi chú</div><div style="font-size: 15px; line-height: 1.5; margin-top: 2px">Bài tóm tắt sinh viên tự viết</div></div></div></a>
+
+<a href="#moi" class="side" style="position: absolute; right: 0; top: 0; width: 282px; text-decoration: none; transform: rotate(5deg)"><div class="up" style="background: #ffffff; border-radius: 22px; padding: 10px 10px 18px; box-shadow: 0 26px 44px -18px rgba(45,30,110,0.45)">
+<svg viewBox="0 0 260 150" width="100%" aria-hidden="true" style="display: block; border-radius: 14px"><rect width="260" height="150" fill="#bccefb"></rect><rect y="122" width="260" height="28" fill="#7088cf"></rect><rect x="50" y="16" width="160" height="86" rx="4" fill="#ffffff"></rect><rect x="44" y="10" width="172" height="9" rx="4" fill="#1c1628"></rect><path d="M70 88V66H88V88M98 88V50H116V88M126 88V58H144V88M154 88V36H172V88" fill="#9397ee"></path><path d="M66 88H190" stroke="#1c1628" stroke-width="3"></path><g fill="#1c1628"><circle cx="54" cy="122" r="13"></circle><path d="M32 150C32 134 76 134 76 150Z"></path><circle cx="206" cy="122" r="13"></circle><path d="M184 150C184 134 228 134 228 150Z"></path></g><g fill="#ec9384"><circle cx="130" cy="126" r="13"></circle><path d="M108 150C108 138 152 138 152 150Z"></path></g></svg>
+<div style="padding: 14px 8px 0"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px">Slide PDF</div><div style="font-size: 15px; line-height: 1.5; margin-top: 2px">Giảng viên cho phép đăng</div></div></div></a>
+
+<a href="#moi" class="side" style="position: absolute; right: 36px; top: 320px; width: 272px; text-decoration: none; transform: rotate(-4deg); z-index: 3"><div class="up" style="background: #ffffff; border-radius: 22px; padding: 10px 10px 18px; box-shadow: 0 26px 44px -18px rgba(45,30,110,0.45)">
+<svg viewBox="0 0 260 150" width="100%" aria-hidden="true" style="display: block; border-radius: 14px"><rect width="260" height="150" fill="#43356b"></rect><rect y="118" width="260" height="32" fill="#1c1628"></rect><circle cx="218" cy="34" r="15" fill="#ffdf9e"></circle><g fill="#ffffff"><circle cx="30" cy="26" r="2"></circle><circle cx="58" cy="44" r="2"></circle><circle cx="186" cy="20" r="2"></circle><circle cx="238" cy="70" r="2"></circle></g><rect x="66" y="28" width="128" height="80" rx="8" fill="#1a1230"></rect><path d="M120 108H140V118H120Z" fill="#1a1230"></path><g stroke-width="6" stroke-linecap="round"><path d="M80 46H104" stroke="#f8b0a3"></path><path d="M114 46H146" stroke="#a9c1fa"></path><path d="M92 60H130" stroke="#ffdf9e"></path><path d="M92 74H118" stroke="#a9c1fa"></path><path d="M128 74H168" stroke="#f8b0a3"></path><path d="M80 90H96" stroke="#f8b0a3"></path></g><rect x="212" y="94" width="24" height="26" rx="4" fill="#ec9384"></rect><path d="M236 100C246 100 246 114 236 114" stroke="#ec9384" stroke-width="5" fill="none"></path></svg>
+<div style="padding: 14px 8px 0"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 21px">Lab/Code</div><div style="font-size: 15px; line-height: 1.5; margin-top: 2px">Code mẫu và bài thực hành</div></div></div></a>
+</div>
+</section>
+
+<section id="mon" style="position: relative; background: #f5f4fb; padding: clamp(48px, 6vw, 96px) clamp(16px, 4vw, 48px) clamp(64px, 7vw, 110px)">
+<div style="max-width: 1240px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+<div><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.02em">Rút một cuốn khỏi kệ</h2><p style="margin: 10px 0 0; font-size: 18px; line-height: 1.6">Mỗi gáy sách là một môn. Chọn học kỳ để đổi kệ.</p></div>
+<div role="group" aria-label="Chọn học kỳ" style="display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: #e0def2">
+<button type="button" aria-pressed="False" style="height: 46px; min-width: 66px; padding: 0 18px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; background: transparent; color: #1c1628">HK1</button><button type="button" aria-pressed="True" style="height: 46px; min-width: 66px; padding: 0 18px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; background: #1c1628; color: #ffffff">HK2</button><button type="button" aria-pressed="False" style="height: 46px; min-width: 66px; padding: 0 18px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; background: transparent; color: #1c1628">HK3</button><button type="button" aria-pressed="False" style="height: 46px; min-width: 66px; padding: 0 18px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 600; cursor: pointer; background: transparent; color: #1c1628">HK4</button>
+</div>
+</div>
+<div style="overflow-x: auto; margin-top: 12px; padding-top: 32px"><div style="min-width: max-content">
+<div style="display: flex; align-items: flex-end; gap: 5px; padding: 0 16px">
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 352px; background: #a9c1fa; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Giải tích 2</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 84px; height: 326px; background: #ffdf9e; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Cấu trúc dữ liệu và giải thuật</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 372px; background: #3a2d5c; color: #ffffff; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Lập trình nâng cao</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 340px; background: #cfd0f7; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Toán học rời rạc</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 360px; background: #8f5068; color: #ffffff; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Triết học Mác – Lênin</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 318px; background: #ffffff; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Vật lý đại cương 1</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 346px; background: #5549c4; color: #ffffff; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Vật lý đại cương 2</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 376px; background: #f8b0a3; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Lập trình hệ thống</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 332px; background: #a9c1fa; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Kỹ thuật điện</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 352px; background: #ffdf9e; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Tư duy tính toán</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 326px; background: #3a2d5c; color: #ffffff; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Phương pháp luận lập trình</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 372px; background: #cfd0f7; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Tiếng Anh B1</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 62px; height: 340px; background: #8f5068; color: #ffffff; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Tư tưởng Hồ Chí Minh</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<a href="#mon" class="up" style="box-sizing: border-box; width: 84px; height: 360px; background: #ffffff; color: #1c1628; border-radius: 7px 7px 2px 2px; box-shadow: inset 7px 0 0 rgba(255,255,255,0.22), inset -6px 0 0 rgba(20,10,50,0.14); display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px 6px 14px; text-decoration: none">
+<span style="writing-mode: vertical-rl; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: flex-start; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.25">Nhà nước và pháp luật đại cương</span>
+<span aria-hidden="true" style="width: 26px; height: 5px; border-radius: 3px; background: currentColor; opacity: 0.55"></span>
+</a>
+
+<svg class="wide" aria-hidden="true" viewBox="0 0 150 220" width="122" height="180" style="margin-left: 22px"><path d="M75 128C75 70 40 52 14 48C16 92 40 116 75 128Z" fill="#3f8f6b"></path><path d="M75 128C75 58 108 30 138 24C140 78 112 116 75 128Z" fill="#56ad84"></path><path d="M75 130C62 84 66 40 80 8C100 44 98 92 75 130Z" fill="#2f7356"></path><path d="M34 128H116L106 220H44Z" fill="#ec9384"></path><path d="M30 122H120V142H30Z" fill="#a65f72"></path></svg>
+</div>
+<div aria-hidden="true" style="height: 22px; border-radius: 6px; background: linear-gradient(#a29bdc, #776cb9); box-shadow: 0 22px 30px -14px rgba(45,30,110,0.5)"></div>
+</div></div>
+<a href="#mon" style="display: inline-block; margin-top: 34px; font-size: 18px; font-weight: 500">Xem cả 14 môn của HK2</a>
+</div>
+</section>
+
+<section id="moi" style="position: relative; background: linear-gradient(#fde6e0, #fbd2c9); padding: clamp(56px, 6vw, 96px) clamp(16px, 4vw, 48px) clamp(64px, 7vw, 110px)">
+<div style="max-width: 1240px; margin: 0 auto">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.02em">Vừa lên bảng tin</h2><a href="#moi" style="font-size: 18px; font-weight: 500">Xem tất cả tài liệu</a></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 44px 34px; margin-top: 52px">
+
+<a href="#d1" class="up" style="text-decoration: none; display: block; position: relative; rotate: -2deg; background: #ffffff; padding: 14px 14px 22px; border-radius: 5px; box-shadow: 0 24px 36px -18px rgba(120,40,30,0.5)">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: -15px; width: 116px; height: 32px; margin-left: -58px; background: #ffdf9ee6; transform: rotate(-3deg)"></span>
+<svg viewBox="0 0 340 200" width="100%" aria-hidden="true" style="display: block"><rect width="340" height="200" fill="#d3e0fc"></rect><rect x="60" y="34" width="220" height="132" rx="6" fill="#ffffff"></rect><path d="M60 40C60 36 62 34 66 34H274C278 34 280 36 280 40V66H60Z" fill="#5549c4"></path><path d="M60 100H280M60 133H280M134 66V166M206 66V166" stroke="#1c1628" stroke-width="3"></path><rect x="135.500" y="101.500" width="69" height="30" fill="#ffdf9e"></rect><circle cx="262" cy="150" r="30" fill="#ffffff" fill-opacity="0.6" stroke="#1c1628" stroke-width="7"></circle><path d="M284 172L306 192" stroke="#1c1628" stroke-width="11" stroke-linecap="round"></path></svg>
+<div style="padding: 18px 6px 0"><span style="display: inline-block; padding: 5px 13px; border-radius: 999px; background: #43356b; color: #ffffff; font-size: 14px; font-weight: 600">Lab/Code</span><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.3; margin-top: 12px">Bài tập truy vấn SQL</div><div style="font-size: 16px; margin-top: 4px">Cơ sở dữ liệu</div></div></a>
+
+<a href="#d2" class="up" style="text-decoration: none; display: block; position: relative; rotate: 1.5deg; background: #ffffff; padding: 14px 14px 22px; border-radius: 5px; box-shadow: 0 24px 36px -18px rgba(120,40,30,0.5)">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: -15px; width: 116px; height: 32px; margin-left: -58px; background: #bccefbe6; transform: rotate(4deg)"></span>
+<svg viewBox="0 0 340 200" width="100%" aria-hidden="true" style="display: block"><rect width="340" height="200" fill="#3a2d5c"></rect><path d="M170 102L70 52M170 102L274 46M170 102L64 150M170 102L280 150" stroke="#a9c1fa" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"></path><circle cx="170" cy="102" r="37" fill="#ffdf9e"></circle><path d="M150 102H190M170 82V122M153 92C163 98 177 98 187 92M153 112C163 106 177 106 187 112" stroke="#1c1628" stroke-width="4" fill="none"></path><g fill="#ffffff"><rect x="42" y="32" width="54" height="36" rx="5"></rect><rect x="248" y="28" width="54" height="36" rx="5"></rect><rect x="38" y="132" width="54" height="36" rx="5"></rect><rect x="254" y="132" width="54" height="36" rx="5"></rect></g><g fill="#ec9384"><rect x="50" y="40" width="38" height="20"></rect><rect x="256" y="36" width="38" height="20"></rect><rect x="46" y="140" width="38" height="20"></rect><rect x="262" y="140" width="38" height="20"></rect></g></svg>
+<div style="padding: 18px 6px 0"><span style="display: inline-block; padding: 5px 13px; border-radius: 999px; background: #ffebc4; color: #1c1628; font-size: 14px; font-weight: 600">Ghi chú</span><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.3; margin-top: 12px">Địa chỉ IP và chia mạng con</div><div style="font-size: 16px; margin-top: 4px">Mạng máy tính</div></div></a>
+
+<a href="#d3" class="up" style="text-decoration: none; display: block; position: relative; rotate: -1deg; background: #ffffff; padding: 14px 14px 22px; border-radius: 5px; box-shadow: 0 24px 36px -18px rgba(120,40,30,0.5)">
+<span aria-hidden="true" style="position: absolute; left: 50%; top: -15px; width: 116px; height: 32px; margin-left: -58px; background: #cfd0f7e6; transform: rotate(-2deg)"></span>
+<svg viewBox="0 0 340 200" width="100%" aria-hidden="true" style="display: block"><rect width="340" height="200" fill="#ffebc4"></rect><path d="M44 20V168H316" stroke="#1c1628" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M96 168V92C140 44 178 52 224 96V168Z" fill="#f8b0a3"></path><path d="M54 152C90 110 118 48 160 56C206 64 226 142 304 34" stroke="#5549c4" stroke-width="8" fill="none" stroke-linecap="round"></path><circle cx="96" cy="94" r="8" fill="#1c1628"></circle><circle cx="224" cy="98" r="8" fill="#1c1628"></circle></svg>
+<div style="padding: 18px 6px 0"><span style="display: inline-block; padding: 5px 13px; border-radius: 999px; background: #d3e0fc; color: #1c1628; font-size: 14px; font-weight: 600">Slide PDF</span><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.3; margin-top: 12px">Slide chuỗi số</div><div style="font-size: 16px; margin-top: 4px">Giải tích 1</div></div></a>
+</div>
+</div>
+</section>
+
+<section id="bxh" style="position: relative; background: radial-gradient(60% 80% at 16% 0%, #665cbd 0%, transparent 100%), radial-gradient(50% 80% at 100% 100%, #b9788c 0%, transparent 100%), #3a2d5c; color: #ffffff; padding: clamp(56px, 6vw, 96px) clamp(16px, 4vw, 48px)">
+<div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 48px clamp(32px, 6vw, 88px); align-items: end">
+<div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.2; letter-spacing: -0.02em">Ai góp nhiều nhất kỳ này?</h2>
+<p style="margin: 10px 0 40px; font-size: 18px">Nửa cuối năm 2026, dữ liệu mẫu</p>
+<div style="display: flex; align-items: flex-end; gap: 10px; text-align: center">
+
+<div style="flex: 1; min-width: 0"><div style="position: relative; width: clamp(64px, 7vw, 96px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 50%; background: #ffdf9e; color: #1c1628; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; box-shadow: 0 0 0 5px #ffffff">02<img src="../../public/schools/uet.png" alt="UET" style="position: absolute; right: -8px; bottom: -6px; width: 36%; height: 36%; box-sizing: border-box; border-radius: 50%; background: #ffffff; padding: 2px"></div><div style="font-size: clamp(12px, 1.1vw, 16px); font-weight: 500; overflow-wrap: anywhere">sinhvienmau02</div><div style="height: 200px; margin-top: 14px; border-radius: 16px 16px 0 0; background: #ffdf9e; color: #1c1628; box-shadow: inset 0 12px 0 rgba(255,255,255,0.4); padding-top: 28px; box-sizing: border-box"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1">26</div><div style="font-size: 16px; font-weight: 500">điểm</div></div></div>
+
+<div style="flex: 1; min-width: 0"><div style="position: relative; width: clamp(64px, 7vw, 96px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 50%; background: #a9c1fa; color: #1c1628; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; box-shadow: 0 0 0 5px #ffffff">01<img src="../../public/schools/uet.png" alt="UET" style="position: absolute; right: -8px; bottom: -6px; width: 36%; height: 36%; box-sizing: border-box; border-radius: 50%; background: #ffffff; padding: 2px"></div><div style="font-size: clamp(12px, 1.1vw, 16px); font-weight: 500; overflow-wrap: anywhere">sinhvienmau01</div><div style="height: 200px; margin-top: 14px; border-radius: 16px 16px 0 0; background: #a9c1fa; color: #1c1628; box-shadow: inset 0 12px 0 rgba(255,255,255,0.4); padding-top: 28px; box-sizing: border-box"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1">26</div><div style="font-size: 16px; font-weight: 500">điểm</div></div></div>
+
+<div style="flex: 1; min-width: 0"><div style="position: relative; width: clamp(64px, 7vw, 96px); aspect-ratio: 1; margin: 0 auto 14px; border-radius: 50%; background: #f8b0a3; color: #1c1628; display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 30px; box-shadow: 0 0 0 5px #ffffff">03<img src="../../public/schools/uet.png" alt="UET" style="position: absolute; right: -8px; bottom: -6px; width: 36%; height: 36%; box-sizing: border-box; border-radius: 50%; background: #ffffff; padding: 2px"></div><div style="font-size: clamp(12px, 1.1vw, 16px); font-weight: 500; overflow-wrap: anywhere">sinhvienmau03</div><div style="height: 150px; margin-top: 14px; border-radius: 16px 16px 0 0; background: #f8b0a3; color: #1c1628; box-shadow: inset 0 12px 0 rgba(255,255,255,0.4); padding-top: 28px; box-sizing: border-box"><div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 46px; line-height: 1.1">21</div><div style="font-size: 16px; font-weight: 500">điểm</div></div></div>
+
+</div>
+</div>
+<div>
+<div style="display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-radius: 22px; background: rgba(255,255,255,0.14); font-size: 18px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700">4</span><span style="position: relative; width: 52px; height: 52px; border-radius: 50%; background: #d3e0fc; color: #1c1628; display: flex; align-items: center; justify-content: center; font-weight: 600">04<img src="../../public/schools/hus.png" alt="HUS" style="position: absolute; right: -7px; bottom: -5px; width: 25px; height: 25px; box-sizing: border-box; border-radius: 50%; background: #ffffff; padding: 3px"></span><span style="flex: 1; min-width: 0">sinhvienmau04</span><span style="font-weight: 600; white-space: nowrap">13 điểm</span></div>
+<div style="display: flex; align-items: center; gap: 18px; padding: 14px 20px; border-radius: 22px; background: rgba(255,255,255,0.14); font-size: 18px; margin-top: 10px"><span style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700">5</span><span style="position: relative; width: 52px; height: 52px; border-radius: 50%; background: #fbd0c7; color: #1c1628; display: flex; align-items: center; justify-content: center; font-weight: 600">08<img src="../../public/schools/uet.png" alt="UET" style="position: absolute; right: -7px; bottom: -5px; width: 25px; height: 25px; box-sizing: border-box; border-radius: 50%; background: #ffffff; padding: 1px"></span><span style="flex: 1; min-width: 0">sinhvienmau08</span><span style="font-weight: 600; white-space: nowrap">12 điểm</span></div>
+<div style="position: relative; margin-top: 34px; background: #ffdf9e; color: #1c1628; border-radius: 28px; padding: clamp(24px, 3vw, 38px)">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(26px, 2.5vw, 34px); line-height: 1.25; max-width: 13em">Góp một tài liệu, lên bảng ngay kỳ này</div>
+<p style="margin: 12px 0 24px; font-size: 17px; line-height: 1.6">Tài liệu được duyệt cộng 10 điểm. Mỗi upvote cộng 1, mỗi downvote trừ 1.</p>
+<button type="button" style="height: 56px; padding: 0 28px; border: 0; border-radius: 999px; background: #1c1628; color: #ffffff; font-size: 18px; font-weight: 600; cursor: pointer">Tải tài liệu lên</button>
+</div>
+</div>
+</div>
+</section>
+
+<footer style="background: #1c1628; color: #e9e6ff; padding: 48px clamp(16px, 4vw, 48px); font-size: 16px; line-height: 1.6"><div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px 48px"><p style="margin: 0; max-width: 32em">Dự án độc lập, phi thương mại, không phải kênh chính thức của ĐHQGHN.</p><div style="display: flex; flex-wrap: wrap; gap: 8px 28px"><a href="#top" style="color: #e9e6ff">Điều khoản sử dụng</a><a href="#top" style="color: #e9e6ff">Chính sách bảo mật</a><a href="#top" style="color: #e9e6ff">Quy tắc cộng đồng</a><a href="#top" style="color: #e9e6ff">Yêu cầu gỡ bỏ</a></div></div></footer>
+</div>
+
+</body>
+</html>

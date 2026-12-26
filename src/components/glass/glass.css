@@ -24,10 +24,6 @@
       var(--shadow-med);
   }
 
-  .glass-dense {
-    --glass-white: 85%;
-  }
-
   .glass[data-lens] {
     -webkit-backdrop-filter: var(--glass-lens);
     backdrop-filter: var(--glass-lens);
@@ -47,6 +43,10 @@
     --glass-white: 58%;
     position: relative;
     isolation: isolate;
+  }
+
+  .glass-dense {
+    --glass-white: 85%;
   }
 
   /* Vệt sáng trắng chỉ làm nền sáng hơn, không làm chữ khó đọc. */

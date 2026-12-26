@@ -67,9 +67,10 @@ export interface DocumentFilters {
   limit?: number;
 }
 
-export interface CourseWithCount {
-  course: Course;
-  documentCount: number;
+export interface CourseShelf {
+  courses: Course[];
+  /** Tổng số môn của học kỳ, kể cả môn không nằm trong courses. */
+  total: number;
 }
 
 export interface SearchResults {
@@ -161,20 +162,22 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
   return coursesBySlug.get(slug) ?? null;
 }
 
-/** Môn có nhiều tài liệu published nhất đứng trước, bỏ môn chưa có tài liệu. */
-export async function getTopCourses(limit = 6): Promise<CourseWithCount[]> {
+/** Các môn của một học kỳ, môn có nhiều tài liệu published đứng trước. */
+export async function getCourseShelf(
+  semester: Semester,
+  limit: number,
+): Promise<CourseShelf> {
   const counts = Map.groupBy(getPublishedViews(), (view) => view.courseSlug);
-  return courses
-    .flatMap((course) => {
-      const documentCount = counts.get(course.slug)?.length ?? 0;
-      return documentCount === 0 ? [] : [{ course, documentCount }];
-    })
-    .toSorted(
-      (a, b) =>
-        b.documentCount - a.documentCount ||
-        a.course.code.localeCompare(b.course.code),
-    )
-    .slice(0, limit);
+  const countOf = ({ slug }: Course) => counts.get(slug)?.length ?? 0;
+  const matched = await getCourses({ semester });
+  return {
+    courses: matched
+      .toSorted(
+        (a, b) => countOf(b) - countOf(a) || a.code.localeCompare(b.code),
+      )
+      .slice(0, limit),
+    total: matched.length,
+  };
 }
 
 export async function getDocuments({

@@ -1,46 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useId } from "react";
 import Form from "next/form";
 import { Button } from "@astryxdesign/core/Button";
-import { HStack } from "@astryxdesign/core/HStack";
-import { TextInput } from "@astryxdesign/core/TextInput";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { Glass } from "@/components/glass/glass";
 
 /** Ô tìm kiếm lớn, gửi sang /search?q=. Vẫn chạy khi chưa tải xong JavaScript. */
 export function SearchForm() {
-  const [query, setQuery] = useState("");
+  const inputId = useId();
   return (
     <Form
       action="/search"
       role="search"
-      className="w-full max-w-2xl"
+      className="w-full max-w-160"
       onSubmit={(event) => {
-        if (query.trim() === "") event.preventDefault();
+        const query = new FormData(event.currentTarget).get("q");
+        if (String(query).trim() === "") event.preventDefault();
       }}
     >
-      <HStack gap={2} width="100%">
-        <TextInput
+      <Glass variant="frost" isDense className="search-pill">
+        <VisuallyHidden>
+          <label htmlFor={inputId}>Tìm môn học hoặc tài liệu</label>
+        </VisuallyHidden>
+        <input
+          id={inputId}
           type="search"
-          label="Tìm môn học hoặc tài liệu"
-          isLabelHidden
-          placeholder="Mã môn, tên môn hoặc tài liệu"
-          startIcon="search"
-          size="lg"
-          htmlName="q"
+          name="q"
           enterKeyHint="search"
-          value={query}
-          onChange={setQuery}
-          hasClear
-          width="100%"
+          autoComplete="off"
+          placeholder="Thử gõ CTDL hoặc GT1"
         />
         <Button
           type="submit"
-          variant="primary"
+          variant="search"
           size="lg"
-          label="Tìm kiếm"
-          className="shrink-0"
+          label="Tìm"
+          className="h-13.5 shrink-0 px-7.5 text-lg"
         />
-      </HStack>
+      </Glass>
     </Form>
   );
 }

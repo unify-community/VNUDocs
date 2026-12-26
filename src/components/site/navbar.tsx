@@ -10,7 +10,7 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Kbd } from "@astryxdesign/core/Kbd";
 import { Link } from "@astryxdesign/core/Link";
 import { Glass } from "@/components/glass/glass";
-import { useSession, type SessionStatus } from "@/lib/session/session-provider";
+import { useSession } from "@/lib/session/session-provider";
 import {
   AccountItems,
   AccountMenu,
@@ -19,19 +19,13 @@ import {
   MenuLink,
 } from "./account-menu";
 import { QuickSearch } from "./quick-search";
-import { UploadInvite } from "./upload-invite";
+import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
 const links = [
   { label: "Môn học", href: "/courses" },
+  { label: "Tài liệu mới", href: "/#tai-lieu-moi" },
   { label: "Bảng xếp hạng", href: "/leaderboard" },
 ];
-
-/** Khách không có trang đích mà thấy hộp thoại mời đăng nhập. */
-const uploadHrefs: Record<SessionStatus, string | undefined> = {
-  guest: undefined,
-  active: "/upload",
-  locked: "/account-locked",
-};
 
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
@@ -39,10 +33,8 @@ export function Navbar() {
   const session = useSession();
   const pathname = usePathname();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const uploadHref = uploadHrefs[session.status];
+  const menuUpload = useUpload();
   const openSearch = () => setIsSearchOpen(true);
-  const openInvite = () => setIsInviteOpen(true);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -62,27 +54,19 @@ export function Navbar() {
       <Glass
         as="header"
         variant="lens"
-        className="fixed inset-x-3 top-3 z-40 mx-auto h-14 max-w-6xl rounded-(--radius-container) md:inset-x-8"
+        className="fixed inset-x-3 top-3.5 z-40 mx-auto w-fit rounded-full"
       >
         <HStack
           as="nav"
           aria-label="Điều hướng chính"
-          height="100%"
           vAlign="center"
-          gap={1}
-          className="pr-2 pl-4 md:pl-5"
+          className="py-1.5 pr-1.5 pl-4 md:pl-5"
         >
-          <Link
-            href="/"
-            size="lg"
-            weight="semibold"
-            color="primary"
-            className="mr-auto flex h-11 items-center md:mr-3"
-          >
+          <Link href="/" type="inherit" color="inherit" className="site-name">
             VNUDocs
           </Link>
 
-          <HStack gap={1} className="mr-auto hidden md:flex">
+          <HStack className="hidden lg:flex">
             {links.map(({ label, href }) => (
               <Button
                 key={href}
@@ -90,6 +74,7 @@ export function Navbar() {
                 label={label}
                 href={href}
                 aria-current={pathname === href ? "page" : undefined}
+                className="h-11.5 px-4"
               />
             ))}
           </HStack>
@@ -101,8 +86,24 @@ export function Navbar() {
             endContent={<Kbd keys="mod+k" />}
             aria-haspopup="dialog"
             onClick={openSearch}
-            className="hidden lg:flex"
+            className="hidden h-11.5 px-4 lg:flex"
           />
+
+          <HStack vAlign="center" className="hidden lg:flex">
+            {session.user === null ? (
+              <Button
+                variant="ghost"
+                label="Đăng nhập"
+                href="/login"
+                className="h-11.5 px-4"
+              />
+            ) : (
+              <AccountMenu session={session} user={session.user} />
+            )}
+          </HStack>
+
+          <UploadButton className="nav-upload h-11.5 lg:ml-1 lg:px-5" />
+
           <IconButton
             variant="ghost"
             size="lg"
@@ -110,25 +111,9 @@ export function Navbar() {
             icon={<Icon icon="search" />}
             aria-haspopup="dialog"
             onClick={openSearch}
-            className="lg:hidden"
+            className="size-11 lg:hidden"
           />
-
-          <HStack gap={2} vAlign="center" className="hidden md:flex">
-            <Button
-              variant="primary"
-              label="Tải tài liệu lên"
-              {...(uploadHref === undefined
-                ? { onClick: openInvite, "aria-haspopup": "dialog" }
-                : { href: uploadHref })}
-            />
-            {session.user === null ? (
-              <Button variant="ghost" label="Đăng nhập" href="/login" />
-            ) : (
-              <AccountMenu session={session} user={session.user} />
-            )}
-          </HStack>
-
-          <HStack className="md:hidden">
+          <HStack className="lg:hidden">
             <GlassMenu
               label="Menu"
               renderTrigger={(props) => (
@@ -137,6 +122,7 @@ export function Navbar() {
                   size="lg"
                   label="Menu"
                   icon={<Icon icon="menu" />}
+                  className="size-11"
                   {...props}
                 />
               )}
@@ -144,10 +130,13 @@ export function Navbar() {
               {links.map((link) => (
                 <MenuLink key={link.href} {...link} />
               ))}
-              {uploadHref === undefined ? (
-                <MenuAction label="Tải tài liệu lên" onClick={openInvite} />
+              {menuUpload.href === undefined ? (
+                <MenuAction
+                  label={uploadLabel}
+                  onClick={menuUpload.openInvite}
+                />
               ) : (
-                <MenuLink label="Tải tài liệu lên" href={uploadHref} />
+                <MenuLink label={uploadLabel} href={menuUpload.href} />
               )}
               <DropdownMenuDivider />
               {session.user === null ? (
@@ -161,7 +150,7 @@ export function Navbar() {
       </Glass>
 
       <QuickSearch isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} />
-      <UploadInvite isOpen={isInviteOpen} onOpenChange={setIsInviteOpen} />
+      {menuUpload.invite}
     </>
   );
 }

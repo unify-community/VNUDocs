@@ -4,6 +4,7 @@ import "@fontsource/be-vietnam-pro/500.css";
 import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "./globals.css";
+import { headingFont } from "./fonts";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
@@ -15,7 +16,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     // Khai báo theme ngay trên html để nền trang đúng màu từ lần vẽ đầu tiên.
-    <html lang="vi" data-theme="light" data-astryx-theme="vnudocs">
+    <html
+      lang="vi"
+      data-theme="light"
+      data-astryx-theme="vnudocs"
+      className={headingFont.variable}
+    >
       <body className="min-h-dvh bg-body">
         <Providers>{children}</Providers>
       </body>

@@ -1,99 +1,102 @@
 import { Drift } from "./glass/drift";
 
-type GradientColor =
-  "sky" | "mist" | "haze" | "peach" | "coral" | "iris" | "plum";
-
-/** Một quầng màu: vị trí tâm, bán kính ngang x dọc và độ đậm ở tâm (%). */
+/** Một quầng màu: tâm, bán kính ngang x dọc, màu ở tâm rồi màu ở điểm giữa. */
 interface Glow {
-  color: GradientColor;
   at: string;
   radius: string;
-  strength: number;
+  core: string;
+  middle?: { color: string; stop: string };
 }
 
-const token = (color: GradientColor) => `var(--vnudocs-gradient-${color})`;
+const color = (name: string) => `var(--vnudocs-${name})`;
 
-const fade = (color: GradientColor, percent: number) =>
-  `color-mix(in srgb, ${token(color)} ${percent}%, transparent)`;
-
-// Giữ màu đậm tới gần nửa bán kính rồi mới tan, để ranh giới các mảng rõ mà vẫn
-// mềm và không cần filter blur.
-const glow = ({ color, at, radius, strength }: Glow) =>
-  `radial-gradient(${radius} at ${at}, ${fade(color, strength)} 0%, ` +
-  `${fade(color, strength * 0.9)} 34%, ${fade(color, strength * 0.42)} 66%, ` +
-  "transparent 100%)";
+const glow = ({ at, radius, core, middle }: Glow) => {
+  const stops = [`${color(core)} 0%`];
+  if (middle) stops.push(`${color(middle.color)} ${middle.stop}`);
+  return `radial-gradient(${radius} at ${at}, ${stops.join(", ")}, transparent 100%)`;
+};
 
 // Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
-    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.7" ' +
-    'numOctaves="1" stitchTiles="stitch"/><feColorMatrix values="' +
-    '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.055 0 0 0 -0.01"/></filter>' +
+    '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" ' +
+    'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="' +
+    '0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0.2 0 0 0 -0.07"/></filter>' +
     '<rect width="160" height="160" filter="url(#n)"/></svg>',
 )}")`;
 
-// Quầng khai báo trước nằm trên. Mận chỉ là vệt nhỏ sát mép, không nằm dưới chữ.
+// Quầng khai báo trước nằm trên.
 const layouts = {
-  /** Trang chủ: trời xanh phía trên, đào ấm dâng từ dưới, tím ở mép phải. */
+  /** Trang chủ: đào bên trái, tím bên phải, trời xanh phía trên, giữa sáng. */
   horizon: {
-    base: "haze",
+    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 70%, ${color("haze")})`,
     glows: [
-      { color: "plum", at: "108% 122%", radius: "26% 34%", strength: 40 },
-      { color: "coral", at: "78% 112%", radius: "46% 58%", strength: 100 },
-      { color: "peach", at: "30% 116%", radius: "62% 60%", strength: 100 },
-      { color: "iris", at: "104% 24%", radius: "42% 66%", strength: 92 },
-      { color: "sky", at: "4% 6%", radius: "64% 84%", strength: 100 },
-      { color: "mist", at: "52% 0%", radius: "60% 60%", strength: 100 },
+      { at: "50% 30%", radius: "38% 30%", core: "haze" },
+      {
+        at: "2% 34%",
+        radius: "44% 52%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      {
+        at: "100% 22%",
+        radius: "46% 50%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "34% -4%",
+        radius: "60% 40%",
+        core: "sky-bright",
+        middle: { color: "sky-mid", stop: "45%" },
+      },
+      { at: "88% 78%", radius: "50% 40%", core: "blush-deep" },
+      { at: "12% 86%", radius: "50% 40%", core: "sky-mid" },
     ],
   },
   /** Đăng nhập: màu dồn về một góc, phần còn lại rất nhạt. */
   corner: {
-    base: "haze",
+    base: color("haze"),
     glows: [
-      { color: "plum", at: "-10% 118%", radius: "32% 32%", strength: 40 },
-      { color: "iris", at: "0% 88%", radius: "56% 50%", strength: 96 },
-      { color: "coral", at: "56% 110%", radius: "54% 48%", strength: 100 },
-      { color: "peach", at: "94% 92%", radius: "58% 58%", strength: 96 },
-      { color: "sky", at: "100% 0%", radius: "78% 62%", strength: 100 },
+      {
+        at: "0% 88%",
+        radius: "56% 50%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "56% 110%",
+        radius: "54% 48%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      { at: "94% 92%", radius: "58% 58%", core: "blush" },
+      { at: "100% 0%", radius: "78% 62%", core: "sky-mid" },
     ],
   },
-  /** Bảng xếp hạng: đào từ trên xuống, xanh và tím hai bên. */
-  crest: {
-    base: "haze",
+  /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */
+  dusk: {
+    base: color("plum"),
     glows: [
-      { color: "plum", at: "50% -32%", radius: "26% 40%", strength: 38 },
-      { color: "coral", at: "54% -14%", radius: "46% 70%", strength: 100 },
-      { color: "peach", at: "42% 4%", radius: "60% 78%", strength: 100 },
-      { color: "iris", at: "106% 80%", radius: "48% 84%", strength: 92 },
-      { color: "sky", at: "-4% 78%", radius: "62% 92%", strength: 100 },
+      { at: "16% 0%", radius: "60% 80%", core: "violet-soft" },
+      { at: "100% 100%", radius: "50% 80%", core: "rose" },
     ],
   },
-  /** Bố cục phụ: dải màu chéo. */
-  drift: {
-    base: "mist",
-    glows: [
-      { color: "plum", at: "112% -18%", radius: "26% 40%", strength: 40 },
-      { color: "iris", at: "94% 0%", radius: "48% 68%", strength: 96 },
-      { color: "peach", at: "66% 56%", radius: "40% 54%", strength: 100 },
-      { color: "coral", at: "20% 108%", radius: "50% 58%", strength: 100 },
-      { color: "sky", at: "0% 0%", radius: "70% 78%", strength: 100 },
-    ],
-  },
-} satisfies Record<string, { base: GradientColor; glows: Glow[] }>;
+} satisfies Record<string, { base: string; glows: Glow[] }>;
 
 export type SoftGradientLayout = keyof typeof layouts;
 
 /**
- * Nền trang trí, phủ kín phần tử cha có `relative`. Chỉ dùng ở trang chủ, đăng
- * nhập và bảng xếp hạng. Chữ đặt trên nền này phải là màu chữ chính.
+ * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên
+ * horizon và corner là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
  */
 export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
-      style={{ backgroundColor: token(base) }}
+      className="pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-[inherit]"
+      style={{ background: base }}
     >
       {/* Rộng hơn khung 32px mỗi phía, nên khi dời 25px vẫn không hở mép. */}
       <Drift

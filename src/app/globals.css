@@ -1,12 +1,13 @@
 @layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/preflight.css' layer(base);
-@import '@astryxdesign/core/reset.css';
-@import '@astryxdesign/core/astryx.css';
-@import '../themes/vnudocs/vnudocs.css';
-@import '@astryxdesign/core/tailwind-theme.css';
-@import '../components/glass/glass.css';
-@import 'tailwindcss/utilities.css' layer(utilities);
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "@astryxdesign/core/reset.css";
+@import "@astryxdesign/core/astryx.css";
+@import "../themes/vnudocs/vnudocs.css";
+@import "@astryxdesign/core/tailwind-theme.css";
+@import "../components/glass/glass.css";
+@import "../components/home/home.css";
+@import "tailwindcss/utilities.css" layer(utilities);
 
 /* Navbar nổi không được che phần tử vừa nhận focus hay đích của liên kết. */
 html {
