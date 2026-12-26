@@ -4,6 +4,8 @@ const LAPTOP_TILT = 6;
 const LAPTOP_REST = 7;
 const REPEL_RADIUS = 240;
 const REPEL_DISTANCE = 44;
+/** Khoảng trống giữa khối 3D và tiêu đề, gồm cả phần cạnh dày của khối. */
+const TITLE_GAP = 16;
 
 interface Layer {
   element: HTMLElement;
@@ -12,8 +14,41 @@ interface Layer {
   /** Tâm phần tử so với hero, đo khi chưa bị dời. */
   centerX: number;
   centerY: number;
+  limits: Limits;
   x: number;
   y: number;
+}
+
+/** Quãng dời cho phép, để khối 3D không che chữ của tiêu đề. */
+interface Limits {
+  minX: number;
+  maxX: number;
+  minY: number;
+}
+
+const NO_LIMITS: Limits = { minX: -Infinity, maxX: Infinity, minY: -Infinity };
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+/** Khối nằm ngang hàng tiêu đề thì chặn theo chiều ngang, nằm dưới thì chặn phía trên. */
+function getLimits(tile: DOMRect, title: DOMRect): Limits {
+  if (tile.top >= title.bottom) {
+    return {
+      ...NO_LIMITS,
+      minY: Math.min(0, title.bottom + TITLE_GAP - tile.top),
+    };
+  }
+  const isLeft = tile.left + tile.width / 2 < title.left + title.width / 2;
+  return isLeft
+    ? { ...NO_LIMITS, maxX: Math.max(0, title.left - TITLE_GAP - tile.right) }
+    : { ...NO_LIMITS, minX: Math.min(0, title.right + TITLE_GAP - tile.left) };
+}
+
+function getTextBox(element: HTMLElement): DOMRect {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return range.getBoundingClientRect();
 }
 
 /**
@@ -27,6 +62,7 @@ export function attachStage(hero: HTMLElement | null) {
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
   const laptop = hero.querySelector<HTMLElement>("[data-tilt]");
+  const title = hero.querySelector<HTMLElement>(".hero-title");
   const tilt = { x: 0, y: 0 };
   let layers: Layer[] = [];
   let pointer: { x: number; y: number } | undefined;
@@ -36,17 +72,23 @@ export function attachStage(hero: HTMLElement | null) {
   const measure = () => {
     const box = hero.getBoundingClientRect();
     size = { width: box.width, height: box.height };
+    const titleBox = title && getTextBox(title);
     layers = [...hero.querySelectorAll<HTMLElement>("[data-depth]")].map(
       (element) => {
-        const { left, top, width, height } = element.getBoundingClientRect();
         const known = layers.find((layer) => layer.element === element);
         const { x, y } = known ?? { x: 0, y: 0 };
+        const moved = element.getBoundingClientRect();
+        const { width, height } = moved;
+        const rest = new DOMRect(moved.left - x, moved.top - y, width, height);
+        const isRepelled = element.dataset.repel !== undefined;
         return {
           element,
           depth: Number(element.dataset.depth),
-          isRepelled: element.dataset.repel !== undefined,
-          centerX: left - box.left + width / 2 - x,
-          centerY: top - box.top + height / 2 - y,
+          isRepelled,
+          centerX: rest.left - box.left + width / 2,
+          centerY: rest.top - box.top + height / 2,
+          limits:
+            isRepelled && titleBox ? getLimits(rest, titleBox) : NO_LIMITS,
           x,
           y,
         };
@@ -71,6 +113,9 @@ export function attachStage(hero: HTMLElement | null) {
         targetX += (awayX / distance) * push;
         targetY += (awayY / distance) * push;
       }
+      const { minX, maxX, minY } = layer.limits;
+      targetX = clamp(targetX, minX, maxX);
+      targetY = Math.max(targetY, minY);
       layer.x += (targetX - layer.x) * SMOOTHING;
       layer.y += (targetY - layer.y) * SMOOTHING;
       distanceLeft = Math.max(

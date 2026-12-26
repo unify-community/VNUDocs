@@ -21,15 +21,11 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Không cho bôi đen để chép chữ. Ô nhập vẫn chọn và sửa bình thường. */
-body {
+/* Chữ nội dung chọn và chép được. Chỉ nút và hình trang trí là không. */
+button,
+[role="button"],
+[role="img"],
+[aria-hidden="true"] {
   -webkit-user-select: none;
   user-select: none;
-}
-
-input,
-textarea,
-[contenteditable="true"] {
-  -webkit-user-select: text;
-  user-select: text;
 }

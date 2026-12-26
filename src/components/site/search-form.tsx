@@ -36,7 +36,7 @@ export function SearchForm() {
           variant="search"
           size="lg"
           label="Tìm"
-          className="h-13.5 shrink-0 px-7.5 text-lg max-[389px]:px-4 max-[389px]:text-base"
+          className="h-13.5 shrink-0 px-7.5 text-lg max-[24.3rem]:px-4 max-[24.3rem]:text-base"
         />
       </Glass>
     </Form>

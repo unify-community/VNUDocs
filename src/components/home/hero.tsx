@@ -16,14 +16,20 @@ export function Hero() {
       <SoftGradient layout="horizon" />
       <div aria-hidden className="hero-tiles">
         <span className="tile tile-integral" data-depth={30} data-repel>
-          <IntegralGlyph />
+          <span className="tile-glyph">
+            <IntegralGlyph />
+          </span>
         </span>
         <span className="tile tile-plain" data-depth={52} data-repel />
         <span className="tile tile-tree" data-depth={36} data-repel>
-          <TreeGlyph />
+          <span className="tile-glyph">
+            <TreeGlyph />
+          </span>
         </span>
         <span className="tile tile-code" data-depth={58} data-repel>
-          <CodeGlyph />
+          <span className="tile-glyph">
+            <CodeGlyph />
+          </span>
         </span>
       </div>
 

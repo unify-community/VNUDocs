@@ -56,7 +56,8 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Riêng trang chủ: thẻ loại tài liệu và dòng xếp hạng bo 22px, thẻ vàng bo 28px, tờ giấy bo 5px, gáy sách bo 7px ở đầu.
 - Bóng ám tím, chỉ dùng cho lớp nổi và các vật trên trang chủ.
 - Không trang nào được cuộn ngang ở 320px trở lên. Kệ sách cuộn ngang trong khung của nó.
-- Điện thoại (dưới 720px): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, giấy dán nằm ngang (hình trái, chữ phải), kệ sách chạy sát mép.
+- Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
+- Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, giấy dán nằm ngang (hình trái, chữ phải), kệ sách chạy sát mép.
 
 ## Điện thoại và cảm ứng
 
@@ -88,7 +89,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - SVG nằm trong `src/components/illustrations/`, nét phẳng, chỉ dùng token màu, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
 - `getDocumentIllustration` chọn hình: có hình theo môn (cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu và giải thuật) thì dùng, không thì theo loại tài liệu. Thêm hình cho môn mới thì thêm luật và test ở đó.
 - Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
-- Bốn khối 3D ở phần mở đầu ẩn từ 1080px trở xuống.
+- Bốn khối 3D ở phần mở đầu ẩn từ 67.5rem (1080px ở cỡ chữ mặc định) trở xuống. Khối không bao giờ che tiêu đề, kể cả khi né chuột.
 
 ## Kệ sách và giấy dán
 
@@ -109,7 +110,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 ## Hành vi chung
 
 - Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
-- Chữ trên trang không bôi đen được, trừ ô nhập. Đây chỉ là rào cản nhẹ, không phải bảo mật.
+- Chữ nội dung chọn và chép được. Chỉ nút, hình minh họa và phần trang trí đặt `user-select: none`.
 - Không hiện gợi ý phím tắt trên giao diện.
 
 ## Kính
