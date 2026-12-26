@@ -4,6 +4,8 @@ import {
   createContext,
   use,
   useMemo,
+  useEffect,
+  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -55,12 +57,36 @@ function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Phiên mẫu chỉ có khi phát triển. Bản production luôn là khách tới khi có auth. */
+function AccountSession({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session>(guestSession);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/account", { cache: "no-store", signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const user: User & { ready: boolean } = await response.json();
+        if (!user.ready || controller.signal.aborted) return;
+        const locked = isUserLocked(user, new Date().toISOString());
+        setSession({
+          user,
+          status: locked ? "locked" : "active",
+          isAdmin: !locked && user.role === "admin",
+        });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  return <SessionContext value={session}>{children}</SessionContext>;
+}
+
 export function SessionProvider({ children }: { children: ReactNode }) {
-  if (process.env.NODE_ENV === "development") {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
+  ) {
     return <MockSessionProvider>{children}</MockSessionProvider>;
   }
-  return <SessionContext value={guestSession}>{children}</SessionContext>;
+  return <AccountSession>{children}</AccountSession>;
 }
 
 export function useSession(): Session {

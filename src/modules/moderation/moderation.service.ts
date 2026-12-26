@@ -1,0 +1,16 @@
+import { member } from "@/modules/user/user.service";
+import { Failure } from "@/lib/server/http";
+import { decide, markRemoved } from "./moderation.repository";
+import { reviewSchema } from "./moderation.schema";
+export async function review(req: Request, id: string) {
+  const admin = await member(req, "admin");
+  const input = reviewSchema.parse(await req.json());
+  const doc = await decide(id, admin.id, input);
+  if (!doc) throw new Failure(409, "REVIEW_CONFLICT");
+  return doc;
+}
+export async function removeDocument(req: Request, id: string) {
+  const actor = await member(req);
+  if (!(await markRemoved(id, actor.role === "admin" ? null : actor.id)))
+    throw new Failure(404, "DOCUMENT");
+}
