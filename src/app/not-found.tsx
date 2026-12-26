@@ -11,7 +11,7 @@ export default function NotFound() {
     <SiteShell>
       <MessagePage
         title="Không tìm thấy trang"
-        description="Đường dẫn này không có, hoặc tài liệu không còn hiển thị. Bạn có thể tìm lại bằng mã môn hoặc tên tài liệu."
+        description="Đường dẫn có thể bị sai, hoặc tài liệu không còn hiển thị. Thử tìm bằng mã môn hoặc tên tài liệu."
       >
         <SearchForm />
         <Button label="Về trang chủ" size="lg" href="/" />

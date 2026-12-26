@@ -7,7 +7,7 @@ import { attachLight } from "./pointer";
 export interface GlassProps extends ComponentPropsWithoutRef<"div"> {
   /** "lens" cho lớp nổi, "frost" cho thẻ đặt trên gradient. */
   variant: "lens" | "frost";
-  as?: "div" | "header" | "section";
+  as?: "div" | "header";
   /** Lớp trắng dày hơn, cho bề mặt có nhiều chữ. */
   isDense?: boolean;
   /** Tắt để xem bản kính mờ mà Safari và Firefox nhận được. */

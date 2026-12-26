@@ -53,7 +53,7 @@ export const documentStatusLabels: Record<DocumentStatus, string> = {
 
 export const userRoleLabels: Record<UserRole, string> = {
   student: "Sinh viên",
-  admin: "Admin",
+  admin: "Quản trị viên",
 };
 
 export const lockLevelLabels: Record<LockLevel, string> = {

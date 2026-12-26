@@ -3,13 +3,12 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 
-export interface MessagePageProps {
+interface MessagePageProps {
   title: string;
   description: string;
   children: ReactNode;
 }
 
-/** Bố cục chung của trang 404 và trang lỗi. */
 export function MessagePage({
   title,
   description,

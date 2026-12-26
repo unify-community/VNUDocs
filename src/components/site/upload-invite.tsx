@@ -7,12 +7,11 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { attachLens } from "@/components/glass/attach-lens";
 
-export interface UploadInviteProps {
+interface UploadInviteProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
 
-/** Hiện khi khách bấm "Tải tài liệu lên". */
 export function UploadInvite({ isOpen, onOpenChange }: UploadInviteProps) {
   const close = () => onOpenChange(false);
   return (
@@ -30,8 +29,8 @@ export function UploadInvite({ isOpen, onOpenChange }: UploadInviteProps) {
           onOpenChange={onOpenChange}
         />
         <Text as="p">
-          Tài liệu bạn tải lên cần gắn với một tài khoản email VNU. Xem và tải
-          tài liệu về thì không cần đăng nhập.
+          Tài liệu tải lên phải gắn với tài khoản email VNU và có điểm khi được
+          duyệt. Xem và tải xuống không cần đăng nhập.
         </Text>
         <HStack gap={2} wrap="wrap" className="invite-actions">
           <Button

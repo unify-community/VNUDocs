@@ -97,8 +97,8 @@ export function Contributors({
           <div className="board">
             {entries.length === 0 ? (
               <Text as="p" display="block" type="large">
-                Kỳ này chưa có ai trên bục. Người có tài liệu được duyệt đầu
-                tiên sẽ đứng ở đây.
+                Kỳ này chưa có ai trên bảng. Góp tài liệu và chọn hiện tên để có
+                mặt ở đây.
               </Text>
             ) : (
               <Podium entries={entries} />
@@ -108,7 +108,7 @@ export function Contributors({
 
           <div className="invite-card on-light">
             <Heading level={3} type="display-3">
-              Góp một tài liệu, lên bảng ngay kỳ này
+              Góp tài liệu, có điểm khi được duyệt
             </Heading>
             <dl className="rules">
               {rules.map(({ points, reason }) => (
@@ -118,6 +118,9 @@ export function Contributors({
                 </div>
               ))}
             </dl>
+            <Text as="p" display="block" className="rules-note">
+              Bảng chỉ hiện người đã chọn tham gia.
+            </Text>
             <UploadButton size="lg" className="invite-button h-14 text-lg" />
           </div>
         </Reveal>

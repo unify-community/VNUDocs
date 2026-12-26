@@ -52,7 +52,6 @@ function startTour(stage: HTMLElement, open: (type: DocumentType) => void) {
   return stop;
 }
 
-/** Laptop và bốn thẻ. Rê chuột hay focus vào thẻ nào, laptop mở loại đó. */
 export function Stage() {
   const [active, setActive] = useState<DocumentType>(FIRST_TYPE);
   const stageRef = useRef<HTMLDivElement>(null);

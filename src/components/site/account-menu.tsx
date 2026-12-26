@@ -17,7 +17,7 @@ import type { User } from "@/lib/types";
 const attachMenuLens = (anchor: HTMLElement | null) =>
   attachLens(anchor?.closest<HTMLElement>(".glass") ?? null);
 
-export interface GlassMenuProps {
+interface GlassMenuProps {
   label: string;
   className?: string;
   renderTrigger: (props: DropdownMenuTriggerProps) => ReactNode;

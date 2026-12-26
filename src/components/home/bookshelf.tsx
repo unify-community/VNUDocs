@@ -45,8 +45,7 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
               Rút một cuốn khỏi kệ
             </Heading>
             <Text as="p" display="block" type="large" className="mt-2.5">
-              Mỗi gáy sách là một môn. Kệ được xếp ngẫu nhiên, đổi lúc nào cũng
-              được.
+              Mỗi gáy sách là một môn, xếp ngẫu nhiên.
             </Text>
           </div>
           <Button

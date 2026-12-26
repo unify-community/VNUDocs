@@ -35,8 +35,7 @@ export function Hero() {
 
       <div className="hero-copy">
         <Heading level={1} type="display-1" className="hero-title">
-          Tài liệu ôn thi, <br />
-          sinh viên VNU góp cho nhau
+          <span>Tài liệu ôn thi,</span> <span>sinh viên VNU góp cho nhau</span>
         </Heading>
         <Text as="p" display="block" type="large" className="hero-lead">
           Đề thi, slide, lab và ghi chú theo từng môn. Ai cũng xem và tải được,

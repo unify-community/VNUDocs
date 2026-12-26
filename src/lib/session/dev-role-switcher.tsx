@@ -8,7 +8,7 @@ const roleOptions: { value: MockRole; label: string }[] = [
   { value: "guest", label: "Khách" },
   { value: "student", label: "Sinh viên" },
   { value: "locked", label: "Bị khóa" },
-  { value: "admin", label: "Admin" },
+  { value: "admin", label: "Quản trị viên" },
 ];
 
 /** Ô chọn vai để xem thử giao diện, chỉ hiện khi phát triển. */

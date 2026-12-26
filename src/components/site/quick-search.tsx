@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@astryxdesign/core/Button";
 import {
   CommandPalette,
   CommandPaletteInput,
@@ -79,7 +80,7 @@ function attachPalette(dialog: HTMLElement | null) {
   };
 }
 
-export interface QuickSearchProps {
+interface QuickSearchProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
 }
@@ -134,11 +135,26 @@ function QuickSearchInput() {
 }
 
 function EmptyMessage({ hasError }: { hasError: boolean }) {
-  const isBusy = useCommandPaletteContext()?.isBusy;
-  if (isBusy) return "Đang tìm";
-  return hasError
-    ? "Chưa tìm được do lỗi kết nối. Hãy sửa từ khóa để thử lại."
-    : "Không có kết quả. Thử mã môn hoặc từ khóa ngắn hơn.";
+  const palette = useCommandPaletteContext();
+  if (palette?.isBusy) return "Đang tìm";
+  if (!hasError) return "Không có kết quả. Thử mã môn hoặc từ khóa ngắn hơn.";
+
+  const retry = (event: MouseEvent<HTMLElement>) => {
+    // Nút biến mất ngay khi tìm lại, nên trả focus về ô nhập trước.
+    event.currentTarget
+      .closest("dialog")
+      ?.querySelector<HTMLElement>('[role="combobox"]')
+      ?.focus();
+    palette?.setSearch(palette.search);
+  };
+  return (
+    <VStack gap={3} hAlign="center">
+      <Text type="inherit" color="inherit">
+        Chưa tìm được do lỗi kết nối.
+      </Text>
+      <Button size="lg" label="Thử lại" onClick={retry} className="min-h-11" />
+    </VStack>
+  );
 }
 
 function ResultRow({ item }: { item: ResultItem }) {

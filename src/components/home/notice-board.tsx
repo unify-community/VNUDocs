@@ -9,10 +9,7 @@ import { Reveal } from "@/components/motion/reveal";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
 
-export type NoticeDocument = Pick<
-  DocumentView,
-  "id" | "title" | "type" | "course"
->;
+type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
 
 /** Cả phần đã ghi "Dữ liệu mẫu", nên từng tờ không lặp lại tiền tố. */
 const stripSamplePrefix = (title: string) => title.replace(/^\[Mẫu\]\s*/, "");
@@ -52,7 +49,7 @@ export function NoticeBoard({
         <Reveal className="home-header">
           <div>
             <Heading level={2} type="display-2">
-              Vừa lên bảng tin
+              Tài liệu mới trên bảng tin
             </Heading>
             {isSample && (
               <Text as="p" display="block" type="large" className="mt-2.5">

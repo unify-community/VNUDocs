@@ -16,7 +16,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         href={`#${CONTENT_ID}`}
         className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-(--radius-element) focus:bg-card focus:px-4 focus:py-3"
       >
-        Bỏ qua đến nội dung
+        Đến nội dung chính
       </Link>
       <Navbar />
       <VStack

@@ -2,7 +2,6 @@ import type { SVGProps } from "react";
 
 type IllustrationProps = SVGProps<SVGSVGElement>;
 
-/** Cây nhị phân tìm kiếm, vẽ trong khung 400 x 170. */
 export function BinaryTree(props: IllustrationProps) {
   return (
     <svg viewBox="0 0 400 170" aria-hidden {...props}>

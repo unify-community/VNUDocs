@@ -6,7 +6,7 @@ export function ErrorMessage({ onRetry }: { onRetry: () => void }) {
   return (
     <MessagePage
       title="Trang gặp lỗi"
-      description="Nội dung chưa tải được. Hãy thử lại, hoặc quay về trang chủ."
+      description="Nội dung chưa hiện được. Nếu thử lại vẫn lỗi, bạn quay lại sau nhé."
     >
       <HStack gap={2} wrap="wrap">
         <Button variant="primary" size="lg" label="Thử lại" onClick={onRetry} />

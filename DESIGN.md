@@ -160,6 +160,19 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - Nút bắt đầu bằng động từ: "Tải tài liệu lên", "Xóa bộ lọc".
 - Lỗi nói chuyện gì xảy ra và cách sửa, không đổ lỗi cho người dùng.
 - Dữ liệu mẫu phải ghi rõ là mẫu.
+- Không hứa thứ hạng hay điểm chắc chắn có. Tài liệu được duyệt mới có điểm, và bảng xếp hạng chỉ hiện người đã chọn tham gia.
+- Mỗi việc chỉ có một tên:
+
+| Dùng | Nghĩa | Không dùng |
+| --- | --- | --- |
+| Tải tài liệu lên | Gửi tài liệu cho kho | Đăng tài liệu, Upload |
+| Tải xuống | Lấy file về máy | Tải về, Download |
+| Môn học | Một môn trong chương trình; "môn" khi đi kèm số đếm | Học phần, Khóa học |
+| Tài liệu mới | Tài liệu vừa được duyệt | Mới nhất, Vừa đăng |
+| Bảng xếp hạng | Xếp người góp theo điểm từng kỳ | Leaderboard, Top |
+| Đăng nhập | Vào bằng email VNU | Sign in |
+| Quản trị viên | Vai trò | Admin |
+| Quản trị | Mục menu dẫn vào khu quản trị | Admin |
 
 ## Không làm
 

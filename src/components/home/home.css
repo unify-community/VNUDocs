@@ -80,6 +80,13 @@
     text-align: center;
   }
 
+  /* Mỗi dòng là một khối vừa khít chữ, để tự cân dòng và attach-stage.ts đo đúng bề ngang. */
+  .hero-title > span {
+    display: block;
+    width: fit-content;
+    margin-inline: auto;
+  }
+
   .hero-search {
     display: flex;
     justify-content: center;
@@ -804,7 +811,12 @@
     display: flex;
     flex: 1;
     flex-direction: column;
-    margin-block: 1.25rem 1.75rem;
+    margin-top: 1.25rem;
+  }
+
+  .rules-note {
+    margin-block: 1rem 1.5rem;
+    text-wrap: balance;
   }
 
   .rules div {
@@ -1020,7 +1032,6 @@
       animation: draw-path 3.2s var(--ease-enter) 1.2s 2;
     }
 
-    /* Cuộn tới đâu hiện tới đó. */
     .reveal[data-reveal="hidden"] {
       opacity: 0;
     }
@@ -1289,11 +1300,10 @@
     /* Không để rơi một chữ lẻ xuống dòng cuối của tiêu đề. */
     .hero-title,
     .home-header h2,
-    .invite-card h2 {
+    .invite-card h3 {
       text-wrap: balance;
     }
 
-    /* Tờ giấy nằm ngang: hình bên trái, chữ bên phải. */
     .home-header {
       gap: 0.5rem 1.25rem;
     }

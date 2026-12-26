@@ -1,5 +1,5 @@
 /** Bề rộng dải cong ở mép kính (px). */
-export const BEZEL = 20;
+const BEZEL = 20;
 /** Độ dời lớn nhất là một nửa số này (px). */
 export const SCALE = 40;
 

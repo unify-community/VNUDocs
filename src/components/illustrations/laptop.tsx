@@ -10,7 +10,7 @@ const pages: {
 }[] = [
   {
     type: "note",
-    file: "Ghi chú độ phức tạp thuật toán",
+    file: "Ghi chú cây nhị phân",
     title: "Cây nhị phân tìm kiếm",
     note: "Cây cân bằng: tìm kiếm mất O(log n)",
   },
@@ -24,7 +24,7 @@ const pages: {
     type: "slide",
     file: "Slide bài giảng",
     title: "Đọc biểu đồ",
-    note: "Cột cao nhất chưa chắc là cột quan trọng nhất",
+    note: "Đọc tên trục và đơn vị trước khi so các cột",
   },
   {
     type: "lab",
