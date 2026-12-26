@@ -26,15 +26,18 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 ## 2. Phạm vi độ tuổi & Nguyên tắc thu thập
 
 - VNUDocs chỉ phục vụ người dùng từ **đủ 16 tuổi trở lên**. Chúng tôi không cố ý thu thập dữ liệu của trẻ em dưới 16 tuổi. Nếu phát hiện tài khoản thuộc người dưới 16 tuổi (ví dụ học sinh phổ thông sử dụng email cùng hệ thống), chúng tôi sẽ khóa và xóa dữ liệu tài khoản đó.
-- Chúng tôi áp dụng nguyên tắc **thu thập tối thiểu**, chia thành 2 nhóm đối tượng tách biệt:
+- Chúng tôi áp dụng nguyên tắc **thu thập tối thiểu**, chia thành 3 nhóm đối tượng tách biệt:
 
-### 2.1. Nhóm A — Thành viên VNU (Đăng nhập, xem, tải, đóng góp tài liệu)
+### 2.1. Nhóm A — Thành viên có tài khoản VNU (Tải tài liệu lên, vote, lưu, yêu cầu tài liệu, báo cáo)
 | Loại dữ liệu | Chi tiết | Mục đích |
 | :--- | :--- | :--- |
-| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh), Trường thành viên / Khoa / Khóa | Xác thực nội bộ VNU, hiển thị tài liệu phù hợp |
+| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh), Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
 | **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log) | Bảo vệ an ninh hệ thống, chống tấn công/spam |
 | **Cookie** | Cookie phiên đăng nhập (session) | Duy trì trạng thái đăng nhập (không dùng cookie quảng cáo) |
 | **Lịch sử hoạt động** | Lịch sử tải lên/tải xuống, vote, bookmark, lịch sử đồng ý điều khoản (`consent_logs`) | Chống lạm dụng (rate limit), vận hành tính năng, lưu bằng chứng đồng ý |
+| **Điểm, thứ hạng & Yêu cầu tài liệu** | Điểm đóng góp, thứ hạng trên bảng xếp hạng, các môn học bạn đã gửi yêu cầu tài liệu | Ghi nhận đóng góp, xác định môn học đang thiếu tài liệu |
+
+**Hiển thị công khai:** **Nickname và trường** của bạn, cùng điểm và thứ hạng, được hiển thị công khai trên bảng xếp hạng `/leaderboard`, kể cả với người không đăng nhập. Bạn có thể ẩn mình khỏi bảng bất kỳ lúc nào trong trang **Cài đặt tài khoản** (`/settings`).
 
 *Đối với Nhóm A, VNUDocs **không** thu thập số CCCD/CMND, số điện thoại, địa chỉ nhà, thông tin tài chính hay dữ liệu nhạy cảm.*
 
@@ -46,14 +49,22 @@ Khi một cá nhân/tổ chức nộp hồ sơ yêu cầu gỡ bỏ nội dung v
 
 *Dữ liệu Nhóm B chỉ được sử dụng cho mục đích giải quyết yêu cầu Takedown, chuyển tiếp cho bên liên quan theo đúng quy trình luật định và làm chứng cứ đối chiếu khi có tranh chấp.*
 
+### 2.3. Nhóm C — Khách truy cập (Tìm, xem, tải tài liệu không đăng nhập)
+| Loại dữ liệu | Chi tiết | Mục đích |
+| :--- | :--- | :--- |
+| **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log), lượt tải theo IP | Chống lạm dụng (rate limit), bảo vệ an ninh hệ thống |
+
+*Khách truy cập không phải cung cấp email, họ tên hay thông tin trường. Dữ liệu Nhóm C được lưu tối đa **90 ngày** như nêu tại Mục 5.*
+
 ## 3. Căn cứ pháp lý & Mục đích xử lý dữ liệu
 
 Chúng tôi xử lý dữ liệu cá nhân dựa trên các căn cứ sau:
 1. **Sự đồng ý rõ ràng của chủ thể dữ liệu:** Được xác nhận tự nguyện thông qua ô checkbox tách biệt khi đăng nhập lần đầu, khi đổi phiên bản chính sách và khi tải lên từng tài liệu.
 2. **Thực hiện nghĩa vụ pháp lý:** Lưu giữ bằng chứng giải quyết tranh chấp bản quyền, xử lý yêu cầu của cơ quan nhà nước có thẩm quyền và báo cáo sự cố an toàn dữ liệu theo luật định.
+3. **Đối với dữ liệu của khách truy cập (Nhóm C):** `[xác nhận với luật sư]`.
 
 Mục đích xử lý dữ liệu (bắt buộc để cung cấp dịch vụ):
-- Xác thực thành viên thuộc phạm vi ĐHQGHN và vận hành các tính năng cốt lõi của kho tài liệu.
+- Xác thực email VNU khi tạo tài khoản và vận hành các tính năng cốt lõi của kho tài liệu.
 - Kiểm soát tần suất truy cập (rate limit), phát hiện và ngăn chặn hành vi phá hoại hệ thống.
 - Giải quyết yêu cầu gỡ bỏ nội dung, khiếu nại và thực thi quyền của chủ thể dữ liệu.
 
@@ -67,7 +78,7 @@ Chúng tôi **KHÔNG** bán, cho thuê hoặc chia sẻ dữ liệu cá nhân ch
 | :--- | :--- | :--- | :--- |
 | **Google LLC** (Google OAuth) | Xác thực tài khoản email | Email VNU, tên hiển thị Google | Hoa Kỳ / Toàn cầu |
 | **Vercel Inc.** | Máy chủ chạy ứng dụng web | Địa chỉ IP, session, request log | Hoa Kỳ / Edge toàn cầu |
-| **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, `consent_logs`, `takedown_requests` | `[Khu vực máy chủ đã chọn khi tạo Neon]` |
+| **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, vote, yêu cầu tài liệu, `consent_logs`, `takedown_requests` | `[Khu vực máy chủ đã chọn khi tạo Neon]` |
 | **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu (Private Bucket), DNS | Tệp tài liệu đã tải lên, truy vấn DNS | Toàn cầu |
 | **Sentry** (Functional Software Inc.) | Theo dõi lỗi kỹ thuật ứng dụng | Stack trace lỗi kỹ thuật (**đã tắt gửi PII** — không gửi email, tên, IP, cookie) | Hoa Kỳ |
 
@@ -77,7 +88,7 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 
 | Loại dữ liệu | Thời hạn lưu trữ |
 | :--- | :--- |
-| **Địa chỉ IP & Access log / Rate limit log** | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa hoặc ẩn danh hóa |
+| **Địa chỉ IP & Access log / Rate limit log** (gồm lượt tải của khách truy cập) | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa hoặc ẩn danh hóa |
 | **Thông tin tài khoản đang hoạt động** | Lưu giữ trong suốt thời gian tài khoản tồn tại |
 | **Bằng chứng đồng ý (`consent_logs`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** sau khi rút đồng ý/xóa tài khoản để chứng minh tính hợp pháp của quá trình xử lý trước đó |
 | **Hồ sơ Takedown (`takedown_requests`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** để đối chiếu pháp lý khi có tranh chấp bản quyền |

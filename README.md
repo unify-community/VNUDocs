@@ -1,12 +1,13 @@
 # VNUDocs
 
-Nền tảng chia sẻ và lưu trữ tài liệu học tập nội bộ dành cho sinh viên **Đại học Quốc gia Hà Nội (VNU)**.
+Kho tài liệu học tập mở cho mọi người, do sinh viên **Đại học Quốc gia Hà Nội (VNU)** đóng góp. Ai cũng tìm, xem và tải được tài liệu mà không cần đăng nhập; chỉ cần email VNU khi muốn đóng góp.
+Giai đoạn đầu ưu tiên 3 trường: **UET, HUS, USSH**.
 *(Dự án độc lập, phi thương mại — không phải kênh chính thức của ĐHQGHN.)*
 
 ## Tech Stack
 
 - **Fullstack:** Next.js (App Router), TypeScript, Tailwind CSS
-- **Xác thực:** Better Auth (Google OAuth, giới hạn email VNU)
+- **Xác thực:** Better Auth (Google OAuth, chỉ tài khoản đóng góp cần email VNU)
 - **Cơ sở dữ liệu:** PostgreSQL (Neon) + Drizzle ORM
 - **Lưu trữ tệp:** Cloudflare R2 (Private Bucket + Presigned URL)
 - **Triển khai & Vận hành:** Vercel, Sentry, GitHub Actions
@@ -15,14 +16,16 @@ Nền tảng chia sẻ và lưu trữ tài liệu học tập nội bộ dành c
 
 ```text
 VNUDocs/
-├── docs/legal/                 # Tài liệu pháp lý (điều khoản, bảo mật, takedown, quy chuẩn)
+├── docs/
+│   ├── FEATURES_AND_SCREENS.md # Đặc tả chức năng & màn hình frontend theo từng stage
+│   └── legal/                  # Tài liệu pháp lý (điều khoản, bảo mật, takedown, quy chuẩn)
 ├── public/                     # Tài nguyên tĩnh
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/             # Đăng nhập & onboarding (chọn trường + 2 ô consent)
 │   │   ├── (legal)/            # Trang /terms, /privacy, /takedown, /guidelines
-│   │   ├── (main)/             # Trang chủ, tìm kiếm, môn học, xem tài liệu, upload, cài đặt
-│   │   ├── admin/              # Duyệt bài (pending -> published) & xử lý takedown
+│   │   ├── (main)/             # Trang chủ, tìm kiếm, môn học, xem tài liệu, bảng xếp hạng, upload, cài đặt
+│   │   ├── admin/              # Duyệt bài (pending -> published/rejected), takedown, môn học, yêu cầu tài liệu
 │   │   └── api/                # auth, upload, documents, account, courses, takedown, admin, health
 │   ├── components/             # Giao diện dùng chung (PDF/Markdown/Code viewer, Navbar...)
 │   ├── db/                     # Kết nối Neon + Drizzle (schema, seed, migrations)
@@ -35,5 +38,6 @@ VNUDocs/
 ## Tài liệu
 
 - [Đặc tả phát triển](./DEVELOPMENT.md)
+- [Đặc tả chức năng & màn hình](./docs/FEATURES_AND_SCREENS.md)
 - [Quy ước Git](./CONTRIBUTING.md)
 - [Tài liệu pháp lý](./docs/legal/)

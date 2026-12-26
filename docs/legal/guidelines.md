@@ -16,9 +16,14 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 | :--- | :--- |
 | **Ghi chú, tóm tắt, đề cương ôn tập** | Do chính sinh viên tự biên soạn, tổng hợp từ quá trình học tập. Nếu có trích dẫn tài liệu gốc, chỉ trích dẫn đoạn ngắn hợp lý phục vụ minh họa/phân tích và **ghi rõ tên tác giả, nguồn gốc**. |
 | **Bài giải tham khảo** | Lời giải, phân tích hướng giải do sinh viên tự viết. **Không được chép lại nguyên văn toàn bộ đề thi** chưa được phép công bố vào trong tài liệu bài giải; chỉ tóm tắt dữ kiện cần thiết để giải thích. |
-| **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả hoặc đã được đơn vị đào tạo công bố công khai cho phép chia sẻ; người đăng phải **đính kèm bằng chứng được phép** khi tải lên. |
-| **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép chia sẻ hoặc công bố công khai rộng rãi; người đăng phải **đính kèm bằng chứng được phép** khi tải lên (không áp dụng cho đề thuộc ngân hàng bảo mật). |
+| **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả cho phép **chia sẻ công khai**, hoặc đã được đơn vị đào tạo công bố công khai; người đăng phải **đính kèm bằng chứng được phép** khi tải lên, trong đó thể hiện rõ việc cho phép chia sẻ công khai (ai cũng xem và tải được, không chỉ trong lớp hoặc trong trường). |
+| **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép **chia sẻ công khai** hoặc công bố công khai rộng rãi; người đăng phải **đính kèm bằng chứng được phép** khi tải lên, trong đó thể hiện rõ việc cho phép chia sẻ công khai (không áp dụng cho đề thuộc ngân hàng bảo mật). |
 | **Code mẫu, tài liệu lập trình** | Do sinh viên tự viết, chỉ được đăng khi quy định của môn học hoặc giảng viên cho phép chia sẻ công khai. |
+
+**Quy định riêng cho ảnh chụp (JPG, PNG):**
+- Ảnh phải rõ, đủ sáng, đọc được toàn bộ nội dung và được sắp đúng thứ tự trang trước khi ghép thành PDF.
+- Không để lộ khuôn mặt, mã sinh viên hay thông tin của người khác; hãy che hoặc cắt bỏ trước khi tải lên.
+- Nội dung trong ảnh vẫn phải đáp ứng đầy đủ điều kiện của loại tài liệu tương ứng ở bảng trên.
 
 ## 2. Tài liệu BỊ CẤM TUYỆT ĐỐI
 
@@ -26,7 +31,7 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
    - Đặc biệt là đề thi Đánh giá năng lực (**HSA** của ĐHQGHN) và các môn thi trắc nghiệm trên máy tính có quy chế bảo mật đề.
    - Cấm tuyệt đối dưới mọi hình thức: ảnh chụp màn hình, file ghi âm, bản chép tay, lẫn câu hỏi **"chép lại theo trí nhớ"**. Đề thi tham khảo chính thức của đơn vị tổ chức cũng thuộc bản quyền của đơn vị đó và không được tự ý phát tán nếu không có phép.
 2. **Đề thi đang diễn ra hoặc chưa được phép công bố:**
-   - Cấm đăng đề thi của ca thi/đợt thi đang diễn ra, hoặc đề thi giấy các năm cũ mà giảng viên/nhà trường chưa công bố cho phép chia sẻ.
+   - Cấm đăng đề thi của ca thi/đợt thi đang diễn ra, hoặc đề thi giấy các năm cũ mà giảng viên/nhà trường chưa công bố hoặc chưa cho phép chia sẻ công khai.
 3. **Giáo trình & Sách bản quyền:**
    - Cấm tuyệt đối hành vi scan, chụp ảnh hoặc tải lên toàn bộ (hoặc phần lớn) sách, giáo trình thương mại của NXB ĐHQGHN hay bất kỳ nhà xuất bản nào khác.
    - Ngoại lệ tự sao chép 1 bản cho học tập cá nhân theo luật định **không** cho phép bạn tải sách đó lên nền tảng để người khác tải về.
@@ -49,7 +54,7 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 ## 4. Báo cáo nội dung vi phạm
 
 Nếu phát hiện tài liệu vi phạm Quy chuẩn này:
-- **Thành viên VNU:** Bấm nút **Báo cáo (Report)** ngay trên trang tài liệu.
-- **Giảng viên / Tổ chức / Người không có tài khoản:** Gửi thông báo qua biểu mẫu công khai tại `/takedown` hoặc email `Sovereignos.contact@gmail.com`.
+- **Người dùng đã đăng nhập:** Bấm nút **Báo cáo (Report)** ngay trên trang tài liệu.
+- **Khách truy cập / Giảng viên / Tổ chức / Người không có tài khoản:** Gửi thông báo qua biểu mẫu công khai tại `/takedown` hoặc email `Sovereignos.contact@gmail.com`.
 
 Mọi yêu cầu liên quan đến đề thi bảo mật, lộ dữ liệu cá nhân hoặc mã độc sẽ được **ẩn ngay lập tức** mà không chờ quy trình phản đối bản quyền. Các yêu cầu bản quyền khác được xử lý theo [Chính sách Gỡ bỏ Nội dung](/takedown).
