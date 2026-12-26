@@ -3,34 +3,21 @@ import { Contributors } from "@/components/home/contributors";
 import { Hero } from "@/components/home/hero";
 import { NoticeBoard } from "@/components/home/notice-board";
 import {
-  getCourseShelf,
+  getCourses,
   getCurrentRankingTerm,
   getDocuments,
   getLeaderboard,
   isSampleData,
 } from "@/lib/data";
-import { semesterLabels } from "@/lib/labels";
 import { getRankingTermLabel } from "@/lib/scoring";
-import type { Semester } from "@/lib/types";
 
-const SHELF_SIZE = 14;
 const NOTICE_COUNT = 3;
 const CONTRIBUTOR_COUNT = 5;
-const semesters = Object.keys(semesterLabels) as Semester[];
 
 export default async function HomePage() {
   const term = await getCurrentRankingTerm();
-  const [shelves, documents, entries] = await Promise.all([
-    Promise.all(
-      semesters.map(async (semester) => {
-        const { courses, total } = await getCourseShelf(semester, SHELF_SIZE);
-        return {
-          semester,
-          courses: courses.map(({ slug, name }) => ({ slug, name })),
-          total,
-        };
-      }),
-    ),
+  const [courses, documents, entries] = await Promise.all([
+    getCourses(),
     getDocuments({ sort: "newest", limit: NOTICE_COUNT }),
     getLeaderboard({ term }),
   ]);
@@ -39,7 +26,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <Bookshelf shelves={shelves} initialSemester="HK2" />
+      <Bookshelf courses={courses.map(({ slug, name }) => ({ slug, name }))} />
       <NoticeBoard documents={documents} isSample={isSampleData} />
       <Contributors
         entries={entries.slice(0, CONTRIBUTOR_COUNT)}

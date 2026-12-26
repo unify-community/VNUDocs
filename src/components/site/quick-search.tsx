@@ -4,7 +4,6 @@ import { useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   CommandPalette,
-  CommandPaletteFooter,
   CommandPaletteInput,
   useCommandPaletteContext,
 } from "@astryxdesign/core/CommandPalette";
@@ -95,7 +94,8 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
       emptyBootstrapText="Nhập mã môn, tên môn hoặc tên tài liệu"
       emptySearchText={<EmptyMessage hasError={hasError} />}
       renderItem={(item) => <ResultRow item={item} />}
-      footer={<CommandPaletteFooter />}
+      // null thì Astryx quay về hàng gợi ý phím mặc định.
+      footer={<></>}
     />
   );
 }
@@ -126,7 +126,7 @@ function EmptyMessage({ hasError }: { hasError: boolean }) {
   const isBusy = useCommandPaletteContext()?.isBusy;
   if (isBusy) return "Đang tìm";
   return hasError
-    ? "Chưa tìm được do lỗi kết nối. Hãy sửa từ khóa để thử lại, hoặc nhấn Enter để mở trang tìm kiếm."
+    ? "Chưa tìm được do lỗi kết nối. Hãy sửa từ khóa để thử lại."
     : "Không có kết quả. Thử mã môn hoặc từ khóa ngắn hơn.";
 }
 

@@ -7,7 +7,6 @@ import { DropdownMenuDivider } from "@astryxdesign/core/DropdownMenu";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { Kbd } from "@astryxdesign/core/Kbd";
 import { Link } from "@astryxdesign/core/Link";
 import { Glass } from "@/components/glass/glass";
 import { useSession } from "@/lib/session/session-provider";
@@ -54,7 +53,7 @@ export function Navbar() {
       <Glass
         as="header"
         variant="lens"
-        className="fixed inset-x-3 top-3.5 z-40 mx-auto w-fit rounded-full"
+        className="fixed inset-x-3 top-3.5 z-40 mx-auto rounded-full sm:w-fit"
       >
         <HStack
           as="nav"
@@ -83,7 +82,6 @@ export function Navbar() {
             variant="ghost"
             label="Tìm nhanh"
             icon={<Icon icon="search" />}
-            endContent={<Kbd keys="mod+k" />}
             aria-haspopup="dialog"
             onClick={openSearch}
             className="hidden h-11.5 px-4 lg:flex"

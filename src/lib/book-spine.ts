@@ -13,7 +13,7 @@ export type SpineTone = (typeof spineTones)[number];
 const HEIGHT_STEPS = 10;
 /** Tên dài hơn mức này phải xuống dòng thứ hai, nên cần gáy rộng. */
 const NARROW_SPINE_LENGTH = 26;
-// Hạt giống chọn sao cho hai cuốn cạnh nhau trên kệ hiện tại không trùng màu.
+// Hạt giống cố định để màu của mỗi môn không đổi.
 const SEED = 47902;
 
 export interface BookSpine {

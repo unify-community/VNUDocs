@@ -5,6 +5,7 @@ import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
+import { Reveal } from "@/components/motion/reveal";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
 
@@ -48,7 +49,7 @@ export function NoticeBoard({
   return (
     <section id="tai-lieu-moi" className="notice-section">
       <div className="home-container">
-        <div className="home-header">
+        <Reveal className="home-header">
           <div>
             <Heading level={2} type="display-2">
               Vừa lên bảng tin
@@ -68,18 +69,18 @@ export function NoticeBoard({
           >
             Xem tất cả tài liệu
           </TextLink>
-        </div>
+        </Reveal>
         {documents.length === 0 ? (
           <EmptyState
             title="Bảng tin còn trống"
             description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
           />
         ) : (
-          <div className="notice-grid">
+          <Reveal className="notice-grid">
             {documents.map((document) => (
               <Notice key={document.id} document={document} />
             ))}
-          </div>
+          </Reveal>
         )}
       </div>
     </section>

@@ -67,12 +67,6 @@ export interface DocumentFilters {
   limit?: number;
 }
 
-export interface CourseShelf {
-  courses: Course[];
-  /** Tổng số môn của học kỳ, kể cả môn không nằm trong courses. */
-  total: number;
-}
-
 export interface SearchResults {
   courses: Course[];
   documents: DocumentView[];
@@ -160,24 +154,6 @@ export async function getCourses({
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   return coursesBySlug.get(slug) ?? null;
-}
-
-/** Các môn của một học kỳ, môn có nhiều tài liệu published đứng trước. */
-export async function getCourseShelf(
-  semester: Semester,
-  limit: number,
-): Promise<CourseShelf> {
-  const counts = Map.groupBy(getPublishedViews(), (view) => view.courseSlug);
-  const countOf = ({ slug }: Course) => counts.get(slug)?.length ?? 0;
-  const matched = await getCourses({ semester });
-  return {
-    courses: matched
-      .toSorted(
-        (a, b) => countOf(b) - countOf(a) || a.code.localeCompare(b.code),
-      )
-      .slice(0, limit),
-    total: matched.length,
-  };
 }
 
 export async function getDocuments({

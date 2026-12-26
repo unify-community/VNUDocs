@@ -71,6 +71,39 @@
     transition: transform 400ms ease-out;
   }
 
+  /* Ô tìm nhanh là ô duy nhất trong hộp, con trỏ nháy đã đủ cho biết focus. */
+  .glass [role="combobox"]:focus-visible {
+    outline: none;
+  }
+
+  .flow {
+    position: absolute;
+    inset: 0;
+    scale: 1.15;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow {
+      animation: flow 16s ease-in-out infinite alternate;
+    }
+
+    .flow-back {
+      animation-duration: 21s;
+      animation-direction: alternate-reverse;
+    }
+  }
+
+  @keyframes flow {
+    from {
+      translate: -4% 2.5%;
+      rotate: -1.5deg;
+    }
+    to {
+      translate: 4% -2.5%;
+      rotate: 1.5deg;
+    }
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .glass-frost:hover::before {
       opacity: 1;

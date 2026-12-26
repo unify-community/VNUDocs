@@ -8,7 +8,7 @@ import { Podium } from "@/components/home/contributors";
 import { Notice } from "@/components/home/notice-board";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { SoftGradient } from "@/components/soft-gradient";
-import { getCourseShelf, getDocuments } from "@/lib/data";
+import { getCourses, getDocuments } from "@/lib/data";
 import type { IllustrationName } from "@/lib/document-illustration";
 import type { LeaderboardEntry } from "@/lib/scoring";
 
@@ -47,8 +47,8 @@ const podiums = [
 ];
 
 export async function HomeSamples() {
-  const [shelf, documents] = await Promise.all([
-    getCourseShelf("HK4", 40),
+  const [courses, documents] = await Promise.all([
+    getCourses(),
     getDocuments({ limit: 3 }),
   ]);
   return (
@@ -63,10 +63,7 @@ export async function HomeSamples() {
           </Card>
         ))}
       </Grid>
-      <Bookshelf
-        shelves={[{ semester: "HK4", ...shelf }]}
-        initialSemester="HK4"
-      />
+      <Bookshelf courses={courses.map(({ slug, name }) => ({ slug, name }))} />
       <VStack className="notice-grid">
         {documents.map((document) => (
           <Notice key={document.id} document={document} />

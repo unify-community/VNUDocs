@@ -3,6 +3,10 @@
  * token của theme.
  */
 @layer components {
+  :root {
+    --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
   .home-container {
     max-width: 77.5rem;
     margin-inline: auto;
@@ -41,15 +45,13 @@
 
   .hero a,
   .notice,
-  .spine,
-  .shelf-switch button {
+  .spine {
     outline-offset: 3px;
   }
 
   .hero a:focus-visible,
   .notice:focus-visible,
   .spine:focus-visible,
-  .shelf-switch button:focus-visible,
   .shelf-scroll:focus-visible {
     outline: 3px solid var(--focus-outline-color);
   }
@@ -71,6 +73,11 @@
     max-width: 67.5rem;
     margin-inline: auto;
     text-align: center;
+  }
+
+  .hero-search {
+    display: flex;
+    justify-content: center;
   }
 
   .hero-lead {
@@ -194,12 +201,11 @@
 
   .laptop {
     position: absolute;
-    top: 0;
-    left: 50%;
+    inset: 0 0 auto;
     z-index: 2;
     width: 40rem;
-    transform: translateX(-50%) perspective(1800px) rotateX(7deg);
-    user-select: none;
+    margin-inline: auto;
+    transform: perspective(1800px) rotateX(7deg);
   }
 
   .laptop-lid {
@@ -228,9 +234,23 @@
     font-weight: 600;
   }
 
-  .laptop-file {
+  .laptop-files,
+  .laptop-sheet {
+    display: grid;
     flex: 1;
     min-width: 0;
+  }
+
+  /* Bốn trang chồng lên nhau, chỉ trang đang mở hiện ra. */
+  .laptop-page {
+    grid-area: 1 / 1;
+    min-width: 0;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  .laptop-page[data-active="true"] {
+    opacity: 1;
   }
 
   .laptop-pill {
@@ -247,26 +267,33 @@
     padding: 1.125rem;
   }
 
-  .laptop-pages {
+  .laptop-thumbs {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.75rem;
   }
 
-  .laptop-pages span {
-    width: 3.875rem;
-    height: 5.125rem;
-    border-radius: 0.375rem;
-    background: var(--color-background-card);
+  .laptop-thumbs span {
+    width: 4.5rem;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    opacity: 0.6;
+    transition:
+      opacity 250ms ease,
+      box-shadow 250ms ease;
   }
 
-  .laptop-pages span:first-child {
+  .laptop-thumbs svg {
+    display: block;
+    width: 100%;
+  }
+
+  .laptop-thumbs span[data-active="true"] {
     box-shadow: 0 0 0 3px var(--vnudocs-violet);
+    opacity: 1;
   }
 
   .laptop-sheet {
-    flex: 1;
-    min-width: 0;
     min-height: 21.25rem;
     padding: 1.5rem 1.625rem;
     border-radius: 0.5rem;
@@ -281,9 +308,11 @@
     line-height: 1.3;
   }
 
-  .laptop-tree {
+  .laptop-picture {
     display: block;
     width: 100%;
+    aspect-ratio: 400 / 170;
+    border-radius: 0.5rem;
     margin-top: 0.875rem;
   }
 
@@ -303,6 +332,17 @@
       var(--vnudocs-metal-light),
       var(--vnudocs-metal-dark)
     );
+  }
+
+  .laptop-scene {
+    width: 74%;
+    margin-inline: auto;
+    aspect-ratio: 260 / 150;
+  }
+
+  .tree-search {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
   }
 
   /* Bốn thẻ loại tài liệu quanh laptop */
@@ -382,33 +422,11 @@
       clamp(4rem, 7vw, 6.875rem);
   }
 
-  .shelf-switch {
-    display: flex;
-    gap: 0.125rem;
-    padding: 0.3125rem;
-    border-radius: var(--radius-full);
-    background: var(--color-background-gray);
-  }
-
-  .shelf-switch button {
-    min-width: 4.125rem;
-    height: 2.875rem;
-    padding-inline: 1.125rem;
-    border-radius: var(--radius-full);
-    font-size: 1.0625rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .shelf-switch button[aria-pressed="true"] {
-    background: var(--color-accent);
-    color: var(--color-on-accent);
-  }
-
   .shelf-scroll {
     margin-top: 0.75rem;
     padding-top: 2rem;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     /* Chừa chỗ cho bóng của mặt kệ. */
     padding-bottom: 1.25rem;
   }
@@ -564,7 +582,7 @@
 
   .notice-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 2.75rem 2.125rem;
     margin-top: 3.25rem;
   }
@@ -633,27 +651,31 @@
 
   .contributors-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27.5rem), 1fr));
-    align-items: end;
-    gap: 3rem clamp(2rem, 6vw, 5.5rem);
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 2.5rem;
   }
 
-  .podium,
-  .podium-empty {
-    margin-top: 2rem;
+  .board {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem 2rem 0.75rem;
+    border-radius: 1.75rem;
+    background: color-mix(in srgb, var(--color-on-accent) 11%, transparent);
   }
 
   .podium {
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     text-align: center;
   }
 
   /* Hạng đầu đứng giữa, hạng nhì bên trái. DOM vẫn theo thứ tự hạng. */
   .podium li {
-    --vnudocs-avatar-fill: var(--vnudocs-sky);
+    --vnudocs-avatar-fill: var(--vnudocs-butter);
     flex: 1;
     order: 2;
     min-width: 0;
@@ -661,7 +683,7 @@
   }
 
   .podium li:nth-child(2) {
-    --vnudocs-avatar-fill: var(--vnudocs-butter);
+    --vnudocs-avatar-fill: var(--vnudocs-sky);
     order: 1;
   }
 
@@ -678,63 +700,73 @@
     box-shadow: 0 0 0 5px var(--color-background-card);
   }
 
-  .podium-name {
+  .podium-name,
+  .podium-points {
     display: block;
-    font-size: clamp(0.75rem, 1.1vw, 1rem);
-    font-weight: 500;
     overflow-wrap: anywhere;
+  }
+
+  .podium-name {
+    font-weight: 500;
+  }
+
+  .podium-points {
+    font-family: var(--font-family-heading);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
   }
 
   .podium-step {
     display: block;
-    margin-top: 0.875rem;
-    padding-top: 1.75rem;
+    margin-top: 0.75rem;
+    padding-top: 1.5rem;
     border-radius: 1rem 1rem 0 0;
     background: var(--vnudocs-avatar-fill);
-    box-shadow: inset 0 12px 0
+    box-shadow: inset 0 0.625rem 0
       color-mix(in srgb, var(--color-background-card) 40%, transparent);
     color: var(--color-on-light);
-    font-weight: 500;
   }
 
   .podium-step-high {
-    height: 12.5rem;
+    height: 11rem;
   }
   .podium-step-middle {
-    height: 10.9375rem;
+    height: 8.75rem;
   }
   .podium-step-low {
-    height: 9.375rem;
+    height: 6.75rem;
   }
 
-  .podium-points {
+  .podium-label {
+    display: block;
+    font-weight: 500;
+  }
+
+  .podium-rank {
     display: block;
     font-family: var(--font-family-heading);
-    font-size: 2.875rem;
+    font-size: 2.75rem;
     font-weight: 800;
-    line-height: 1.1;
-  }
-
-  .runners {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    margin-bottom: 2.125rem;
+    line-height: 1;
   }
 
   .runners li {
     display: flex;
     align-items: center;
     gap: 1.125rem;
-    padding: 0.875rem 1.25rem;
-    border-radius: 1.375rem;
-    background: color-mix(in srgb, var(--color-on-accent) 14%, transparent);
+    padding: 0.875rem 0.25rem;
     font-size: 1.125rem;
+    border-top: 1px solid
+      color-mix(in srgb, var(--color-on-accent) 28%, transparent);
   }
 
   .runner-rank {
+    min-width: 1.5rem;
     font-family: var(--font-family-heading);
-    font-weight: 700;
+    font-size: 1.375rem;
+    font-weight: 800;
+    text-align: center;
   }
 
   .runner-name {
@@ -744,14 +776,48 @@
   }
 
   .runner-points {
-    font-weight: 600;
+    font-family: var(--font-family-heading);
+    font-weight: 700;
     white-space: nowrap;
   }
 
   .invite-card {
+    display: flex;
+    flex-direction: column;
     padding: clamp(1.5rem, 3vw, 2.375rem);
     border-radius: 1.75rem;
     background: var(--vnudocs-butter);
+  }
+
+  .rules {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-block: 1.25rem 1.75rem;
+  }
+
+  .rules div {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-on-light) 22%, transparent);
+    font-size: 1.125rem;
+  }
+
+  .rules dd {
+    font-family: var(--font-family-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .invite-button {
+    width: 100%;
+    margin-top: auto;
   }
 
   /* Navbar */
@@ -765,6 +831,12 @@
     font-size: 1.375rem;
     font-weight: 800;
     letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 639px) {
+    .site-name {
+      margin-right: auto;
+    }
   }
 
   /* Máy rất hẹp không đủ chỗ; nút này vẫn có trong menu. */
@@ -801,7 +873,18 @@
     min-height: 2.75rem;
   }
 
-  /* Rê chuột: nhấc nhẹ. */
+  /* Chuyển động. Tắt hết khi người dùng chọn giảm chuyển động. */
+
+  /* Lớp vẽ riêng, để theo chuột mà không phải vẽ lại nền gradient. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .hero [data-depth] {
+      will-change: translate;
+    }
+
+    .laptop {
+      will-change: transform;
+    }
+  }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .type-card-face,
@@ -817,15 +900,156 @@
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    /* Vào trang: chữ trước, laptop, rồi bốn thẻ bung ra từ sau laptop. */
+    .hero-title,
+    .hero-lead,
+    .hero-search,
+    .laptop,
+    .tile,
+    .type-card-face {
+      animation: rise 800ms var(--ease-enter) backwards;
+    }
+
+    .hero-lead {
+      animation-delay: 80ms;
+    }
+    .hero-search {
+      animation-delay: 160ms;
+    }
+    .laptop {
+      animation-delay: 220ms;
+      animation-duration: 1000ms;
+    }
+
+    .tile {
+      animation-name: pop;
+      animation-delay: 350ms;
+    }
+
+    .type-card-face {
+      --from-x: 9rem;
+      --from-y: 2rem;
+      animation-name: fan-out;
+      animation-delay: 480ms;
+      animation-duration: 900ms;
+    }
+    .type-card-slide .type-card-face,
+    .type-card-lab .type-card-face {
+      --from-x: -9rem;
+    }
+    .type-card-note .type-card-face,
+    .type-card-lab .type-card-face {
+      --from-y: -4rem;
+      animation-delay: 560ms;
+    }
+
+    .tile svg {
+      animation: sway 5s ease-in-out infinite alternate;
+    }
+    .tile-tree svg {
+      animation-duration: 6.5s;
+    }
+
+    .laptop-page[data-active="true"] .tree-search {
+      animation: draw-path 3.2s var(--ease-enter) 1.2s 2;
+    }
+
+    /* Cuộn tới đâu hiện tới đó. */
+    .reveal[data-reveal="hidden"] {
+      opacity: 0;
+    }
+
+    .reveal[data-reveal="shown"].home-header,
+    .reveal[data-reveal="shown"] .board,
+    .reveal[data-reveal="shown"] .invite-card,
+    .reveal[data-reveal="shown"] .notice {
+      animation: rise 700ms var(--ease-enter) backwards;
+    }
+
+    .reveal[data-reveal="shown"] .invite-card,
+    .reveal[data-reveal="shown"] .notice:nth-child(2) {
+      animation-delay: 90ms;
+    }
+    .reveal[data-reveal="shown"] .notice:nth-child(3) {
+      animation-delay: 180ms;
+    }
+
+    .reveal[data-reveal="shown"] .shelf-books li {
+      animation: rise 600ms var(--ease-enter) calc(var(--i) * 40ms) backwards;
+    }
+
+    .reveal[data-reveal="shown"] .podium li {
+      animation: rise 700ms var(--ease-enter) 300ms backwards;
+    }
+    .reveal[data-reveal="shown"] .podium li:nth-child(2) {
+      animation-delay: 200ms;
+    }
+    .reveal[data-reveal="shown"] .podium li:nth-child(3) {
+      animation-delay: 100ms;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 2rem;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes fan-out {
+    from {
+      opacity: 0;
+      translate: var(--from-x) var(--from-y);
+      scale: 0.94;
+    }
+  }
+
+  @keyframes sway {
+    from {
+      rotate: -7deg;
+    }
+    to {
+      rotate: 7deg;
+    }
+  }
+
+  @keyframes draw-path {
+    40%,
+    85% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
   @media (max-width: 1080px) {
     .hero-tiles {
       display: none;
     }
 
+    .notice-grid {
+      gap: 1.5rem;
+    }
+
+    .notice-title {
+      font-size: 1.25rem;
+    }
+
     .stage {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      gap: 1.25rem;
       height: auto;
     }
 
@@ -833,27 +1057,229 @@
       position: static;
       grid-column: 1 / -1;
       width: 100%;
-      transform: none;
+      max-width: 40rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Chân máy không được thò ra ngoài màn hình. */
+    .laptop-base {
+      margin-inline: -0.5rem;
     }
 
     .type-card {
       position: static;
       width: auto;
     }
+
+    .type-card-exam,
+    .type-card-lab {
+      transform: rotate(-2deg);
+    }
+
+    .type-card-note,
+    .type-card-slide {
+      transform: rotate(2deg);
+    }
+
+    .type-card-face {
+      --from-x: 0rem;
+      --from-y: 2rem;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .contributors-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (max-width: 720px) {
-    .stage {
-      gap: 0.75rem;
+    .hero {
+      padding-top: 7rem;
     }
 
-    .laptop-pages,
+    .hero-lead {
+      margin-block: 1rem 1.5rem;
+    }
+
+    .stage {
+      gap: 1rem 0.875rem;
+      margin-top: 2.25rem;
+    }
+
+    .laptop {
+      transform: none;
+    }
+
+    .laptop-lid {
+      padding: 0.5rem;
+      border-radius: 1.125rem;
+    }
+
+    .laptop-screen {
+      border-radius: 0.75rem;
+    }
+
+    .laptop-bar {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .laptop-pill {
+      padding: 0.25rem 0.75rem;
+    }
+
+    .laptop-body {
+      padding: 0.625rem;
+    }
+
+    .laptop-thumbs,
     .shelf-plant {
       display: none;
     }
 
+    .laptop-sheet {
+      min-height: 0;
+      padding: 1rem;
+    }
+
+    .laptop-title {
+      font-size: 1.25rem;
+    }
+
+    .laptop-note {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .laptop-base {
+      height: 0.75rem;
+    }
+
+    .type-card-face {
+      height: 100%;
+      padding: 0.5rem 0.5rem 0.875rem;
+      border-radius: 1.125rem;
+    }
+
+    .type-card-title {
+      padding-top: 0.625rem;
+      font-size: 1.125rem;
+    }
+
+    .type-card-text {
+      font-size: 0.875rem;
+      line-height: 1.4;
+    }
+
+    /* Kệ chạy sát mép màn hình để thấy còn sách phía sau. */
+    .shelf-scroll {
+      margin-inline: calc(-1 * clamp(1rem, 4vw, 3rem));
+      padding-inline: clamp(1rem, 4vw, 3rem);
+      scrollbar-width: none;
+    }
+
+    .shelf-books {
+      padding-inline: 0.5rem;
+    }
+
+    /* Tờ giấy nằm ngang: hình bên trái, chữ bên phải. */
+    .home-header {
+      gap: 0.5rem 1.25rem;
+    }
+
+    .notice-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.75rem;
+      margin-top: 2.25rem;
+    }
+
+    .notice {
+      display: grid;
+      grid-template-columns: 9.5rem minmax(0, 1fr);
+      align-items: center;
+      gap: 0.875rem;
+      max-width: none;
+      padding: 0.75rem;
+      rotate: -1deg;
+    }
+
+    .notice:nth-child(even) {
+      rotate: 1deg;
+    }
+
+    .notice-tape {
+      left: 2.25rem;
+      width: 5rem;
+      height: 1.5rem;
+      top: -0.75rem;
+    }
+
+    .notice-body {
+      justify-content: center;
+      padding: 0.25rem 0;
+    }
+
+    .notice-title {
+      margin-block: 0.5rem 0.125rem;
+      font-size: 1.125rem;
+    }
+
+    .contributors-grid {
+      margin-top: 1.75rem;
+    }
+
+    .board {
+      padding: 1.5rem 1rem 0.375rem;
+      border-radius: 1.375rem;
+    }
+
+    .podium {
+      gap: 0.5rem;
+    }
+
     .podium-avatar {
       zoom: 0.67;
+    }
+
+    .podium-step {
+      padding-top: 1.25rem;
+    }
+
+    .podium-rank {
+      font-size: 2.25rem;
+    }
+
+    .podium-name {
+      font-size: 0.75rem;
+    }
+
+    .podium-points {
+      font-size: 1.0625rem;
+    }
+
+    .podium-step-high {
+      height: 8.75rem;
+    }
+    .podium-step-middle {
+      height: 7.25rem;
+    }
+    .podium-step-low {
+      height: 6.25rem;
+    }
+
+    .runners li {
+      gap: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .invite-card {
+      border-radius: 1.375rem;
+    }
+
+    .site-footer-links {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
     }
   }
 }

@@ -2,6 +2,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { Reveal } from "@/components/motion/reveal";
 import { UploadButton } from "@/components/site/upload-button";
 import { SoftGradient } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
@@ -9,21 +10,28 @@ import { schoolLabels } from "@/lib/labels";
 import { getPodium } from "@/lib/podium";
 import type { LeaderboardEntry } from "@/lib/scoring";
 
+const rules = [
+  { points: "+10", reason: "Tài liệu được duyệt" },
+  { points: "+1", reason: "Mỗi upvote" },
+  { points: "−1", reason: "Mỗi downvote" },
+];
+
 export function Podium({ entries }: { entries: LeaderboardEntry[] }) {
   return (
     <ol className="podium">
       {getPodium(entries).map(({ entry, step }) => (
         <li key={entry.userId}>
-          <VisuallyHidden>
-            Hạng {entry.rank}, {schoolLabels[entry.school]}
-          </VisuallyHidden>
           <span className="podium-avatar">
             <UserAvatar {...entry} size={96} tone="inherit" isDecorative />
           </span>
-          <span className="podium-name">{entry.nickname}</span>
+          <span className="podium-name">
+            {entry.nickname}
+            <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
+          </span>
+          <span className="podium-points">{entry.points} điểm</span>
           <span className={`podium-step podium-step-${step}`}>
-            <span className="podium-points">{entry.points}</span>
-            <span>điểm</span>
+            <span className="podium-label">Hạng</span>
+            <span className="podium-rank">{entry.rank}</span>
           </span>
         </li>
       ))}
@@ -36,8 +44,10 @@ function RunnersUp({ entries }: { entries: LeaderboardEntry[] }) {
     <ol className="runners">
       {entries.map((entry) => (
         <li key={entry.userId}>
-          <VisuallyHidden>Hạng</VisuallyHidden>
-          <span className="runner-rank">{entry.rank}</span>
+          <span className="runner-rank">
+            <VisuallyHidden>Hạng </VisuallyHidden>
+            {entry.rank}
+          </span>
           <UserAvatar {...entry} size={48} isDecorative />
           <span className="runner-name">
             {entry.nickname}
@@ -62,45 +72,55 @@ export function Contributors({
   return (
     <section className="contributors on-dark">
       <SoftGradient layout="dusk" />
-      <div className="home-container contributors-grid">
-        <div>
-          <Heading level={2} type="display-2">
-            Ai góp nhiều nhất kỳ này?
-          </Heading>
-          <Text as="p" display="block" type="large" className="mt-2.5">
-            {caption}
-          </Text>
+      <div className="home-container">
+        <Reveal className="home-header">
+          <div>
+            <Heading level={2} type="display-2">
+              Ai góp nhiều nhất kỳ này?
+            </Heading>
+            <Text as="p" display="block" type="large" className="mt-2.5">
+              {caption}
+            </Text>
+          </div>
           <Link
             href="/leaderboard"
             type="inherit"
             color="inherit"
             hasUnderline
-            className="home-link mt-2"
+            className="home-link"
           >
             Xem cả bảng xếp hạng
           </Link>
-          {entries.length === 0 ? (
-            <Text as="p" display="block" type="large" className="podium-empty">
-              Kỳ này chưa có ai trên bục. Người có tài liệu được duyệt đầu tiên
-              sẽ đứng ở đây.
-            </Text>
-          ) : (
-            <Podium entries={entries} />
-          )}
-        </div>
-        <div>
-          {runnersUp.length > 0 && <RunnersUp entries={runnersUp} />}
+        </Reveal>
+
+        <Reveal className="contributors-grid">
+          <div className="board">
+            {entries.length === 0 ? (
+              <Text as="p" display="block" type="large">
+                Kỳ này chưa có ai trên bục. Người có tài liệu được duyệt đầu
+                tiên sẽ đứng ở đây.
+              </Text>
+            ) : (
+              <Podium entries={entries} />
+            )}
+            {runnersUp.length > 0 && <RunnersUp entries={runnersUp} />}
+          </div>
+
           <div className="invite-card on-light">
             <Heading level={3} type="display-3">
               Góp một tài liệu, lên bảng ngay kỳ này
             </Heading>
-            <Text as="p" display="block" type="large" className="mt-3 mb-6">
-              Tài liệu được duyệt cộng 10 điểm. Mỗi upvote cộng 1, mỗi downvote
-              trừ 1.
-            </Text>
-            <UploadButton size="lg" className="h-14 px-7 text-lg" />
+            <dl className="rules">
+              {rules.map(({ points, reason }) => (
+                <div key={reason}>
+                  <dt>{reason}</dt>
+                  <dd>{points}</dd>
+                </div>
+              ))}
+            </dl>
+            <UploadButton size="lg" className="invite-button h-14 text-lg" />
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

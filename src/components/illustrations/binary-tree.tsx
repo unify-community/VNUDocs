@@ -11,6 +11,16 @@ export function BinaryTree(props: IllustrationProps) {
         stroke="var(--color-accent)"
         strokeWidth="3"
       />
+      {/* Đường tìm số 14, chỉ chạy khi laptop mở trang này. */}
+      <path
+        className="tree-search"
+        d="M200 26L290 82L338 140"
+        pathLength="1"
+        fill="none"
+        stroke="var(--vnudocs-coral-deep)"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
       <g
         fontFamily="var(--font-family-heading)"
         fontWeight="700"

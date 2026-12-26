@@ -16,6 +16,8 @@ const glow = ({ at, radius, core, middle }: Glow) => {
   return `radial-gradient(${radius} at ${at}, ${stops.join(", ")}, transparent 100%)`;
 };
 
+const paint = (glows: Glow[]) => glows.map(glow).join(", ");
+
 // Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
@@ -92,17 +94,26 @@ export type SoftGradientLayout = keyof typeof layouts;
  */
 export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];
+  const middle = Math.ceil(glows.length / 2);
+  const front = glows.slice(0, middle);
+  const back = glows.slice(middle);
   return (
     <div
       aria-hidden
       className="pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-[inherit]"
       style={{ background: base }}
     >
-      {/* Rộng hơn khung 32px mỗi phía, nên khi dời 25px vẫn không hở mép. */}
-      <Drift
-        className="absolute -inset-8"
-        style={{ backgroundImage: glows.map(glow).join(", ") }}
-      />
+      {/* Hai lớp quầng trôi ngược nhau. Rộng hơn khung để trôi không hở mép. */}
+      <Drift className="absolute -inset-8">
+        <div
+          className="flow flow-back"
+          style={{ backgroundImage: paint(back) }}
+        />
+        <div
+          className="flow flow-front"
+          style={{ backgroundImage: paint(front) }}
+        />
+      </Drift>
       <div
         className="absolute inset-0"
         style={{ backgroundImage: noiseTile }}

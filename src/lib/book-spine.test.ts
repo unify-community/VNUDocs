@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { getBookSpine } from "./book-spine";
-import { getCourseShelf } from "./data";
-import type { Semester } from "./types";
 
 describe("getBookSpine", () => {
   it("cùng một môn luôn ra cùng một gáy", () => {
@@ -21,17 +19,4 @@ describe("getBookSpine", () => {
         .width,
     ).toBe("wide");
   });
-
-  it.each<Semester>(["HK1", "HK2", "HK3", "HK4"])(
-    "kệ %s không có hai cuốn cạnh nhau cùng màu",
-    async (semester) => {
-      const { courses } = await getCourseShelf(semester, 14);
-      const tones = courses.map(
-        ({ slug, name }) => getBookSpine(slug, name).tone,
-      );
-      expect(tones.some((tone, i) => i > 0 && tone === tones[i - 1])).toBe(
-        false,
-      );
-    },
-  );
 });

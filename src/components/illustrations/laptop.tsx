@@ -1,31 +1,91 @@
+import type { DocumentType } from "@/lib/types";
 import { BinaryTree } from "./binary-tree";
+import { DocumentIllustration } from "./document-illustration";
+
+const pages: {
+  type: DocumentType;
+  file: string;
+  title: string;
+  note: string;
+}[] = [
+  {
+    type: "note",
+    file: "Ghi chú độ phức tạp thuật toán",
+    title: "Cây nhị phân tìm kiếm",
+    note: "Cây cân bằng: tìm kiếm mất O(log n)",
+  },
+  {
+    type: "exam",
+    file: "Đề luyện thi cuối kỳ",
+    title: "Đề thi cuối kỳ",
+    note: "Bấm giờ, làm thử rồi mới xem đáp án",
+  },
+  {
+    type: "slide",
+    file: "Slide bài giảng",
+    title: "Đọc biểu đồ",
+    note: "Cột cao nhất chưa chắc là cột quan trọng nhất",
+  },
+  {
+    type: "lab",
+    file: "Lab vòng lặp và mảng",
+    title: "Vòng lặp và mảng",
+    note: "Chạy thử từng bước, sửa lỗi rồi nộp",
+  },
+];
 
 /** Hình minh họa một trang tài liệu đang mở, không có gì bấm được. */
-export function Laptop() {
+export function Laptop({ active }: { active: DocumentType }) {
   return (
     <div
       role="img"
-      aria-label="Hình minh họa: laptop đang mở một tài liệu ghi chú về cây nhị phân tìm kiếm"
+      aria-label="Hình minh họa: laptop đang mở một tài liệu học tập"
       className="laptop"
+      data-tilt
     >
       <div className="laptop-lid">
         <div className="laptop-screen">
           <div className="laptop-bar">
-            <span className="laptop-file">Ghi chú độ phức tạp thuật toán</span>
+            <span className="laptop-files">
+              {pages.map(({ type, file }) => (
+                <span
+                  key={type}
+                  data-active={type === active}
+                  className="laptop-page"
+                >
+                  {file}
+                </span>
+              ))}
+            </span>
             <span className="laptop-pill">Tải xuống</span>
           </div>
           <div className="laptop-body">
-            <div className="laptop-pages">
-              <span />
-              <span />
-              <span />
+            <div className="laptop-thumbs">
+              {pages.map(({ type }) => (
+                <span key={type} data-active={type === active}>
+                  <DocumentIllustration name={type} />
+                </span>
+              ))}
             </div>
             <div className="laptop-sheet">
-              <span className="laptop-title">Cây nhị phân tìm kiếm</span>
-              <BinaryTree className="laptop-tree" />
-              <span className="laptop-note">
-                Cây cân bằng: tìm kiếm mất O(log n)
-              </span>
+              {pages.map(({ type, title, note }) => (
+                <div
+                  key={type}
+                  data-active={type === active}
+                  className="laptop-page"
+                >
+                  <span className="laptop-title">{title}</span>
+                  {type === "note" ? (
+                    <BinaryTree className="laptop-picture" />
+                  ) : (
+                    <DocumentIllustration
+                      name={type}
+                      className="laptop-picture laptop-scene"
+                    />
+                  )}
+                  <span className="laptop-note">{note}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>

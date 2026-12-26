@@ -1,68 +1,72 @@
 "use client";
 
-import { useState } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
+import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Plant } from "@/components/illustrations/plant";
+import { Reveal } from "@/components/motion/reveal";
 import { getBookSpine } from "@/lib/book-spine";
-import { semesterLabels } from "@/lib/labels";
-import type { Semester } from "@/lib/types";
+import { pickCourses, type ShelfCourse } from "@/lib/course-picker";
 
-export interface Shelf {
-  semester: Semester;
-  courses: { slug: string; name: string }[];
-  total: number;
+const SHELF_SIZE = 14;
+const listeners = new Set<() => void>();
+let seed: number | undefined;
+
+const createSeed = () => Math.floor(Math.random() * 2 ** 32);
+const getSeed = () => (seed ??= createSeed());
+/** Trang dựng sẵn dùng chung một kệ; trình duyệt mới rút ngẫu nhiên. */
+const getServerSeed = () => 0;
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-export function Bookshelf({
-  shelves,
-  initialSemester,
-}: {
-  shelves: Shelf[];
-  initialSemester: Semester;
-}) {
-  const [semester, setSemester] = useState(initialSemester);
-  const shelf = shelves.find((item) => item.semester === semester);
+function shuffle() {
+  seed = createSeed();
+  listeners.forEach((listener) => listener());
+}
+
+export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
+  const currentSeed = useSyncExternalStore(subscribe, getSeed, getServerSeed);
 
   return (
     <section className="shelf-section">
       <div className="home-container">
-        <div className="home-header">
+        <Reveal className="home-header">
           <div>
             <Heading level={2} type="display-2">
               Rút một cuốn khỏi kệ
             </Heading>
             <Text as="p" display="block" type="large" className="mt-2.5">
-              Mỗi gáy sách là một môn. Chọn học kỳ để đổi kệ.
+              Mỗi gáy sách là một môn. Kệ được xếp ngẫu nhiên, đổi lúc nào cũng
+              được.
             </Text>
           </div>
-          <div role="group" aria-label="Chọn học kỳ" className="shelf-switch">
-            {shelves.map((item) => (
-              <button
-                key={item.semester}
-                type="button"
-                aria-label={semesterLabels[item.semester]}
-                aria-pressed={item.semester === semester}
-                onClick={() => setSemester(item.semester)}
-              >
-                {item.semester}
-              </button>
-            ))}
-          </div>
-        </div>
+          <Button
+            variant="primary"
+            size="lg"
+            label="Xếp kệ khác"
+            onClick={shuffle}
+            className="h-12 px-6"
+          />
+        </Reveal>
 
-        {shelf !== undefined && (
-          <>
-            {/* key để kệ mới luôn bắt đầu từ cuốn đầu tiên. */}
-            <div key={semester} className="shelf-scroll">
-              <div className="shelf">
-                <ul className="shelf-books">
-                  {shelf.courses.map(({ slug, name }) => {
+        <Reveal>
+          {/* key để kệ mới bắt đầu từ cuốn đầu tiên và xếp lại từng cuốn. */}
+          <div key={currentSeed} className="shelf-scroll">
+            <div className="shelf">
+              <ul className="shelf-books">
+                {pickCourses(courses, SHELF_SIZE, currentSeed).map(
+                  ({ slug, name }, index) => {
                     const { tone, height, width } = getBookSpine(slug, name);
                     return (
-                      <li key={slug}>
+                      <li key={slug} style={{ "--i": index } as CSSProperties}>
                         <Link
                           href={`/courses/${slug}`}
                           className={`spine spine-${tone} spine-${width} spine-h${height}`}
@@ -71,23 +75,23 @@ export function Bookshelf({
                         </Link>
                       </li>
                     );
-                  })}
-                </ul>
-                <Plant className="shelf-plant" />
-                <div aria-hidden className="shelf-board" />
-              </div>
+                  },
+                )}
+              </ul>
+              <Plant className="shelf-plant" />
+              <div aria-hidden className="shelf-board" />
             </div>
-            <TextLink
-              href={`/courses?hk=${semester}`}
-              type="inherit"
-              color="inherit"
-              hasUnderline
-              className="home-link mt-1.5"
-            >
-              Xem cả {shelf.total} môn của {semester}
-            </TextLink>
-          </>
-        )}
+          </div>
+        </Reveal>
+        <TextLink
+          href="/courses"
+          type="inherit"
+          color="inherit"
+          hasUnderline
+          className="home-link mt-1.5"
+        >
+          Xem cả {courses.length} môn
+        </TextLink>
       </div>
     </section>
   );

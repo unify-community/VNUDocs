@@ -13,3 +13,22 @@
 html {
   scroll-padding-top: 6rem;
 }
+
+/* Kéo quá đầu hay cuối trang thì đứng yên, không nảy ra khoảng trắng. */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+/* Không cho bôi đen để chép chữ. Ô nhập vẫn chọn và sửa bình thường. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}

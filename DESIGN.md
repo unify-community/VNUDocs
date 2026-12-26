@@ -56,6 +56,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Riêng trang chủ: thẻ loại tài liệu và dòng xếp hạng bo 22px, thẻ vàng bo 28px, tờ giấy bo 5px, gáy sách bo 7px ở đầu.
 - Bóng ám tím, chỉ dùng cho lớp nổi và các vật trên trang chủ.
 - Không trang nào được cuộn ngang ở 320px trở lên. Kệ sách cuộn ngang trong khung của nó.
+- Điện thoại (dưới 720px): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, giấy dán nằm ngang (hình trái, chữ phải), kệ sách chạy sát mép.
 
 ## Nền từng phần của trang chủ
 
@@ -69,23 +70,37 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
 `SoftGradient` chỉ có ba kiểu: `horizon` cho trang chủ, `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
 
-- Gradient dời nhẹ theo chuột, tối đa 25px mỗi hướng, và chỉ khi có chuột thật. Màn hình cảm ứng và `prefers-reduced-motion` thì đứng yên.
+- Gradient tự trôi rất chậm (16 đến 21 giây một lượt) và dời nhẹ theo chuột, tối đa 25px. `prefers-reduced-motion` thì đứng yên.
 - Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
 
 ## Hình minh họa
 
 - SVG nằm trong `src/components/illustrations/`, nét phẳng, chỉ dùng token màu, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
 - `getDocumentIllustration` chọn hình: có hình theo môn (cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu và giải thuật) thì dùng, không thì theo loại tài liệu. Thêm hình cho môn mới thì thêm luật và test ở đó.
-- Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong.
+- Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
 - Bốn khối 3D ở phần mở đầu ẩn từ 1080px trở xuống.
 
 ## Kệ sách và giấy dán
 
 - Mỗi gáy sách là liên kết tới trang môn, ghi tên môn đầy đủ, không cắt chữ. `getBookSpine` tính màu, chiều cao và độ rộng cố định theo môn.
-- Kệ hiện tối đa 14 môn, môn nhiều tài liệu đứng trước, sau đó theo mã môn. Liên kết dưới kệ ghi tổng số môn thật.
+- Kệ hiện 14 môn rút ngẫu nhiên từ mọi học kỳ, mỗi lần tải trang một khác; nút "Xếp kệ khác" rút lại. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Liên kết dưới kệ ghi tổng số môn thật.
 - Bảng tin có 3 tờ giấy nghiêng tối đa 2 độ, cả tờ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng tờ không lặp lại tiền tố.
-- Bục xếp hạng: chiều cao đi theo hạng, không theo vị trí. Bằng điểm thì cao bằng nhau.
+- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng, bằng điểm thì cao bằng nhau. Thẻ vàng bên cạnh nói cách tính điểm.
 - Rê chuột thì thẻ, gáy sách và tờ giấy nhấc lên 14px. Tắt khi `prefers-reduced-motion`.
+
+## Chuyển động
+
+- Chỉ đổi `transform`, `translate`, `rotate`, `scale` và `opacity`. Đường cong vào là `--ease-enter`. Không thêm thư viện.
+- Vào trang: chữ, ô tìm kiếm, laptop, rồi bốn thẻ bung ra. Phần dưới dùng `Reveal`, hiện một lần khi cuộn tới; không có JavaScript thì nội dung vẫn hiện.
+- Chuột trong phần mở đầu (`attach-stage.ts`): thẻ và khối 3D trôi ngược chuột, khối né chuột, laptop nghiêng theo. Chỉ chạy với chuột thật.
+- Trang đọc tài liệu, tìm kiếm, upload và admin không có chuyển động trang trí.
+- Mọi chuyển động tắt khi `prefers-reduced-motion`.
+
+## Hành vi chung
+
+- Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
+- Chữ trên trang không bôi đen được, trừ ô nhập. Đây chỉ là rào cản nhẹ, không phải bảo mật.
+- Không hiện gợi ý phím tắt trên giao diện.
 
 ## Kính
 
@@ -116,7 +131,7 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - Vòng focus màu mực, trên nền tối là trắng, dày ít nhất 2px, hiện ngay, không bao giờ bị ẩn.
 - Mỗi vùng dữ liệu có đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống nói rõ bước tiếp theo.
 - Bộ lọc ở trang thật được lưu trên URL.
-- Chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
+- Ngoài trang chủ, chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
 - `UserAvatar` có ba cỡ 32, 48, 96. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
 

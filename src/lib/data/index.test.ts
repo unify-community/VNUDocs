@@ -5,7 +5,6 @@ import {
   getAdminOverview,
   getCourseBySlug,
   getCourses,
-  getCourseShelf,
   getDispute,
   getDocumentById,
   getDocuments,
@@ -32,32 +31,6 @@ import { courses } from "./courses";
 const unpublished = mockDocuments.filter(
   ({ status }) => status !== "published",
 );
-
-describe("getCourseShelf", () => {
-  it("môn nhiều tài liệu đứng trước, bằng nhau thì theo mã môn", async () => {
-    const { courses: shelf } = await getCourseShelf("HK2", courses.length);
-    const published = await getDocuments();
-    const keys = shelf.map(({ slug, code }) => ({
-      count: published.filter(({ courseSlug }) => courseSlug === slug).length,
-      code,
-    }));
-    expect(keys[0]?.count).toBeGreaterThan(0);
-    expect(keys).toEqual(
-      keys.toSorted(
-        (a, b) => b.count - a.count || a.code.localeCompare(b.code),
-      ),
-    );
-  });
-
-  it("giới hạn số môn nhưng vẫn báo tổng thật của học kỳ", async () => {
-    const { courses: shelf, total } = await getCourseShelf("HK4", 14);
-    expect(shelf).toHaveLength(14);
-    expect(shelf.every(({ semesters }) => semesters.includes("HK4"))).toBe(
-      true,
-    );
-    expect(total).toBe(37);
-  });
-});
 
 describe("hàm công khai chỉ trả tài liệu published", () => {
   it("dữ liệu mẫu có đủ các trạng thái chưa công khai", () => {

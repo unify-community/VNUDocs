@@ -1,17 +1,19 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { ReactNode } from "react";
 import { attachDrift } from "./pointer";
 
 /** Lớp nền trang trí dời nhẹ theo chuột. */
 export function Drift({
   className,
-  style,
+  children,
 }: {
   className: string;
-  style: CSSProperties;
+  children: ReactNode;
 }) {
   return (
-    <div ref={attachDrift} className={`drift ${className}`} style={style} />
+    <div ref={attachDrift} className={`drift ${className}`}>
+      {children}
+    </div>
   );
 }

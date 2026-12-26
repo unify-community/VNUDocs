@@ -1,44 +1,34 @@
-import Link from "next/link";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import {
   CodeGlyph,
   IntegralGlyph,
   TreeGlyph,
 } from "@/components/illustrations/glyphs";
-import { Laptop } from "@/components/illustrations/laptop";
 import { SearchForm } from "@/components/site/search-form";
 import { SoftGradient } from "@/components/soft-gradient";
-import { documentTypeLabels } from "@/lib/labels";
-import type { DocumentType } from "@/lib/types";
-
-const typeCards: { type: DocumentType; description: string }[] = [
-  { type: "exam", description: "Đề đã được phép chia sẻ" },
-  { type: "note", description: "Bài tóm tắt sinh viên tự viết" },
-  { type: "slide", description: "Giảng viên cho phép đăng" },
-  { type: "lab", description: "Code mẫu và bài thực hành" },
-];
+import { HeroFrame } from "./hero-frame";
+import { Stage } from "./stage";
 
 export function Hero() {
   return (
-    <section className="hero">
+    <HeroFrame>
       <SoftGradient layout="horizon" />
       <div aria-hidden className="hero-tiles">
-        <span className="tile tile-integral">
+        <span className="tile tile-integral" data-depth={30} data-repel>
           <IntegralGlyph />
         </span>
-        <span className="tile tile-plain" />
-        <span className="tile tile-tree">
+        <span className="tile tile-plain" data-depth={52} data-repel />
+        <span className="tile tile-tree" data-depth={36} data-repel>
           <TreeGlyph />
         </span>
-        <span className="tile tile-code">
+        <span className="tile tile-code" data-depth={58} data-repel>
           <CodeGlyph />
         </span>
       </div>
 
       <div className="hero-copy">
-        <Heading level={1} type="display-1">
+        <Heading level={1} type="display-1" className="hero-title">
           Tài liệu ôn thi, <br />
           sinh viên VNU góp cho nhau
         </Heading>
@@ -46,27 +36,12 @@ export function Hero() {
           Đề thi, slide, lab và ghi chú theo từng môn. Ai cũng xem và tải được,
           không cần đăng nhập.
         </Text>
-        <SearchForm />
+        <div className="hero-search w-full">
+          <SearchForm />
+        </div>
       </div>
 
-      <div className="stage">
-        <Laptop />
-        {typeCards.map(({ type, description }) => (
-          <Link
-            key={type}
-            href={`/search?loai=${type}`}
-            className={`type-card type-card-${type}`}
-          >
-            <span className="type-card-face">
-              <DocumentIllustration name={type} />
-              <span className="type-card-title">
-                {documentTypeLabels[type]}
-              </span>
-              <span className="type-card-text">{description}</span>
-            </span>
-          </Link>
-        ))}
-      </div>
-    </section>
+      <Stage />
+    </HeroFrame>
   );
 }
