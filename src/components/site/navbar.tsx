@@ -17,6 +17,7 @@ import {
   MenuAction,
   MenuLink,
 } from "./account-menu";
+import { LoginInvite } from "./login-invite";
 import { QuickSearch } from "./quick-search";
 import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
@@ -38,8 +39,10 @@ export function Navbar() {
   const session = useSession();
   const pathname = usePathname();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
   const menuUpload = useUpload();
   const openSearch = () => setIsSearchOpen(true);
+  const openLogin = () => setIsLoginOpen(true);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -98,7 +101,8 @@ export function Navbar() {
               <Button
                 variant="ghost"
                 label="Đăng nhập"
-                href="/login"
+                aria-haspopup="dialog"
+                onClick={openLogin}
                 className="h-11.5 px-4"
               />
             ) : (
@@ -149,7 +153,7 @@ export function Navbar() {
               )}
               <DropdownMenuDivider />
               {session.user === null ? (
-                <MenuLink label="Đăng nhập" href="/login" />
+                <MenuAction label="Đăng nhập" onClick={openLogin} />
               ) : (
                 <AccountItems session={session} />
               )}
@@ -159,6 +163,14 @@ export function Navbar() {
       </Glass>
 
       <QuickSearch isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} />
+      <LoginInvite
+        isOpen={isLoginOpen}
+        onOpenChange={setIsLoginOpen}
+        title="Đăng nhập VNUDocs"
+      >
+        Dùng email VNU để đóng góp, bình chọn và yêu cầu tài liệu. Tìm, xem và
+        tải xuống không cần đăng nhập.
+      </LoginInvite>
       {menuUpload.invite}
     </>
   );

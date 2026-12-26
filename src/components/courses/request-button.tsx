@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { UploadInvite } from "@/components/site/upload-invite";
+import { LoginInvite } from "@/components/site/login-invite";
 import { useDocumentRequest } from "@/lib/session/document-requests";
 import { useSession } from "@/lib/session/session-provider";
 
@@ -31,14 +31,14 @@ export function RequestButton({ courseSlug, variant }: RequestButtonProps) {
           aria-haspopup="dialog"
           onClick={() => setIsInviteOpen(true)}
         />
-        <UploadInvite
+        <LoginInvite
           isOpen={isInviteOpen}
           onOpenChange={setIsInviteOpen}
           title="Đăng nhập để yêu cầu tài liệu"
         >
           Yêu cầu phải gắn với tài khoản email VNU, mỗi tài khoản gửi một lần
           cho mỗi môn. Xem và tải xuống không cần đăng nhập.
-        </UploadInvite>
+        </LoginInvite>
       </>
     );
   }

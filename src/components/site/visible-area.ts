@@ -1,5 +1,5 @@
 /**
- * Ref callback: ghi phần màn hình không bị bàn phím ảo che vào --visible-top và
+ * Ghi phần màn hình không bị bàn phím ảo che vào --visible-top và
  * --visible-height. Cần JavaScript vì trên iOS bàn phím không làm đổi dvh.
  */
 export function attachVisibleArea(element: HTMLElement | null) {

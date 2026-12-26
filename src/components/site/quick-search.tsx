@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import {
@@ -13,7 +19,6 @@ import { Text } from "@astryxdesign/core/Text";
 import type { SearchSource } from "@astryxdesign/core/Typeahead";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DocumentTypeTag } from "@/components/document-type-tag";
-import { attachLens } from "@/components/glass/attach-lens";
 import { getSearchHref, type QuickSearchResponse } from "@/lib/quick-search";
 import type { DocumentType } from "@/lib/types";
 import { attachVisibleArea } from "./visible-area";
@@ -71,15 +76,6 @@ function createSearchSource(
   };
 }
 
-function attachPalette(dialog: HTMLElement | null) {
-  const detachLens = attachLens(dialog);
-  const detachVisibleArea = attachVisibleArea(dialog);
-  return () => {
-    detachLens?.();
-    detachVisibleArea?.();
-  };
-}
-
 interface QuickSearchProps {
   isOpen: boolean;
   onOpenChange: (isOpen: boolean) => void;
@@ -89,16 +85,28 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
   const router = useRouter();
   const [hasError, setHasError] = useState(false);
   const [source] = useState(() => createSearchSource(setHasError));
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => attachVisibleArea(dialogRef.current), []);
+
+  const changeOpen = (nextIsOpen: boolean) => {
+    const dialog = dialogRef.current;
+    // Astryx xóa kết quả ngay khi đóng, nên giữ chiều cao cho tới lúc ẩn hẳn.
+    if (!nextIsOpen && dialog !== null) {
+      dialog.style.setProperty("--closing-height", `${dialog.offsetHeight}px`);
+    }
+    onOpenChange(nextIsOpen);
+  };
 
   return (
     <CommandPalette
-      ref={attachPalette}
-      className="glass glass-dense quick-search"
+      ref={dialogRef}
+      className="glass glass-dense floating-card quick-search"
       // Astryx dùng giá trị này cho cả hộp lẫn danh sách cuộn bên trong.
       maxHeight="var(--quick-search-height)"
       label="Tìm nhanh"
       isOpen={isOpen}
-      onOpenChange={onOpenChange}
+      onOpenChange={changeOpen}
       searchSource={source}
       value=""
       onValueChange={(href) => router.push(href)}

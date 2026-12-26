@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
 import { useSession, type SessionStatus } from "@/lib/session/session-provider";
-import { UploadInvite } from "./upload-invite";
+import { LoginInvite } from "./login-invite";
 
 export const uploadLabel = "Tải tài liệu lên";
 
@@ -25,7 +25,16 @@ export function useUpload(): {
   return {
     href: uploadHrefs[status],
     openInvite: () => setIsOpen(true),
-    invite: <UploadInvite isOpen={isOpen} onOpenChange={setIsOpen} />,
+    invite: (
+      <LoginInvite
+        isOpen={isOpen}
+        onOpenChange={setIsOpen}
+        title="Đăng nhập để nhận điểm đóng góp"
+      >
+        Tài liệu tải lên phải gắn với tài khoản email VNU và có điểm khi được
+        duyệt. Xem và tải xuống không cần đăng nhập.
+      </LoginInvite>
+    ),
   };
 }
 

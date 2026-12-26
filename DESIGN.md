@@ -65,7 +65,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
 - Thẻ, gáy sách và tờ giấy thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Chỉ tắt vệt sáng mặc định ở phần tử đã có phản hồi riêng.
 - Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
-- Menu cách navbar 8px, thẳng mép phải navbar. Hộp thoại nằm sát đáy, các nút rộng bằng nhau. Tìm nhanh neo phía trên và co theo bàn phím ảo (`visible-area.ts`).
+- Menu cách navbar 8px, thẳng mép phải navbar. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
 - Kệ sách mờ dần ở mép phải khi còn sách phía sau.
 - Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
 
@@ -133,12 +133,14 @@ Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn
 | Loại | Dùng cho | Lớp trắng |
 | --- | --- | --- |
 | `lens` | Navbar | 56% |
-| `lens` với `isDense` | Tìm nhanh, menu, hộp thoại | 85% |
+| `lens` với `isDense` | Menu | 85% |
+| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh | 85% |
 | `frost` | Thẻ đặt trên gradient | 58% |
 | `frost` với `isDense` | Ô tìm kiếm lớn | 85% |
 
 - Không dùng kính cho thẻ trên nền trang, bảng, ô nhập thường, nút hay footer. Ở trang đọc tài liệu, upload và admin, chỉ navbar là kính.
 - Mỗi màn hình có tối đa hai kính `lens`: navbar và một lớp nổi đang mở.
+- Thẻ đăng nhập và tìm nhanh cùng dùng lớp `floating-card` (`site.css`): neo phía trên, rộng 640px, hiện trong 280ms và ẩn trong 180ms, nền tối mờ theo. Không gắn kính bẻ cong vào hai thẻ này, vì tính lại hình bẻ cong giữa lúc mở làm chuyển động bị khựng. Thẻ nổi mới cũng dùng lớp này.
 - Không lồng kính trong kính, vì kính bên trong không lấy được nền phía ngoài. Menu và cửa sổ nổi phải ở top layer.
 - Chữ trên navbar và thẻ `frost` luôn là màu chữ chính. Màu chữ phụ chỉ dùng trên lớp trắng 85%, và không dùng trên dòng đang được chọn. Không giảm lớp trắng nếu chưa tính lại tương phản với nền đen phía sau.
 - Ánh sáng trên thẻ `frost` theo chuột, dùng chung một bộ lắng nghe trong `pointer.ts`. Không đặt `will-change`.

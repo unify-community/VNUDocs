@@ -59,24 +59,78 @@
   }
 
   /*
-   * Neo phía trên để hộp không nhảy khi số kết quả thay đổi. visible-area.ts
-   * ghi phần màn hình còn lại phía trên bàn phím ảo.
+   * Thẻ đăng nhập và tìm nhanh: cùng chỗ, cùng bề rộng, cùng chuyển động. Neo
+   * phía trên để thẻ không nhảy khi số kết quả thay đổi. visible-area.ts ghi
+   * phần màn hình còn lại phía trên bàn phím ảo.
    */
+  .floating-card {
+    --card-top: 6rem;
+    margin-block: calc(var(--visible-top, 0px) + var(--card-top)) auto;
+    /* Animation của Astryx đổi hướng theo nút vừa bấm và không có lúc đóng. */
+    animation: none;
+  }
+
+  .floating-card,
+  .floating-card::backdrop {
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-enter),
+      transform 180ms var(--ease-enter),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  .floating-card:not([open]) {
+    transform: translateY(-0.5rem) scale(0.98);
+    pointer-events: none;
+  }
+
+  .floating-card[open],
+  .floating-card[open]::backdrop {
+    opacity: 1;
+    transition-duration: 280ms;
+  }
+
+  @starting-style {
+    .floating-card[open],
+    .floating-card[open]::backdrop {
+      opacity: 0;
+    }
+
+    .floating-card[open] {
+      transform: translateY(-0.5rem) scale(0.98);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floating-card:not([open]) {
+      transform: none;
+    }
+
+    @starting-style {
+      .floating-card[open] {
+        transform: none;
+      }
+    }
+  }
+
   .quick-search {
-    --quick-search-top: 6rem;
-    margin-block: calc(var(--visible-top, 0px) + var(--quick-search-top)) auto;
     --quick-search-height: min(
       30rem,
       calc(
-        var(--visible-height, 100dvh) - var(--quick-search-top) -
+        var(--visible-height, 100dvh) - var(--card-top) -
           max(0.75rem, env(safe-area-inset-bottom, 0px))
       )
     );
   }
 
+  .quick-search:not([open]) {
+    min-height: var(--closing-height, 0);
+  }
+
   @media (max-width: 720px), (max-height: 500px) {
-    .quick-search {
-      --quick-search-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+    .floating-card {
+      --card-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
     }
   }
 
@@ -92,14 +146,6 @@
     .invite-actions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    }
-  }
-
-  /* Đặt sát đáy, trong tầm ngón cái. */
-  @media (max-width: 720px) {
-    .invite {
-      margin-block: auto
-        max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
     }
   }
 
