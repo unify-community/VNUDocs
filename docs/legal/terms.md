@@ -39,7 +39,7 @@
 - **Người đăng tự chịu hoàn toàn trách nhiệm pháp lý** nếu phát sinh tranh chấp bản quyền hoặc vi phạm quy chế đào tạo liên quan đến tài liệu mình đăng tải.
 
 ### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản
-- Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do.
+- Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do. Tệp bị từ chối được giữ 30 ngày để người đăng sửa và gửi lại, quá hạn sẽ tự động bị xóa.
 - Ban quản trị có quyền tạm ẩn ngay hoặc gỡ bỏ tài liệu vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
 - **Chế tài xử lý tài khoản (thống nhất 3 mức):**
   1. **Vi phạm lần đầu (mức độ nhẹ):** Ẩn/xóa tài liệu vi phạm + Gửi cảnh cáo.

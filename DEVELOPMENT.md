@@ -1,6 +1,6 @@
 # Tài Liệu Phát Triển Dự Án: VNUDocs
 
-> **Định vị:** Kho tài liệu học tập mở cho mọi người, do sinh viên **Đại học Quốc gia Hà Nội (VNU)** đóng góp. Giai đoạn đầu ưu tiên 3 trường **UET, HUS, USSH**; thiết kế dữ liệu vẫn cho phép thêm các trường khác (UEB, ULIS, UMP, VJU, IS...) sau.
+> **Định vị:** Kho tài liệu học tập mở cho mọi người, do sinh viên **Đại học Quốc gia Hà Nội (VNU)** đóng góp. Chạy thử nghiệm với **UET** trước, **HUS** và **USSH** bổ sung sau; thiết kế dữ liệu vẫn cho phép thêm các trường khác (UEB, ULIS, UMP, VJU, IS...) sau.
 > **Lưu ý pháp lý:** Đây là dự án độc lập do cá nhân sinh viên phát triển, phi thương mại, **không phải kênh chính thức của ĐHQGHN (VNU)**.
 
 ---
@@ -8,8 +8,8 @@
 ## 1. Mục tiêu & Phạm vi MVP
 
 ### 1.1. Điểm khác biệt cốt lõi
-- **Chuẩn hóa theo VNU:** Phân loại tài liệu theo **Trường thành viên / Khoa trực thuộc**, **Mã học phần** (VD: `INT2210`, `MAT1093`, `PHI1006`), **Giảng viên**, và **Kỳ học/Khóa**.
-- **Tìm kiếm theo ngôn ngữ sinh viên:** Hỗ trợ tìm không dấu, gõ tắt tên môn quen thuộc (VD: `CTDL`, `MMT`, `HDH`, `OOP`, `Triết`, `GT1`) thông qua bảng `course_aliases`.
+- **Chuẩn hóa theo VNU:** Phân loại tài liệu theo **Trường thành viên / Khoa trực thuộc**, **Mã học phần** (VD: `UET.CS1058`, `UET.MAT1050`, `PHI1006`), **Giảng viên**, và **Kỳ học/Khóa**.
+- **Tìm kiếm theo ngôn ngữ sinh viên:** Hỗ trợ tìm không dấu, gõ tắt tên môn quen thuộc (VD: `CTDL`, `MMT`, `HDH`, `Triết`, `GT1`) thông qua bảng `course_aliases`.
 - **Mở để đọc, xác thực để đóng góp:** Bất kỳ ai cũng tìm, xem và tải được tài liệu `published` của mọi trường mà không cần đăng nhập; chỉ các tính năng cần tài khoản mới yêu cầu email VNU (xem mục 1.4). Sinh viên chính quy toàn ĐHQGHN (UET, HUS, USSH, UEB, ULIS, UMP, VJU, UL, UEd, HSB...) hiện dùng thống nhất đuôi **`@vnu.edu.vn`** trên nền tảng Google Workspace. Tuy nhiên hệ thống vẫn lưu danh sách domain hợp lệ trong biến môi trường (`ALLOWED_EMAIL_DOMAINS="vnu.edu.vn"`) để dễ mở rộng cho các chương trình liên kết/đặc thù (hoặc tên miền phụ như `@sv.ussh.edu.vn` nếu có). Chỉ email đã xác minh thuộc danh sách mới được đăng nhập và dùng các tính năng cần tài khoản. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
 
 ### 1.2. Định dạng tài liệu hỗ trợ (MVP)
@@ -130,10 +130,10 @@
 - **Giai đoạn 2 — Database Schema & Dữ liệu Môn học:**
   - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối, thời điểm duyệt và thời điểm từ chối), `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm lựa chọn hiện trên bảng xếp hạng, mặc định là **không hiện**.
   - **Điểm đóng góp tính từ `documents` và `votes`** khi truy vấn, không lưu một con số tổng riêng có thể bị lệch.
-  - Bật `unaccent` (kèm hàm bọc `IMMUTABLE`) + `pg_trgm`, seed trước trường, môn học và bộ lọc cho **UET, HUS, USSH** (thêm trường sau chỉ cần bổ sung dữ liệu, không đổi schema).
+  - Bật `unaccent` (kèm hàm bọc `IMMUTABLE`) + `pg_trgm`, seed môn học của **UET** trước, **HUS** và **USSH** bổ sung sau (thêm trường chỉ cần bổ sung dữ liệu, không đổi schema). Bộ lọc chỉ hiện trường đã có môn học.
 - **Giai đoạn 3 — Storage & Viewer:**
   - Cấu hình R2 Private Bucket + CORS, làm luồng Upload chặt chẽ qua Presigned URL (ký `Content-Type`/`Content-Length`, check magic bytes, dọn file dở), ghép ảnh JPG/PNG thành PDF ở client và trình xem `PDF.js` / Markdown / Code.
 - **Giai đoạn 4 — Khai thác, Cài đặt & Kiểm duyệt:**
   - Làm tìm kiếm, Upvote/Downvote, Bookmark, Tài liệu liên quan, Yêu cầu tài liệu, điểm đóng góp & `/leaderboard`, trang **Cài đặt tài khoản** (xem/sửa/xóa/rút đồng ý), nút Report, trang Admin duyệt bài (`pending` $\rightarrow$ `published` / `rejected`) & xử lý Takedown, cùng 4 trang pháp lý (`/terms`, `/privacy`, `/takedown`, `/guidelines`).
 - **Giai đoạn 5 — Hoàn thiện & Launch:**
-  - Gắn Sentry (tắt PII), Rate Limit (Postgres/Redis), thiết lập backup `pg_dump` (GitHub Actions, mã hóa, test khôi phục) + sao lưu R2, seed 10–15 môn hot nhất của UET, HUS, USSH bằng tài liệu hợp lệ và mở chạy thử nghiệm.
+  - Gắn Sentry (tắt PII), Rate Limit (Postgres/Redis), thiết lập backup `pg_dump` (GitHub Actions, mã hóa, test khôi phục) + sao lưu R2, seed 10–15 môn hot nhất của UET bằng tài liệu hợp lệ và mở chạy thử nghiệm.

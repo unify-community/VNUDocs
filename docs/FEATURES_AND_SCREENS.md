@@ -6,7 +6,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
 
 ## Stage 1: MVP — Kho tài liệu lõi, An toàn & Tuân thủ Pháp lý
 
-*Mục tiêu: Hoàn thiện luồng cốt lõi Tìm/Xem/Tải công khai $\rightarrow$ Đăng nhập $\rightarrow$ Đóng góp $\rightarrow$ Kiểm duyệt & Quyền dữ liệu cá nhân. Giai đoạn đầu chỉ chuẩn bị môn học, bộ lọc và tài liệu mẫu cho **UET, HUS, USSH**.*
+*Mục tiêu: Hoàn thiện luồng cốt lõi Tìm/Xem/Tải công khai $\rightarrow$ Đăng nhập $\rightarrow$ Đóng góp $\rightarrow$ Kiểm duyệt & Quyền dữ liệu cá nhân. Chạy thử nghiệm với **UET** trước (môn học, bộ lọc và tài liệu mẫu), **HUS** và **USSH** bổ sung sau. Stage 1 chỉ có giao diện sáng.*
 
 ### 1. Chức năng cốt lõi (Stage 1)
 1. **Xác thực & Onboarding:**
@@ -17,7 +17,8 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
    - Ô thứ ba **"Hiện tôi trên bảng xếp hạng"**: không bắt buộc, không tick sẵn, tách khỏi 2 ô consent; đổi được trong `/settings`.
    - Chặn API của các tính năng cần tài khoản nếu chưa đồng ý hoặc khi đổi phiên bản điều khoản (ngoại trừ đăng xuất, quyền dữ liệu, khiếu nại). Tìm, xem, tải công khai không bị chặn.
 2. **Tra cứu & Tìm kiếm Môn học:**
-   - Duyệt theo Trường thành viên $\rightarrow$ Môn học, trước mắt có bộ lọc cho UET, HUS, USSH.
+   - Duyệt theo Trường thành viên $\rightarrow$ Môn học. Bộ lọc chỉ hiện trường đã có môn học, trước mắt là UET.
+   - Lọc môn theo **học kỳ dự kiến** trong chương trình (HK1 đến HK4). Đây là học kỳ môn thường được xếp học, khác với "Kỳ học" gắn trên tài liệu và khác với kỳ xếp hạng.
    - Tìm kiếm tiếng Việt không dấu (`unaccent` + `pg_trgm`), hỗ trợ tên viết tắt (`course_aliases`: `CTDL`, `GT1`, `MMT`...).
    - **Yêu cầu tài liệu:** mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
 3. **Đóng góp tài liệu (Upload):**
@@ -61,9 +62,9 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 #### B. Nhóm Kho tài liệu & Không gian Sinh viên (`(main)/`)
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
-| `/` | **Trang chủ (Home Dashboard)** | Công khai | Thanh tìm kiếm trung tâm (mã môn, không dấu, tên tắt), lọc theo Trường thành viên (UET, HUS, USSH), môn học nổi bật & tài liệu mới duyệt, nút **Tải tài liệu lên**. |
+| `/` | **Trang chủ (Home Dashboard)** | Công khai | Thanh tìm kiếm trung tâm (mã môn, không dấu, tên tắt), lọc theo Trường thành viên (chỉ hiện trường đã có môn học), môn học nổi bật & tài liệu mới duyệt, nút **Tải tài liệu lên**. |
 | `/search` | **Kết quả Tìm kiếm** | Công khai | Danh sách môn học và tài liệu khớp từ khóa, bộ lọc theo trường, loại tài liệu, kỳ học, giảng viên. |
-| `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên, tìm nhanh theo mã môn/tên tắt. |
+| `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **học kỳ dự kiến** HK1 đến HK4, tìm nhanh theo mã môn/tên tắt. |
 | `/courses/[code]` | **Trang Môn học** | Công khai | Tab theo loại (*Đề thi*, *Slide PDF*, *Lab/Code*, *Ghi chú*), lọc theo kỳ học/giảng viên, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
 | `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại), lọc theo trường. Các cột: thứ hạng, nickname, trường, điểm. |

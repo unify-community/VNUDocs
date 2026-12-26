@@ -9,7 +9,8 @@
     "lint": "eslint",
     "theme:build": "astryx theme build src/themes/vnudocs/vnudocsTheme.ts",
     "theme:check": "astryx theme build src/themes/vnudocs/vnudocsTheme.ts --check",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.36",
@@ -23,13 +24,14 @@
   "devDependencies": {
     "@astryxdesign/cli": "0.7.36",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

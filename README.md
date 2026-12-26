@@ -1,7 +1,7 @@
 # VNUDocs
 
 Kho tài liệu học tập mở cho mọi người, do sinh viên **Đại học Quốc gia Hà Nội (VNU)** đóng góp. Ai cũng tìm, xem và tải được tài liệu mà không cần đăng nhập; chỉ cần email VNU khi muốn đóng góp.
-Giai đoạn đầu ưu tiên 3 trường: **UET, HUS, USSH**.
+Chạy thử nghiệm với **UET** trước, **HUS** và **USSH** bổ sung sau.
 *(Dự án độc lập, phi thương mại — không phải kênh chính thức của ĐHQGHN.)*
 
 ## Tech Stack

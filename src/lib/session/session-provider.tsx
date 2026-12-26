@@ -1,0 +1,72 @@
+"use client";
+
+import {
+  createContext,
+  use,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { getMockSessionUser } from "@/lib/data/mock/session-users";
+import { MOCK_NOW } from "@/lib/data/mock/now";
+import { isUserLocked } from "@/lib/scoring";
+import type { User } from "@/lib/types";
+import { DevRoleSwitcher } from "./dev-role-switcher";
+import {
+  getMockRole,
+  getServerMockRole,
+  subscribeMockRole,
+} from "./mock-role-store";
+
+export type SessionStatus = "guest" | "active" | "locked";
+
+export interface Session {
+  status: SessionStatus;
+  /** null khi là khách. */
+  user: User | null;
+  isAdmin: boolean;
+}
+
+const guestSession: Session = { status: "guest", user: null, isAdmin: false };
+const SessionContext = createContext<Session | null>(null);
+
+function MockSessionProvider({ children }: { children: ReactNode }) {
+  const role = useSyncExternalStore(
+    subscribeMockRole,
+    getMockRole,
+    getServerMockRole,
+  );
+  const session = useMemo<Session>(() => {
+    const user = getMockSessionUser(role);
+    if (user === null) return guestSession;
+    const isLocked = isUserLocked(user, MOCK_NOW);
+    return {
+      status: isLocked ? "locked" : "active",
+      user,
+      isAdmin: user.role === "admin" && !isLocked,
+    };
+  }, [role]);
+
+  return (
+    <SessionContext value={session}>
+      {children}
+      <DevRoleSwitcher role={role} />
+    </SessionContext>
+  );
+}
+
+/** Phiên mẫu chỉ có khi phát triển. Bản production luôn là khách tới khi có auth. */
+export function SessionProvider({ children }: { children: ReactNode }) {
+  if (process.env.NODE_ENV === "development") {
+    return <MockSessionProvider>{children}</MockSessionProvider>;
+  }
+  return <SessionContext value={guestSession}>{children}</SessionContext>;
+}
+
+export function useSession(): Session {
+  const session = use(SessionContext);
+  if (session === null) {
+    throw new Error("useSession phải được dùng bên trong SessionProvider");
+  }
+  return session;
+}
