@@ -112,13 +112,6 @@
     outline: none;
   }
 
-  .search-pill-button {
-    flex-shrink: 0;
-    height: 3.375rem;
-    padding-inline: 1.875rem;
-    font-size: 1.125rem;
-  }
-
   .search-pill input::placeholder {
     color: var(--color-text-secondary);
     opacity: 1;
@@ -1184,11 +1177,6 @@
 
     .search-pill input {
       padding-inline: 0.75rem 0.375rem;
-      font-size: 1rem;
-    }
-
-    .search-pill-button {
-      padding-inline: 1rem;
       font-size: 1rem;
     }
   }

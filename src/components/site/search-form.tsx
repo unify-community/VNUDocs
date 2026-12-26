@@ -36,7 +36,7 @@ export function SearchForm() {
           variant="search"
           size="lg"
           label="Tìm"
-          className="search-pill-button"
+          className="h-13.5 shrink-0 px-7.5 text-lg max-[389px]:px-4 max-[389px]:text-base"
         />
       </Glass>
     </Form>
