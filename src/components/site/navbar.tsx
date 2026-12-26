@@ -26,6 +26,12 @@ const links = [
   { label: "Bảng xếp hạng", href: "/leaderboard" },
 ];
 
+/** "true" khi đang ở trang con, ví dụ trang của một môn. */
+function getCurrent(pathname: string, href: string) {
+  if (pathname === href) return "page";
+  return pathname.startsWith(`${href}/`) ? "true" : undefined;
+}
+
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export function Navbar() {
@@ -72,8 +78,8 @@ export function Navbar() {
                 variant="ghost"
                 label={label}
                 href={href}
-                aria-current={pathname === href ? "page" : undefined}
-                className="h-11.5 px-4"
+                aria-current={getCurrent(pathname, href)}
+                className="nav-link h-11.5 px-4"
               />
             ))}
           </HStack>
@@ -127,7 +133,11 @@ export function Navbar() {
               )}
             >
               {links.map((link) => (
-                <MenuLink key={link.href} {...link} />
+                <MenuLink
+                  key={link.href}
+                  {...link}
+                  current={getCurrent(pathname, link.href)}
+                />
               ))}
               {menuUpload.href === undefined ? (
                 <MenuAction

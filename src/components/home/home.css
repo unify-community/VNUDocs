@@ -488,6 +488,8 @@
     gap: 0.5rem;
     padding: 1.125rem 0.375rem 0.875rem;
     border-radius: 7px 7px 2px 2px;
+    background: var(--book-fill);
+    color: var(--book-ink);
     box-shadow:
       inset 7px 0 0
         color-mix(in srgb, var(--color-background-card) 22%, transparent),
@@ -553,36 +555,6 @@
   }
   .spine-h9 {
     height: 23.5rem;
-  }
-
-  .spine-sky {
-    background: var(--vnudocs-sky);
-  }
-  .spine-butter {
-    background: var(--vnudocs-butter);
-  }
-  .spine-lilac {
-    background: var(--vnudocs-lilac);
-  }
-  .spine-white {
-    background: var(--color-background-card);
-  }
-  .spine-coral {
-    background: var(--vnudocs-coral);
-  }
-  .spine-plum,
-  .spine-mulberry,
-  .spine-violet {
-    color: var(--color-on-accent);
-  }
-  .spine-plum {
-    background: var(--vnudocs-plum);
-  }
-  .spine-mulberry {
-    background: var(--vnudocs-mulberry);
-  }
-  .spine-violet {
-    background: var(--vnudocs-violet);
   }
 
   /* Bảng tin */
@@ -919,7 +891,9 @@
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .type-card-face,
     .spine,
-    .notice {
+    .notice,
+    .book-cover[href],
+    .pile-book {
       transition: transform 300ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
     }
 
@@ -938,6 +912,8 @@
     .type-card,
     .spine,
     .notice,
+    .book-cover[href],
+    .pile-book,
     .account-button {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
@@ -946,6 +922,8 @@
     .type-card-face,
     .spine,
     .notice,
+    .book-cover[href],
+    .pile-book,
     .account-button {
       transition:
         transform 160ms var(--ease-enter),
@@ -960,6 +938,8 @@
     .type-card:active .type-card-face,
     .spine:active,
     .notice:active,
+    .book-cover[href]:active,
+    .pile-book:active,
     .account-button:active {
       transform: scale(0.96);
       opacity: 0.88;
@@ -971,6 +951,8 @@
     .type-card:active .type-card-face,
     .spine:active,
     .notice:active,
+    .book-cover[href]:active,
+    .pile-book:active,
     .account-button:active {
       transform: none;
     }

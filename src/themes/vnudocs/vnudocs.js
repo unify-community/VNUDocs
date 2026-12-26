@@ -285,6 +285,7 @@ export const vnudocsTheme = {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
     "--vnudocs-violet": "#5549c4",
     "--vnudocs-violet-soft": "#665cbd",
+    "--vnudocs-violet-deep": "#3d33a0",
     "--vnudocs-plum": "#3a2d5c",
     "--vnudocs-plum-light": "#43356b",
     "--vnudocs-plum-dark": "#211838",
@@ -293,6 +294,7 @@ export const vnudocsTheme = {
     "--vnudocs-iris": "#9397ee",
     "--vnudocs-iris-soft": "#b3b6f6",
     "--vnudocs-lilac": "#cfd0f7",
+    "--vnudocs-lilac-deep": "#a6a8e6",
     "--vnudocs-sky": "#a9c1fa",
     "--vnudocs-sky-bright": "#a2bdfa",
     "--vnudocs-sky-mid": "#bccefb",
@@ -307,6 +309,7 @@ export const vnudocsTheme = {
     "--vnudocs-blush-deep": "#fbd2c9",
     "--vnudocs-wine": "#a65f72",
     "--vnudocs-mulberry": "#8f5068",
+    "--vnudocs-mulberry-deep": "#6d394e",
     "--vnudocs-rose": "#b9788c",
     "--vnudocs-butter": "#ffdf9e",
     "--vnudocs-butter-soft": "#ffebc4",
@@ -322,6 +325,7 @@ export const vnudocsTheme = {
     "--vnudocs-metal-dark": "#9a94c4",
     "--vnudocs-haze": "#f7f6ff",
     "--vnudocs-mist": "#e9e7ff",
+    "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
     "--vnudocs-shadow-warm": "#78281e",
     "--vnudocs-avatar-fill": "var(--color-background-blue)"
@@ -330,6 +334,7 @@ export const vnudocsTheme = {
     "--astryx-theme-neutral-color-status-fill-accent": "neutral",
     "--vnudocs-violet": "vnudocs",
     "--vnudocs-violet-soft": "vnudocs",
+    "--vnudocs-violet-deep": "vnudocs",
     "--vnudocs-plum": "vnudocs",
     "--vnudocs-plum-light": "vnudocs",
     "--vnudocs-plum-dark": "vnudocs",
@@ -338,6 +343,7 @@ export const vnudocsTheme = {
     "--vnudocs-iris": "vnudocs",
     "--vnudocs-iris-soft": "vnudocs",
     "--vnudocs-lilac": "vnudocs",
+    "--vnudocs-lilac-deep": "vnudocs",
     "--vnudocs-sky": "vnudocs",
     "--vnudocs-sky-bright": "vnudocs",
     "--vnudocs-sky-mid": "vnudocs",
@@ -352,6 +358,7 @@ export const vnudocsTheme = {
     "--vnudocs-blush-deep": "vnudocs",
     "--vnudocs-wine": "vnudocs",
     "--vnudocs-mulberry": "vnudocs",
+    "--vnudocs-mulberry-deep": "vnudocs",
     "--vnudocs-rose": "vnudocs",
     "--vnudocs-butter": "vnudocs",
     "--vnudocs-butter-soft": "vnudocs",
@@ -367,6 +374,7 @@ export const vnudocsTheme = {
     "--vnudocs-metal-dark": "vnudocs",
     "--vnudocs-haze": "vnudocs",
     "--vnudocs-mist": "vnudocs",
+    "--vnudocs-mist-deep": "vnudocs",
     "--vnudocs-shadow-tint": "vnudocs",
     "--vnudocs-shadow-warm": "vnudocs",
     "--vnudocs-avatar-fill": "vnudocs"
@@ -587,6 +595,9 @@ export const vnudocsTheme = {
       "base": {
         "borderRadius": "var(--radius-full)"
       },
+      "variant:secondary": {
+        "backgroundColor": "var(--color-background-gray)"
+      },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
         "color": "var(--color-on-accent)",
@@ -648,12 +659,19 @@ export const vnudocsTheme = {
     },
     "segmented-control": {
       "base": {
-        "padding": "var(--spacing-1)"
+        "padding": "0.3125rem",
+        "borderRadius": "var(--radius-full)"
       }
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#474747, #c6c6c6)",
+        "minHeight": "2.75rem",
+        "paddingInline": "min(max(0.5rem, 17vw - 3rem), max(0.8125rem, 1.25vw))",
+        "color": "var(--color-text-primary)",
+        "borderRadius": "var(--radius-full)",
+        "fontSize": "1rem",
+        "fontWeight": "var(--font-weight-semibold)"
       },
       "size:sm": {
         "height": "max(calc(var(--size-element-sm) - 8px), 1lh)"
@@ -665,7 +683,9 @@ export const vnudocsTheme = {
         "height": "max(calc(var(--size-element-lg) - 8px), 1lh)"
       },
       "selected": {
-        "boxShadow": "none"
+        "boxShadow": "none",
+        "backgroundColor": "var(--color-accent)",
+        "color": "var(--color-on-accent)"
       }
     },
     "pagination-item": {
@@ -803,6 +823,11 @@ export const vnudocsTheme = {
           "outline": "2px solid var(--focus-outline-color)",
           "outlineOffset": "1px"
         }
+      },
+      "variant:secondary": {
+        "paddingInline": "1.125rem",
+        "borderRadius": "var(--radius-full)",
+        "backgroundColor": "var(--color-background-muted)"
       }
     }
   },

@@ -48,9 +48,22 @@ export function GlassMenu({
 
 const itemClassName = "min-h-11";
 
-export function MenuLink({ label, href }: { label: string; href: string }) {
+export function MenuLink({
+  label,
+  href,
+  current,
+}: {
+  label: string;
+  href: string;
+  current?: "page" | "true";
+}) {
   return (
-    <DropdownMenuItem label={label} href={href} className={itemClassName} />
+    <DropdownMenuItem
+      label={label}
+      href={href}
+      aria-current={current}
+      className={`nav-link ${itemClassName}`}
+    />
   );
 }
 

@@ -8,11 +8,16 @@ import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Plant } from "@/components/illustrations/plant";
 import { Reveal } from "@/components/motion/reveal";
+import { createScrollHint } from "@/components/scroll-hint";
 import { getBookSpine } from "@/lib/book-spine";
 import { pickCourses, type ShelfCourse } from "@/lib/course-picker";
-import { attachShelf } from "./attach-shelf";
 
 const SHELF_SIZE = 14;
+/** home.css làm mờ mép phải khi còn sách phía sau. */
+const attachShelf = createScrollHint(
+  ".shelf-scroll",
+  ".shelf-books li:last-child",
+);
 const listeners = new Set<() => void>();
 let seed: number | undefined;
 
@@ -73,7 +78,7 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
                         >
                           <Link
                             href={`/courses/${slug}`}
-                            className={`spine spine-${tone} spine-${width} spine-h${height}`}
+                            className={`spine book-tone-${tone} spine-${width} spine-h${height}`}
                           >
                             <span>{name}</span>
                           </Link>

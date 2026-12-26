@@ -167,6 +167,7 @@ export const vnudocsTheme = defineTheme({
     // Bảng màu minh họa: hình SVG, gáy sách, bục, nền từng phần của trang chủ.
     "--vnudocs-violet": violet,
     "--vnudocs-violet-soft": "#665cbd",
+    "--vnudocs-violet-deep": "#3d33a0",
     "--vnudocs-plum": "#3a2d5c",
     "--vnudocs-plum-light": "#43356b",
     "--vnudocs-plum-dark": "#211838",
@@ -175,6 +176,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-iris": "#9397ee",
     "--vnudocs-iris-soft": "#b3b6f6",
     "--vnudocs-lilac": lilac,
+    "--vnudocs-lilac-deep": "#a6a8e6",
     "--vnudocs-sky": sky,
     "--vnudocs-sky-bright": "#a2bdfa",
     "--vnudocs-sky-mid": "#bccefb",
@@ -189,6 +191,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-blush-deep": "#fbd2c9",
     "--vnudocs-wine": "#a65f72",
     "--vnudocs-mulberry": "#8f5068",
+    "--vnudocs-mulberry-deep": "#6d394e",
     "--vnudocs-rose": "#b9788c",
     "--vnudocs-butter": "#ffdf9e",
     "--vnudocs-butter-soft": butterSoft,
@@ -204,6 +207,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-metal-dark": "#9a94c4",
     "--vnudocs-haze": "#f7f6ff",
     "--vnudocs-mist": "#e9e7ff",
+    "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
     "--vnudocs-shadow-warm": "#78281e",
     // UserAvatar chọn lại màu này theo id người dùng.
@@ -224,9 +228,39 @@ export const vnudocsTheme = defineTheme({
     "text-area": { base: { ":focus-within": fieldFocusRing } },
     "table-cell": { base: compactCell },
     "table-header-cell": { base: compactCell },
-    selector: { base: { ":focus-within": fieldFocusRing } },
+    selector: {
+      base: { ":focus-within": fieldFocusRing },
+      // Bộ lọc đặt cạnh nhau trên danh sách: viên thuốc, không viền.
+      "variant:secondary": {
+        paddingInline: "1.125rem",
+        borderRadius: "var(--radius-full)",
+        backgroundColor: "var(--color-background-muted)",
+      },
+    },
+    "segmented-control": {
+      base: { borderRadius: "var(--radius-full)", padding: "0.3125rem" },
+    },
+    "segmented-control-item": {
+      base: {
+        minHeight: "2.75rem",
+        // Năm nút phải vừa một hàng ở 320px mà không cắt chữ.
+        paddingInline:
+          "min(max(0.5rem, 17vw - 3rem), max(0.8125rem, 1.25vw))",
+        color: "var(--color-text-primary)",
+        borderRadius: "var(--radius-full)",
+        fontSize: "1rem",
+        fontWeight: "var(--font-weight-semibold)",
+      },
+      selected: {
+        backgroundColor: "var(--color-accent)",
+        color: "var(--color-on-accent)",
+      },
+    },
     button: {
       base: { borderRadius: "var(--radius-full)" },
+      "variant:secondary": {
+        backgroundColor: "var(--color-background-gray)",
+      },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {
         backgroundColor: "var(--vnudocs-violet)",

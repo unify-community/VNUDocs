@@ -10,6 +10,7 @@ import {
   getDocuments,
   getLeaderboard,
   getLibrary,
+  getPublishedDocumentCounts,
   getRankingTerms,
   getRelatedDocuments,
   getSchoolsWithCourses,
@@ -68,6 +69,30 @@ describe("hàm công khai chỉ trả tài liệu published", () => {
     const { bookmarks } = await getLibrary("user-01");
     expect(bookmarks.map(({ id }) => id)).not.toContain("tai-lieu-mau-28");
     expect(bookmarks.length).toBeGreaterThan(0);
+  });
+});
+
+describe("getPublishedDocumentCounts", () => {
+  it("đếm đúng số tài liệu published của từng môn", async () => {
+    const counts = await getPublishedDocumentCounts();
+    for (const { slug } of courses) {
+      const documents = await getDocuments({ courseSlug: slug });
+      expect(counts[slug] ?? 0).toBe(documents.length);
+    }
+    expect(counts["uet-cs1058"]).toBe(5);
+  });
+
+  it("môn chỉ có tài liệu chưa công khai thì không được đếm", async () => {
+    const counts = await getPublishedDocumentCounts();
+    const publishedSlugs = new Set(
+      mockDocuments
+        .filter(({ status }) => status === "published")
+        .map(({ courseSlug }) => courseSlug),
+    );
+    expect(new Set(Object.keys(counts))).toEqual(publishedSlugs);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
+      mockDocuments.length - unpublished.length,
+    );
   });
 });
 

@@ -56,6 +56,30 @@ const layouts = {
       { at: "12% 86%", radius: "50% 40%", core: "sky-mid" },
     ],
   },
+  /** Dải đầu trang: cùng ba quầng với trang chủ, chân dải nhạt dần về nền trang. */
+  band: {
+    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 60%, ${color("haze")})`,
+    glows: [
+      {
+        at: "0% 40%",
+        radius: "44% 90%",
+        core: "coral",
+        middle: { color: "coral-mid", stop: "34%" },
+      },
+      {
+        at: "100% 20%",
+        radius: "46% 90%",
+        core: "iris",
+        middle: { color: "iris-soft", stop: "38%" },
+      },
+      {
+        at: "40% -10%",
+        radius: "60% 80%",
+        core: "sky-bright",
+        middle: { color: "sky-mid", stop: "45%" },
+      },
+    ],
+  },
   /** Đăng nhập: màu dồn về một góc, phần còn lại rất nhạt. */
   corner: {
     base: color("haze"),
@@ -90,7 +114,7 @@ export type SoftGradientLayout = keyof typeof layouts;
 
 /**
  * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên
- * horizon và corner là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
+ * horizon, band và corner là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
  */
 export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];

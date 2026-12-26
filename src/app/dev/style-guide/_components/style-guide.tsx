@@ -21,6 +21,7 @@ import {
 import { documentTypeLabels, schoolLabels } from "@/lib/labels";
 import { getRankingTermLabel } from "@/lib/scoring";
 import type { DocumentType, School } from "@/lib/types";
+import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
 import { GlassSamples } from "./glass-samples";
 import { HomeSamples } from "./home-samples";
@@ -121,6 +122,7 @@ const avatarSizes = [32, 48, 96] as const;
 
 const gradients: { layout: SoftGradientLayout; use: string }[] = [
   { layout: "horizon", use: "Trang chủ" },
+  { layout: "band", use: "Đầu trang môn học" },
   { layout: "corner", use: "Đăng nhập" },
   { layout: "dusk", use: "Bảng xếp hạng" },
 ];
@@ -212,7 +214,7 @@ export async function StyleGuide() {
         </Card>
       </GuideSection>
 
-      <GuideSection title="Tìm kiếm, bộ lọc và thẻ tài liệu">
+      <GuideSection title="Tìm kiếm, bộ lọc và dòng tài liệu">
         <DocumentBrowser documents={documents} />
       </GuideSection>
 
@@ -287,6 +289,10 @@ export async function StyleGuide() {
 
       <GuideSection title="Hình minh họa, kệ sách, giấy dán và bục">
         <HomeSamples />
+      </GuideSection>
+
+      <GuideSection title="Bìa sách và chồng sách">
+        <BookSamples />
       </GuideSection>
 
       <GuideSection title="Kính">

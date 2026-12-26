@@ -8,11 +8,9 @@ import { DocumentIllustration } from "@/components/illustrations/document-illust
 import { Reveal } from "@/components/motion/reveal";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
+import { stripSamplePrefix } from "@/lib/format";
 
 type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
-
-/** Cả phần đã ghi "Dữ liệu mẫu", nên từng tờ không lặp lại tiền tố. */
-const stripSamplePrefix = (title: string) => title.replace(/^\[Mẫu\]\s*/, "");
 
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;

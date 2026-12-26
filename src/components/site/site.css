@@ -22,6 +22,10 @@
     left: calc(env(safe-area-inset-left, 0px) + 0.75rem);
   }
 
+  .nav-link[aria-current] {
+    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
+
   /*
    * Astryx neo menu vào nút, còn nút nằm lọt trong navbar 0.375rem. Bù phần đó
    * để menu cách navbar 0.5rem và thẳng mép phải navbar.
@@ -97,5 +101,47 @@
       margin-block: auto
         max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem));
     }
+  }
+
+  .page-banner {
+    position: relative;
+    isolation: isolate;
+    padding: calc(var(--navbar-top) + 3.75rem + clamp(2.5rem, 4.7vw, 4rem))
+      var(--gutter-right) clamp(2.25rem, 3.4vw, 3rem) var(--gutter-left);
+  }
+
+  /*
+   * LoadingCopy che toàn bộ nội dung rồi hiện lại một số khối ở dạng màu trơn.
+   * Dùng visibility để mọi kích thước giữ nguyên.
+   */
+  .loading-copy * {
+    visibility: hidden;
+  }
+
+  .loading-copy
+    :is(
+      h2,
+      .search-pill,
+      .astryx-segmented-control,
+      .book-face,
+      .pile-book,
+      .folder-tab,
+      .folder-panel,
+      .document-picture,
+      .document-body > *
+    ) {
+    visibility: visible;
+  }
+
+  .loading-copy
+    :is(.book-face, .pile-book, .document-picture, .document-body > *) {
+    border-radius: var(--radius-element);
+    background: var(--color-skeleton);
+    box-shadow: none;
+    color: transparent;
+  }
+
+  .loading-copy .folder-tab {
+    color: transparent;
   }
 }

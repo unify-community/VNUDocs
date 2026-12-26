@@ -1,0 +1,361 @@
+/*
+ * Sách theo môn: màu dùng chung cho gáy sách ở trang chủ, bìa sách và chồng
+ * sách. Kích thước theo bản vẽ docs/design/courses.html và course.html.
+ */
+@layer components {
+  .book-tone-sky {
+    --book-fill: var(--vnudocs-sky);
+    --book-edge: var(--vnudocs-sky-deep);
+  }
+  .book-tone-butter {
+    --book-fill: var(--vnudocs-butter);
+    --book-edge: var(--vnudocs-butter-deep);
+  }
+  .book-tone-lilac {
+    --book-fill: var(--vnudocs-lilac);
+    --book-edge: var(--vnudocs-lilac-deep);
+  }
+  .book-tone-white {
+    --book-fill: var(--color-background-card);
+    --book-edge: var(--vnudocs-mist-deep);
+  }
+  .book-tone-coral {
+    --book-fill: var(--vnudocs-coral);
+    --book-edge: var(--vnudocs-coral-deep);
+  }
+  .book-tone-plum {
+    --book-fill: var(--vnudocs-plum);
+    --book-edge: var(--vnudocs-plum-dark);
+  }
+  .book-tone-mulberry {
+    --book-fill: var(--vnudocs-mulberry);
+    --book-edge: var(--vnudocs-mulberry-deep);
+  }
+  .book-tone-violet {
+    --book-fill: var(--vnudocs-violet);
+    --book-edge: var(--vnudocs-violet-deep);
+  }
+
+  [class*="book-tone-"] {
+    --book-ink: var(--color-text-primary);
+  }
+  .book-tone-plum,
+  .book-tone-mulberry,
+  .book-tone-violet {
+    --book-ink: var(--color-on-accent);
+  }
+
+  /* Phần đầu trang danh sách */
+
+  .banner-title {
+    font-size: clamp(2.25rem, 4.4vw, 3.875rem);
+    text-wrap: balance;
+  }
+
+  .course-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.25rem;
+    margin-top: 1.625rem;
+  }
+
+  .course-search form {
+    flex: 1 1 20rem;
+    min-width: 0;
+    max-width: 40rem;
+  }
+
+  .course-search .search-pill {
+    padding: 0.375rem;
+  }
+
+  .course-search input {
+    min-width: 0;
+    height: 3rem;
+    font-size: 1.0625rem;
+  }
+
+  .course-search .astryx-segmented-control {
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 60%,
+      transparent
+    );
+  }
+
+  /* Bìa sách */
+
+  .course-group {
+    padding: 2.5rem var(--gutter-right) 1.5rem var(--gutter-left);
+  }
+
+  .course-group + .course-group {
+    padding-top: 3.5rem;
+  }
+
+  .course-group:last-child {
+    padding-bottom: 5.5rem;
+  }
+
+  .book-covers {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3.5rem 1.75rem;
+    margin-top: 3rem;
+  }
+
+  .book-cover {
+    position: relative;
+    display: block;
+    height: 100%;
+    color: var(--book-ink);
+  }
+
+  .book-cover:focus-visible,
+  .pile-book:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 3px;
+  }
+
+  .book-paper {
+    position: absolute;
+    top: -0.875rem;
+    left: 16%;
+    width: 34%;
+    height: 2.5rem;
+    border-radius: 0.25rem 0.25rem 0 0;
+    rotate: -3deg;
+    background: var(--color-background-card);
+    box-shadow:
+      0 0 0 1px var(--color-border-emphasized),
+      0 2px 5px color-mix(in srgb, var(--vnudocs-shadow-tint) 18%, transparent);
+  }
+  .book-paper:nth-child(even) {
+    background: var(--vnudocs-butter-pale);
+  }
+  .book-paper:nth-child(2) {
+    top: -1.3125rem;
+    left: 29%;
+    rotate: 2deg;
+  }
+  .book-paper:nth-child(3) {
+    top: -1.75rem;
+    left: 42%;
+    rotate: -1deg;
+  }
+  .book-paper:nth-child(4) {
+    top: -1.125rem;
+    left: 55%;
+    rotate: 4deg;
+  }
+  .book-paper:nth-child(5) {
+    top: -1.5625rem;
+    left: 68%;
+    rotate: -2deg;
+  }
+
+  /* Tên dài thì bìa cao thêm, không cắt chữ. */
+  .book-face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    aspect-ratio: 0.78;
+    padding: 1.5rem 1.125rem 1.125rem 2.125rem;
+    border-radius: 0.375rem 0.875rem 0.875rem 0.375rem;
+    background: linear-gradient(
+      90deg,
+      var(--book-edge) 0 0.875rem,
+      var(--book-fill) 0.875rem
+    );
+    box-shadow: 0 26px 34px -18px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
+  }
+
+  .book-name {
+    font-family: var(--font-family-heading);
+    font-size: 1.4375rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: break-word;
+  }
+
+  .book-foot {
+    margin-top: auto;
+    padding-top: 0.75rem;
+  }
+
+  .book-code {
+    font-size: 0.9375rem;
+  }
+
+  .book-count {
+    font-weight: 600;
+  }
+
+  /* Chồng sách */
+
+  .book-pile {
+    columns: 3;
+    column-gap: 2.25rem;
+    margin-top: 1.75rem;
+  }
+
+  .book-pile li {
+    padding-bottom: 0.3125rem;
+    break-inside: avoid;
+  }
+
+  .pile-book {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: calc(91% + var(--length) * 1%);
+    min-height: 3.375rem;
+    padding: 0.5rem 1.125rem 0.5rem 1.625rem;
+    border-radius: 0.3125rem 0.5625rem 0.5625rem 0.3125rem;
+    background: linear-gradient(
+      90deg,
+      var(--book-edge) 0 0.625rem,
+      var(--book-fill) 0.625rem
+    );
+    color: var(--book-ink);
+    box-shadow: 0 5px 9px -5px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
+  }
+
+  .pile-name {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-family-heading);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .pile-code {
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  /* Trang môn học */
+
+  .course-head {
+    display: flex;
+    align-items: center;
+    gap: 3.5rem;
+  }
+
+  .course-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 500;
+  }
+
+  .course-title {
+    margin-top: 0.25rem;
+    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    text-wrap: balance;
+  }
+
+  /* Sách thò xuống phần dưới của trang. */
+  .book-cover-large {
+    flex: none;
+    width: 13.375rem;
+    height: auto;
+    margin-bottom: -6rem;
+    rotate: -5deg;
+  }
+
+  .book-cover-large .book-name {
+    font-size: 1.5625rem;
+  }
+
+  .course-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 5.25rem var(--gutter-right) 5.5rem var(--gutter-left);
+  }
+
+  .course-content > * {
+    width: 100%;
+  }
+
+  .request-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 1.5rem clamp(1.125rem, 2.4vw, 2rem);
+    border-radius: 1.375rem;
+    background: var(--vnudocs-butter);
+  }
+
+  .course-empty {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.125rem, 4vw, 3rem);
+    border-radius: 1.375rem;
+    background: var(--color-background-card);
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .book-cover[href]:hover {
+      transform: translateY(-0.625rem);
+    }
+
+    .pile-book:hover {
+      transform: translateX(0.875rem);
+    }
+  }
+
+  @media (max-width: 67.5rem) {
+    .book-covers {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .book-pile {
+      columns: 2;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .book-covers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.75rem 1rem;
+    }
+
+    .book-pile {
+      columns: 1;
+    }
+
+    .book-face {
+      padding: 1rem 0.75rem 0.875rem 1.5rem;
+    }
+
+    .book-name {
+      font-size: 1.125rem;
+    }
+
+    .book-cover-large {
+      display: none;
+    }
+
+    .course-content {
+      padding-top: 2rem;
+    }
+  }
+
+  @media (max-width: 19.9rem) {
+    .book-covers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

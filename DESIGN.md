@@ -4,7 +4,7 @@
 
 ## Tinh thần
 
-Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ theo bản vẽ đã duyệt `docs/design/home.html`; khi file này lệch với bản vẽ thì theo bản vẽ. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học và trang môn học theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ. Chỉ có giao diện sáng.
 
 Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang đọc tài liệu, tìm kiếm, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
 
@@ -79,7 +79,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 | Bảng xếp hạng | `SoftGradient` `dusk`, chữ trắng |
 | Footer | Mực, chữ trắng |
 
-`SoftGradient` chỉ có ba kiểu: `horizon` cho trang chủ, `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
+`SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
 
 - Gradient tự trôi rất chậm (16 đến 21 giây một lượt) và dời nhẹ theo chuột, tối đa 25px. `prefers-reduced-motion` thì đứng yên.
 - Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
@@ -98,6 +98,17 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Bảng tin có 3 tờ giấy nghiêng tối đa 2 độ, cả tờ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng tờ không lặp lại tiền tố.
 - Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng, bằng điểm thì cao bằng nhau. Thẻ vàng bên cạnh nói cách tính điểm.
 - Rê chuột thì thẻ, gáy sách và tờ giấy nhấc lên 14px. Tắt khi `prefers-reduced-motion`.
+
+## Môn học và tài liệu
+
+- Một môn luôn cùng một màu ở gáy sách, bìa sách và chồng sách: `getBookSpine` chọn màu, lớp `book-tone-*` trong `courses.css` giữ màu nền, màu gáy và màu chữ.
+- `BookCover`: bìa sách đứng của môn đã có tài liệu. Số tờ giấy thò ra bằng số tài liệu, tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
+- `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Tên dài thì sách dày thêm, không cắt chữ.
+- `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
+- `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
+- Thẻ kẹp hồ sơ chọn loại tài liệu. Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học, giảng viên và cách sắp xếp nằm trong ngăn kéo.
+- Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
+- Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy.
 
 ## Chuyển động
 

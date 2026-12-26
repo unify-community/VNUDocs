@@ -8,6 +8,8 @@
 @import "../components/glass/glass.css";
 @import "../components/home/home.css";
 @import "../components/site/site.css";
+@import "../components/courses/courses.css";
+@import "../components/documents/documents.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Navbar nổi không được che phần tử vừa nhận focus hay đích của liên kết. */

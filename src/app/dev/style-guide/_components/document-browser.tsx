@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { DocumentCard } from "@/components/document-card";
+import { DocumentRow } from "@/components/documents/document-row";
 import type { DocumentView } from "@/lib/data";
 import { documentTypeLabels } from "@/lib/labels";
 import { matchesText, searchCourses } from "@/lib/search";
@@ -85,11 +86,15 @@ export function DocumentBrowser({ documents }: { documents: DocumentView[] }) {
           actions={<Button label="Xóa bộ lọc" onClick={clearFilters} />}
         />
       ) : (
-        <Grid columns={{ minWidth: 280 }} gap={4}>
-          {matched.slice(0, VISIBLE_DOCUMENTS).map((document) => (
-            <DocumentCard key={document.id} document={document} />
-          ))}
-        </Grid>
+        <Card padding={5}>
+          <ul>
+            {matched.slice(0, VISIBLE_DOCUMENTS).map((document) => (
+              <li key={document.id}>
+                <DocumentRow document={document} />
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </VStack>
   );

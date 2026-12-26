@@ -7,7 +7,7 @@ export type School = "UET" | "HUS" | "USSH" | "OTHER";
 export type Semester = "HK1" | "HK2" | "HK3" | "HK4";
 
 export interface Course {
-  /** Mã viết thường, dấu chấm đổi thành gạch ngang. Dùng cho /courses/[code]. */
+  /** Mã viết thường, dấu chấm đổi thành gạch ngang. Dùng cho /courses/[slug]. */
   slug: string;
   code: string;
   name: string;

@@ -1,0 +1,126 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
+import { Text } from "@astryxdesign/core/Text";
+import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { BookCover } from "@/components/courses/book-cover";
+import { RequestButton } from "@/components/courses/request-button";
+import {
+  DocumentsFolder,
+  DocumentsFolderFallback,
+} from "@/components/documents/documents-folder";
+import { PageBanner } from "@/components/site/page-banner";
+import { UploadButton } from "@/components/site/upload-button";
+import {
+  getCourseBySlug,
+  getCourses,
+  getDocuments,
+  isSampleData,
+} from "@/lib/data";
+import { joinWithOr } from "@/lib/format";
+import type { Course } from "@/lib/types";
+
+// Slug lạ được dựng xong mới trả về, nên trang 404 có đúng mã 404.
+export const ensureStatic = "navigation";
+// Trang tĩnh hoàn toàn, không cần khung chờ riêng cho params.
+export const instant = false;
+
+export async function generateStaticParams() {
+  return (await getCourses()).map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/courses/[slug]">): Promise<Metadata> {
+  const course = await getCourseBySlug((await params).slug);
+  if (course === null) return { title: "Không tìm thấy trang | VNUDocs" };
+  return {
+    title: `${course.name} | VNUDocs`,
+    description: `Đề thi, slide, lab và ghi chú môn ${course.name} (${course.code}).`,
+  };
+}
+
+const describeCourse = ({ code, credits, semesters }: Course) =>
+  `${code}, ${credits} tín chỉ. Thường học ở ${joinWithOr(semesters)}.`;
+
+export default async function CoursePage({
+  params,
+}: PageProps<"/courses/[slug]">) {
+  const course = await getCourseBySlug((await params).slug);
+  if (course === null) notFound();
+  const documents = await getDocuments({ courseSlug: course.slug });
+  const folder = { documents, isSample: isSampleData };
+
+  return (
+    <>
+      <PageBanner>
+        <div className="course-head">
+          <BookCover
+            course={course}
+            documentCount={documents.length}
+            size="large"
+          />
+          <div className="min-w-0">
+            <Link
+              href="/courses"
+              type="inherit"
+              color="inherit"
+              hasUnderline
+              className="course-back"
+            >
+              Tất cả môn học
+            </Link>
+            <Heading level={1} type="display-1" className="course-title">
+              {course.name}
+            </Heading>
+            <Text as="p" display="block" type="large" className="mt-3">
+              {describeCourse(course)}
+            </Text>
+          </div>
+        </div>
+      </PageBanner>
+      <div className="course-content">
+        {documents.length === 0 ? (
+          <section className="course-empty home-container">
+            <Heading level={2} type="display-3">
+              Môn này chưa có tài liệu
+            </Heading>
+            <Text as="p" display="block">
+              Bạn có đề thi, slide hay ghi chú của môn thì góp tài liệu đầu
+              tiên. Đang cần thì gửi yêu cầu, mỗi tài khoản gửi một lần cho mỗi
+              môn.
+            </Text>
+            <HStack gap={2} wrap="wrap" className="mt-4">
+              <UploadButton size="lg" className="h-13 px-6.5" />
+              <RequestButton courseSlug={course.slug} />
+            </HStack>
+          </section>
+        ) : (
+          <>
+            <section className="home-container">
+              <VisuallyHidden>
+                <Heading level={2}>Tài liệu của môn</Heading>
+              </VisuallyHidden>
+              <Suspense fallback={<DocumentsFolderFallback {...folder} />}>
+                <DocumentsFolder {...folder} />
+              </Suspense>
+            </section>
+            <section className="request-band home-container">
+              <div>
+                <Heading level={2}>Chưa thấy thứ bạn cần?</Heading>
+                <Text as="p" display="block" className="mt-1">
+                  Gửi yêu cầu để người học môn này biết còn thiếu gì. Mỗi tài
+                  khoản gửi một lần cho mỗi môn.
+                </Text>
+              </div>
+              <RequestButton courseSlug={course.slug} variant="primary" />
+            </section>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
