@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNUDocs - bản vẽ đăng nhập</title>
+<!-- Bản vẽ tham chiếu đã được duyệt. Chỉ để đối chiếu, không import vào ứng dụng. Navbar và footer trong bản vẽ là hình rút gọn, giữ bản thật. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+
+<style>
+body{margin:0}a{color:#1c1628}button,input,select{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid #1c1628;outline-offset:3px}.dk :focus-visible{outline-color:#ffffff}
+.h{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;font-weight:800;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.pad{padding-left:clamp(16px,4vw,48px);padding-right:clamp(16px,4vw,48px)}
+.up{transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}.up:hover{transform:translateY(-10px)}
+.pull{transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}.pull:hover{transform:translateX(14px)}
+.covers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:56px 28px}
+.pile{columns:3;column-gap:36px}
+.pile>a{break-inside:avoid}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr) auto auto;gap:22px;align-items:center;padding:18px 0;border-top:1px solid #e0def2}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;box-sizing:border-box}
+.seg{display:flex;gap:4px;padding:5px;border-radius:999px;width:fit-content;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+.seg button{height:46px;padding:0 18px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sel{height:46px;padding:0 38px 0 18px;border:0;border-radius:999px;font-size:16px;font-weight:500;background:#efedfa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231c1628' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;appearance:none;max-width:100%}
+.mob{display:none}.nob .row:first-child{border-top:0}
+
+.card{background:#ffffff;border-radius:24px;padding:clamp(18px,2.4vw,32px);box-shadow:0 24px 50px -30px rgba(45,30,110,.4)}
+.inp{box-sizing:border-box;width:100%;height:50px;padding:0 16px;border:1.5px solid #8d87a6;border-radius:12px;font-size:16px;background:#ffffff}
+textarea.inp{height:104px;padding:12px 16px;resize:vertical;font-family:inherit;color:inherit}
+.lb{display:block;font-weight:600;margin-bottom:6px}
+.ck{display:flex;gap:14px;align-items:flex-start;padding:14px 0;cursor:pointer}.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#5549c4}
+.p1{background:#1c1628;color:#ffffff}.p2{background:#e4e2f7;color:#1c1628}.p3{background:#a8323f;color:#ffffff}.p4{background:transparent;color:#1c1628}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dl>div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #e0def2}.dl dt{color:#5a5468}.dl dd{margin:0;font-weight:500;text-align:right}
+.dlg{background:#ffffff;border-radius:26px;padding:28px;box-shadow:0 40px 80px -30px rgba(30,20,80,.6)}
+.dlg .btn{height:50px;flex:1 1 150px}
+@media (max-width:1080px){.covers{grid-template-columns:repeat(3,minmax(0,1fr))}.pile{columns:2}.side{display:none!important}.mob{display:inline-flex}.two{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:720px){.wide{display:none!important}.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 16px}.pile{columns:1}
+.row{grid-template-columns:92px minmax(0,1fr);gap:12px 14px;align-items:start}.row>.votes{grid-column:1;align-self:center;gap:12px!important}.row>.btn{justify-self:start}.book{display:none!important}.seg button{padding:0 13px;font-size:15px}.seg{gap:0;padding:5px 4px}.fold{padding-top:32px!important}.pod{gap:8px!important}.podn{font-size:14px!important}.tabs{gap:2px!important}.tabs button{padding:0 14px!important;font-size:15px!important}.lrow{grid-template-columns:30px 48px minmax(0,1fr) auto!important;gap:12px!important}.lsch{display:none}.cov{padding:16px 12px 14px 24px!important}.covn{font-size:18px!important}}
+@media (prefers-reduced-motion:reduce){.up,.pull{transition:none}}@media (max-width:720px){.g2{grid-template-columns:minmax(0,1fr)}.lgs{grid-template-columns:minmax(0,1fr)!important}.srow{grid-template-columns:minmax(0,1fr)!important}.bt{height:auto!important}.dbar{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Be Vietnam Pro', sans-serif; font-size: 16px; line-height: 1.5; color: #1c1628; background: #f5f4fb; overflow-x: clip; position: relative">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 0.45 -0.2"></feColorMatrix></filter></defs></svg>
+<section class="pad" style="position: relative; overflow: hidden; min-height: 860px; box-sizing: border-box; padding-top: 14px; padding-bottom: 260px"><div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(44% 90% at 0% 40%, #f8b0a3 0%, #fac3b8 34%, transparent 100%), radial-gradient(46% 90% at 100% 20%, #9397ee 0%, #b3b6f6 38%, transparent 100%), radial-gradient(60% 80% at 40% -10%, #a2bdfa 0%, #c0d2fc 45%, transparent 100%), linear-gradient(#cfdcff, #e9e7ff 60%, #f5f4fb)"></div><svg aria-hidden="true" width="100%" height="100%" style="position: absolute; inset: 0"><rect width="100%" height="100%" filter="url(#grain)"></rect></svg><nav aria-label="Chính" style="position: relative; z-index: 5; width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: 6px; padding-left: 16px; border-radius: 999px; background: rgba(255,255,255,0.62); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px #ffffff, inset 0 0 0 1px rgba(255,255,255,0.7), 0 14px 34px -12px rgba(45,30,110,0.35); font-size: 16px; font-weight: 500">
+<a href="#top" aria-label="VNUDocs, về trang chủ" style="display: block; margin-right: 10px"><svg viewBox="0 0 256 256" width="38" height="38" aria-hidden="true" style="display: block; flex: none"><path d="M38 28H50A70 70 0 0 1 120 96V228H66A44 44 0 0 1 22 184V44A16 16 0 0 1 38 28Z" fill="#5549c4"></path><path d="M218 28H206A70 70 0 0 0 136 96V228H190A44 44 0 0 0 234 184V44A16 16 0 0 0 218 28Z" fill="#f28f80"></path></svg></a>
+<a class="wide" href="#mon" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Môn học</a>
+<a class="wide" href="#moi" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Tài liệu mới</a>
+<a class="wide" href="#bxh" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Bảng xếp hạng</a>
+<a class="wide" href="#top" style="padding: 12px 16px; border-radius: 999px; text-decoration: none">Đăng nhập</a>
+<button type="button" style="height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #1c1628; color: #ffffff; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap">Tải tài liệu lên</button>
+</nav>
+<div class="card" style="position: relative; z-index: 2; max-width: 460px; box-sizing: border-box; margin: clamp(48px, 7vw, 96px) auto 0; padding: clamp(24px, 4vw, 40px); text-align: center"><div style="display: grid; place-items: center"><svg viewBox="0 0 256 256" width="76" height="76" aria-hidden="true" style="display: block; flex: none"><path d="M38 28H50A70 70 0 0 1 120 96V228H66A44 44 0 0 1 22 184V44A16 16 0 0 1 38 28Z" fill="#5549c4"></path><path d="M218 28H206A70 70 0 0 0 136 96V228H190A44 44 0 0 0 234 184V44A16 16 0 0 0 218 28Z" fill="#f28f80"></path></svg></div><h1 class="h" style="margin-top: 16px; font-size: 34px; line-height: 1.2">Đăng nhập VNUDocs</h1><p style="margin: 10px 0 24px; font-size: 17px">Dùng email VNU của bạn, ví dụ ten@vnu.edu.vn.</p><button type="button" class="btn p1" style="width: 100%; height: 56px; font-size: 17px">Tiếp tục với Google</button><p style="margin: 22px 0 0; padding-top: 20px; border-top: 1px solid #e0def2; line-height: 1.6">Chỉ muốn xem và tải tài liệu? Bạn không cần đăng nhập. <a href="#top" style="font-weight: 600">Tìm tài liệu</a></p></div>
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 0 3vw"><span style="flex: 1 1 0; min-width: 46px; height: 150px; border-radius: 8px 8px 0 0; background: #5549c4; box-shadow: inset 8px 0 0 #3d33a0"></span><span style="flex: 1 1 0; min-width: 46px; height: 190px; border-radius: 8px 8px 0 0; background: #ffdf9e; box-shadow: inset 8px 0 0 #e6bb68"></span><span style="flex: 1 1 0; min-width: 46px; height: 128px; border-radius: 8px 8px 0 0; background: #a9c1fa; box-shadow: inset 8px 0 0 #7d98dc"></span><span style="flex: 1 1 0; min-width: 46px; height: 210px; border-radius: 8px 8px 0 0; background: #3a2d5c; box-shadow: inset 8px 0 0 #211838"></span><span style="flex: 1 1 0; min-width: 46px; height: 168px; border-radius: 8px 8px 0 0; background: #f8b0a3; box-shadow: inset 8px 0 0 #e08d7e"></span><span style="flex: 1 1 0; min-width: 46px; height: 236px; border-radius: 8px 8px 0 0; background: #cfd0f7; box-shadow: inset 8px 0 0 #a6a8e6"></span><span style="flex: 1 1 0; min-width: 46px; height: 146px; border-radius: 8px 8px 0 0; background: #8f5068; box-shadow: inset 8px 0 0 #6d394e"></span><span style="flex: 1 1 0; min-width: 46px; height: 198px; border-radius: 8px 8px 0 0; background: #ffffff; box-shadow: inset 8px 0 0 #d5d2ea"></span><span style="flex: 1 1 0; min-width: 46px; height: 120px; border-radius: 8px 8px 0 0; background: #5549c4; box-shadow: inset 8px 0 0 #3d33a0"></span><span style="flex: 1 1 0; min-width: 46px; height: 178px; border-radius: 8px 8px 0 0; background: #ffdf9e; box-shadow: inset 8px 0 0 #e6bb68"></span><span style="flex: 1 1 0; min-width: 46px; height: 222px; border-radius: 8px 8px 0 0; background: #3a2d5c; box-shadow: inset 8px 0 0 #211838"></span><span style="flex: 1 1 0; min-width: 46px; height: 140px; border-radius: 8px 8px 0 0; background: #a9c1fa; box-shadow: inset 8px 0 0 #7d98dc"></span><span style="flex: 1 1 0; min-width: 46px; height: 188px; border-radius: 8px 8px 0 0; background: #f8b0a3; box-shadow: inset 8px 0 0 #e08d7e"></span><span style="flex: 1 1 0; min-width: 46px; height: 160px; border-radius: 8px 8px 0 0; background: #cfd0f7; box-shadow: inset 8px 0 0 #a6a8e6"></span><span style="flex: 1 1 0; min-width: 46px; height: 206px; border-radius: 8px 8px 0 0; background: #5549c4; box-shadow: inset 8px 0 0 #3d33a0"></span><span style="flex: 1 1 0; min-width: 46px; height: 132px; border-radius: 8px 8px 0 0; background: #ffdf9e; box-shadow: inset 8px 0 0 #e6bb68"></span></div><div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #776cb9"></div></section>
+
+</div>
+
+</body>
+</html>
