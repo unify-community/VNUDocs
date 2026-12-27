@@ -1,4 +1,5 @@
 # Dependencies
+/target/
 /node_modules
 
 # Next.js & Vercel

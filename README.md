@@ -26,16 +26,27 @@ VNUDocs/
 │   │   ├── (legal)/            # Trang /terms, /privacy, /takedown, /guidelines
 │   │   ├── (main)/             # Trang chủ, tìm kiếm, môn học, xem tài liệu, bảng xếp hạng, upload, cài đặt
 │   │   ├── admin/              # Duyệt bài (pending -> published/rejected), takedown, môn học, yêu cầu tài liệu
-│   │   └── api/                # auth, upload, documents, account, courses, takedown, admin, health
+│   │   └── api/                # Route Handlers nhận HTTP, gọi module và trả kết quả
+│   ├── modules/                # Mỗi module có service, repository, schema và types
+│   │   ├── auth/               # Google, Better Auth, phiên đăng nhập
+│   │   ├── user/               # Hồ sơ, đồng ý và quyền truy cập
+│   │   ├── document/           # Tải lên, xác nhận, tải xuống và dọn file tạm
+│   │   ├── search/             # Danh mục môn học và tìm tài liệu
+│   │   ├── report/             # Tiếp nhận báo cáo
+│   │   └── moderation/         # Duyệt, từ chối và gỡ tài liệu
 │   ├── components/             # Giao diện dùng chung (PDF/Markdown/Code viewer, Navbar...)
 │   ├── db/                     # Kết nối Neon + Drizzle (schema, seed, migrations)
-│   └── lib/                    # Cấu hình auth, r2, rate-limit, validators, env
+│   └── lib/                    # Client API, kiểu dùng chung, HTTP, R2 và giới hạn truy cập
 ├── .env.example                # Mẫu biến môi trường
 ├── DEVELOPMENT.md              # Đặc tả kỹ thuật & lộ trình phát triển
 └── CONTRIBUTING.md             # Quy ước Git branch & commit
 ```
 
 ## Tài liệu
+
+- [Kiến trúc backend và hướng dẫn chạy](./docs/BACKEND.md)
+- [Sơ đồ dữ liệu](./docs/ERD.md)
+- [Hợp đồng API cho frontend](./docs/API_CONTRACT.md)
 
 - [Đặc tả phát triển](./DEVELOPMENT.md)
 - [Đặc tả chức năng & màn hình](./docs/FEATURES_AND_SCREENS.md)
