@@ -1,7 +1,8 @@
 /* Trang bảng xếp hạng. Kích thước theo bản vẽ docs/design/leaderboard.html. */
 @layer components {
   /*
-   * Nền tím tan dần vào nền trang, chân bục tan theo nên không lộ mép. Chữ trắng
+   * Nền tím tan dần vào nền trang. Chân bục chuyển thẳng từ màu bục sang màu nền
+   * trang, không trong suốt, để nền tím không lẫn vào làm đục màu. Chữ trắng
    * luôn nằm trên phần chưa tan.
    */
   .page-banner-dusk {
@@ -37,10 +38,10 @@
   }
 
   .page-banner-dusk .podium-step {
-    mask-image: linear-gradient(
+    background: linear-gradient(
       to top,
-      transparent,
-      var(--color-accent) 4.5rem
+      var(--color-background-body),
+      var(--vnudocs-avatar-fill) 4.5rem
     );
   }
 

@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
 import { SearchField } from "@/components/search/search-field";
 import {
+  CurrentSearchTitle,
   SearchResults,
   SearchResultsFallback,
+  SearchTitle,
   type SearchResultsProps,
 } from "@/components/search/search-results";
 import { PageBanner } from "@/components/site/page-banner";
@@ -64,33 +64,12 @@ async function loadResults(
   };
 }
 
-function Title({ title, summary }: { title: string; summary: string }) {
-  return (
-    <>
-      <Heading level={1} type="display-1" className="search-title">
-        {title}
-      </Heading>
-      <Text as="p" display="block" type="large" className="mt-2">
-        {summary}
-      </Text>
-    </>
-  );
-}
-
 async function ResultsTitle({
   results,
 }: {
   results: Promise<SearchResultsProps>;
 }) {
-  const { query, courses, documents } = await results;
-  return query === "" ? (
-    <Title title={ALL_DOCUMENTS} summary={`${documents.length} tài liệu.`} />
-  ) : (
-    <Title
-      title={`Kết quả cho “${query}”`}
-      summary={`${courses.length} môn học và ${documents.length} tài liệu.`}
-    />
-  );
+  return <CurrentSearchTitle {...await results} />;
 }
 
 async function Results({ results }: { results: Promise<SearchResultsProps> }) {
@@ -106,7 +85,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         <Suspense
           fallback={
             <LoadingCopy>
-              <Title title={ALL_DOCUMENTS} summary="0 tài liệu." />
+              <SearchTitle title={ALL_DOCUMENTS} summary="0 tài liệu" />
             </LoadingCopy>
           }
         >

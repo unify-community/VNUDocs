@@ -149,6 +149,14 @@
     }
   }
 
+  /*
+   * Footer luôn bắt đầu dưới màn hình đầu tiên, nên không nhảy lên khi khung
+   * chờ dài đổi thành trạng thái trống ngắn.
+   */
+  main:has(> .page-banner) {
+    min-height: 100svh;
+  }
+
   .page-banner {
     position: relative;
     isolation: isolate;
@@ -174,7 +182,8 @@
       .folder-tab,
       .folder-panel,
       .document-picture,
-      .document-body > *,
+      .document-heading > *,
+      .document-details > *,
       .podium-step,
       .standing,
       .invite-card
@@ -183,7 +192,13 @@
   }
 
   .loading-copy
-    :is(.book-face, .pile-book, .document-picture, .document-body > *) {
+    :is(
+      .book-face,
+      .pile-book,
+      .document-picture,
+      .document-heading > *,
+      .document-details > *
+    ) {
     border-radius: var(--radius-element);
     background: var(--color-skeleton);
     box-shadow: none;

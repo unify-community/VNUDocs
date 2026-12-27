@@ -23,9 +23,11 @@ import {
   parseDocumentFilters,
   sortDocuments,
   toDocumentSearch,
+  type DocumentFilterOptions,
   type DocumentListFilters,
 } from "@/lib/document-filters";
 import { parseQuery } from "@/lib/quick-search";
+import { getSearchHeading, type SearchHeading } from "@/lib/search-heading";
 import type { Course, School } from "@/lib/types";
 import { writeSearch, type SearchParamsReader } from "@/lib/url-filters";
 
@@ -93,26 +95,16 @@ function MatchedCourses({
 }
 
 /** Từ khóa không khớp tài liệu nào, chưa tính bộ lọc. */
-function NoDocuments({
-  query,
-  hasCourses,
-}: {
-  query: string;
-  hasCourses: boolean;
-}) {
+function NoDocuments({ hasCourses }: { hasCourses: boolean }) {
   return (
     <EmptyState
       headingLevel={2}
-      className="wrap-anywhere text-balance"
-      title={
-        hasCourses
-          ? `Chưa có tài liệu nào cho “${query}”`
-          : `Không tìm thấy gì cho “${query}”`
-      }
+      className="text-balance"
+      title={hasCourses ? "Chưa có tài liệu nào" : "Bạn thử từ khóa khác"}
       description={
         hasCourses
           ? "Bạn mở trang môn học ở trên để yêu cầu tài liệu, hoặc thử từ khóa khác."
-          : "Bạn thử mã môn như CS1058, hoặc tên tắt như CTDL, GT1."
+          : "Mã môn như CS1058, hoặc tên tắt như CTDL, GT1."
       }
       actions={
         <Button
@@ -158,7 +150,7 @@ export function SearchResultsView({
             courses={visibleCourses}
             documentCounts={documentCounts}
           />
-          <NoDocuments query={query} hasCourses={visibleCourses.length > 0} />
+          <NoDocuments hasCourses={visibleCourses.length > 0} />
         </div>
       </div>
     );
@@ -266,13 +258,50 @@ export function SearchResultsView({
   );
 }
 
+const parseFilters = (
+  params: SearchParamsReader,
+  query: string,
+  options: DocumentFilterOptions,
+) => parseDocumentFilters(params, options, getSearchList(query !== ""));
+
+function useSearchHeading(props: SearchResultsProps) {
+  const { query, courses, documents } = props;
+  const filters = parseFilters(useSearchParams(), query, getOptions(props));
+  return getSearchHeading({
+    query,
+    filters,
+    courseCount: filterBySchool(courses, filters.school).length,
+    documentCount: filterDocuments(documents, filters).length,
+    hasDocuments: documents.length > 0,
+  });
+}
+
+export function SearchTitle({ title, summary }: SearchHeading) {
+  return (
+    <>
+      <Heading level={1} type="display-1" maxLines={2} className="search-title">
+        {title}
+      </Heading>
+      {summary && (
+        <Text as="p" display="block" type="large" className="mt-2">
+          {summary}.
+        </Text>
+      )}
+    </>
+  );
+}
+
+/** Tiêu đề và số kết quả đổi theo bộ lọc. */
+export function CurrentSearchTitle(props: SearchResultsProps) {
+  return <SearchTitle {...useSearchHeading(props)} />;
+}
+
 /** Môn học và tài liệu khớp từ khóa. Mọi lựa chọn nằm trên URL. */
 export function SearchResults(props: SearchResultsProps) {
-  const { query, courses, documents } = props;
+  const { query } = props;
   const options = getOptions(props);
-  const parse = (params: SearchParamsReader, keyword: string) =>
-    parseDocumentFilters(params, options, getSearchList(keyword !== ""));
-  const filters = parse(useSearchParams(), query);
+  const filters = parseFilters(useSearchParams(), query, options);
+  const { title, summary } = useSearchHeading(props);
 
   const change = (next: Partial<DocumentListFilters>) => {
     // useSearchParams cập nhật sau một nhịp, nên đọc thẳng thanh địa chỉ.
@@ -280,7 +309,7 @@ export function SearchResults(props: SearchResultsProps) {
     const keyword = parseQuery(params.get("q"));
     writeSearch(
       toDocumentSearch(
-        { ...parse(params, keyword), ...next },
+        { ...parseFilters(params, keyword, options), ...next },
         getSearchList(keyword !== ""),
         keyword,
       ),
@@ -288,16 +317,10 @@ export function SearchResults(props: SearchResultsProps) {
     );
   };
 
-  const courseCount = filterBySchool(courses, filters.school).length;
-  const documentCount = filterDocuments(documents, filters).length;
   return (
     <>
       <VisuallyHidden>
-        <span role="status">
-          {query === ""
-            ? `Có ${documentCount} tài liệu`
-            : `Có ${courseCount} môn học và ${documentCount} tài liệu cho “${query}”`}
-        </span>
+        <span role="status">{summary ? `${title}: ${summary}` : title}</span>
       </VisuallyHidden>
       <SearchResultsView {...props} filters={filters} onChange={change} />
     </>

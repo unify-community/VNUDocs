@@ -123,11 +123,41 @@
     }
   }
 
+  /* Bớt chỗ của hình để mỗi ý trong phần chữ phụ gọn trong một dòng. */
+  @media (max-width: 60rem) {
+    .document-row {
+      grid-template-columns: 6rem minmax(0, 1fr) auto auto;
+      gap: 1rem;
+    }
+
+    .document-details > * {
+      font-size: 0.9375rem;
+    }
+
+    .document-details > .document-meta {
+      font-size: 0.875rem;
+    }
+  }
+
   @media (max-width: 45rem) {
     .document-row {
       grid-template-columns: 5.75rem minmax(0, 1fr);
       align-items: start;
       gap: 0.75rem 0.875rem;
+    }
+
+    /* Chữ phụ rộng hết dòng, nên mỗi ý gọn trong một dòng. */
+    .document-body {
+      display: contents;
+    }
+
+    .document-details {
+      grid-column: 1 / -1;
+    }
+
+    /* Vừa đủ để dòng dài nhất, của người đã xóa tài khoản, gọn ở 390px. */
+    .document-details > .document-meta {
+      letter-spacing: -0.01em;
     }
 
     .document-votes {
@@ -136,7 +166,7 @@
     }
 
     .document-row > button {
-      justify-self: start;
+      justify-self: end;
     }
 
     .folder-tabs {
@@ -173,6 +203,22 @@
 
     .folder-sheet-button {
       display: inline-flex;
+    }
+  }
+
+  /* Phóng chữ to trên điện thoại: hình đứng riêng để tên không bị bóp hẹp. */
+  @media (max-width: 19.9rem) {
+    .document-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .document-picture {
+      width: 5.75rem;
+    }
+
+    .document-votes,
+    .document-row > button {
+      justify-self: start;
     }
   }
 }
