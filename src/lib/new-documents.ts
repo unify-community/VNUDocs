@@ -7,6 +7,11 @@ type DatedDocument = Pick<
   "id" | "status" | "approvedAt" | "uploadedAt"
 >;
 
+/** Trang tài liệu mới chỉ hiện chừng này tháng. */
+export const RECENT_MONTHS = 3;
+/** Mỗi tháng treo vừa một dây. */
+export const COURSES_PER_MONTH = 4;
+
 export interface DocumentMonth<T> {
   /** Dạng 2027-05, dùng làm khóa. */
   key: string;
@@ -40,7 +45,22 @@ export function groupByApprovedMonth<T extends DatedDocument>(
   return [...months.values()];
 }
 
-/** Chia thành từng dây. Dây cuối có thể thiếu tờ. */
+/** Mỗi môn một tài liệu mới nhất, lấy các môn vừa có tài liệu mới gần đây nhất. */
+export function getLatestPerCourse<T extends Pick<Document, "courseSlug">>(
+  newestFirst: readonly T[],
+  limit: number,
+): T[] {
+  const slugs = new Set<string>();
+  return newestFirst
+    .filter(({ courseSlug }) => {
+      if (slugs.has(courseSlug)) return false;
+      slugs.add(courseSlug);
+      return true;
+    })
+    .slice(0, limit);
+}
+
+/** Chia thành từng nhóm. Nhóm cuối có thể thiếu. */
 export function chunk<T>(items: readonly T[], size: number): T[][] {
   return Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
     items.slice(index * size, (index + 1) * size),

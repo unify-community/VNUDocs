@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   chunk,
+  getLatestPerCourse,
   getSheetDrop,
   getSheetTilt,
   groupByApprovedMonth,
@@ -63,6 +64,30 @@ describe("groupByApprovedMonth", () => {
         createDocument("cho", null, "pending"),
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("getLatestPerCourse", () => {
+  const newestFirst = [
+    { id: "a2", courseSlug: "a" },
+    { id: "b1", courseSlug: "b" },
+    { id: "a1", courseSlug: "a" },
+    { id: "c1", courseSlug: "c" },
+  ];
+
+  it("mỗi môn chỉ lấy tài liệu mới nhất", () => {
+    expect(getLatestPerCourse(newestFirst, 4).map(({ id }) => id)).toEqual([
+      "a2",
+      "b1",
+      "c1",
+    ]);
+  });
+
+  it("dừng ở số môn cho phép", () => {
+    expect(getLatestPerCourse(newestFirst, 2).map(({ id }) => id)).toEqual([
+      "a2",
+      "b1",
+    ]);
   });
 });
 

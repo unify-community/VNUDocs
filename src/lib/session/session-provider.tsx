@@ -83,23 +83,48 @@ function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 }
 
+async function signOutAccount() {
+  try {
+    const { authClient } = await import("@/lib/client-api");
+    const { error } = await authClient.signOut();
+    if (error) throw error;
+    window.location.replace("/");
+  } catch {
+    window.alert("Chưa đăng xuất được. Vui lòng thử lại.");
+  }
+}
+
+/** Người đã đăng nhập, null khi là khách hoặc chưa làm xong hồ sơ. */
+async function loadAccount(signal: AbortSignal): Promise<User | null> {
+  const response = await fetch("/api/account", { cache: "no-store", signal });
+  if (!response.ok) return null;
+  const { ready, ...user }: User & { ready: boolean } = await response.json();
+  return ready ? user : null;
+}
+
 function AccountSession({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session>(guestSession);
+  // Chưa biết người xem là ai thì chưa phải khách, nếu không các trang cần tài
+  // khoản sẽ chuyển người đã đăng nhập về /login.
+  const [session, setSession] = useState<Session>(pendingSession);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/account", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const user: User & { ready: boolean } = await response.json();
-        if (!user.ready || controller.signal.aborted) return;
-        const locked = isUserLocked(user, new Date().toISOString());
+    loadAccount(controller.signal)
+      .catch(() => null)
+      .then((user) => {
+        if (controller.signal.aborted) return;
+        if (user === null) {
+          setSession(guestSession);
+          return;
+        }
+        const isLocked = isUserLocked(user, new Date().toISOString());
         setSession({
+          ...guestSession,
           user,
-          status: locked ? "locked" : "active",
-          isAdmin: !locked && user.role === "admin",
+          status: isLocked ? "locked" : "active",
+          isAdmin: user.role === "admin" && !isLocked,
+          signOut: () => void signOutAccount(),
         });
-      })
-      .catch(() => {});
+      });
     return () => controller.abort();
   }, []);
   return <SessionContext value={session}>{children}</SessionContext>;

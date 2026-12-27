@@ -14,14 +14,22 @@ import {
 } from "@/components/new-documents/type-filter";
 import { PageBanner } from "@/components/site/page-banner";
 import { getDocuments, isSampleData } from "@/lib/data";
+import {
+  COURSES_PER_MONTH,
+  groupByApprovedMonth,
+  RECENT_MONTHS,
+} from "@/lib/new-documents";
 
 export const metadata: Metadata = {
   title: "Tài liệu mới",
-  description: "Tài liệu vừa được duyệt trên VNUDocs, xếp theo từng tháng.",
+  description: "Tài liệu được duyệt trong các tháng gần đây trên VNUDocs.",
 };
 
 export default async function NewDocumentsPage() {
-  const documents = await getDocuments();
+  const months = groupByApprovedMonth(await getDocuments()).slice(
+    0,
+    RECENT_MONTHS,
+  );
   return (
     <>
       <PageBanner art={<CatWalk className="walking-cat" />}>
@@ -29,7 +37,8 @@ export default async function NewDocumentsPage() {
           Tài liệu mới
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          Vừa được duyệt, treo lên dây theo từng tháng.
+          {RECENT_MONTHS} tháng gần đây, mỗi tháng tối đa {COURSES_PER_MONTH}{" "}
+          môn vừa có tài liệu mới.
           {isSampleData && " Dữ liệu mẫu."}
         </Text>
         <Suspense
@@ -47,11 +56,11 @@ export default async function NewDocumentsPage() {
           <Suspense
             fallback={
               <LoadingCopy>
-                <ClotheslineList documents={documents} />
+                <ClotheslineList months={months} />
               </LoadingCopy>
             }
           >
-            <Clotheslines documents={documents} />
+            <Clotheslines months={months} />
           </Suspense>
         </div>
       </div>

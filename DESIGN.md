@@ -154,10 +154,10 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 ## Tài liệu mới
 
-- `/new-documents`: mỗi tháng duyệt là một nhóm dây phơi có kẹp gỗ, tính theo giờ Việt Nam (`groupByApprovedMonth`). Màn rộng treo 4 tờ một dây, từ 67.5rem trở xuống 2 tờ. Dây thiếu tờ thì dồn vào giữa.
+- `/new-documents`: mỗi tháng duyệt là một nhóm dây phơi có kẹp gỗ, tính theo giờ Việt Nam (`groupByApprovedMonth`). Chỉ hiện 3 tháng gần đây nhất có tài liệu, mỗi tháng một dây tối đa 4 môn, mỗi môn một tài liệu mới nhất (`getLatestPerCourse`). Từ 67.5rem trở xuống dây tách thành hai dây 2 tờ. Dây thiếu tờ thì dồn vào giữa.
 - Độ nghiêng và độ hạ của tờ giấy tính theo vị trí (`getSheetTilt`, `getSheetDrop`), không dùng số ngẫu nhiên.
 - Cả tờ là một liên kết. Rê chuột thì tờ giấy lắc quanh kẹp rồi thẳng lại, focus thì thẳng ngay.
-- Lọc loại bằng `?type=`. Mở trang thấy 3 tháng, nút "Xem các tháng trước" thêm 3 tháng và focus tới tháng vừa hiện.
+- Lọc loại bằng `?type=`, chỉ lọc trong 3 tháng đang hiện. Không có nút xem thêm.
 
 ## Trang xem tài liệu
 
