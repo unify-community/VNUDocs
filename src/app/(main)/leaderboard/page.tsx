@@ -6,6 +6,7 @@ import {
   LeaderboardHead,
 } from "@/components/leaderboard/term-picker";
 import { LoadingCopy } from "@/components/loading-copy";
+import { LeaderboardBanner } from "@/components/illustrations/banners";
 import { PageBanner } from "@/components/site/page-banner";
 import {
   getCurrentRankingTerm,
@@ -41,7 +42,9 @@ export default async function LeaderboardPage(props: LeaderboardPageProps) {
   const preview = await getLeaderboard({ term: currentTerm });
   return (
     <>
-      <PageBanner>
+      <PageBanner
+        art={<LeaderboardBanner className="banner-leaderboard" />}
+      >
         <Suspense
           fallback={
             <LoadingCopy>

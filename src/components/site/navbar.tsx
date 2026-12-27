@@ -25,7 +25,7 @@ import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
 const links = [
   { label: "Môn học", href: "/courses" },
-  { label: "Tài liệu mới", href: "/#tai-lieu-moi" },
+  { label: "Tài liệu mới", href: "/new-documents" },
   { label: "Bảng xếp hạng", href: "/leaderboard" },
 ];
 

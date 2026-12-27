@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 export interface BrowserStore<T> {
   get: () => T;
   set: (value: T) => void;
+  /** Về giá trị ban đầu và bỏ phần đã lưu. */
+  reset: () => void;
   useValue: () => T;
 }
 
@@ -13,6 +15,27 @@ interface BrowserStoreOptions<T> {
   /** Nhận chuỗi đã lưu, có thể đã bị sửa tay nên phải tự kiểm tra. */
   parse: (stored: string) => T;
   serialize: (value: T) => string;
+}
+
+const MOCK_PREFIX = "vnudocs:mock-";
+/** Các kho đang mở, để khôi phục dữ liệu mẫu mà không phải tải lại trang. */
+const openStores = new Map<string, () => void>();
+
+/** Bỏ mọi thay đổi giả lập trong trình duyệt này, trừ các khóa trong `kept`. */
+export function resetMockStores(kept: readonly string[]) {
+  const isMock = (key: string) =>
+    key.startsWith(MOCK_PREFIX) && !kept.includes(key);
+  try {
+    // Gồm cả kho của những trang chưa mở, nên chưa có trong openStores.
+    Object.keys(window.localStorage)
+      .filter(isMock)
+      .forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Trình duyệt chặn localStorage thì chỉ có phần đang giữ trong bộ nhớ.
+  }
+  for (const [key, reset] of openStores) {
+    if (isMock(key)) reset();
+  }
 }
 
 /**
@@ -44,6 +67,8 @@ export function createBrowserStore<T>({
     return current;
   };
 
+  const notify = () => listeners.forEach((listener) => listener());
+
   const set = (value: T) => {
     current = value;
     try {
@@ -51,8 +76,19 @@ export function createBrowserStore<T>({
     } catch {
       // Không lưu được thì giá trị chỉ giữ đến khi tải lại trang.
     }
-    listeners.forEach((listener) => listener());
+    notify();
   };
+
+  const reset = () => {
+    current = initial;
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Chưa từng lưu được thì cũng không có gì để bỏ.
+    }
+    notify();
+  };
+  openStores.set(key, reset);
 
   const subscribe = (listener: () => void) => {
     const onStorage = (event: StorageEvent) => {
@@ -72,6 +108,7 @@ export function createBrowserStore<T>({
   return {
     get,
     set,
+    reset,
     useValue: () => useSyncExternalStore(subscribe, get, () => initial),
   };
 }
@@ -108,9 +145,19 @@ export function createRecordStore<T>(
     serialize: JSON.stringify,
   });
   return {
+    get: store.get,
     useValue: store.useValue,
     setItem: (id: string, value: T) =>
       store.set({ ...store.get(), [id]: value }),
+    /** Bỏ các mục thỏa điều kiện. */
+    removeItems: (matches: (id: string, value: T) => boolean) =>
+      store.set(
+        Object.fromEntries(
+          Object.entries(store.get()).filter(
+            ([id, value]) => !matches(id, value),
+          ),
+        ),
+      ),
   };
 }
 

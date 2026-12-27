@@ -7,9 +7,11 @@ export function parseMockRole(value: string | null): MockRole {
   return mockRoles.find((role) => role === value) ?? "guest";
 }
 
+export const MOCK_ROLE_KEY = "vnudocs:mock-role";
+
 /** Server và lần render đầu ở client đều là khách, nên không lệch hydration. */
 export const mockRoleStore = createBrowserStore<MockRole>({
-  key: "vnudocs:mock-role",
+  key: MOCK_ROLE_KEY,
   initial: "guest",
   parse: parseMockRole,
   serialize: (role) => role,

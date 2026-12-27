@@ -20,6 +20,7 @@ import {
   type RankingTerm,
 } from "../scoring";
 import { findSimilarCourses } from "../search";
+import { listStudyTerms } from "../study-terms";
 import type {
   ConsentLog,
   Course,
@@ -80,6 +81,8 @@ export interface Contribution {
   daysUntilDeletion: number | null;
   /** Đang tranh chấp thì người đăng không được tự xóa. */
   isDisputed: boolean;
+  /** Hồ sơ tranh chấp đang mở, null khi không tranh chấp. */
+  disputeId: string | null;
 }
 
 export interface Library {
@@ -121,11 +124,11 @@ function getPublishedViews(): DocumentView[] {
     .map(toView);
 }
 
-function isDisputed(documentId: string): boolean {
-  return mockTakedownRequests.some(
-    (request) =>
-      request.documentId === documentId && request.resolvedAt === null,
+function getOpenDisputeId(documentId: string): string | null {
+  const request = mockTakedownRequests.find(
+    (item) => item.documentId === documentId && item.resolvedAt === null,
   );
+  return request?.id ?? null;
 }
 
 // Hàm công khai: khách cũng gọi được, chỉ trả tài liệu published.
@@ -150,6 +153,11 @@ export async function getPublishedDocumentCounts(): Promise<
     counts[courseSlug] = (counts[courseSlug] ?? 0) + 1;
   }
   return counts;
+}
+
+/** Các kỳ học chọn được khi tải tài liệu lên, mới nhất đứng trước. */
+export async function getStudyTerms(): Promise<string[]> {
+  return listStudyTerms(MOCK_NOW);
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
@@ -264,11 +272,15 @@ export async function getLibrary(userId: string): Promise<Library> {
     contributions: mockDocuments
       .filter((document) => document.uploaderId === userId)
       .toSorted(byNewest)
-      .map((document) => ({
-        document: toView(document),
-        daysUntilDeletion: getDaysUntilDeletion(document),
-        isDisputed: isDisputed(document.id),
-      })),
+      .map((document) => {
+        const disputeId = getOpenDisputeId(document.id);
+        return {
+          document: toView(document),
+          daysUntilDeletion: getDaysUntilDeletion(document),
+          isDisputed: disputeId !== null,
+          disputeId,
+        };
+      }),
     currentTermPoints: points.get(userId) ?? 0,
   };
 }

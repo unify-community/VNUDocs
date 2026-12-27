@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Logo } from "@/components/site/logo";
@@ -11,6 +12,8 @@ export interface LibraryCardProps extends Pick<
 > {
   /** null khi chưa chọn. */
   school: School | null;
+  /** Phần thêm ở cuối thẻ, ví dụ điểm trong kỳ. */
+  children?: ReactNode;
 }
 
 /** Thẻ thư viện của một người. Phần chưa điền hiện chữ gợi ý thay chỗ. */
@@ -21,6 +24,7 @@ export function LibraryCard({
   school,
   faculty,
   cohort,
+  children,
 }: LibraryCardProps) {
   const study = [faculty.trim(), cohort.trim()].filter(Boolean).join(", ");
   return (
@@ -63,6 +67,7 @@ export function LibraryCard({
         >
           {study || "Khoa và khóa của bạn"}
         </Text>
+        {children}
       </div>
     </section>
   );

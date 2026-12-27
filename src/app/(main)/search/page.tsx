@@ -9,6 +9,7 @@ import {
   SearchTitle,
   type SearchResultsProps,
 } from "@/components/search/search-results";
+import { SearchBanner } from "@/components/illustrations/banners";
 import { PageBanner } from "@/components/site/page-banner";
 import { SearchForm } from "@/components/site/search-form";
 import {
@@ -81,7 +82,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const preview = await getDocuments({ limit: FALLBACK_ROWS });
   return (
     <>
-      <PageBanner>
+      <PageBanner art={<SearchBanner className="banner-search" />}>
         <Suspense
           fallback={
             <LoadingCopy>

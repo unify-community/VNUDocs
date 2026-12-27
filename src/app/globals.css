@@ -12,6 +12,10 @@
 @import "../components/account/account.css";
 @import "../components/documents/documents.css";
 @import "../components/documents/viewer.css";
+@import "../components/library/library.css";
+@import "../components/new-documents/new-documents.css";
+@import "../components/settings/settings.css";
+@import "../components/upload/upload.css";
 @import "../components/search/search.css";
 @import "../components/leaderboard/leaderboard.css";
 @import "tailwindcss/utilities.css" layer(utilities);

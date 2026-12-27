@@ -26,6 +26,9 @@ export interface Session {
   isAdmin: boolean;
   /** null khi không còn việc gì phải làm ở /onboarding. */
   setupStep: SetupStep | null;
+  hasWithdrawnConsent: boolean;
+  /** Tài khoản đã bị xóa rồi tạo lại, nên không còn dữ liệu cũ. */
+  isRecreated: boolean;
   /** null khi chưa có đăng nhập. */
   signIn: (() => void) | null;
   signOut: () => void;
@@ -37,6 +40,8 @@ const guestSession: Session = {
   user: null,
   isAdmin: false,
   setupStep: null,
+  hasWithdrawnConsent: false,
+  isRecreated: false,
   signIn: null,
   signOut: () => undefined,
 };
@@ -48,7 +53,7 @@ const signOut = () => mockRoleStore.set("guest");
 
 function MockSessionProvider({ children }: { children: ReactNode }) {
   const role = mockRoleStore.useValue();
-  const { user, setupStep } = useAccountSetup(
+  const { user, setupStep, hasWithdrawnConsent, isRecreated } = useAccountSetup(
     getMockSessionUser(role),
     role === "student",
   );
@@ -61,10 +66,12 @@ function MockSessionProvider({ children }: { children: ReactNode }) {
       user,
       isAdmin: user.role === "admin" && !isLocked,
       setupStep,
+      hasWithdrawnConsent,
+      isRecreated,
       signIn: null,
       signOut,
     };
-  }, [user, setupStep]);
+  }, [user, setupStep, hasWithdrawnConsent, isRecreated]);
 
   return (
     <SessionContext value={session}>

@@ -44,10 +44,11 @@ export function useVote({
   upvotes: number;
   downvotes: number;
 }) {
+  const { isRecreated } = useSession();
   const key = useDocumentKey(id);
   const stored = voteStore.useValue();
   const saved: VoteChoice = key === null ? 0 : (mockVoteValues.get(key) ?? 0);
-  const choice = key === null ? 0 : (stored[key] ?? saved);
+  const choice = key === null ? 0 : (stored[key] ?? (isRecreated ? 0 : saved));
   return {
     choice,
     ...countVotes({ upvotes, downvotes }, saved, choice),
@@ -58,27 +59,51 @@ export function useVote({
   };
 }
 
-export function useBookmark(documentId: string) {
-  const key = useDocumentKey(documentId);
+/** Tài liệu người đang đăng nhập đã lưu. */
+export function useBookmarks() {
+  const { user, isRecreated } = useSession();
   const stored = bookmarkStore.useValue();
-  const isSaved = key !== null && (stored[key] ?? mockBookmarkKeys.has(key));
   return {
-    isSaved,
-    setIsSaved: (value: boolean) => {
-      if (key !== null) bookmarkStore.setItem(key, value);
+    isSaved: (documentId: string) => {
+      if (user === null) return false;
+      const key = toUserKey(user.id, documentId);
+      return stored[key] ?? (!isRecreated && mockBookmarkKeys.has(key));
     },
+    setIsSaved: (documentId: string, value: boolean) => {
+      if (user !== null) {
+        bookmarkStore.setItem(toUserKey(user.id, documentId), value);
+      }
+    },
+  };
+}
+
+export function useBookmark(documentId: string) {
+  const { isSaved, setIsSaved } = useBookmarks();
+  return {
+    isSaved: isSaved(documentId),
+    setIsSaved: (value: boolean) => setIsSaved(documentId, value),
   };
 }
 
 /** Mỗi tài khoản báo cáo một lần cho mỗi tài liệu. */
 export function useDocumentReport(documentId: string) {
+  const { isRecreated } = useSession();
   const key = useDocumentKey(documentId);
   const sent = reportStore.useValue();
   return {
     hasReported:
-      key !== null && (mockReportKeys.has(key) || sent[key] === true),
+      key !== null &&
+      ((!isRecreated && mockReportKeys.has(key)) || sent[key] === true),
     sendReport: () => {
       if (key !== null) reportStore.setItem(key, true);
     },
   };
+}
+
+/** Xóa vote, lưu và báo cáo của một tài khoản vừa bị xóa. */
+export function removeReactions(userId: string) {
+  const isOwn = (key: string) => key.startsWith(toUserKey(userId, ""));
+  voteStore.removeItems(isOwn);
+  bookmarkStore.removeItems(isOwn);
+  reportStore.removeItems(isOwn);
 }

@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useAccountGate } from "@/components/site/use-account-gate";
+import { toStatus } from "@/components/to-status";
 import { reportReasonLabels } from "@/lib/labels";
 import {
   getReportErrors,
@@ -20,9 +21,6 @@ import { useDocumentReport } from "@/lib/session/document-reactions";
 import type { ReportReason } from "@/lib/types";
 
 const reasons = Object.keys(reportReasonLabels) as ReportReason[];
-
-const toStatus = (message: string | undefined) =>
-  message === undefined ? undefined : { type: "error" as const, message };
 
 function ReportForm({
   onSend,

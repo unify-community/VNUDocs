@@ -1,0 +1,244 @@
+/* Trang tải tài liệu lên. Kích thước theo bản vẽ docs/design/upload.html. */
+@layer components {
+  .upload-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21.25rem;
+    align-items: start;
+    gap: 1.75rem;
+  }
+
+  .upload-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .upload-step {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.125rem;
+  }
+
+  .upload-number {
+    flex: none;
+    width: 2.25rem;
+    border-radius: 50%;
+    background: var(--vnudocs-violet);
+    color: var(--color-on-accent);
+    font-family: var(--font-family-heading);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 2.25rem;
+    text-align: center;
+  }
+
+  .upload-heading {
+    font-size: 1.5rem;
+  }
+
+  .upload-fields {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .dropzone {
+    padding: 1.625rem 1.125rem;
+    border: 2px dashed var(--vnudocs-rope);
+    border-radius: 1.125rem;
+    background: var(--color-background-body);
+    text-align: center;
+  }
+
+  .dropzone[data-over] {
+    border-color: var(--color-accent);
+    background: var(--vnudocs-mist);
+  }
+
+  .dropzone-title {
+    font-size: 1.3125rem;
+  }
+
+  .picked-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-top: 1rem;
+    padding: 1rem 1.125rem;
+    border-radius: 1rem;
+    background: var(--color-background-body);
+  }
+
+  /* Ảnh sẽ ghép thành PDF */
+
+  .image-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .image-tile {
+    --size-element-lg: 2.75rem;
+    position: relative;
+    width: 6.5rem;
+  }
+
+  .image-tile[draggable="true"] {
+    cursor: grab;
+  }
+
+  .image-tile[data-dragged] {
+    opacity: 0.45;
+  }
+
+  .image-preview,
+  .image-add {
+    display: block;
+    width: 6.5rem;
+    height: 8.25rem;
+    border-radius: 0.625rem;
+  }
+
+  .image-preview {
+    background: var(--color-background-muted);
+  }
+
+  .image-number {
+    position: absolute;
+    top: 0.4375rem;
+    left: 0.4375rem;
+    min-width: 1.625rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--radius-full);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.625rem;
+    text-align: center;
+  }
+
+  .image-tile .image-remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.5rem;
+    /* Hình tròn vẽ nhỏ cho đỡ che ảnh, vùng bấm vẫn đủ 44px. */
+    background-clip: content-box;
+  }
+
+  .image-moves {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.375rem;
+  }
+
+  .image-add {
+    background: var(--color-background-gray);
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .image-add:active {
+    background: var(--vnudocs-lilac);
+  }
+
+  .image-add:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* Bốn loại tài liệu là bốn viên bấm, vẫn là nhóm radio thật. */
+
+  .type-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+    gap: 0.5rem;
+  }
+
+  .type-choice {
+    position: relative;
+    min-height: 3.125rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: var(--color-background-muted);
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  /* Vòng tròn chọn ẩn đi, màu nền nói thay. */
+  .type-choice > span:first-child {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .type-choice > span:last-child {
+    align-items: center;
+  }
+
+  .type-choice:has(:checked) {
+    background: var(--color-accent);
+  }
+
+  .type-choice:has(:checked) span {
+    color: var(--color-on-accent);
+  }
+
+  .type-choice:has(:focus-visible) {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+
+  /* Cột bên phải */
+
+  .upload-limits {
+    padding: 1.625rem;
+    border-radius: 1.5rem;
+    background: var(--vnudocs-butter);
+  }
+
+  .upload-limits ul {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 0.875rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .upload-retention {
+    margin-top: 1.125rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--vnudocs-butter-deep);
+  }
+
+  .reject-note {
+    padding: 1.125rem 1.375rem;
+    border-radius: 1.125rem;
+    background: var(--vnudocs-blush-light);
+  }
+
+  /* Gửi xong */
+
+  .upload-sent {
+    text-align: center;
+  }
+
+  .upload-sent-cat {
+    width: 14.375rem;
+    max-width: 100%;
+    margin: 0.5rem auto 1.25rem;
+  }
+
+  @media (max-width: 67.5rem) {
+    .upload-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

@@ -8,17 +8,9 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Logo } from "@/components/site/logo";
-import { getSafeNext, withNext } from "@/lib/safe-next";
-import { useSession, type Session } from "@/lib/session/session-provider";
-
-const setupPages = {
-  profile: "/onboarding",
-  terms: "/onboarding?reason=terms",
-};
-
-function getDestination({ setupStep }: Session, next: string) {
-  return setupStep === null ? next : withNext(setupPages[setupStep], next);
-}
+import { getPageRedirect } from "@/lib/account-access";
+import { getSafeNext } from "@/lib/safe-next";
+import { useSession } from "@/lib/session/session-provider";
 
 interface LoginCardProps {
   onContinue?: () => void;
@@ -118,8 +110,13 @@ export function LoginPanel() {
   const searchParams = useSearchParams();
   const [notice, setNotice] = useState("");
   const next = getSafeNext(searchParams.get("next"));
+  // Trang đích tự xử lý tài khoản bị khóa, nên ở đây chỉ lo phần thiết lập.
   const destination =
-    session.user === null ? null : getDestination(session, next);
+    session.user === null
+      ? null
+      : session.status === "locked"
+        ? next
+        : (getPageRedirect(session, next) ?? next);
 
   // Gồm cả lúc vừa bấm nút lẫn người đã đăng nhập từ trước.
   useEffect(() => {

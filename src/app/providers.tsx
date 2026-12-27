@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import NextLink from "next/link";
 import { InternationalizationProvider } from "@astryxdesign/core/i18n";
+import { LayerProvider } from "@astryxdesign/core/Layer";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import viVN from "@astryxdesign/core/locales/vi-VN.generated.js";
 import { Theme } from "@astryxdesign/core/theme";
@@ -16,7 +17,9 @@ export function Providers({ children }: { children: ReactNode }) {
     <Theme theme={vnudocsTheme} mode="light">
       <InternationalizationProvider locale="vi-VN" messages={messages}>
         <LinkProvider component={NextLink}>
-          <SessionProvider>{children}</SessionProvider>
+          <LayerProvider>
+            <SessionProvider>{children}</SessionProvider>
+          </LayerProvider>
         </LinkProvider>
       </InternationalizationProvider>
     </Theme>

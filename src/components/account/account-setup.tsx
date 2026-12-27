@@ -7,7 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
 import { PageBanner } from "@/components/site/page-banner";
 import { TERMS_VERSION } from "@/lib/legal";
-import type { Profile, ProfileDraft } from "@/lib/profile";
+import type { Profile } from "@/lib/profile";
 import { getSafeNext, withNext } from "@/lib/safe-next";
 import {
   acceptTerms,
@@ -17,17 +17,12 @@ import {
 import { useSession } from "@/lib/session/session-provider";
 import type { User } from "@/lib/types";
 import { LibraryCard } from "./library-card";
+import { emptyDraft } from "./profile-fields";
 import { SetupForm } from "./setup-form";
 
-const emptyDraft: ProfileDraft = {
-  school: null,
-  faculty: "",
-  cohort: "",
-  nickname: "",
-  showOnLeaderboard: false,
-};
+type SetupReason = SetupStep | "withdrawn";
 
-const copy: Record<SetupStep, { title: string; description: string }> = {
+const copy: Record<SetupReason, { title: string; description: string }> = {
   profile: {
     title: "Làm thẻ thư viện của bạn",
     description: "Mất chừng một phút. Đổi lại được trong Cài đặt.",
@@ -36,29 +31,43 @@ const copy: Record<SetupStep, { title: string; description: string }> = {
     title: "Điều khoản đã thay đổi",
     description: `Bản mới là ${TERMS_VERSION}. Bạn đồng ý lại thì mới tải lên, vote, lưu, yêu cầu và báo cáo được. Hồ sơ của bạn giữ nguyên.`,
   },
+  withdrawn: {
+    title: "Đồng ý lại để dùng tiếp",
+    description:
+      "Bạn đã rút đồng ý, nên chưa tải lên, vote, lưu, yêu cầu và báo cáo được. Hồ sơ của bạn giữ nguyên.",
+  },
 };
 
 interface SetupPageProps {
   step: SetupStep;
+  hasWithdrawnConsent: boolean;
   /** null ở khung chờ, khi chưa biết người dùng là ai. */
   user: User | null;
   onDone: (profile: Profile | null) => void;
   onSignOut: () => void;
 }
 
-function SetupPage({ step, user, onDone, onSignOut }: SetupPageProps) {
+function SetupPage({
+  step,
+  hasWithdrawnConsent,
+  user,
+  onDone,
+  onSignOut,
+}: SetupPageProps) {
   const [draft, setDraft] = useState(emptyDraft);
   const isProfileStep = step === "profile" || user === null;
   const shown = isProfileStep ? draft : user;
+  const { title, description } =
+    copy[step === "terms" && hasWithdrawnConsent ? "withdrawn" : step];
 
   return (
     <>
       <PageBanner>
         <Heading level={1} type="display-2" className="text-balance">
-          {copy[step].title}
+          {title}
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2 max-w-160">
-          {copy[step].description}
+          {description}
         </Text>
       </PageBanner>
       <section className="setup-section">
@@ -90,6 +99,7 @@ export function AccountSetupFallback() {
     <LoadingCopy>
       <SetupPage
         step="profile"
+        hasWithdrawnConsent={false}
         user={null}
         onDone={doNothing}
         onSignOut={doNothing}
@@ -99,7 +109,8 @@ export function AccountSetupFallback() {
 }
 
 export function AccountSetup() {
-  const { isReady, user, setupStep, signOut } = useSession();
+  const { isReady, user, setupStep, hasWithdrawnConsent, signOut } =
+    useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = getSafeNext(searchParams.get("next"));
@@ -120,6 +131,7 @@ export function AccountSetup() {
     <SetupPage
       key={step}
       step={step}
+      hasWithdrawnConsent={hasWithdrawnConsent}
       user={user}
       onDone={(profile) => {
         acceptTerms(user.id);

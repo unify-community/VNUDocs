@@ -1,8 +1,7 @@
-import type { CSSProperties } from "react";
-import type { SpineTone } from "@/lib/book-spine";
+import { ShelfBooks, type ShelfBook } from "@/components/site/shelf-books";
 
-/** Màu và chiều cao (rem) của từng cuốn, theo docs/design/login.html. */
-const books: readonly [tone: SpineTone, height: number][] = [
+/** Theo docs/design/login.html. */
+const books: readonly ShelfBook[] = [
   ["violet", 9.375],
   ["butter", 11.875],
   ["sky", 8],
@@ -26,13 +25,7 @@ export function LoginShelf() {
   return (
     <div aria-hidden className="login-shelf">
       <div className="login-books">
-        {books.map(([tone, height], index) => (
-          <span
-            key={index}
-            className={`login-book book-tone-${tone}`}
-            style={{ "--book-height": height } as CSSProperties}
-          />
-        ))}
+        <ShelfBooks books={books} />
       </div>
       <div className="login-board" />
     </div>

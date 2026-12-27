@@ -7,22 +7,24 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
-import { Selector } from "@astryxdesign/core/Selector";
-import { TextInput } from "@astryxdesign/core/TextInput";
-import { SchoolBadge } from "@/components/school-badge";
-import { schoolLabels } from "@/lib/labels";
+import { toStatus } from "@/components/to-status";
 import {
   getConsentErrors,
   getProfileErrors,
-  hasStudentId,
   toProfile,
   type Consents,
   type Profile,
   type ProfileDraft,
+  type SetupField,
 } from "@/lib/profile";
-import type { School } from "@/lib/types";
+import {
+  CohortField,
+  emptyDraft,
+  FacultyField,
+  NicknameField,
+  SchoolField,
+} from "./profile-fields";
 
-const schools = Object.keys(schoolLabels) as School[];
 /** Thứ tự các ô trên trang, để đưa focus tới ô lỗi đầu tiên. */
 const fieldOrder = [
   "school",
@@ -38,9 +40,6 @@ const toFieldId = (name: FieldName) => `setup-${name}`;
 
 const focusField = (name: FieldName) =>
   document.getElementById(toFieldId(name))?.focus();
-
-const toStatus = (message: string | undefined) =>
-  message === undefined ? undefined : { type: "error" as const, message };
 
 interface SetupFormProps {
   /** null khi chỉ xác nhận lại điều khoản, không hỏi lại hồ sơ. */
@@ -70,6 +69,13 @@ export function SetupForm({
   const getStatus = (name: FieldName) =>
     hasSubmitted ? toStatus(errors[name]) : undefined;
 
+  const getFieldProps = (name: SetupField) => ({
+    id: toFieldId(name),
+    draft: draft ?? emptyDraft,
+    onChange: onDraftChange,
+    status: getStatus(name),
+  });
+
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     const firstError = fieldOrder.find((name) => errors[name] !== undefined);
@@ -89,11 +95,17 @@ export function SetupForm({
       className="account-card setup-form"
     >
       {draft !== null && (
-        <ProfileFields
-          draft={draft}
-          onChange={onDraftChange}
-          getStatus={getStatus}
-        />
+        <>
+          <SchoolField
+            {...getFieldProps("school")}
+            description="Chỉ dùng cho hồ sơ và bảng xếp hạng. Bạn vẫn xem được tài liệu của mọi trường."
+          />
+          <div className="setup-pair">
+            <FacultyField {...getFieldProps("faculty")} />
+            <CohortField {...getFieldProps("cohort")} />
+          </div>
+          <NicknameField {...getFieldProps("nickname")} />
+        </>
       )}
 
       <div
@@ -174,88 +186,5 @@ export function SetupForm({
         />
       </HStack>
     </form>
-  );
-}
-
-function ProfileFields({
-  draft,
-  onChange,
-  getStatus,
-}: {
-  draft: ProfileDraft;
-  onChange: (draft: ProfileDraft) => void;
-  getStatus: (name: FieldName) => ReturnType<typeof toStatus>;
-}) {
-  const nicknameWarning = hasStudentId(draft.nickname)
-    ? {
-        type: "warning" as const,
-        message:
-          "Nickname này giống mã sinh viên. Mọi người có thể tìm ra bạn từ mã đó.",
-      }
-    : undefined;
-
-  return (
-    <>
-      <Selector
-        aria-required
-        id={toFieldId("school")}
-        label="Trường"
-        description="Chỉ dùng cho hồ sơ và bảng xếp hạng. Bạn vẫn xem được tài liệu của mọi trường."
-        placeholder="Chọn trường của bạn"
-        size="lg"
-        width="100%"
-        presentation="adaptive"
-        options={schools.map((school) => ({
-          value: school,
-          label: schoolLabels[school],
-          icon: <SchoolBadge school={school} size={22} isDecorative />,
-        }))}
-        value={draft.school ?? undefined}
-        onChange={(value) =>
-          onChange({
-            ...draft,
-            school: schools.find((school) => school === value) ?? null,
-          })
-        }
-        status={getStatus("school")}
-      />
-
-      <div className="setup-pair">
-        <TextInput
-          aria-required
-          id={toFieldId("faculty")}
-          label="Khoa"
-          size="lg"
-          value={draft.faculty}
-          onChange={(faculty) => onChange({ ...draft, faculty })}
-          status={getStatus("faculty")}
-        />
-        <TextInput
-          aria-required
-          id={toFieldId("cohort")}
-          label="Khóa"
-          size="lg"
-          value={draft.cohort}
-          onChange={(cohort) => onChange({ ...draft, cohort })}
-          placeholder="K68"
-          status={getStatus("cohort")}
-        />
-      </div>
-
-      <TextInput
-        aria-required
-        id={toFieldId("nickname")}
-        label="Nickname"
-        description="Tên này hiện công khai. Đừng dùng họ tên thật hay mã sinh viên. Từ 3 đến 24 ký tự."
-        size="lg"
-        value={draft.nickname}
-        onChange={(nickname) => onChange({ ...draft, nickname })}
-        autoComplete="off"
-        autoCapitalize="none"
-        hasAutoCorrect={false}
-        hasSpellCheck={false}
-        status={getStatus("nickname") ?? nicknameWarning}
-      />
-    </>
   );
 }

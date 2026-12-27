@@ -38,12 +38,21 @@ export function toTimestamp(value: IsoDateTime): number {
   return timestamp;
 }
 
-export function getRankingTerm(value: IsoDateTime): RankingTerm {
+/** Năm và tháng (1 đến 12) theo giờ Việt Nam. */
+export function toVietnamDate(value: IsoDateTime): {
+  year: number;
+  month: number;
+} {
   const vietnamTime = new Date(toTimestamp(value) + VIETNAM_OFFSET_MS);
   return {
     year: vietnamTime.getUTCFullYear(),
-    half: vietnamTime.getUTCMonth() < 6 ? 1 : 2,
+    month: vietnamTime.getUTCMonth() + 1,
   };
+}
+
+export function getRankingTerm(value: IsoDateTime): RankingTerm {
+  const { year, month } = toVietnamDate(value);
+  return { year, half: month <= 6 ? 1 : 2 };
 }
 
 export function isSameTerm(a: RankingTerm, b: RankingTerm): boolean {

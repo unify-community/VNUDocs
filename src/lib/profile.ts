@@ -25,6 +25,10 @@ const NICKNAME_MAX = 24;
 /** Nhận cả chữ có dấu, nên phải gộp dấu trước khi đếm. */
 const cleanNickname = (nickname: string) => nickname.trim().normalize("NFC");
 
+/** Người dùng gõ lại nickname để xác nhận xóa tài khoản. */
+export const matchesNickname = (typed: string, nickname: string) =>
+  cleanNickname(typed) === cleanNickname(nickname);
+
 export function getNicknameError(value: string): string | undefined {
   const nickname = cleanNickname(value);
   const length = [...nickname].length;

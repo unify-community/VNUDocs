@@ -11,6 +11,7 @@ import {
   CourseSearchForm,
 } from "@/components/courses/course-search";
 import { LoadingCopy } from "@/components/loading-copy";
+import { CoursesBanner } from "@/components/illustrations/banners";
 import { PageBanner } from "@/components/site/page-banner";
 import {
   getCourses,
@@ -44,7 +45,7 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <PageBanner>
+      <PageBanner art={<CoursesBanner className="banner-courses" />}>
         <Heading level={1} type="display-1" className="banner-title">
           Môn học
         </Heading>

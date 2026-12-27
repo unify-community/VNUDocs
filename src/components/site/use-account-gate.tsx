@@ -2,8 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { withNext } from "@/lib/safe-next";
-import { useSession, type Session } from "@/lib/session/session-provider";
+import { getActionDetour } from "@/lib/account-access";
+import { useSession } from "@/lib/session/session-provider";
 import { LoginInvite } from "./login-invite";
 
 interface AccountGateOptions {
@@ -24,14 +24,6 @@ export interface AccountGate {
   invite: ReactNode;
 }
 
-function getDetour({ status, setupStep }: Session, pathname: string) {
-  if (status === "locked") return "/account-locked";
-  if (setupStep === "profile") return withNext("/onboarding", pathname);
-  if (setupStep === "terms") {
-    return withNext("/onboarding?reason=terms", pathname);
-  }
-}
-
 /** Cổng chung cho mọi việc cần tài khoản: tải lên, vote, lưu, yêu cầu, báo cáo. */
 export function useAccountGate({
   title,
@@ -43,7 +35,7 @@ export function useAccountGate({
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const isGuest = session.status === "guest";
-  const detour = getDetour(session, pathname);
+  const detour = getActionDetour(session, pathname);
   const openInvite = () => setIsOpen(true);
 
   return {
