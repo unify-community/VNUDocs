@@ -12,6 +12,18 @@ export function formatDate(value: IsoDateTime): string {
   return dateFormat.format(new Date(value));
 }
 
+const timeFormat = new Intl.DateTimeFormat("vi-VN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+  timeZone: "Asia/Ho_Chi_Minh",
+});
+
+/** Ngày giờ Việt Nam, ví dụ "15/06/2027, 09:00". */
+export function formatDateTime(value: IsoDateTime): string {
+  return `${formatDate(value)}, ${timeFormat.format(new Date(value))}`;
+}
+
 const sizeFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE ** 2;

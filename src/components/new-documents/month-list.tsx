@@ -14,39 +14,13 @@ import { getDocumentIllustration } from "@/lib/document-illustration";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
 import {
-  chunk,
   COURSES_PER_MONTH,
   getLatestPerCourse,
-  getSheetDrop,
-  getSheetTilt,
   RECENT_MONTHS,
   type DocumentMonth,
 } from "@/lib/new-documents";
 import type { DocumentType } from "@/lib/types";
-import { attachWind } from "./attach-wind";
 import { parseType, writeType } from "./type-filter";
-
-/** Màn rộng treo cả tháng trên một dây, hẹp hơn thì tách thành hai dây 2 tờ. */
-const SHEETS_PER_HALF = 2;
-
-function Rope() {
-  return (
-    <svg
-      viewBox="0 0 1000 60"
-      preserveAspectRatio="none"
-      aria-hidden
-      className="rope"
-    >
-      <path
-        d="M0 8Q500 78 1000 8"
-        fill="none"
-        stroke="var(--vnudocs-rope)"
-        strokeWidth="3"
-        vectorEffect="non-scaling-stroke"
-      />
-    </svg>
-  );
-}
 
 function Sheet({
   document,
@@ -58,11 +32,12 @@ function Sheet({
   const { id, title, type, course, approvedAt } = document;
   return (
     <Link href={`/documents/${id}`} className="sheet" style={style}>
-      <span aria-hidden className="sheet-clip" />
-      <DocumentIllustration
-        name={getDocumentIllustration(course.name, type)}
-        className="sheet-picture"
-      />
+      <span className="sheet-frame">
+        <DocumentIllustration
+          name={getDocumentIllustration(course.name, type)}
+          className="sheet-picture"
+        />
+      </span>
       <span className="sheet-body">
         <DocumentTypeTag type={type} />
         <Heading level={3} className="sheet-title">
@@ -72,7 +47,7 @@ function Sheet({
           {course.name}
         </Text>
         {approvedAt !== null && (
-          <Text as="p" display="block" color="secondary">
+          <Text as="p" display="block" color="secondary" className="sheet-date">
             Duyệt ngày {formatDate(approvedAt)}
           </Text>
         )}
@@ -83,10 +58,8 @@ function Sheet({
 
 function Month({
   month: { key, label, documents },
-  monthIndex,
 }: {
   month: DocumentMonth<DocumentView>;
-  monthIndex: number;
 }) {
   const id = `thang-${key}`;
   return (
@@ -94,51 +67,27 @@ function Month({
       <Heading level={2} type="display-3" id={id} className="mb-4">
         Tháng {label}
       </Heading>
-      <div role="list" className="line">
-        <Rope />
-        {chunk(documents, SHEETS_PER_HALF).map((half, halfIndex) => (
-          <div key={half[0]?.id} className="line-half">
-            <Rope />
-            {half.map((document, index) => {
-              const position = halfIndex * SHEETS_PER_HALF + index;
-              return (
-                <div key={document.id} role="listitem">
-                  <Sheet
-                    document={document}
-                    style={
-                      {
-                        "--i": position,
-                        "--drop": getSheetDrop(
-                          position,
-                          documents.length,
-                          COURSES_PER_MONTH,
-                        ),
-                        "--half-drop": getSheetDrop(
-                          index,
-                          half.length,
-                          SHEETS_PER_HALF,
-                        ),
-                        "--tilt": `${getSheetTilt(monthIndex, position)}deg`,
-                      } as CSSProperties
-                    }
-                  />
-                </div>
-              );
-            })}
-          </div>
+      <ul className="month-documents">
+        {documents.map((document, index) => (
+          <li key={document.id}>
+            <Sheet
+              document={document}
+              style={{ "--i": index } as CSSProperties}
+            />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }
 
-interface ClotheslineListProps {
+interface MonthListProps {
   /** Các tháng gần đây, đủ mọi loại tài liệu. */
   months: DocumentMonth<DocumentView>[];
   type?: DocumentType;
 }
 
-export function ClotheslineList({ months, type }: ClotheslineListProps) {
+export function MonthList({ months, type }: MonthListProps) {
   const shown = months
     .map((month) => ({
       ...month,
@@ -155,7 +104,7 @@ export function ClotheslineList({ months, type }: ClotheslineListProps) {
     return type === undefined ? (
       <EmptyShelf
         title="Chưa có tài liệu nào được duyệt"
-        description="Tài liệu sẽ được treo lên đây sau khi duyệt."
+        description="Tài liệu sẽ hiện ở đây sau khi duyệt."
       >
         <Button size="lg" label="Xem các môn học" href="/courses" />
       </EmptyShelf>
@@ -174,10 +123,10 @@ export function ClotheslineList({ months, type }: ClotheslineListProps) {
     );
   }
   return (
-    <ol ref={attachWind} className="months">
-      {shown.map((month, index) => (
+    <ol className="months">
+      {shown.map((month) => (
         <li key={month.key}>
-          <Month month={month} monthIndex={index} />
+          <Month month={month} />
         </li>
       ))}
     </ol>
@@ -185,8 +134,6 @@ export function ClotheslineList({ months, type }: ClotheslineListProps) {
 }
 
 /** Phải nằm trong Suspense. */
-export function Clotheslines({ months }: Pick<ClotheslineListProps, "months">) {
-  return (
-    <ClotheslineList months={months} type={parseType(useSearchParams())} />
-  );
+export function RecentMonths({ months }: Pick<MonthListProps, "months">) {
+  return <MonthList months={months} type={parseType(useSearchParams())} />;
 }

@@ -135,7 +135,10 @@ export function ReportButton({ documentId }: { documentId: string }) {
     title: "Báo cáo tài liệu này",
     reason:
       "Báo cáo cần tài khoản email VNU. Chưa có tài khoản thì bạn gửi yêu cầu gỡ bỏ, không phải đăng nhập.",
-    alternative: { label: "Gửi yêu cầu gỡ bỏ", href: "/takedown" },
+    alternative: {
+      label: "Gửi yêu cầu gỡ bỏ",
+      href: `/takedown?document=${encodeURIComponent(documentId)}`,
+    },
   });
   const close = () => setIsOpen(false);
 

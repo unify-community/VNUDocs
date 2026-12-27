@@ -11,7 +11,17 @@ import {
 } from "./upload-files";
 
 const jpgHead = Uint8Array.of(0xff, 0xd8, 0xff, 0xe1, 0, 0);
-const pngHead = Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0);
+const pngHead = Uint8Array.of(
+  0x89,
+  0x50,
+  0x4e,
+  0x47,
+  0x0d,
+  0x0a,
+  0x1a,
+  0x0a,
+  0,
+);
 const text = (value: string) => new TextEncoder().encode(value);
 const file = (name: string, head: Uint8Array, size = 1000): FileFacts => ({
   name,
@@ -80,7 +90,7 @@ describe("checkFiles", () => {
     );
     expect(
       checkFiles([{ ...pdf, size: MAX_FILE_BYTES + 1 }], null).error,
-    ).toContain("50 MB");
+    ).toContain("25 MB");
   });
 
   it("báo lỗi với tệp trống", () => {

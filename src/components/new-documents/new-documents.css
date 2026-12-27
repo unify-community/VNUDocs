@@ -1,4 +1,4 @@
-/* Tài liệu mới, theo docs/design/new-documents.html. */
+/* Tài liệu mới: mỗi tháng một hàng thẻ. */
 @layer components {
   .type-filter {
     position: relative;
@@ -16,11 +16,6 @@
   .type-filter .astryx-segmented-control {
     width: max-content;
     max-width: none;
-    background: color-mix(
-      in srgb,
-      var(--color-background-card) 65%,
-      transparent
-    );
   }
 
   .type-filter .astryx-segmented-control-item {
@@ -31,7 +26,7 @@
     mask-image: linear-gradient(to left, transparent, black 3rem);
   }
 
-  /* Mèo đi trên mép dải màu, chân chạm phần danh sách. */
+  /* Mèo đi ngay trên hàng thẻ đầu tiên. */
   .banner-art:has(> .walking-cat) {
     --art-drop: 2.5rem;
   }
@@ -63,161 +58,118 @@
   }
 
   .months-section {
-    /* Dây dài hơn khung chữ nhưng không làm trang cuộn ngang. */
-    overflow-x: clip;
     padding: 0.5rem var(--gutter-right) clamp(3rem, 6vw, 5.5rem)
       var(--gutter-left);
   }
 
   .months {
     display: grid;
-    gap: 3.5rem;
+    gap: 3rem;
   }
 
-  .line {
-    --line-gap: 1.625rem;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    gap: var(--line-gap);
-    padding-top: 2.75rem;
-  }
-
-  .line-half {
-    display: contents;
-  }
-
-  .line-half > .rope {
-    display: none;
-  }
-
-  .line-half > [role="listitem"] {
-    display: flex;
-    flex: 0 0 calc((100% - 3 * var(--line-gap)) / 4);
-    min-width: 0;
-  }
-
-  .rope {
-    position: absolute;
-    top: 0;
-    left: -3.75rem;
-    width: calc(100% + 7.5rem);
-    height: 3.75rem;
+  .month-documents {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
   }
 
   .sheet {
     position: relative;
-    display: block;
-    width: 100%;
-    margin-top: calc(var(--drop) * 1rem);
-    padding: 0.75rem 0.75rem 1.125rem;
-    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--surface-radius);
     outline-offset: 3px;
-    background: var(--color-background-card);
-    box-shadow: 0 22px 30px -18px
-      color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
-    rotate: var(--tilt);
-    transform-origin: 50% -0.875rem;
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+    touch-action: manipulation;
   }
 
   .sheet:focus-visible {
     outline: 3px solid var(--focus-outline-color);
-    rotate: 0deg;
   }
 
-  .sheet-clip {
-    position: absolute;
-    top: -1.5rem;
-    left: calc(50% - 0.5rem);
-    width: 1rem;
-    height: 2.625rem;
-    border-radius: 4px;
-    background: var(--vnudocs-butter-deep);
-    box-shadow: inset 0 0 0 2px var(--vnudocs-wood-edge);
+  .sheet-frame {
+    display: block;
+    overflow: hidden;
   }
 
   .sheet-picture {
     display: block;
     width: 100%;
-    aspect-ratio: 340 / 200;
-    border-radius: 4px;
+    aspect-ratio: 340 / 220;
   }
 
   .sheet-body {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: flex-start;
-    padding: 0.75rem 0.375rem 0;
+    padding: 1rem 1.125rem 1.25rem;
     overflow-wrap: break-word;
   }
 
   .sheet-title {
-    margin-block: 0.5rem 0.125rem;
+    margin-block: 0.625rem 0.125rem;
     font-size: 1.1875rem;
     line-height: 1.3;
   }
 
-  @media (max-width: 67.4375rem) {
-    .line {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2.75rem;
-      padding-top: 0;
-    }
+  .sheet-date {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    font-size: 0.9375rem;
+  }
 
-    .line > .rope {
-      display: none;
-    }
-
-    .line-half {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      gap: var(--line-gap);
-      padding-top: 2.75rem;
-    }
-
-    .line-half > .rope {
-      display: block;
-    }
-
-    .line-half > [role="listitem"] {
-      flex-basis: calc((100% - var(--line-gap)) / 2);
-    }
-
-    .sheet {
-      margin-top: calc(var(--half-drop) * 1rem);
+  @media (max-width: 67.5rem) {
+    .month-documents {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
+  /* Điện thoại: thẻ nằm ngang, hình bên trái như một dòng trong App Store. */
   @media (max-width: 45rem) {
-    .line {
-      --line-gap: 0.875rem;
+    .month-documents {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.875rem;
     }
 
     .sheet {
-      padding: 0.5rem 0.5rem 0.875rem;
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+
+    .sheet-picture {
+      height: 100%;
+      aspect-ratio: auto;
     }
 
     .sheet-body {
-      padding-inline: 0.125rem;
+      padding: 0.875rem 1rem;
+    }
+
+    .sheet-title {
+      margin-top: 0.5rem;
+      font-size: 1.125rem;
+    }
+
+    .sheet-date {
+      padding-top: 0.375rem;
     }
   }
 
-  /* Phóng chữ to: mỗi dây một tờ, chữ không bị bẻ giữa từ. */
   @media (max-width: 19.9rem) {
-    .line-half {
-      display: grid;
-      justify-content: stretch;
-      row-gap: 2.5rem;
+    .sheet {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 
-  /* Gió làm giấy lắc nằm trong attach-wind.ts. */
-  @keyframes sheet-hang {
+  /* Hiện một lần khi mở trang rồi đứng yên. */
+  @keyframes sheet-in {
     from {
       opacity: 0;
-      translate: 0 -3rem;
+      translate: 0 1rem;
     }
   }
 
@@ -259,8 +211,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .months .sheet {
-      animation: sheet-hang 620ms var(--ease-enter) calc(var(--i) * 80ms)
+      animation: sheet-in 520ms var(--ease-enter) calc(var(--i) * 50ms)
         backwards;
+    }
+
+    .sheet:active {
+      transform: scale(0.97);
     }
 
     .walking-cat {
@@ -284,16 +240,6 @@
 
     .walking-cat[data-walking] .cat-paper {
       animation: paper-flap 300ms ease-in-out infinite alternate;
-    }
-  }
-
-  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .sheet {
-      transition: rotate 500ms var(--ease-enter);
-    }
-
-    .sheet:hover {
-      rotate: 0deg;
     }
   }
 }

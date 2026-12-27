@@ -37,84 +37,18 @@ const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
 
 // Quầng khai báo trước nằm trên.
 const layouts = {
-  /** Trang chủ: đào bên trái, tím bên phải, trời xanh phía trên, giữa sáng. */
-  horizon: {
-    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 70%, ${color("haze")})`,
+  /**
+   * Nền chung của cả trang, đứng yên khi cuộn. Màu nhạt nhất định: chữ phụ nằm
+   * trực tiếp trên quầng nào cũng phải đạt 4.5:1.
+   */
+  aurora: {
+    base: `linear-gradient(160deg, ${color("aurora-ice")}, ${color("haze")} 45%, ${color("aurora-cream")})`,
     glows: [
-      { at: "50% 30%", radius: "38% 30%", core: "haze" },
-      {
-        at: "2% 34%",
-        radius: "44% 52%",
-        core: "coral",
-        middle: { color: "coral-mid", stop: "34%" },
-      },
-      {
-        at: "100% 22%",
-        radius: "46% 50%",
-        core: "iris",
-        middle: { color: "iris-soft", stop: "38%" },
-      },
-      {
-        at: "34% -4%",
-        radius: "60% 40%",
-        core: "sky-bright",
-        middle: { color: "sky-mid", stop: "45%" },
-      },
-      { at: "88% 78%", radius: "50% 40%", core: "blush-deep" },
-      { at: "12% 86%", radius: "50% 40%", core: "sky-mid" },
-    ],
-  },
-  /** Dải đầu trang: cùng ba quầng với trang chủ, chân dải nhạt dần về nền trang. */
-  band: {
-    base: `linear-gradient(${color("sky-soft")}, ${color("mist")} 60%, ${color("haze")})`,
-    glows: [
-      {
-        at: "0% 40%",
-        radius: "44% 90%",
-        core: "coral",
-        middle: { color: "coral-mid", stop: "34%" },
-      },
-      {
-        at: "100% 20%",
-        radius: "46% 90%",
-        core: "iris",
-        middle: { color: "iris-soft", stop: "38%" },
-      },
-      {
-        at: "40% -10%",
-        radius: "60% 80%",
-        core: "sky-bright",
-        middle: { color: "sky-mid", stop: "45%" },
-      },
-    ],
-  },
-  /** Đăng nhập: màu dồn về một góc, phần còn lại rất nhạt. */
-  corner: {
-    base: color("haze"),
-    glows: [
-      {
-        at: "0% 88%",
-        radius: "56% 50%",
-        core: "iris",
-        middle: { color: "iris-soft", stop: "38%" },
-      },
-      {
-        at: "56% 110%",
-        radius: "54% 48%",
-        core: "coral",
-        middle: { color: "coral-mid", stop: "34%" },
-      },
-      { at: "94% 92%", radius: "58% 58%", core: "blush" },
-      { at: "100% 0%", radius: "78% 62%", core: "sky-mid" },
-    ],
-  },
-  /** Bảng tin ở trang chủ: nắng chiều nhạt, không có màu nền riêng. */
-  dawn: {
-    base: "transparent",
-    glows: [
-      { at: "14% 40%", radius: "46% 56%", core: "blush" },
-      { at: "88% 34%", radius: "44% 52%", core: "butter-soft" },
-      { at: "56% 74%", radius: "56% 48%", core: "lilac" },
+      { at: "8% 12%", radius: "46% 52%", core: "aurora-sky" },
+      { at: "88% 6%", radius: "44% 50%", core: "aurora-iris" },
+      { at: "96% 66%", radius: "42% 52%", core: "aurora-rose" },
+      { at: "4% 82%", radius: "44% 48%", core: "aurora-peach" },
+      { at: "50% 104%", radius: "46% 42%", core: "aurora-mint" },
     ],
   },
   /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */
@@ -131,16 +65,16 @@ const layouts = {
 export type SoftGradientLayout = keyof typeof layouts;
 
 /**
- * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên
- * horizon, band, corner và dawn là mực, trên dusk là trắng (đặt lớp `on-dark` ở
- * cha). Có `fade` thì nền trong suốt dần về phía mép đó, để lộ màu của cha.
+ * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên aurora
+ * là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha). Có `fade` thì nền trong
+ * suốt dần về phía hai mép, để lộ màu của cha.
  */
 export function SoftGradient({
   layout,
   fade,
 }: {
   layout: SoftGradientLayout;
-  fade?: "bottom" | "both";
+  fade?: "both";
 }) {
   const { base, glows } = layouts[layout];
   return (

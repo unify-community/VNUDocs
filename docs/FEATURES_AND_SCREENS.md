@@ -59,8 +59,8 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/login` | **Trang Đăng nhập** | Công khai | Giới thiệu ngắn, nút "Tiếp tục với Google" (`@vnu.edu.vn`), footer 4 trang pháp lý. `?next=` giữ trang trước đó, chỉ nhận đường dẫn nội bộ. `?error=domain` hiện thẻ "Email này không dùng được". Đã đăng nhập thì chuyển đi luôn. |
 | `/onboarding` | **Thiết lập lần đầu / Xác nhận lại** | Đăng nhập | Chọn Trường (UET, HUS, USSH, "Trường khác thuộc VNU")/Khoa/Khóa, nickname, **2 ô checkbox consent** tách biệt, ô tùy chọn "Hiện tôi trên bảng xếp hạng" (không tick sẵn), "Thẻ thư viện" xem trước theo những gì đang nhập, nút đăng xuất. Khoa và Khóa là ô nhập chữ. Nickname 3 đến 24 ký tự gồm chữ, số, dấu chấm, gạch dưới; cảnh báo khi giống mã sinh viên. `?reason=terms`: chỉ hiện 2 ô consent để xác nhận lại. |
 | `/account-locked` | **Tài khoản bị khóa** | Đăng nhập | Mức khóa, lý do, ngày mở khóa (nếu khóa tạm), hướng dẫn gửi khiếu nại qua email (trong 15 ngày, trả lời trong 5 ngày làm việc); vẫn cho đăng xuất và thực hiện quyền dữ liệu cá nhân ở `/settings`. Người không bị khóa được đưa về trang chủ. |
-| `/terms`, `/privacy`, `/guidelines` | **Trang Pháp lý tĩnh** | Công khai | Hiển thị nội dung 3 văn bản pháp lý chuẩn. |
-| `/takedown` | **Trang Yêu cầu Gỡ bỏ (Công khai)** | Công khai | Biểu mẫu gửi yêu cầu gỡ bỏ bản quyền/khẩn cấp **không cần đăng nhập**. |
+| `/terms`, `/privacy`, `/guidelines`, `/takedown-policy` | **Trang Pháp lý tĩnh** | Công khai | Nội dung 4 văn bản đọc từ `docs/legal/*.md` lúc build. Mục lục, neo từng mục, thẻ chuyển giữa 4 văn bản, khối tóm tắt ghi rõ văn bản đầy đủ mới có hiệu lực, chỗ chưa điền được tô nổi, in được. |
+| `/takedown` | **Trang Yêu cầu Gỡ bỏ (Công khai)** | Công khai | Biểu mẫu gửi yêu cầu gỡ bỏ **không cần đăng nhập**. Chọn *Bản quyền* (luồng B, đủ hồ sơ) hoặc *Khẩn cấp* (luồng A, chỉ cần đường dẫn và mô tả), không chọn sẵn; chọn tư cách chủ sở hữu, người được ủy quyền hoặc cơ quan nhà nước. `?document=<id>` điền sẵn đường dẫn. Chứng cứ PDF, JPG, PNG. Gửi xong hiện mã hồ sơ. Khi chưa có API, bản production thay biểu mẫu bằng hướng dẫn gửi email. |
 
 #### B. Nhóm Kho tài liệu & Không gian Sinh viên (`(main)/`)
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
@@ -72,19 +72,22 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/courses/[slug]` | **Trang Môn học** | Công khai | Tab theo loại (*Tất cả*, *Đề thi*, *Slide PDF*, *Lab/Code*; ghi chú nằm trong *Tất cả*), lọc theo kỳ học, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code; trước khi có tệp thật thì hiện trang vẽ sẵn ghi "Trang mẫu"): chuyển trang với PDF, thu phóng 50% đến 200%, toàn màn hình. Metadata tài liệu, người đăng, Tải xuống, **Cùng môn này** ở cuối trang (tối đa 4). Không vote được tài liệu của mình. Tài liệu không `published` trả 404. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
 | `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Bục cho 3 người đầu, danh sách từ người thứ 4: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm; tối đa 100 người, mở trang thấy 20 người và nút xem đủ. Dòng của người đang xem nằm ở cuối khi họ ở ngoài phần đang hiện. Thẻ cách tính điểm. Người đang đăng nhập được đánh dấu "Bạn"; chưa chọn hiện tên thì có liên kết tới `/settings`. |
-| `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Ba phần *Chọn tệp*, *Mô tả*, *Quyền chia sẻ*. Kéo-thả hoặc chọn file; mỗi file tối đa 50 MB. Chọn tối đa 40 ảnh JPG/PNG, sắp thứ tự rồi ghép thành một PDF. Tên tài liệu, loại, môn học (autocomplete theo tên, mã, tên tắt), kỳ học không bắt buộc. Ô bằng chứng được phép chỉ hiện với *Slide PDF* và *Đề thi*. Hai checkbox cam kết quyền chia sẻ, không tick sẵn. `?course=<slug>` điền sẵn môn. `?edit=<id>` sửa và gửi lại tài liệu bị từ chối của chính mình. Gửi xong hiện "Đã gửi, chờ duyệt". |
+| `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Ba phần *Chọn tệp*, *Mô tả*, *Quyền chia sẻ*. Kéo-thả hoặc chọn file; mỗi file tối đa 25 MB, tính cả PDF sau khi ghép ảnh. Chọn tối đa 40 ảnh JPG/PNG, sắp thứ tự rồi ghép thành một PDF. Tên tài liệu, loại, môn học (autocomplete theo tên, mã, tên tắt), kỳ học không bắt buộc. Ô bằng chứng được phép chỉ hiện với *Slide PDF* và *Đề thi*. Hai checkbox cam kết quyền chia sẻ, không tick sẵn. `?course=<slug>` điền sẵn môn. `?edit=<id>` sửa và gửi lại tài liệu bị từ chối của chính mình. Gửi xong hiện "Đã gửi, chờ duyệt". |
 | `/library` | **Tủ Tài liệu Cá nhân (User Dashboard)** | Đăng nhập | Tab *Đã góp* và Tab *Đã lưu* kèm số lượng, tab nằm trên URL (theo dõi trạng thái `pending` / `published` / `rejected` kèm lý do / `hidden` / `removed`, điểm đóng góp, nút xóa nếu không tranh chấp; đang tranh chấp thì có nút *Xem hồ sơ*). Thẻ thư viện kèm điểm và hạng kỳ này. Bỏ lưu có *Hoàn tác*. Tài khoản bị khóa vẫn mở được. Với tài liệu `rejected`: hiện số ngày còn lại trước khi file bị xóa (30 ngày) và nút **Sửa và gửi lại**. |
-| `/library/disputes/[id]` | **Hồ sơ Tranh chấp** | Đăng nhập (chỉ người đăng) | Lý do tạm ẩn, chứng cứ của bên yêu cầu, hạn phản đối 10 ngày làm việc, biểu mẫu gửi phản đối kèm chứng cứ, kết quả xử lý. |
+| `/library/disputes/[id]` | **Hồ sơ Tranh chấp** | Đăng nhập (chỉ người đăng) | Lý do tạm ẩn, chứng cứ của bên yêu cầu, tiến trình, hạn phản đối 10 ngày làm việc, biểu mẫu gửi phản đối kèm chứng cứ (chỉ mở ở luồng B, đang tạm ẩn và còn hạn), kết quả xử lý. Giao diện riêng cho luồng A, chờ xử lý, đã phản đối, quá hạn, đã khôi phục, đã gỡ hẳn. Người khác nhận 404; tài khoản bị khóa vẫn mở và phản đối được. |
 | `/settings` | **Cài đặt & Quyền Dữ liệu** | Đăng nhập | Đổi/xóa avatar, sửa nickname/trường, bật/tắt **"Hiện tôi trên bảng xếp hạng"** (mặc định tắt), xem lịch sử consent, rút lại đồng ý, nút **Xóa tài khoản** (chọn xóa hẳn hoặc ẩn danh tài liệu, không chọn sẵn, phải gõ đúng nickname). Tài khoản bị khóa: không sửa hồ sơ, vẫn xem lịch sử, rút đồng ý, ẩn tên khỏi bảng xếp hạng và xóa tài khoản. |
 
 #### C. Nhóm Quản trị (`admin/` — Chỉ `role = 'admin'`)
+
+Các trang dùng chung thanh thẻ có số việc đang chờ, đều đặt `noindex`. Người không phải admin nhận trang 404. Khi chưa nối API quản trị, bản production trả 404 ở server cho cả nhóm (`src/lib/admin-area.ts`).
+
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
-| `/admin` | **Admin Overview Dashboard** | Admin | Thống kê số bài `pending`, số report mới, hồ sơ Takedown đang mở và cảnh báo mốc thời hạn (24h / 72h). |
-| `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Xem trước file `pending` + bằng chứng cho phép $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do. |
-| `/admin/takedown` | **Xử lý Report & Takedown** | Admin | Quản lý Luồng A (ẩn ngay) và Luồng B (đếm hạn 72h tạm ẩn, 10 ngày làm việc phản đối, 72h khôi phục; lưu chứng cứ 2 chiều). |
-| `/admin/users` | **Quản lý Tài khoản** | Admin | Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. |
-| `/admin/courses` | **Quản lý Môn học** | Admin | Thêm/sửa trường, môn học, mã học phần và tên viết tắt (`course_aliases`). |
+| `/admin` | **Admin Overview Dashboard** | Admin | Ba ô bấm được: số bài `pending`, số report mới, hồ sơ Takedown đang mở. Danh sách việc xếp theo độ gấp, quá hạn đứng đầu và có chữ "Quá hạn" (mốc 24h / 72h). |
+| `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Bài gửi trước đứng trước, bài đang chọn nằm trên URL (`?document=`). Xem trước file `pending` + bằng chứng cho phép + danh sách kiểm tra $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do, rồi tự sang bài kế. Slide và đề thi phải xác nhận bằng chứng mới duyệt được. |
+| `/admin/takedown` | **Xử lý Report & Takedown** | Admin | Quản lý Luồng A (ẩn ngay) và Luồng B (đếm hạn 72h tạm ẩn, 10 ngày làm việc phản đối, 72h khôi phục; lưu chứng cứ 2 chiều). Nút chỉ hiện khi trạng thái cho phép; *Gỡ hẳn* ở luồng B bị khóa tới khi hết hạn phản đối. Số giấy tờ che sẵn. Tab báo cáo: xem lý do, đánh dấu đã xử lý, bỏ qua hoặc chuyển thành hồ sơ khẩn cấp. |
+| `/admin/users` | **Quản lý Tài khoản** | Admin | Tìm theo nickname, lọc theo mức xử lý. Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. Không xử lý được chính mình và admin khác. |
+| `/admin/courses` | **Quản lý Môn học** | Admin | Tìm môn, hiện 12 môn đầu và nút xem tất cả. Thêm/sửa môn học: mã, tên, tên viết tắt (`course_aliases`), tín chỉ, trường. Chặn mã trùng trong cùng trường; đổi mã không đổi đường dẫn trang môn. |
 | `/admin/requests` | **Yêu cầu Tài liệu** | Admin | Danh sách môn đang thiếu, xếp theo số tài khoản yêu cầu (`document_requests`), lọc theo trường. |
 
 #### D. Cửa sổ nổi (Dialog / Drawer)
@@ -98,8 +101,10 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
 | **Xác nhận xóa tài khoản** | `/settings` | Đăng nhập | Chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu, nêu dữ liệu bị xóa và dữ liệu phải giữ lại. |
 | **Rút đồng ý** | `/settings` | Đăng nhập | Nêu hệ quả: các tính năng cần tài khoản bị chặn, vẫn tìm, xem, tải công khai được. |
-| **Lý do từ chối** | `/admin/moderation` | Admin | Nhập lý do bắt buộc trước khi chuyển sang `rejected`. |
-| **Khóa tài khoản** | `/admin/users` | Admin | Chọn mức xử lý (Cảnh cáo / Khóa tạm 7–30 ngày / Khóa vĩnh viễn), nhập lý do. |
+| **Lý do từ chối** | `/admin/moderation` | Admin | Chọn một lý do và nói rõ hơn, cả hai bắt buộc, trước khi chuyển sang `rejected`. |
+| **Khóa tài khoản** | `/admin/users` | Admin | Chọn mức xử lý (Cảnh cáo / Khóa tạm 7–30 ngày / Khóa vĩnh viễn / Mở khóa), nhập lý do bắt buộc, gỡ avatar. |
+| **Thêm, sửa môn học** | `/admin/courses` | Admin | Mã, tên, tên tắt, tín chỉ, trường; báo lỗi ngay tại ô. |
+| **Xác nhận xử lý hồ sơ** | `/admin/takedown` | Admin | Hỏi lại trước khi bác yêu cầu, khôi phục hoặc gỡ hẳn, nút ghi đúng việc sẽ làm. |
 
 #### E. Trang hệ thống & Trạng thái chung
 | Trang / Trạng thái | Quyền truy cập | Thành phần chính |

@@ -6,7 +6,6 @@ import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { Reveal } from "@/components/motion/reveal";
-import { SoftGradient } from "@/components/soft-gradient";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
 import { stripSamplePrefix } from "@/lib/format";
@@ -21,12 +20,13 @@ type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
-    <Link href={`/documents/${id}`} data-tilt-card className="notice">
-      <span aria-hidden className="notice-tape" />
-      <DocumentIllustration
-        name={getDocumentIllustration(course.name, type)}
-        className="notice-picture"
-      />
+    <Link href={`/documents/${id}`} className="notice">
+      <span className="notice-frame">
+        <DocumentIllustration
+          name={getDocumentIllustration(course.name, type)}
+          className="notice-picture"
+        />
+      </span>
       <span className="notice-body">
         <DocumentTypeTag type={type} />
         <Heading level={3} className="notice-title">
@@ -49,12 +49,11 @@ export function NoticeBoard({
 }) {
   return (
     <section id="tai-lieu-moi" className="notice-section">
-      <SoftGradient layout="dawn" fade="both" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>
             <Heading level={2} type="display-2">
-              Tài liệu mới trên bảng tin
+              Vừa được duyệt
             </Heading>
             {isSample && (
               <Text as="p" display="block" type="large" className="mt-2.5">
@@ -79,7 +78,7 @@ export function NoticeBoard({
         </Reveal>
         {documents.length === 0 ? (
           <EmptyState
-            title="Bảng tin còn trống"
+            title="Chưa có tài liệu nào được duyệt"
             description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
           />
         ) : (

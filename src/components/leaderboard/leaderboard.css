@@ -1,13 +1,5 @@
 /* Trang bảng xếp hạng: bục và danh sách nằm chung một bảng, đọc liền từ hạng 1. */
 @layer components {
-  .term-buttons.astryx-segmented-control {
-    background: color-mix(
-      in srgb,
-      var(--color-background-card) 60%,
-      transparent
-    );
-  }
-
   .standings-body {
     padding: 0 var(--gutter-right) 3rem var(--gutter-left);
   }
@@ -34,9 +26,8 @@
   .rank-board {
     overflow: hidden;
     border-radius: 1.5rem;
-    background: var(--color-background-card);
-    box-shadow: 0 24px 50px -30px
-      color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
   }
 
   .rank-stage {

@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { getBookSpine } from "@/lib/book-spine";
 import type { Course } from "@/lib/types";
 
+/** Càng nhiều tài liệu thì càng nhiều tờ giấy lòi ra, từ 1 tới 5 tờ. */
 const MAX_PAPERS = 5;
 
 interface BookCoverProps {
@@ -18,10 +20,16 @@ export function BookCover({
   size = "normal",
 }: BookCoverProps) {
   const className = `book-cover book-tone-${getBookSpine(slug, name).tone}`;
-  const papers = Array.from(
-    { length: Math.min(documentCount, MAX_PAPERS) },
-    (_, index) => <span key={index} aria-hidden className="book-paper" />,
-  );
+  const count = Math.min(documentCount, MAX_PAPERS);
+  // Tờ cao nhất vẽ trước để nằm sau cùng.
+  const papers = Array.from({ length: count }, (_, index) => (
+    <span
+      key={index}
+      aria-hidden
+      className="book-paper"
+      style={{ "--sheet": count - 1 - index } as CSSProperties}
+    />
+  ));
 
   if (size === "large") {
     return (

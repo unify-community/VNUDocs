@@ -3,10 +3,7 @@ import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
-import {
-  ClotheslineList,
-  Clotheslines,
-} from "@/components/new-documents/clotheslines";
+import { MonthList, RecentMonths } from "@/components/new-documents/month-list";
 import {
   TypeFilter,
   TypeFilterControl,
@@ -33,7 +30,7 @@ export default async function NewDocumentsPage() {
           Tài liệu mới
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          Mới duyệt xong, còn đang phơi cho ráo mực.
+          Tài liệu vừa duyệt trong ba tháng gần đây.
           {isSampleData && " Dữ liệu mẫu."}
         </Text>
         <Suspense
@@ -51,11 +48,11 @@ export default async function NewDocumentsPage() {
           <Suspense
             fallback={
               <LoadingCopy>
-                <ClotheslineList months={months} />
+                <MonthList months={months} />
               </LoadingCopy>
             }
           >
-            <Clotheslines months={months} />
+            <RecentMonths months={months} />
           </Suspense>
         </div>
       </div>

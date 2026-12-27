@@ -14,6 +14,7 @@ import { MOCK_NOW } from "@/lib/data/mock/now";
 import { isUserLocked } from "@/lib/scoring";
 import type { User } from "@/lib/types";
 import { useAccountSetup, type SetupStep } from "./account-setup";
+import { applyLock, useLockChanges } from "./account-locks";
 import { DevRoleSwitcher } from "./dev-role-switcher";
 import { mockRoleStore } from "./mock-role-store";
 
@@ -55,8 +56,10 @@ const signOut = () => mockRoleStore.set("guest");
 
 function MockSessionProvider({ children }: { children: ReactNode }) {
   const role = mockRoleStore.useValue();
+  const locks = useLockChanges();
+  const account = getMockSessionUser(role);
   const { user, setupStep, hasWithdrawnConsent, isRecreated } = useAccountSetup(
-    getMockSessionUser(role),
+    account === null ? null : applyLock(account, locks),
     role === "student",
   );
   const session = useMemo<Session>(() => {

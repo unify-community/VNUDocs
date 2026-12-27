@@ -76,7 +76,55 @@
     outline: none;
   }
 
+  /*
+   * Mặt thẻ nằm trên nền gradient: trắng hơi trong, viền sáng mảnh, bóng rất
+   * mềm. Nền phía sau vốn đã mờ nên không cần backdrop-filter.
+   */
+  :root {
+    --surface: color-mix(
+      in srgb,
+      var(--color-background-card) 80%,
+      transparent
+    );
+    --surface-shadow:
+      inset 0 0 0 1px
+        color-mix(in srgb, var(--color-background-card) 70%, transparent),
+      0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 7%, transparent),
+      0 20px 44px -26px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 38%, transparent);
+    --surface-shadow-raised:
+      inset 0 0 0 1px
+        color-mix(in srgb, var(--color-background-card) 80%, transparent),
+      0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 8%, transparent),
+      0 32px 56px -26px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
+    --surface-radius: 1.75rem;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    :root {
+      --surface: var(--color-background-card);
+    }
+  }
+
   /* Nền gradient */
+
+  .site-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    height: 100lvh;
+    pointer-events: none;
+  }
+
+  /* Trang đọc tài liệu: nền lùi lại và đứng yên để không giành mắt. */
+  body:has(.viewer) .site-backdrop {
+    opacity: 0.45;
+  }
+
+  body:has(.viewer) .glow {
+    animation: none;
+  }
 
   .soft-gradient {
     position: absolute;
@@ -91,17 +139,13 @@
    * Nền tan hẳn trước mép 2px, không phủ một lớp màu lên trên: ở tỉ lệ hiển thị
    * 125% hay 150%, lớp chuyển động bị làm tròn lệch 1px và lộ thành vạch sáng.
    */
-  .soft-gradient[data-fade] {
+  .soft-gradient[data-fade="both"] {
     --melt:
       transparent 2px, rgb(0 0 0 / 6%) calc(var(--fade-height) * 0.15),
       rgb(0 0 0 / 22%) calc(var(--fade-height) * 0.3),
       rgb(0 0 0 / 50%) calc(var(--fade-height) * 0.5),
       rgb(0 0 0 / 78%) calc(var(--fade-height) * 0.7),
       rgb(0 0 0 / 94%) calc(var(--fade-height) * 0.85), #000 var(--fade-height);
-    mask-image: linear-gradient(to top, var(--melt));
-  }
-
-  .soft-gradient[data-fade="both"] {
     mask-image:
       linear-gradient(to top, var(--melt)), linear-gradient(var(--melt));
     mask-composite: intersect;
@@ -111,43 +155,42 @@
     position: absolute;
   }
 
-  /* Mỗi quầng một đường đi và một nhịp, nên không thấy lặp lại. */
+  /*
+   * Mỗi quầng một đường đi và một nhịp, nên không thấy lặp lại. Quãng đi tính
+   * theo cỡ của quầng: đủ rộng để thấy màu hòa vào nhau, đủ chậm để không rối.
+   */
   @media (prefers-reduced-motion: no-preference) {
     .glow {
-      animation: wander 13s ease-in-out infinite alternate;
+      --to-x: 26%;
+      --to-y: 18%;
+      animation: wander 19s ease-in-out infinite alternate;
     }
 
     .glow:nth-child(2n) {
-      --to-x: 16%;
+      --to-x: -30%;
       --to-y: 14%;
-      animation-duration: 17s;
+      animation-duration: 23s;
       animation-direction: alternate-reverse;
     }
 
     .glow:nth-child(3n) {
-      --to-x: -18%;
-      --to-y: 10%;
-      animation-duration: 11s;
+      --to-x: 22%;
+      --to-y: -24%;
+      animation-duration: 16s;
     }
   }
 
   @keyframes wander {
     from {
-      transform: translate(
-          calc(var(--to-x, 20%) * -0.6),
-          calc(var(--to-y, -16%) * -0.6)
-        )
-        scale(0.92);
+      transform: translate(calc(var(--to-x) * -0.6), calc(var(--to-y) * -0.6))
+        scale(0.94);
     }
     50% {
-      transform: translate(
-          calc(var(--to-y, -16%) * 0.7),
-          calc(var(--to-x, 20%) * -0.4)
-        )
-        scale(1.12);
+      transform: translate(calc(var(--to-y) * 0.7), calc(var(--to-x) * -0.4))
+        scale(1.14);
     }
     to {
-      transform: translate(var(--to-x, 20%), var(--to-y, -16%)) scale(1.04);
+      transform: translate(var(--to-x), var(--to-y)) scale(1.04);
     }
   }
 

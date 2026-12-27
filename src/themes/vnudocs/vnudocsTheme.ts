@@ -97,6 +97,9 @@ const fieldFocusRing = {
 // Bảng 4 cột phải vừa màn hình 390px mà không cuộn ngang.
 const compactCell = { paddingInline: "var(--spacing-2)" };
 
+// Nền của nút phụ, rãnh chọn: trong suốt nên đặt trên thẻ hay gradient đều hợp.
+const quietFill = "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)";
+
 /** Ứng dụng chỉ có giao diện sáng. */
 export const colorModes = ["light"];
 
@@ -152,10 +155,10 @@ export const vnudocsTheme = defineTheme({
 
     "--focus-outline-color": ink,
 
-    "--radius-inner": "0.25rem",
-    "--radius-element": "0.5rem",
-    "--radius-container": "0.75rem",
-    "--radius-page": "0.75rem",
+    "--radius-inner": "0.5rem",
+    "--radius-element": "0.75rem",
+    "--radius-container": "1.25rem",
+    "--radius-page": "1.25rem",
 
     "--size-element-sm": "36px",
     "--size-element-md": "40px",
@@ -217,9 +220,17 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-shelf-dark": "#776cb9",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
-    // Dây treo giấy ở trang Tài liệu mới.
+    // Viền đứt của ô kéo tệp.
     "--vnudocs-rope": "#8d87d8",
     "--vnudocs-haze": "#f7f6ff",
+    // Quầng màu của nền chung. Chữ phụ trên từng màu đạt ít nhất 4.5:1.
+    "--vnudocs-aurora-ice": "#eaf3ff",
+    "--vnudocs-aurora-cream": "#fff6ef",
+    "--vnudocs-aurora-sky": "#b4d5ff",
+    "--vnudocs-aurora-iris": "#cdc6ff",
+    "--vnudocs-aurora-rose": "#ffcbe0",
+    "--vnudocs-aurora-peach": "#ffdcc0",
+    "--vnudocs-aurora-mint": "#c2f0e4",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
@@ -254,11 +265,15 @@ export const vnudocsTheme = defineTheme({
       "variant:secondary": {
         paddingInline: "1.125rem",
         borderRadius: "var(--radius-full)",
-        backgroundColor: "var(--color-background-muted)",
+        backgroundColor: quietFill,
       },
     },
     "segmented-control": {
-      base: { borderRadius: "var(--radius-full)", padding: "0.3125rem" },
+      base: {
+        borderRadius: "var(--radius-full)",
+        padding: "0.25rem",
+        backgroundColor: quietFill,
+      },
     },
     "segmented-control-item": {
       base: {
@@ -270,14 +285,16 @@ export const vnudocsTheme = defineTheme({
         fontWeight: "var(--font-weight-semibold)",
       },
       selected: {
-        backgroundColor: "var(--color-accent)",
-        color: "var(--color-on-accent)",
+        backgroundColor: "var(--color-background-card)",
+        color: "var(--color-text-primary)",
+        boxShadow:
+          "0 3px 10px -2px color-mix(in srgb, var(--vnudocs-shadow-tint) 28%, transparent)",
       },
     },
     button: {
       base: { borderRadius: "var(--radius-full)" },
       "variant:secondary": {
-        backgroundColor: "var(--color-background-gray)",
+        backgroundColor: quietFill,
       },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {

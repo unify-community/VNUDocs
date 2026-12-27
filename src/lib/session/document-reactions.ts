@@ -1,8 +1,9 @@
-import { mockBookmarks, mockReports } from "@/lib/data/mock/activity";
+import { mockBookmarks } from "@/lib/data/mock/activity";
 import { mockVotes } from "@/lib/data/mock/votes";
 import type { Vote } from "@/lib/types";
 import { countVotes, type VoteChoice } from "@/lib/votes";
 import { createRecordStore, isTrue, toUserKey } from "./browser-store";
+import { reportSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 
 // Vote, lưu và báo cáo có sẵn đọc từ mock. Thay đổi mới chỉ nằm trong trình
@@ -24,7 +25,7 @@ const mockVoteValues = new Map(
 );
 const mockBookmarkKeys = new Set(mockBookmarks.map(toKey));
 const mockReportKeys = new Set(
-  mockReports.map(({ reporterId, documentId }) =>
+  reportSeeds.map(({ reporterId, documentId }) =>
     toUserKey(reporterId, documentId),
   ),
 );

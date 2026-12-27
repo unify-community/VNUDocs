@@ -1,5 +1,5 @@
 import { use } from "react";
-import { getLibrary, type Contribution, type Library } from "@/lib/data";
+import type { Contribution, DocumentView, Library } from "@/lib/data";
 import { courses } from "@/lib/data/courses";
 import { MOCK_NOW } from "@/lib/data/mock/now";
 import {
@@ -7,11 +7,18 @@ import {
   documentStatusLabels,
   documentTypeLabels,
 } from "@/lib/labels";
-import type { Document } from "@/lib/types";
+import type { Document, User } from "@/lib/types";
 import type { DeletionMode } from "./account-setup";
 import { createRecordStore, isTrue } from "./browser-store";
 import { addConsentLog } from "./consent-logs";
+import { clearModeration, useDocumentChanges } from "./document-changes";
+import { loadMockLibrary, takedownSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
+import {
+  mergeCases,
+  useTakedownRecords,
+  type TakedownCase,
+} from "./takedown-store";
 
 const isKey = (labels: object, value: unknown) =>
   typeof value === "string" && Object.hasOwn(labels, value);
@@ -73,6 +80,7 @@ export function submitDocument(
   input: SubmissionInput,
   id: string = crypto.randomUUID(),
 ) {
+  clearModeration(id);
   submissionStore.setItem(id, {
     ...input,
     id,
@@ -113,30 +121,53 @@ const libraries = new Map<string, Promise<Library>>();
 
 /** `use` cần cùng một promise ở mọi lần render. */
 function loadLibrary(userId: string) {
-  const library = libraries.get(userId) ?? getLibrary(userId);
+  const library = libraries.get(userId) ?? loadMockLibrary(userId);
   libraries.set(userId, library);
   return library;
 }
 
-/** Tài liệu vừa gửi thì chưa có vote, chưa bị từ chối hay tranh chấp. */
-function toContribution(document: Document, nickname: string): Contribution {
+/** Tài liệu vừa gửi thì chưa có vote. */
+function toSubmittedView(document: Document, nickname: string): DocumentView {
   const course = coursesBySlug.get(document.courseSlug);
   if (course === undefined) {
     throw new Error(`Không tìm thấy môn học: ${document.courseSlug}`);
   }
   return {
-    document: {
-      ...document,
-      course,
-      uploaderNickname: nickname,
-      upvotes: 0,
-      downvotes: 0,
-    },
+    ...document,
+    course,
+    uploaderNickname: nickname,
+    upvotes: 0,
+    downvotes: 0,
+  };
+}
+
+function toContribution(document: Document, nickname: string): Contribution {
+  return {
+    document: toSubmittedView(document, nickname),
     daysUntilDeletion: null,
     isDisputed: false,
     disputeId: null,
   };
 }
+
+/** Mọi tài liệu gửi trong trình duyệt này, cho khu quản trị. */
+export function useSubmittedDocuments(
+  users: readonly Pick<User, "id" | "nickname">[],
+): DocumentView[] {
+  const submissions = submissionStore.useValue();
+  return Object.values(submissions).map((document) =>
+    toSubmittedView(
+      document,
+      users.find(({ id }) => id === document.uploaderId)?.nickname ?? "",
+    ),
+  );
+}
+
+/** Tệp bị từ chối được giữ 30 ngày. */
+const REJECTED_FILE_DAYS = 30;
+
+/** Mọi hồ sơ gỡ bỏ, gồm hồ sơ mẫu và phần đã đổi trong trình duyệt này. */
+const useCases = () => mergeCases(takedownSeeds, useTakedownRecords());
 
 /** Id các tài liệu người dùng đã tự xóa trong trình duyệt này. */
 export const useDeletedDocuments = deletedDocumentStore.useValue;
@@ -149,7 +180,30 @@ export function useContributions(): Contribution[] {
   const { user, isRecreated } = useSession();
   const submissions = submissionStore.useValue();
   const deleted = useDeletedDocuments();
+  const applyChanges = useDocumentChanges();
+  const cases = useCases();
   if (user === null) return [];
+
+  const update = (contribution: Contribution): Contribution => {
+    const document = applyChanges(contribution.document);
+    const wasRejected = contribution.document.status === "rejected";
+    // Yêu cầu không được chấp nhận thì người đăng không cần biết.
+    const [dispute] = cases.filter(
+      ({ documentId, status }) =>
+        documentId === document.id && status !== "dismissed",
+    );
+    return {
+      document,
+      daysUntilDeletion:
+        document.status !== "rejected"
+          ? null
+          : wasRejected
+            ? contribution.daysUntilDeletion
+            : REJECTED_FILE_DAYS,
+      isDisputed: dispute !== undefined && dispute.resolvedAt === null,
+      disputeId: dispute?.id ?? null,
+    };
+  };
 
   const existing = isRecreated ? [] : use(loadLibrary(user.id)).contributions;
   const existingIds = new Set(existing.map(({ document }) => document.id));
@@ -166,8 +220,23 @@ export function useContributions(): Contribution[] {
         ? contribution
         : toContribution(resubmitted, user.nickname);
     }),
-  ].filter(
-    ({ document }) =>
-      document.status !== "uploading" && deleted[document.id] === undefined,
+  ]
+    .filter(
+      ({ document }) =>
+        document.status !== "uploading" && deleted[document.id] === undefined,
+    )
+    .map(update);
+}
+
+/** null khi mã hồ sơ lạ hoặc tài liệu không phải của người đang xem. */
+export function useOwnDispute(
+  id: string,
+): { dispute: TakedownCase; document: DocumentView } | null {
+  const contributions = useContributions();
+  const dispute = useCases().find((item) => item.id === id);
+  const contribution = contributions.find(
+    ({ document }) => document.id === dispute?.documentId,
   );
+  if (dispute === undefined || contribution === undefined) return null;
+  return { dispute, document: contribution.document };
 }

@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
-import { flushSync } from "react-dom";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
-import { FileInput } from "@astryxdesign/core/FileInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
@@ -30,15 +28,15 @@ import {
 } from "@/lib/submission";
 import type { Course, DocumentType } from "@/lib/types";
 import {
-  evidenceAccept,
-  getEvidenceError,
+  MAX_FILE_BYTES,
+  MAX_FILE_LABEL,
   needsEvidence,
-  wrongEvidenceType,
 } from "@/lib/upload-files";
-import { readAllFacts, unreadableFile } from "@/components/read-files";
+import { EvidenceInput } from "@/components/evidence-input";
+import { focusField } from "@/components/focus-field";
+import { useLeaveGuard } from "@/components/use-leave-guard";
 import { FilePicker, type PickedFile } from "./file-picker";
 import { ImageError, mergeImages } from "./merge-images";
-import { useLeaveGuard } from "./use-leave-guard";
 
 const documentTypes = Object.keys(documentTypeLabels) as DocumentType[];
 
@@ -64,10 +62,7 @@ const createCourseSource = (
 export interface UploadFormProps {
   courses: readonly Course[];
   studyTerms: readonly string[];
-  initial: Pick<
-    SubmissionDraft,
-    "title" | "type" | "courseSlug" | "studyTerm"
-  >;
+  initial: Pick<SubmissionDraft, "title" | "type" | "courseSlug" | "studyTerm">;
   /** Tệp của lần gửi trước, null khi là tài liệu mới. */
   previousFile: PickedFile | null;
   /** `merged` là PDF vừa ghép từ ảnh, null khi gửi tệp có sẵn. */
@@ -89,7 +84,6 @@ export function UploadForm({
   });
   const [file, setFile] = useState(previousFile);
   const [evidence, setEvidence] = useState<File | null>(null);
-  const [evidenceError, setEvidenceError] = useState<string>();
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -114,23 +108,6 @@ export function UploadForm({
   const change = (next: Partial<SubmissionDraft>) => {
     setIsDirty(true);
     setDraft((current) => ({ ...current, ...next }));
-  };
-
-  const changeEvidence = async (next: File | File[] | null) => {
-    const picked = Array.isArray(next) ? (next[0] ?? null) : next;
-    if (picked === null) {
-      // FileInput báo null cả khi bấm xóa lẫn khi tự loại tệp sai loại. Chưa có
-      // tệp thì không có gì để xóa, nên đó là tệp bị loại.
-      setEvidenceError(evidence === null ? wrongEvidenceType : undefined);
-      setEvidence(null);
-      return;
-    }
-    const [facts] = (await readAllFacts([picked])) ?? [];
-    const error =
-      facts === undefined ? unreadableFile : getEvidenceError(facts);
-    setIsDirty(true);
-    setEvidence(error === undefined ? picked : null);
-    setEvidenceError(error);
   };
 
   const prepareFile = async (
@@ -159,6 +136,11 @@ export function UploadForm({
       setMergedCount,
       controller.signal,
     );
+    if (merged.size > MAX_FILE_BYTES) {
+      throw new ImageError(
+        `PDF ghép từ ảnh nặng hơn ${MAX_FILE_LABEL}. Bớt ảnh hoặc giảm dung lượng ảnh rồi gửi lại.`,
+      );
+    }
     return {
       facts: {
         format: "pdf",
@@ -176,13 +158,7 @@ export function UploadForm({
       (name) => errors[name] !== undefined,
     );
     if (firstError !== undefined) {
-      // Lỗi phải có trên trang trước khi focus tới, để được đọc cùng tên ô.
-      flushSync(() => setHasSubmitted(true));
-      formRef.current
-        ?.querySelector<HTMLElement>(
-          `[data-field="${firstError}"] :is(input:not([hidden]), button)`,
-        )
-        ?.focus();
+      focusField(formRef.current, firstError, () => setHasSubmitted(true));
       return;
     }
     const { title, type, courseSlug, studyTerm } = draft;
@@ -322,17 +298,16 @@ export function UploadForm({
         </Text>
         {needsEvidence(draft.type) && (
           <div data-field="evidence" className="mt-5">
-            <FileInput
-              aria-required
+            <EvidenceInput
+              isRequired
               label="Bằng chứng được phép chia sẻ"
               description="Ảnh hoặc PDF, ví dụ ảnh chụp email đồng ý. Chỉ ban quản trị xem được."
-              placeholder="Chọn ảnh hoặc PDF"
-              size="lg"
-              width="100%"
-              accept={evidenceAccept}
               value={evidence}
-              onChange={(next) => void changeEvidence(next)}
-              status={toStatus(evidenceError ?? getError("evidence"))}
+              onChange={(file) => {
+                setIsDirty(true);
+                setEvidence(file);
+              }}
+              error={getError("evidence")}
             />
           </div>
         )}

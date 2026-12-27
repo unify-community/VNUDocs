@@ -6,14 +6,12 @@ import {
   TreeGlyph,
 } from "@/components/illustrations/glyphs";
 import { SearchForm } from "@/components/site/search-form";
-import { SoftGradient } from "@/components/soft-gradient";
 import { HeroFrame } from "./hero-frame";
 import { Stage } from "./stage";
 
 export function Hero() {
   return (
     <HeroFrame>
-      <SoftGradient layout="horizon" fade="bottom" />
       <div aria-hidden className="hero-tiles">
         <span className="tile tile-integral" data-depth={30} data-repel>
           <span className="tile-glyph">

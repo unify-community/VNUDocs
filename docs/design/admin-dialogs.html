@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VNUDocs - bản vẽ cửa sổ quản trị</title>
+<!-- Bản vẽ tham chiếu đã được duyệt. Chỉ để đối chiếu, không import vào ứng dụng. Navbar và footer trong bản vẽ là hình rút gọn. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+
+<style>
+body{margin:0}a{color:#1c1628}button,input,select{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid #1c1628;outline-offset:3px}.dk :focus-visible{outline-color:#ffffff}
+.h{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;font-weight:800;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.pad{padding-left:clamp(16px,4vw,48px);padding-right:clamp(16px,4vw,48px)}
+.up{transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}.up:hover{transform:translateY(-10px)}
+.pull{transition:transform .25s cubic-bezier(.2,.9,.3,1.2)}.pull:hover{transform:translateX(14px)}
+.covers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:56px 28px}
+.pile{columns:3;column-gap:36px}
+.pile>a{break-inside:avoid}
+.row{display:grid;grid-template-columns:128px minmax(0,1fr) auto auto;gap:22px;align-items:center;padding:18px 0;border-top:1px solid #e0def2}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none;box-sizing:border-box}
+.seg{display:flex;gap:4px;padding:5px;border-radius:999px;width:fit-content;max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+.seg button{height:46px;padding:0 18px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sel{height:46px;padding:0 38px 0 18px;border:0;border-radius:999px;font-size:16px;font-weight:500;background:#efedfa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231c1628' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 16px center;appearance:none;max-width:100%}
+.mob{display:none}.nob .row:first-child{border-top:0}
+
+.card{background:#ffffff;border-radius:24px;padding:clamp(18px,2.4vw,32px);box-shadow:0 24px 50px -30px rgba(45,30,110,.4)}
+.inp{box-sizing:border-box;width:100%;height:50px;padding:0 16px;border:1.5px solid #8d87a6;border-radius:12px;font-size:16px;background:#ffffff}
+textarea.inp{height:104px;padding:12px 16px;resize:vertical;font-family:inherit;color:inherit}
+.lb{display:block;font-weight:600;margin-bottom:6px}
+.ck{display:flex;gap:14px;align-items:flex-start;padding:14px 0;cursor:pointer}.ck input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#5549c4}
+.p1{background:#1c1628;color:#ffffff}.p2{background:#e4e2f7;color:#1c1628}.p3{background:#a8323f;color:#ffffff}.p4{background:transparent;color:#1c1628}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dl>div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #e0def2}.dl dt{color:#5a5468}.dl dd{margin:0;font-weight:500;text-align:right}
+.dlg{background:#ffffff;border-radius:26px;padding:28px;box-shadow:0 40px 80px -30px rgba(30,20,80,.6)}
+.dlg .btn{height:50px;flex:1 1 150px}
+.abar{display:flex;gap:4px;padding:5px;border-radius:18px;background:#e4e2f7;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%;box-sizing:border-box}
+.abar a{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:14px;text-decoration:none;font-weight:600;white-space:nowrap}
+.num{display:inline-block;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#5549c4;color:#ffffff;font-size:14px;line-height:24px;text-align:center}
+.tb{display:grid;gap:18px;align-items:center;min-height:68px;padding:10px 0;border-top:1px solid #e0def2}
+.md p,.md li{line-height:1.7;font-size:17px}.md h2{margin:44px 0 12px;font-size:27px}.md h3{margin:28px 0 8px;font-size:21px}.md h2:first-child{margin-top:0}
+.ch{display:block;padding:18px 20px;border-radius:18px;border:0;text-align:left;cursor:pointer;font-size:16px;line-height:1.5}
+@media (max-width:1080px){.covers{grid-template-columns:repeat(3,minmax(0,1fr))}.pile{columns:2}.side{display:none!important}.mob{display:inline-flex}.two{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:720px){.tb{grid-template-columns:minmax(0,1fr) auto!important}.tb .hm{display:none!important}.wide{display:none!important}.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 16px}.pile{columns:1}
+.row{grid-template-columns:92px minmax(0,1fr);gap:12px 14px;align-items:start}.row>.votes{grid-column:1;align-self:center;gap:12px!important}.row>.btn{justify-self:start}.book{display:none!important}.seg button{padding:0 13px;font-size:15px}.seg{gap:0;padding:5px 4px}.fold{padding-top:32px!important}.pod{gap:8px!important}.podn{font-size:14px!important}.tabs{gap:2px!important}.tabs button{padding:0 14px!important;font-size:15px!important}.lrow{grid-template-columns:30px 48px minmax(0,1fr) auto!important;gap:12px!important}.lsch{display:none}.cov{padding:16px 12px 14px 24px!important}.covn{font-size:18px!important}}
+@media (prefers-reduced-motion:reduce){.up,.pull{transition:none}}@media (max-width:720px){.g2{grid-template-columns:minmax(0,1fr)}.lgs{grid-template-columns:minmax(0,1fr)!important}.srow{grid-template-columns:minmax(0,1fr)!important}.bt{height:auto!important}.dbar{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<div style="font-family: 'Be Vietnam Pro', sans-serif; font-size: 16px; line-height: 1.5; color: #1c1628; background: #f5f4fb; overflow-x: clip; position: relative">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute"><defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"></feTurbulence><feColorMatrix values="0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 0.45 -0.2"></feColorMatrix></filter></defs></svg>
+<section class="pad" style="background: linear-gradient(120deg, #c3b9e0, #b9c6ee 60%, #a7a9dd); padding-top: 64px; padding-bottom: 80px"><div class="wrap" style="columns: 3 340px; column-gap: 28px"><div style="break-inside: avoid; margin-bottom: 28px"><div class="dlg"><h2 class="h" style="font-size: 26px; line-height: 1.25">Từ chối tài liệu</h2><div style="margin: 12px 0 22px; line-height: 1.6"><p style="margin: 0 0 8px">Người đăng thấy lý do này và có 30 ngày để sửa rồi gửi lại.</p><label class="ck" style="padding: 10px 0"><input type="radio" name="tc" checked><span>Mờ, thiếu trang hoặc không đọc được</span></label><label class="ck" style="padding: 10px 0"><input type="radio" name="tc"><span>Thiếu bằng chứng được phép</span></label><label class="ck" style="padding: 10px 0"><input type="radio" name="tc"><span>Sai môn hoặc sai loại</span></label><label class="ck" style="padding: 10px 0"><input type="radio" name="tc"><span>Nội dung không được phép đăng</span></label><span class="lb" style="margin-top: 8px">Nói rõ hơn</span><textarea class="inp" aria-label="Nói rõ hơn" placeholder="Trang nào, cần sửa gì?"></textarea></div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" class="btn p3">Từ chối</button><button type="button" class="btn p2">Hủy</button></div></div></div><div style="break-inside: avoid; margin-bottom: 28px"><div class="dlg"><h2 class="h" style="font-size: 26px; line-height: 1.25">Xử lý tài khoản sinhvienmau09</h2><div style="margin: 12px 0 22px; line-height: 1.6"><label class="ck" style="padding: 10px 0"><input type="radio" name="kh" checked><span>Cảnh cáo, vẫn dùng bình thường</span></label><label class="ck" style="padding: 10px 0"><input type="radio" name="kh"><span>Khóa tạm từ 7 đến 30 ngày</span></label><label class="ck" style="padding: 10px 0"><input type="radio" name="kh"><span>Khóa vĩnh viễn</span></label><span class="lb" style="margin-top: 10px">Số ngày khóa</span><input class="inp" type="text" aria-label="Số ngày khóa" value="14" placeholder=""><span class="lb" style="margin-top: 14px">Lý do, người dùng sẽ thấy</span><textarea class="inp" aria-label="Lý do"></textarea><a href="#top" style="display: inline-block; margin-top: 12px; font-weight: 600">Gỡ ảnh đại diện</a></div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" class="btn p3">Áp dụng</button><button type="button" class="btn p2">Hủy</button></div></div></div><div style="break-inside: avoid; margin-bottom: 28px"><div class="dlg"><h2 class="h" style="font-size: 26px; line-height: 1.25">Sửa môn học</h2><div style="margin: 12px 0 22px; line-height: 1.6"><div style="display: grid; gap: 14px"><div><span class="lb">Mã môn</span><input class="inp" type="text" aria-label="Mã môn" value="UET.CS1058" placeholder=""></div><div><span class="lb">Tên môn</span><input class="inp" type="text" aria-label="Tên môn" value="Cấu trúc dữ liệu và giải thuật" placeholder=""></div><div><span class="lb">Tên tắt</span><input class="inp" type="text" aria-label="Tên tắt" value="CTDL" placeholder=""><span style="display: block; margin-top: 6px; color: #5a5468; font-size: 15px">Cách nhau bằng dấu phẩy</span></div><div class="g2" style="gap: 12px"><div><span class="lb">Tín chỉ</span><input class="inp" type="text" aria-label="Tín chỉ" value="3" placeholder=""></div><div><span class="lb">Trường</span><input class="inp" type="text" aria-label="Trường" value="UET" placeholder=""></div></div></div></div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" class="btn p1">Lưu môn học</button><button type="button" class="btn p2">Hủy</button></div></div></div><div style="break-inside: avoid; margin-bottom: 28px"><div class="dlg"><h2 class="h" style="font-size: 26px; line-height: 1.25">Gỡ hẳn tài liệu?</h2><div style="margin: 12px 0 22px; line-height: 1.6">Tài liệu biến mất với mọi người, điểm của nó bị trừ hết và không khôi phục được. Hồ sơ vẫn được lưu.</div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" class="btn p3">Gỡ hẳn</button><button type="button" class="btn p2">Hủy</button></div></div></div><div style="break-inside: avoid; margin-bottom: 28px"><div class="dlg"><h2 class="h" style="font-size: 26px; line-height: 1.25">Đã nhận yêu cầu</h2><div style="margin: 12px 0 22px; line-height: 1.6">Mã hồ sơ là <strong>go-bai-mau-05</strong>. Ghi lại mã này để hỏi tiến độ qua email.</div><div style="display: flex; flex-wrap: wrap; gap: 10px"><button type="button" class="btn p1">Về trang chủ</button><button type="button" class="btn p2">Gửi yêu cầu khác</button></div></div></div></div></section>
+
+</div>
+
+</body>
+</html>

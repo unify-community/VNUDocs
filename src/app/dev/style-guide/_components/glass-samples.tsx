@@ -71,7 +71,7 @@ export function GlassSamples() {
         ))}
       </Grid>
       <VStack className="relative isolate rounded-(--radius-container) p-6 md:p-10">
-        <SoftGradient layout="horizon" />
+        <SoftGradient layout="aurora" />
         <Glass
           variant="frost"
           className="max-w-md rounded-(--radius-container) p-6"

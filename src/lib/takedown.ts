@@ -1,0 +1,211 @@
+import type { IsoDateTime, TakedownRequest } from "./types";
+
+const MINUTE_MS = 60 * 1000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+/** Việt Nam luôn là UTC+7, không đổi giờ mùa hè. */
+const VIETNAM_OFFSET_MS = 7 * HOUR_MS;
+
+const AUTHORITY_HOURS = 24;
+const HIDE_HOURS = 72;
+const RESTORE_HOURS = 72;
+const COUNTER_WORKING_DAYS = 10;
+
+/**
+ * Ngày nghỉ lễ theo giờ Việt Nam, dạng "2027-09-02". Đang để trống: cần bổ sung
+ * theo lịch nghỉ chính thức từng năm, nếu không hạn phản đối bị tính ngắn hơn.
+ */
+export const publicHolidays: readonly string[] = [];
+
+/** Giờ Việt Nam, không có phần lẻ của giây. */
+function toVietnamIso(timestamp: number): IsoDateTime {
+  const local = new Date(timestamp + VIETNAM_OFFSET_MS).toISOString();
+  return `${local.slice(0, 19)}+07:00`;
+}
+
+const addHours = (value: IsoDateTime, hours: number) =>
+  toVietnamIso(Date.parse(value) + hours * HOUR_MS);
+
+/** Yêu cầu của cơ quan nhà nước: xử lý trong 24 giờ từ lúc nhận. */
+export const getAuthorityDeadline = (receivedAt: IsoDateTime) =>
+  addHours(receivedAt, AUTHORITY_HOURS);
+
+/** Hồ sơ bản quyền: tạm ẩn trong 72 giờ từ lúc nhận. */
+export const getHideDeadline = (receivedAt: IsoDateTime) =>
+  addHours(receivedAt, HIDE_HOURS);
+
+/** Có phản đối hợp lệ: khôi phục trong 72 giờ từ lúc nhận phản đối. */
+export const getRestoreDeadline = (submittedAt: IsoDateTime) =>
+  addHours(submittedAt, RESTORE_HOURS);
+
+/**
+ * Hạn phản đối: hết ngày làm việc thứ 10 sau ngày tạm ẩn, lúc 23:59:59 giờ Việt
+ * Nam. Ngày tạm ẩn không được tính.
+ */
+export function getCounterDeadline(
+  hiddenAt: IsoDateTime,
+  holidays: readonly string[] = publicHolidays,
+): IsoDateTime {
+  let day = new Date(Date.parse(hiddenAt) + VIETNAM_OFFSET_MS);
+  let remaining = COUNTER_WORKING_DAYS;
+  while (remaining > 0) {
+    day = new Date(day.getTime() + DAY_MS);
+    const isWeekend = day.getUTCDay() === 0 || day.getUTCDay() === 6;
+    const isHoliday = holidays.includes(day.toISOString().slice(0, 10));
+    if (!isWeekend && !isHoliday) remaining -= 1;
+  }
+  return `${day.toISOString().slice(0, 10)}T23:59:59+07:00`;
+}
+
+export interface Remaining {
+  isOverdue: boolean;
+  /** "Còn 10 ngày", "Còn 5 giờ" hoặc "Quá hạn 2 ngày". */
+  label: string;
+}
+
+function formatDuration(milliseconds: number): string {
+  // Dưới hai ngày thì nói theo giờ, vì "1 ngày" có thể là gần 48 giờ.
+  if (milliseconds >= 2 * DAY_MS) {
+    return `${Math.floor(milliseconds / DAY_MS)} ngày`;
+  }
+  if (milliseconds >= HOUR_MS) {
+    return `${Math.floor(milliseconds / HOUR_MS)} giờ`;
+  }
+  return `${Math.max(1, Math.ceil(milliseconds / MINUTE_MS))} phút`;
+}
+
+/** Đúng thời điểm hết hạn vẫn còn hạn. */
+export function getRemaining(
+  deadline: IsoDateTime,
+  now: IsoDateTime,
+): Remaining {
+  const left = Date.parse(deadline) - Date.parse(now);
+  const isOverdue = left < 0;
+  return {
+    isOverdue,
+    label: `${isOverdue ? "Quá hạn" : "Còn"} ${formatDuration(Math.abs(left))}`,
+  };
+}
+
+/** Hạn xử lý ghi lúc nhận. null với việc khẩn cấp: chính sách yêu cầu làm ngay. */
+export function getReceivedDeadline({
+  track,
+  requesterType,
+  receivedAt,
+}: Pick<TakedownRequest, "track" | "requesterType" | "receivedAt">) {
+  if (requesterType === "authority") return getAuthorityDeadline(receivedAt);
+  return track === "B" ? getHideDeadline(receivedAt) : null;
+}
+
+/**
+ * Phần của hồ sơ quyết định việc được làm và hạn của việc đó. Không có thông
+ * tin cá nhân, nên bản xem thử lưu được trong trình duyệt.
+ */
+export interface TakedownRecord extends Pick<
+  TakedownRequest,
+  | "documentId"
+  | "track"
+  | "status"
+  | "receivedAt"
+  | "hiddenAt"
+  | "counterDeadlineAt"
+  | "resolvedAt"
+> {
+  /** Hạn xử lý ghi lúc nhận. */
+  dueAt: IsoDateTime | null;
+  /** Lúc người đăng gửi phản đối, null khi chưa có. */
+  counteredAt: IsoDateTime | null;
+}
+
+/** Hạn đã ghi trong hồ sơ được ưu tiên, chưa ghi thì tính từ lúc tạm ẩn. */
+export function getCounterDeadlineOf({
+  track,
+  hiddenAt,
+  counterDeadlineAt,
+}: Pick<TakedownRecord, "track" | "hiddenAt" | "counterDeadlineAt">) {
+  if (track !== "B") return null;
+  if (counterDeadlineAt !== null) return counterDeadlineAt;
+  return hiddenAt === null ? null : getCounterDeadline(hiddenAt);
+}
+
+/** Hạn của việc đang chờ, null khi không có hạn hoặc hồ sơ đã đóng. */
+export function getCurrentDeadline(record: TakedownRecord): IsoDateTime | null {
+  const { status, dueAt, counteredAt } = record;
+  if (status === "received") return dueAt;
+  if (status === "hidden") return getCounterDeadlineOf(record);
+  if (status === "countered" && counteredAt !== null) {
+    return getRestoreDeadline(counteredAt);
+  }
+  return null;
+}
+
+export type TakedownAction = "hide" | "dismiss" | "restore" | "remove";
+
+export interface AllowedAction {
+  action: TakedownAction;
+  /** Hiện nút nhưng chưa bấm được vì còn hạn phản đối. */
+  isLocked: boolean;
+}
+
+function isCounterOpen(record: TakedownRecord, now: IsoDateTime): boolean {
+  const deadline = getCounterDeadlineOf(record);
+  return deadline !== null && Date.parse(now) <= Date.parse(deadline);
+}
+
+/** Việc quản trị viên làm được ở trạng thái hiện tại, việc chính đứng trước. */
+export function getAllowedActions(
+  record: TakedownRecord,
+  now: IsoDateTime,
+): AllowedAction[] {
+  const allow = (action: TakedownAction, isLocked = false) => ({
+    action,
+    isLocked,
+  });
+  if (record.status === "received") return [allow("hide"), allow("dismiss")];
+  if (record.status === "countered") return [allow("restore")];
+  if (record.status !== "hidden") return [];
+  if (record.track === "A") return [allow("remove"), allow("restore")];
+  return [allow("remove", isCounterOpen(record, now))];
+}
+
+/** Người đăng chỉ phản đối được ở luồng B, khi đang tạm ẩn và còn hạn. */
+export const canCounter = (record: TakedownRecord, now: IsoDateTime) =>
+  record.track === "B" &&
+  record.status === "hidden" &&
+  isCounterOpen(record, now);
+
+const statusAfter = {
+  hide: "hidden",
+  dismiss: "dismissed",
+  restore: "restored",
+  remove: "removed",
+} as const;
+
+/** Hồ sơ sau một việc của quản trị viên, giữ nguyên khi việc đó không được phép. */
+export function applyAction(
+  record: TakedownRecord,
+  action: TakedownAction,
+  now: IsoDateTime,
+): TakedownRecord {
+  const isAllowed = getAllowedActions(record, now).some(
+    (item) => item.action === action && !item.isLocked,
+  );
+  if (!isAllowed) return record;
+  const status = statusAfter[action];
+  if (action !== "hide") return { ...record, status, resolvedAt: now };
+  return {
+    ...record,
+    status,
+    hiddenAt: now,
+    counterDeadlineAt: record.track === "B" ? getCounterDeadline(now) : null,
+  };
+}
+
+/** Hồ sơ sau khi người đăng gửi phản đối. */
+export const applyCounter = (
+  record: TakedownRecord,
+  now: IsoDateTime,
+): TakedownRecord =>
+  canCounter(record, now)
+    ? { ...record, status: "countered", counteredAt: now }
+    : record;

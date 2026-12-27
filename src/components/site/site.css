@@ -352,7 +352,11 @@
       .login-shelf,
       .upload-grid,
       .settings-page,
-      .document-page
+      .document-page,
+      .legal-page,
+      .takedown-grid,
+      .dispute-grid,
+      .admin-page
     )
     + .site-footer
     .footer-shelf {
@@ -418,6 +422,7 @@
   }
 
   .fact-list dt {
+    max-width: 100%;
     flex: none;
     color: var(--color-text-secondary);
   }

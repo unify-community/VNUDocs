@@ -344,10 +344,10 @@
     --color-icon-gray: #1c1628;
     --color-text-gray: #1c1628;
     --radius-none: 0px;
-    --radius-inner: 0.25rem;
-    --radius-element: 0.5rem;
-    --radius-container: 0.75rem;
-    --radius-page: 0.75rem;
+    --radius-inner: 0.5rem;
+    --radius-element: 0.75rem;
+    --radius-container: 1.25rem;
+    --radius-page: 1.25rem;
     --radius-chat: 28px;
     --radius-full: 9999px;
     --shadow-low: 0 1px 2px #2d1e6e14;
@@ -420,6 +420,13 @@
     --vnudocs-metal-dark: #9a94c4;
     --vnudocs-rope: #8d87d8;
     --vnudocs-haze: #f7f6ff;
+    --vnudocs-aurora-ice: #eaf3ff;
+    --vnudocs-aurora-cream: #fff6ef;
+    --vnudocs-aurora-sky: #b4d5ff;
+    --vnudocs-aurora-iris: #cdc6ff;
+    --vnudocs-aurora-rose: #ffcbe0;
+    --vnudocs-aurora-peach: #ffdcc0;
+    --vnudocs-aurora-mint: #c2f0e4;
     --vnudocs-mist: #e9e7ff;
     --vnudocs-mist-deep: #d5d2ea;
     --vnudocs-shadow-tint: #2d1e6e;
@@ -674,7 +681,7 @@
   }
 
   .astryx-button[data-variant="secondary"] {
-    background-color: var(--color-background-gray);
+    background-color: color-mix(in srgb, var(--vnudocs-violet) 13%, transparent);
   }
 
   .astryx-button[data-variant="search"] {
@@ -755,9 +762,10 @@
   }
 
   .astryx-segmented-control {
-    padding: 0.3125rem;
+    padding: 0.25rem;
     border-radius: var(--radius-full);
-    --_segmented-control-padding: 0.3125rem;
+    background-color: color-mix(in srgb, var(--vnudocs-violet) 13%, transparent);
+    --_segmented-control-padding: 0.25rem;
     --_segmented-control-radius: var(--radius-full);
   }
 
@@ -784,9 +792,9 @@
   }
 
   .astryx-segmented-control-item[data-selected="selected"] {
-    box-shadow: none;
-    background-color: var(--color-accent);
-    color: var(--color-on-accent);
+    box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--vnudocs-shadow-tint) 28%, transparent);
+    background-color: var(--color-background-card);
+    color: var(--color-text-primary);
   }
 
   .astryx-pagination-item[data-selected="selected"] {
@@ -925,7 +933,7 @@
   .astryx-selector[data-variant="secondary"] {
     padding-inline: 1.125rem;
     border-radius: var(--radius-full);
-    background-color: var(--color-background-muted);
+    background-color: color-mix(in srgb, var(--vnudocs-violet) 13%, transparent);
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

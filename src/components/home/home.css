@@ -71,12 +71,6 @@
       var(--gutter-right) clamp(4rem, 7vw, 6rem) var(--gutter-left);
   }
 
-  /* Nền gradient trong suốt dần từ độ cao này xuống mép dưới. */
-  .hero,
-  .page-banner {
-    --fade-height: 14rem;
-  }
-
   .hero-copy {
     display: flex;
     flex-direction: column;
@@ -146,12 +140,14 @@
     width: 6.5rem;
     height: 6.5rem;
     border-radius: 1.75rem;
-    transform: rotate(-12deg) skewY(3deg);
+    transform: rotate(-10deg);
     background: var(--color-background-card);
     box-shadow:
-      9px 10px 0 var(--vnudocs-coral-deep),
-      0 34px 40px -14px
-        color-mix(in srgb, var(--vnudocs-shadow-warm) 35%, transparent);
+      inset 0 1px 1px
+        color-mix(in srgb, var(--color-background-card) 75%, transparent),
+      inset 0 -6px 12px -6px var(--vnudocs-coral-mid),
+      0 26px 34px -16px
+        color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent);
   }
 
   .tile-integral svg {
@@ -164,12 +160,14 @@
     width: 3.75rem;
     height: 3.75rem;
     border-radius: 1.25rem;
-    transform: rotate(18deg);
+    transform: rotate(14deg);
     background: var(--vnudocs-butter);
     box-shadow:
-      6px 7px 0 var(--vnudocs-butter-deep),
-      0 22px 26px -10px
-        color-mix(in srgb, var(--vnudocs-shadow-warm) 35%, transparent);
+      inset 0 1px 1px
+        color-mix(in srgb, var(--color-background-card) 75%, transparent),
+      inset 0 -6px 12px -6px var(--vnudocs-butter-deep),
+      0 26px 34px -16px
+        color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent);
   }
 
   .tile-tree {
@@ -178,12 +176,14 @@
     width: 6.875rem;
     height: 6.875rem;
     border-radius: 1.875rem;
-    transform: rotate(11deg) skewY(-3deg);
+    transform: rotate(9deg);
     background: var(--vnudocs-plum);
     box-shadow:
-      -9px 10px 0 var(--vnudocs-plum-dark),
-      0 34px 40px -14px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
+      inset 0 1px 1px
+        color-mix(in srgb, var(--color-background-card) 75%, transparent),
+      inset 0 -6px 12px -6px var(--vnudocs-plum-dark),
+      0 26px 34px -16px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
   }
 
   .tile-tree svg {
@@ -196,12 +196,14 @@
     width: 4.125rem;
     height: 4.125rem;
     border-radius: 1.25rem;
-    transform: rotate(-14deg);
+    transform: rotate(-11deg);
     background: var(--vnudocs-sky);
     box-shadow:
-      -6px 7px 0 var(--vnudocs-sky-deep),
-      0 22px 26px -10px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
+      inset 0 1px 1px
+        color-mix(in srgb, var(--color-background-card) 75%, transparent),
+      inset 0 -6px 12px -6px var(--vnudocs-sky-deep),
+      0 26px 34px -16px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
   }
 
   .tile-code svg {
@@ -368,14 +370,14 @@
   .type-card {
     position: absolute;
     display: block;
-    border-radius: 1.375rem;
+    border-radius: var(--surface-radius);
   }
 
   .type-card-exam {
     top: 1rem;
     left: 0.5rem;
     width: 14.75rem;
-    transform: rotate(-5deg);
+    transform: rotate(-3deg);
   }
 
   .type-card-note {
@@ -383,14 +385,14 @@
     left: 2.75rem;
     z-index: 3;
     width: 14.25rem;
-    transform: rotate(4deg);
+    transform: rotate(2.5deg);
   }
 
   .type-card-slide {
     top: 0;
     right: 0.5rem;
     width: 14.75rem;
-    transform: rotate(5deg);
+    transform: rotate(3deg);
   }
 
   .type-card-lab {
@@ -398,21 +400,25 @@
     right: 2.5rem;
     z-index: 3;
     width: 14.25rem;
-    transform: rotate(-4deg);
+    transform: rotate(-2.5deg);
   }
 
   .type-card-face {
     display: block;
-    padding: 0.625rem 0.625rem 1.125rem;
-    border-radius: 1.375rem;
-    background: var(--color-background-card);
-    box-shadow: var(--shadow-high);
+    padding: 0.5rem 0.5rem 1.125rem;
+    border-radius: var(--surface-radius);
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 92%,
+      transparent
+    );
+    box-shadow: var(--surface-shadow-raised);
   }
 
   .type-card-face svg {
     display: block;
     width: 100%;
-    border-radius: 0.875rem;
+    border-radius: 1.25rem;
   }
 
   .type-card-title,
@@ -440,8 +446,8 @@
   }
 
   .shelf-section {
-    padding: clamp(2rem, 4vw, 4rem) var(--gutter-right)
-      clamp(2.5rem, 5vw, 5rem) var(--gutter-left);
+    padding: clamp(2rem, 4vw, 4rem) var(--gutter-right) clamp(2.5rem, 5vw, 5rem)
+      var(--gutter-left);
   }
 
   .shelf-scroll {
@@ -567,87 +573,80 @@
   /* Bảng tin */
 
   .notice-section {
-    --fade-height: 12rem;
     position: relative;
-    isolation: isolate;
     overflow-x: clip;
     padding: clamp(2.5rem, 4vw, 4rem) var(--gutter-right) clamp(4rem, 7vw, 6rem)
       var(--gutter-left);
   }
 
+  /* Một thẻ lớn bên trái, hai thẻ nằm ngang xếp chồng bên phải. */
   .notice-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem 2rem;
-    margin-top: 2.5rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 2rem;
   }
 
   .notice {
-    --tape: var(--vnudocs-butter);
-    --tape-angle: -3deg;
     position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    padding: 0.625rem;
+    border-radius: var(--surface-radius);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .notice:nth-child(3n + 1) {
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .notice-frame {
     display: block;
-    max-width: 26rem;
-    padding: 0.75rem 0.75rem 1.125rem;
-    border-radius: 5px;
-    rotate: -2deg;
-    background: var(--color-background-card);
-    box-shadow: 0 24px 36px -18px
-      color-mix(in srgb, var(--vnudocs-shadow-warm) 50%, transparent);
-  }
-
-  .notice:nth-child(3n + 2) {
-    --tape: var(--vnudocs-sky-mid);
-    --tape-angle: 4deg;
-    rotate: 1.5deg;
-  }
-
-  .notice:nth-child(3n + 3) {
-    --tape: var(--vnudocs-lilac);
-    --tape-angle: -2deg;
-    rotate: -1deg;
-  }
-
-  .notice-tape {
-    position: absolute;
-    top: -0.9375rem;
-    left: calc(50% - 3.625rem);
-    width: 7.25rem;
-    height: 2rem;
-    background: color-mix(in srgb, var(--tape) 90%, transparent);
-    transform: rotate(var(--tape-angle));
+    min-height: 11.5rem;
+    overflow: hidden;
+    border-radius: 1.125rem;
   }
 
   .notice-picture {
     display: block;
     width: 100%;
-    aspect-ratio: 340 / 200;
+    height: 100%;
   }
 
   .notice-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    padding: 0.875rem 0.375rem 0;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    overflow-wrap: break-word;
   }
 
   .notice-title {
     margin: 0.625rem 0 0.125rem;
     font-size: 1.25rem;
+    text-wrap: balance;
+  }
+
+  .notice:nth-child(3n + 1) .notice-title {
+    font-size: 1.625rem;
   }
 
   /* Bảng xếp hạng */
 
   /*
-   * Trời tối dần: từ đúng màu nền trang sang tím đậm rồi màu mực của footer. Cả
+   * Trời tối dần: từ trong suốt, để lộ nền chung, sang tím đậm rồi màu mực của footer. Cả
    * dải nằm trong một nền duy nhất, nên không có chỗ nối hai màu.
    */
   .contributors,
   .site-footer {
     --dusk-height: clamp(10rem, 18vw, 16rem);
     --dusk:
-      var(--color-background-body), var(--vnudocs-lilac) calc(var(--dusk-height) *
-      0.3), var(--vnudocs-violet-soft) calc(var(--dusk-height) * 0.62),
+      transparent, var(--vnudocs-lilac) calc(var(--dusk-height) * 0.3),
+      var(--vnudocs-violet-soft) calc(var(--dusk-height) * 0.62),
       var(--vnudocs-plum) calc(var(--dusk-height) * 0.86);
   }
 
@@ -911,7 +910,7 @@
   }
 
   /*
-   * Thẻ nhấc lên và nghiêng theo chuột (attach-tilt.ts), giấy và sách phản ứng
+   * Thẻ quanh laptop nghiêng theo chuột (attach-tilt.ts), thẻ khác và sách phản ứng
    * theo kiểu của mình. Chỉ có với chuột thật.
    */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -922,11 +921,14 @@
     .type-card-face,
     .spine,
     .notice,
-    .notice-tape,
+    .notice-picture,
     .book-cover[href],
     .book-paper,
     .pile-book,
     .related-card,
+    .related-picture,
+    .sheet,
+    .sheet-picture,
     .podium-avatar {
       transition:
         transform 380ms var(--ease-pop),
@@ -936,9 +938,7 @@
     }
 
     .type-card:hover .type-card-face,
-    .notice:hover,
-    .book-cover[href]:hover,
-    .related-card:hover {
+    .book-cover[href]:hover {
       transform: perspective(48rem) translateY(-0.625rem)
         rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
       transition-duration: 180ms;
@@ -953,27 +953,23 @@
       inset: 100% 0 -0.75rem;
     }
 
-    .notice:hover {
-      rotate: 0deg;
-      box-shadow: 0 34px 44px -18px
-        color-mix(in srgb, var(--vnudocs-shadow-warm) 55%, transparent);
+    /* Thẻ nhấc nhẹ, hình bên trong phóng to trong khung của nó. */
+    .notice:hover,
+    .related-card:hover,
+    .sheet:hover {
+      transform: translateY(-0.25rem);
+      box-shadow: var(--surface-shadow-raised);
     }
 
-    .notice:hover .notice-tape {
-      transform: rotate(calc(var(--tape-angle) * -1));
+    .notice:hover .notice-picture,
+    .related-card:hover .related-picture,
+    .sheet:hover .sheet-picture {
+      transform: scale(1.05);
     }
 
-    /* Giấy kẹp trong sách trồi lên lần lượt. */
+    /* Giấy kẹp trong sách trồi lên đều nhau, tờ sau cao hơn tờ trước. */
     .book-cover[href]:hover .book-paper {
-      translate: 0 -0.5rem;
-    }
-    .book-cover[href]:hover .book-paper:nth-child(2n) {
-      translate: 0 -0.75rem;
-      transition-delay: 40ms;
-    }
-    .book-cover[href]:hover .book-paper:nth-child(3n) {
-      translate: 0 -0.625rem;
-      transition-delay: 80ms;
+      translate: 0 calc((var(--sheet) + 1) * -0.1875rem);
     }
 
     /* Rút một cuốn thì hai cuốn bên cạnh ngả ra. */
@@ -1195,31 +1191,16 @@
     }
 
     /* Mép phải mờ dần khi còn sách, hết sách thì rõ lại. */
-    .shelf-frame::after {
-      content: "";
-      position: absolute;
-      inset: 0 0 0 auto;
-      width: 4rem;
-      background: linear-gradient(
-        to right,
-        transparent,
-        var(--color-background-body)
-      );
-      opacity: 0;
-      transition: opacity 200ms ease;
-      pointer-events: none;
-    }
-
-    .shelf-frame[data-more]::after {
-      opacity: 1;
+    .shelf-frame[data-more] > .shelf-scroll {
+      mask-image: linear-gradient(to left, transparent, black 4rem);
     }
 
     .notice-grid {
-      gap: 1.5rem;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    .notice-title {
-      font-size: 1.25rem;
+    .notice:nth-child(3n + 1) .notice-frame {
+      aspect-ratio: 16 / 9;
     }
 
     .stage {
@@ -1249,12 +1230,12 @@
 
     .type-card-exam,
     .type-card-lab {
-      transform: rotate(-2deg);
+      transform: none;
     }
 
     .type-card-note,
     .type-card-slide {
-      transform: rotate(2deg);
+      transform: none;
     }
 
     .type-card-face {
@@ -1347,8 +1328,8 @@
 
     .type-card-face {
       height: 100%;
-      padding: 0.5rem 0.5rem 0.875rem;
-      border-radius: 1.125rem;
+      padding: 0.375rem 0.375rem 0.875rem;
+      border-radius: 1.375rem;
     }
 
     .type-card-title {
@@ -1392,40 +1373,32 @@
     }
 
     .notice-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.75rem;
-      margin-top: 2.25rem;
+      gap: 1rem;
+      margin-top: 1.5rem;
     }
 
     .notice {
-      display: grid;
-      grid-template-columns: 9.5rem minmax(0, 1fr);
-      align-items: center;
-      gap: 0.875rem;
-      max-width: none;
-      padding: 0.75rem;
-      rotate: -1deg;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
     }
 
-    .notice:nth-child(even) {
-      rotate: 1deg;
-    }
-
-    .notice-tape {
-      left: 2.25rem;
-      width: 5rem;
-      height: 1.5rem;
-      top: -0.75rem;
+    .notice-frame {
+      min-height: 8rem;
     }
 
     .notice-body {
-      justify-content: center;
-      padding: 0.25rem 0;
+      padding: 0.5rem 0.5rem 0.5rem 0.875rem;
     }
 
     .notice-title {
-      margin-block: 0.5rem 0.125rem;
       font-size: 1.125rem;
+    }
+
+    .notice:nth-child(3n + 1) .notice-body {
+      padding: 0.875rem 0.625rem 0.625rem;
+    }
+
+    .notice:nth-child(3n + 1) .notice-title {
+      font-size: 1.375rem;
     }
 
     .contributors-grid {

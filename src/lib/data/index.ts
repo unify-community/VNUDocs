@@ -81,7 +81,7 @@ export interface Contribution {
   daysUntilDeletion: number | null;
   /** Đang tranh chấp thì người đăng không được tự xóa. */
   isDisputed: boolean;
-  /** Hồ sơ tranh chấp đang mở, null khi không tranh chấp. */
+  /** Hồ sơ gỡ bỏ gần nhất, kể cả đã đóng. null khi chưa từng có. */
   disputeId: string | null;
 }
 
@@ -344,6 +344,11 @@ export async function getAdminDocuments(
     .filter((document) => document.status === status)
     .toSorted((a, b) => toTimestamp(a.uploadedAt) - toTimestamp(b.uploadedAt))
     .map(toView);
+}
+
+/** Tài liệu ở mọi trạng thái, để hồ sơ và báo cáo tra được tên và người đăng. */
+export async function getAllAdminDocuments(): Promise<DocumentView[]> {
+  return mockDocuments.map(toView);
 }
 
 export async function getAdminReports(): Promise<Report[]> {

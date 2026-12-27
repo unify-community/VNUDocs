@@ -1,10 +1,10 @@
 import { use } from "react";
-import { getConsentLogs } from "@/lib/data";
 import { MOCK_NOW } from "@/lib/data/mock/now";
 import { consentActionLabels, consentDocTypeLabels } from "@/lib/labels";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { ConsentDocType, ConsentLog } from "@/lib/types";
 import { createRecordStore } from "./browser-store";
+import { loadMockConsentLogs } from "./mock-source";
 
 const purposes: Record<ConsentDocType, string> = {
   terms: "Sử dụng các tính năng cần tài khoản",
@@ -61,7 +61,7 @@ const savedLogs = new Map<string, Promise<ConsentLog[]>>();
 
 /** `use` cần cùng một promise ở mọi lần render. */
 function loadLogs(userId: string) {
-  const logs = savedLogs.get(userId) ?? getConsentLogs(userId);
+  const logs = savedLogs.get(userId) ?? loadMockConsentLogs(userId);
   savedLogs.set(userId, logs);
   return logs;
 }

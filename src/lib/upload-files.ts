@@ -2,7 +2,9 @@ import type { DocumentFormat, DocumentType } from "./types";
 
 const MEGABYTE = 1024 ** 2;
 
-export const MAX_FILE_BYTES = 50 * MEGABYTE;
+/** Cùng giới hạn với máy chủ, tính cả PDF ghép từ ảnh. */
+export const MAX_FILE_BYTES = 25 * MEGABYTE;
+export const MAX_FILE_LABEL = `${MAX_FILE_BYTES / MEGABYTE} MB`;
 export const MAX_IMAGES = 40;
 /** Số byte đầu cần đọc để nhận ra loại tệp. */
 export const HEAD_BYTES = 1024;
@@ -121,8 +123,7 @@ export function getFileKind({ name, head }: FileFacts): FileKind | null {
 }
 
 export type FileCheck =
-  | { kind: FileKind; error?: undefined }
-  | { kind?: undefined; error: string };
+  { kind: FileKind; error?: undefined } | { kind?: undefined; error: string };
 
 const isKnownExtension = (name: string) =>
   documentAccept.split(",").includes(`.${getExtension(name)}`);
@@ -130,7 +131,7 @@ const isKnownExtension = (name: string) =>
 function getSizeError({ name, size }: FileFacts): string | undefined {
   if (size === 0) return `“${name}” không có nội dung. Chọn tệp khác.`;
   if (size > MAX_FILE_BYTES) {
-    return `“${name}” nặng hơn ${MAX_FILE_BYTES / MEGABYTE} MB. Giảm dung lượng rồi chọn lại.`;
+    return `“${name}” nặng hơn ${MAX_FILE_LABEL}. Giảm dung lượng rồi chọn lại.`;
   }
 }
 
