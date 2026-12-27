@@ -7,6 +7,7 @@ import {
   SettingsPanelFallback,
 } from "@/components/settings/settings-panel";
 import { PageBanner } from "@/components/site/page-banner";
+import { isSampleData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Cài đặt",
@@ -22,6 +23,7 @@ export default function SettingsPage() {
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
           Hồ sơ, bảng xếp hạng và dữ liệu cá nhân.
+          {isSampleData && " Dữ liệu mẫu."}
         </Text>
       </PageBanner>
       <div className="setup-section settings-page">

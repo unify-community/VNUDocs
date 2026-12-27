@@ -33,10 +33,11 @@ import {
   evidenceAccept,
   getEvidenceError,
   needsEvidence,
+  wrongEvidenceType,
 } from "@/lib/upload-files";
+import { readAllFacts, unreadableFile } from "@/components/read-files";
 import { FilePicker, type PickedFile } from "./file-picker";
 import { ImageError, mergeImages } from "./merge-images";
-import { readAllFacts, unreadableFile } from "@/components/read-files";
 import { useLeaveGuard } from "./use-leave-guard";
 
 const documentTypes = Object.keys(documentTypeLabels) as DocumentType[];
@@ -118,8 +119,10 @@ export function UploadForm({
   const changeEvidence = async (next: File | File[] | null) => {
     const picked = Array.isArray(next) ? (next[0] ?? null) : next;
     if (picked === null) {
+      // FileInput báo null cả khi bấm xóa lẫn khi tự loại tệp sai loại. Chưa có
+      // tệp thì không có gì để xóa, nên đó là tệp bị loại.
+      setEvidenceError(evidence === null ? wrongEvidenceType : undefined);
       setEvidence(null);
-      setEvidenceError(undefined);
       return;
     }
     const [facts] = (await readAllFacts([picked])) ?? [];

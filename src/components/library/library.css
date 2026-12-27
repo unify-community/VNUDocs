@@ -21,6 +21,13 @@
     border-top: 0;
   }
 
+  /* Dòng tiêu đề thấp hơn 44px, nên nới vùng bấm mà không đẩy chữ. */
+  .library-row .document-title a {
+    display: inline-block;
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+  }
+
   .library-meta {
     display: flex;
     flex-wrap: wrap;

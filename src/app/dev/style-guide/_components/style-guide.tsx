@@ -21,6 +21,7 @@ import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
 import { GlassSamples } from "./glass-samples";
 import { HomeSamples } from "./home-samples";
+import { DecorationSamples } from "./decoration-samples";
 import { DocumentBrowser } from "./document-browser";
 import { LeaderboardSamples } from "./leaderboard-samples";
 
@@ -267,6 +268,10 @@ export async function StyleGuide() {
 
       <GuideSection title="Bảng xếp hạng">
         <LeaderboardSamples />
+      </GuideSection>
+
+      <GuideSection title="Mèo và hình đầu trang">
+        <DecorationSamples />
       </GuideSection>
 
       <GuideSection title="Hình minh họa, kệ sách, giấy dán và bục">

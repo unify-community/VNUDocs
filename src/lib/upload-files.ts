@@ -176,12 +176,15 @@ export function checkFiles(
 }
 
 /** Bằng chứng được phép chia sẻ: đúng một ảnh hoặc một tệp PDF. */
+export const wrongEvidenceType =
+  "Bằng chứng phải là ảnh JPG, PNG hoặc tệp PDF.";
+
 export function getEvidenceError(file: FileFacts): string | undefined {
   const sizeError = getSizeError(file);
   if (sizeError !== undefined) return sizeError;
   const kind = getFileKind(file);
   if (kind !== "image" && kind !== "pdf") {
-    return "Bằng chứng phải là ảnh JPG, PNG hoặc tệp PDF.";
+    return wrongEvidenceType;
   }
 }
 

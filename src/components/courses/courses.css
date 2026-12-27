@@ -345,6 +345,7 @@
 
   .course-empty {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.5rem;
     text-align: center;
@@ -355,6 +356,7 @@
 
   .course-empty-art {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     width: min(100%, 16.875rem);
     margin-bottom: 1rem;
@@ -440,6 +442,17 @@
 
     .book-covers {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .course-empty-book > span {
+      padding-inline: 0.5rem;
+    }
+
+    .course-empty button,
+    .course-empty a {
+      max-width: 100%;
+      padding-inline: 0.75rem;
+      white-space: normal;
     }
   }
 }

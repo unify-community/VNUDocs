@@ -319,6 +319,7 @@
 
   .message-cat {
     width: calc(7.25rem * var(--book-scale, 1));
+    flex: none;
     margin-inline: calc(1rem * var(--book-scale, 1));
   }
 
@@ -378,6 +379,13 @@
 
     .footer-shelf {
       right: var(--gutter-right);
+    }
+  }
+
+  @media (max-width: 19.9rem) {
+    .footer-shelf,
+    .message-shelf {
+      --book-scale: 0.38;
     }
   }
 

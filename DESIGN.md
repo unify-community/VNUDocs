@@ -4,9 +4,9 @@
 
 ## Tinh thần
 
-Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không có giảng viên, cỡ chữ và hình nhỏ hơn, bảng xếp hạng gộp bục với danh sách, footer tự chuyển màu. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; các trang tài khoản và tủ tài liệu theo `upload.html`, `library.html`, `settings.html`, `dialogs.html`; tài liệu mới theo `new-documents.html`, hình trang trí theo `decoration.html`; khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không có giảng viên, cỡ chữ và hình nhỏ hơn, bảng xếp hạng gộp bục với danh sách, footer tự chuyển màu. Chỉ có giao diện sáng.
 
-Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang tìm kiếm chỉ có dải gradient đầu trang. Trang đọc tài liệu, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
+Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang tìm kiếm chỉ có dải gradient và một hình ở đầu trang. Trang đọc tài liệu, upload, cài đặt và admin ưu tiên nền trơn, không nghiêng, không trang trí.
 
 ## Màu và vai trò
 
@@ -89,9 +89,26 @@ Hai mảng nền cạnh nhau không được lộ mép: `SoftGradient` có `fade
 ## Hình minh họa
 
 - SVG nằm trong `src/components/illustrations/`, nét phẳng, chỉ dùng token màu, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
-- `getDocumentIllustration` chọn hình: có hình theo môn (cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu và giải thuật) thì dùng, không thì theo loại tài liệu. Thêm hình cho môn mới thì thêm luật và test ở đó.
+- `getDocumentIllustration` chọn hình: tên môn khớp quy tắc nào trước thì dùng hình đó, không khớp thì theo loại tài liệu. Có 12 hình theo môn: trí tuệ nhân tạo, xác suất thống kê, triết học và luật, ngoại ngữ, vật lý, hệ điều hành, cơ khí, điện tử, cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu. Thứ tự quy tắc có ý nghĩa; thêm hình cho môn mới thì thêm luật và test ở đó.
+- Hình gốc của mèo, hình đầu trang và 8 hình môn nằm trong `docs/design/art/`. Không vẽ thêm hình ngoài bộ này.
 - Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
 - Bốn khối 3D ở phần mở đầu ẩn từ 67.5rem (1080px ở cỡ chữ mặc định) trở xuống. Khối không bao giờ che tiêu đề, kể cả khi né chuột.
+
+## Mèo và hình trang trí
+
+Xem đủ bộ tại `/dev/style-guide`.
+
+| Hình | Dùng ở |
+| --- | --- |
+| `CatWalk`, tha giấy | Đầu trang tài liệu mới, màn hình gửi xong |
+| `CatPeek`, ló đầu | Môn chưa có tài liệu, chỗ trống (`EmptyShelf`) |
+| `CatSit`, ngồi | Trang 404, trang lỗi (`MessagePage`) |
+| `CatSleep`, ngủ | Chân trang |
+| `CoursesBanner`, `SearchBanner`, `LeaderboardBanner` | Đầu trang môn học, tìm kiếm, bảng xếp hạng |
+
+- Hình đầu trang đặt qua `art` của `PageBanner`, nằm góc phải và ẩn dưới 67.5rem. Hình không được che chữ, bộ lọc hay ô tìm kiếm: phần nào vướng thì xuống dòng, không thu hình đè lên.
+- Sách trang trí dùng `ShelfBooks`, đổi cỡ bằng `--book-scale`.
+- Chân trang có một kệ nhỏ nằm gọn trong khoảng chuyển màu nên không đẩy nội dung. Chỉ mèo thở nhẹ, đứng yên khi `prefers-reduced-motion`. Kệ này ẩn ở trang chủ, `/login`, `/upload`, `/settings` và trang xem tài liệu.
 
 ## Kệ sách và giấy dán
 
@@ -124,6 +141,23 @@ Hai mảng nền cạnh nhau không được lộ mép: `SoftGradient` có `fade
 - Tính năng cần tài khoản gọi `useAccountGate`: khách thấy thẻ mời đăng nhập, tài khoản bị khóa sang `/account-locked`, chưa thiết lập xong thì sang `/onboarding`. Mọi liên kết đăng nhập mang theo `?next=` là trang hiện tại, đọc lại bằng `getSafeNext`.
 - Chọn trường bằng một ô chọn, trên điện thoại danh sách mở từ đáy màn hình.
 - Biểu mẫu: không khóa nút gửi. Bấm gửi khi thiếu thì báo lỗi ngay tại ô và focus vào ô lỗi đầu tiên, lỗi mất khi sửa đúng.
+
+## Tải lên, tủ tài liệu, cài đặt
+
+- Ba trang bọc trong `RequireAccount`: khách sang `/login`, chưa thiết lập xong sang `/onboarding`. Tài khoản bị khóa vẫn mở được `/library` và `/settings`. Quy tắc nằm ở `account-access.ts`.
+- Đổi tại chỗ thì lưu ngay và báo bằng `useToast`. Bỏ lưu có nút "Hoàn tác". Việc không làm lại được thì hỏi trước bằng `ConfirmDialog`.
+- `ConfirmDialog`: nút chính ghi đúng việc sẽ làm, nút kia là giữ nguyên. Nút xóa dùng `variant="destructive"`, nút mở cửa sổ đó dùng `variant="caution"`. Đóng xong thì focus về nút đã mở.
+- Trạng thái tài liệu luôn có chữ: Chờ duyệt, Đã duyệt, Bị từ chối, Tạm ẩn, Đã gỡ.
+- Ô hồ sơ (`profile-fields.tsx`) dùng chung cho `/onboarding` và `/settings`.
+- `/upload` và `/settings` giữ trơn, không hình trang trí. Mèo chỉ hiện sau khi gửi xong.
+- Khu tải lên nhận cả kéo thả và nút chọn tệp. Ảnh sắp được bằng kéo và bằng nút lên, xuống.
+
+## Tài liệu mới
+
+- `/new-documents`: mỗi tháng duyệt là một nhóm dây phơi có kẹp gỗ, tính theo giờ Việt Nam (`groupByApprovedMonth`). Màn rộng treo 4 tờ một dây, từ 67.5rem trở xuống 2 tờ. Dây thiếu tờ thì dồn vào giữa.
+- Độ nghiêng và độ hạ của tờ giấy tính theo vị trí (`getSheetTilt`, `getSheetDrop`), không dùng số ngẫu nhiên.
+- Cả tờ là một liên kết. Rê chuột thì tờ giấy lắc quanh kẹp rồi thẳng lại, focus thì thẳng ngay.
+- Lọc loại bằng `?type=`. Mở trang thấy 3 tháng, nút "Xem các tháng trước" thêm 3 tháng và focus tới tháng vừa hiện.
 
 ## Trang xem tài liệu
 
