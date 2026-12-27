@@ -1,10 +1,11 @@
+import { z } from "zod";
 import { member, version } from "@/modules/user/user.service";
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
 import { put, copyAndCheck, download, remove } from "@/lib/server/storage";
 import * as repository from "./document.repository";
-import { uploadSchema } from "./document.schema";
+import { uploadSchema, resubmitSchema } from "./document.schema";
 export async function beginUpload(req: Request) {
   const owner = await member(req);
   const {
@@ -37,26 +38,63 @@ export async function confirm(req: Request, id: string) {
   if (!doc) throw new Failure(404, "UPLOAD");
   // Concurrent confirmations never overwrite each other's validated copy.
   const key = "documents/" + id + "/" + crypto.randomUUID();
+  let duplicateWarning = false;
   try {
     const checked = await copyAndCheck(id, key, doc.sizeBytes, doc.format);
+    const fileHash = checked?.fileHash ?? null;
 
     if (
-      !(await repository.confirmUpload(
-        id,
-        owner.id,
-        key,
-        version,
-        checked?.fileHash ?? null,
-      ))
+      !(await repository.confirmUpload(id, owner.id, key, version, fileHash))
     )
       throw new Failure(409, "ALREADY_CONFIRMED");
+    if (fileHash) {
+      duplicateWarning = !!(await repository.findDuplicateHash(id, fileHash));
+    }
   } catch (err) {
     await remove(key).catch(() => {});
     throw err;
   }
   await remove("tmp/" + id).catch(() => {});
 
-  return { id, status: "pending" };
+  return { id, status: "pending", ...(duplicateWarning ? { duplicateWarning: true } : {}) };
+}
+export async function listMyDocuments(req: Request) {
+  const actor = await member(req, "profile");
+  const { status, limit, offset } = z
+    .object({
+      status: z
+        .enum([
+          "uploading",
+          "pending",
+          "published",
+          "rejected",
+          "hidden",
+          "removed",
+        ])
+        .optional(),
+      limit: z.coerce.number().int().min(1).max(100).default(20),
+      offset: z.coerce.number().int().min(0).max(100000).default(0),
+    })
+    .parse(Object.fromEntries(new URL(req.url).searchParams));
+  return repository.myDocuments(actor.id, status, limit, offset);
+}
+export async function resubmit(req: Request, id: string) {
+  const actor = await member(req);
+  const { copyright, tags: input, ...data } = resubmitSchema.parse(
+    await req.json(),
+  );
+  if (!copyright || !(await repository.courseExists(data.courseSlug)))
+    throw new Failure(400, "COURSE");
+  const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
+  const updated = await repository.resubmitDocument(
+    id,
+    actor.id,
+    data,
+    names,
+    version,
+  );
+  if (!updated) throw new Failure(409, "RESUBMIT_CONFLICT");
+  return updated;
 }
 export async function getDownload(req: Request, id: string) {
   const doc = await repository.findDownload(id);

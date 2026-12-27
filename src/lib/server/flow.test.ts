@@ -3,7 +3,33 @@ import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
 import { allowed } from "@/modules/auth/auth.service";
 import { POST as onboard } from "@/app/api/account/route";
-import { DELETE as withdraw } from "@/app/api/account/consent/route";
+import { GET as health } from "@/app/api/health/route";
+import { GET as myDocs } from "@/app/api/account/documents/route";
+import { POST as resubmit } from "@/app/api/documents/[id]/resubmit/route";
+import {
+  GET as consentLogs,
+  DELETE as withdraw,
+} from "@/app/api/account/consent/route";
+import { GET as exportData } from "@/app/api/account/export/route";
+import { DELETE as deleteAccount } from "@/app/api/account/route";
+import { POST as submitTakedown } from "@/app/api/takedown/route";
+import { GET as adminTakedowns } from "@/app/api/admin/takedown/route";
+import { PATCH as actTakedown } from "@/app/api/admin/takedown/[id]/route";
+import { GET as myDisputes } from "@/app/api/account/disputes/route";
+import { GET as myDisputeDetail } from "@/app/api/account/disputes/[id]/route";
+import { POST as counterDispute } from "@/app/api/account/disputes/[id]/counter/route";
+import { GET as adminOverview } from "@/app/api/admin/overview/route";
+import { GET as adminRequests } from "@/app/api/admin/requests/route";
+import { GET as adminUsers } from "@/app/api/admin/users/route";
+import {
+  GET as userSanctions,
+  POST as applySanction,
+} from "@/app/api/admin/users/[id]/sanctions/route";
+import { DELETE as adminRemoveAvatar } from "@/app/api/admin/users/[id]/avatar/route";
+import { POST as adminAddSchool } from "@/app/api/admin/schools/route";
+import { PATCH as adminEditSchool } from "@/app/api/admin/schools/[code]/route";
+import { POST as adminAddCourse } from "@/app/api/admin/courses/route";
+import { PATCH as adminEditCourse } from "@/app/api/admin/courses/[slug]/route";
 import { GET as detail } from "@/app/api/documents/[id]/route";
 import { POST as upload } from "@/app/api/upload/route";
 import { POST as confirm } from "@/app/api/upload/[id]/confirm/route";
@@ -494,6 +520,273 @@ it.runIf(process.env.VNU_TEST_URL)(
       ready: true,
       showOnLeaderboard: false,
     });
+    // Health endpoint
+    const healthRes = await health();
+    expect(healthRes.status).toBe(200);
+    expect(await healthRes.json()).toEqual({ status: "ok", db: "ok" });
+
+    // My documents & resubmit rejected + duplicate fileHash warning
+    const dupInit = await upload(
+      req("student", {
+        courseSlug: "test",
+        type: "note",
+        filename: "dup.md",
+        sizeBytes: 10,
+        title: "Dup note",
+        copyright: true,
+        pageCount: 2,
+      }),
+      {},
+    );
+    expect(dupInit.status).toBe(201);
+    const { id: dupId } = await dupInit.json();
+    const dupCtx = { params: Promise.resolve({ id: dupId }) };
+    const dupConfirm = await (await confirm(req("student", {}), dupCtx)).json();
+    expect(dupConfirm).toMatchObject({
+      id: dupId,
+      status: "pending",
+      duplicateWarning: true,
+    });
+    expect(
+      (
+        await review(
+          req("admin", { status: "rejected", reason: "Fix title" }, "PATCH"),
+          dupCtx,
+        )
+      ).status,
+    ).toBe(200);
+    const ownList = await (await myDocs(req("student"), {})).json();
+    expect(
+      ownList.find((x: { id: string }) => x.id === dupId),
+    ).toMatchObject({
+      status: "rejected",
+      rejectionReason: "Fix title",
+      hasFile: true,
+    });
+    const resubmitted = await resubmit(
+      req(
+        "student",
+        {
+          title: "Dup note fixed",
+          courseSlug: "test",
+          type: "note",
+          copyright: true,
+          tags: ["fixed"],
+        },
+        "POST",
+      ),
+      dupCtx,
+    );
+    expect(resubmitted.status).toBe(200);
+    expect(await resubmitted.json()).toMatchObject({
+      id: dupId,
+      status: "pending",
+    });
+    expect(
+      (await review(req("admin", { status: "published" }, "PATCH"), dupCtx))
+        .status,
+    ).toBe(200);
+
+    // Public takedown Track B -> hide -> uploader dispute view -> counter -> restore
+    const tdRes = await submitTakedown(
+      new Request(origin + "/api/takedown", {
+        method: "POST",
+        headers: { origin, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          track: "B",
+          documentId: dupId,
+          requesterType: "rights_holder",
+          requester: {
+            name: "Author A",
+            address: "Hanoi",
+            email: "author@example.org",
+            phone: "0912345678",
+            idNumber: "001234567890",
+          },
+          reason: "Copyright claim",
+          evidence: ["proof-1"],
+          commitment: true,
+        }),
+      }),
+      {},
+    );
+    expect(tdRes.status).toBe(201);
+    const { id: tdId } = await tdRes.json();
+    const tdCtx = { params: Promise.resolve({ id: tdId }) };
+    expect((await adminTakedowns(req("student"), {})).status).toBe(403);
+    expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject([
+      { id: tdId, status: "received", track: "B" },
+    ]);
+    const hiddenTd = await actTakedown(
+      req("admin", { action: "hide", notified: true }, "PATCH"),
+      tdCtx,
+    );
+    expect(hiddenTd.status).toBe(200);
+    expect((await hiddenTd.json()).counterDeadlineAt).toBeTruthy();
+    // Uploader cannot delete disputed document
+    expect(
+      (await remove(req("student", undefined, "DELETE"), dupCtx)).status,
+    ).toBe(404);
+    expect(await (await myDisputes(req("student"), {})).json()).toMatchObject([
+      { id: tdId, status: "hidden" },
+    ]);
+    const disputeView = await (
+      await myDisputeDetail(req("student"), tdCtx)
+    ).json();
+    expect(disputeView.evidence).toEqual(["proof-1"]);
+    const counterRes = await counterDispute(
+      req("student", {
+        party: {
+          name: "Student",
+          address: "Hanoi",
+          email: "student@vnu.edu.vn",
+          phone: "0987654321",
+          idNumber: "001122334455",
+        },
+        statement: "Original notes",
+        evidence: ["draft-1"],
+        commitment: true,
+      }),
+      tdCtx,
+    );
+    expect(counterRes.status).toBe(200);
+    expect((await counterRes.json()).status).toBe("countered");
+    expect(
+      (
+        await actTakedown(
+          req("admin", { action: "restore", resolutionNote: "Valid counter" }, "PATCH"),
+          tdCtx,
+        )
+      ).status,
+    ).toBe(200);
+
+    // Admin overview, schools, courses, requests, users, sanctions, avatar removal
+    expect((await adminOverview(req("student"), {})).status).toBe(403);
+    expect(await (await adminOverview(req("admin"), {})).json()).toMatchObject({
+      publishedDocuments: 1,
+      openTakedowns: 0,
+    });
+    expect(
+      (
+        await adminAddSchool(
+          req("admin", { code: "HUS", name: "ĐH KHTN" }),
+          {},
+        )
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await adminEditSchool(
+          req("admin", { name: "ĐH Khoa học Tự nhiên" }, "PATCH"),
+          { params: Promise.resolve({ code: "HUS" }) },
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await adminAddCourse(
+          req("admin", {
+            slug: "hus-mat101",
+            code: "MAT101",
+            name: "Giải tích 1",
+            school: "HUS",
+            credits: 3,
+            semesters: ["HK1"],
+            aliases: ["GT1"],
+          }),
+          {},
+        )
+      ).status,
+    ).toBe(201);
+    expect(
+      (
+        await adminEditCourse(
+          req("admin", { aliases: ["GT1", "Giai tich"] }, "PATCH"),
+          { params: Promise.resolve({ slug: "hus-mat101" }) },
+        )
+      ).status,
+    ).toBe(200);
+    expect((await adminRequests(req("admin"), {})).status).toBe(200);
+    expect((await adminUsers(req("admin"), {})).status).toBe(200);
+    // Admin cannot lock themselves
+    expect(
+      (
+        await applySanction(
+          req("admin", { level: "permanent", reason: "Self" }),
+          { params: Promise.resolve({ id: "admin" }) },
+        )
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await applySanction(
+          req("admin", { level: "warning", reason: "First notice" }),
+          { params: Promise.resolve({ id: "student" }) },
+        )
+      ).status,
+    ).toBe(201);
+    expect(
+      await (
+        await userSanctions(req("admin"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).json(),
+    ).toHaveLength(1);
+    expect(
+      (
+        await adminRemoveAvatar(req("admin", undefined, "DELETE"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).status,
+    ).toBe(204);
+    expect(
+      (
+        await adminRemoveAvatar(req("admin", undefined, "DELETE"), {
+          params: Promise.resolve({ id: "missing-user" }),
+        })
+      ).status,
+    ).toBe(404);
+
+    // Consent history GET & personal data export
+    expect(
+      (await (await consentLogs(req("student"), {})).json()).length,
+    ).toBeGreaterThanOrEqual(4);
+    const exported = await (await exportData(req("student"), {})).json();
+    expect(exported.profile.id).toBe("student");
+    expect(exported.consentLogs.length).toBeGreaterThanOrEqual(4);
+
+    // Open a fresh takedown then delete student account -> disputed doc preserved & hidden, consent_logs retained with NULL user_id
+    const td2 = await (
+      await submitTakedown(
+        new Request(origin + "/api/takedown", {
+          method: "POST",
+          headers: { origin, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            track: "A",
+            documentId: dupId,
+            reason: "Emergency leak",
+          }),
+        }),
+        {},
+      )
+    ).json();
+    expect(td2.track).toBe("A");
+    expect(
+      (
+        await deleteAccount(
+          req("student", { documents: "delete" }, "DELETE"),
+          {},
+        )
+      ).status,
+    ).toBe(204);
+    const [preserved] = await db.$client
+      .query("select status, uploader_id from documents where id=$1", [dupId])
+      .then((r) => r.rows);
+    expect(preserved).toEqual({ status: "hidden", uploader_id: null });
+    const retainedConsents = await db.$client.query(
+      "select count(*)::int as c from consent_logs where user_id is null",
+    );
+    expect(retainedConsents.rows[0].c).toBeGreaterThan(0);
   },
   30000,
 );

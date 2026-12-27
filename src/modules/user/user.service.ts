@@ -8,6 +8,7 @@ import {
   inlineImage,
   remove,
 } from "@/lib/server/storage";
+import { z } from "zod";
 import {
   findUser,
   findAvatarKey,
@@ -16,12 +17,16 @@ import {
   withdrawPrivacy,
   updateAvatar,
   reserveAvatar,
+  listConsentHistory,
+  exportAccountData,
+  deleteAccountData,
 } from "./user.repository";
 import type { Access } from "./user.types";
 import {
   onboardingSchema,
   avatarUploadSchema,
   avatarConfirmSchema,
+  deleteAccountSchema,
 } from "./user.schema";
 type AvatarTicket = {
   userId: string;
@@ -121,6 +126,28 @@ export async function onboard(req: Request) {
 export async function withdraw(req: Request) {
   const { id } = await member(req, "profile");
   await withdrawPrivacy(id);
+}
+export async function consentHistory(req: Request) {
+  const { id } = await member(req, "profile");
+  const { limit, offset } = z
+    .object({
+      limit: z.coerce.number().int().min(1).max(100).default(20),
+      offset: z.coerce.number().int().min(0).max(100000).default(0),
+    })
+    .parse(Object.fromEntries(new URL(req.url).searchParams));
+  return listConsentHistory(id, limit, offset);
+}
+export async function exportAccount(req: Request) {
+  const { id } = await member(req, "profile");
+  return exportAccountData(id);
+}
+export async function deleteAccount(req: Request) {
+  const { id } = await member(req, "profile");
+  const { documents } = deleteAccountSchema.parse(await req.json());
+  const keys = await deleteAccountData(id, documents);
+  for (const key of keys) {
+    await remove(key).catch(() => {});
+  }
 }
 export async function beginAvatarUpload(req: Request) {
   const actor = await member(req);
