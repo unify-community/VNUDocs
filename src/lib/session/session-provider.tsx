@@ -17,6 +17,7 @@ import { DevRoleSwitcher } from "./dev-role-switcher";
 import {
   getMockRole,
   getServerMockRole,
+  setMockRole,
   subscribeMockRole,
 } from "./mock-role-store";
 
@@ -27,9 +28,15 @@ export interface Session {
   /** null khi là khách. */
   user: User | null;
   isAdmin: boolean;
+  signOut: () => void;
 }
 
-const guestSession: Session = { status: "guest", user: null, isAdmin: false };
+const guestSession: Session = {
+  status: "guest",
+  user: null,
+  isAdmin: false,
+  signOut: () => undefined,
+};
 const SessionContext = createContext<Session | null>(null);
 
 function MockSessionProvider({ children }: { children: ReactNode }) {
@@ -46,6 +53,7 @@ function MockSessionProvider({ children }: { children: ReactNode }) {
       status: isLocked ? "locked" : "active",
       user,
       isAdmin: user.role === "admin" && !isLocked,
+      signOut: () => setMockRole("guest"),
     };
   }, [role]);
 

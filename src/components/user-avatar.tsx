@@ -27,6 +27,8 @@ export interface UserAvatarProps {
   avatarUrl: string | null;
   school: School;
   size?: UserAvatarSize;
+  /** "inherit" lấy màu nền từ --vnudocs-avatar-fill của phần tử cha. */
+  tone?: "inherit";
   /** Bật khi nickname và trường đã có dạng chữ ngay bên cạnh, để không đọc lặp. */
   isDecorative?: boolean;
 }
@@ -38,6 +40,7 @@ export function UserAvatar({
   avatarUrl,
   school,
   size = 48,
+  tone,
   isDecorative = false,
 }: UserAvatarProps) {
   const [brokenUrl, setBrokenUrl] = useState<string | null>(null);
@@ -69,7 +72,9 @@ export function UserAvatar({
       status={
         <SchoolBadge school={school} size={badgeSizes[size]} isDecorative />
       }
-      className={toneClassNames[getAvatarTone(userId)]}
+      className={
+        tone === "inherit" ? undefined : toneClassNames[getAvatarTone(userId)]
+      }
     />
   );
 }

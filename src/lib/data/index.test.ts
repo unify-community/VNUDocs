@@ -10,12 +10,17 @@ import {
   getDocuments,
   getLeaderboard,
   getLibrary,
+  getPublishedDocumentCounts,
   getRankingTerms,
   getRelatedDocuments,
   getSchoolsWithCourses,
   searchAll,
 } from ".";
-import { mockBookmarks, mockDocumentRequests, mockReports } from "./mock/activity";
+import {
+  mockBookmarks,
+  mockDocumentRequests,
+  mockReports,
+} from "./mock/activity";
 import { mockConsentLogs } from "./mock/consents";
 import { mockDocuments } from "./mock/documents";
 import { MOCK_NOW } from "./mock/now";
@@ -24,7 +29,9 @@ import { mockUsers } from "./mock/users";
 import { mockVotes } from "./mock/votes";
 import { courses } from "./courses";
 
-const unpublished = mockDocuments.filter(({ status }) => status !== "published");
+const unpublished = mockDocuments.filter(
+  ({ status }) => status !== "published",
+);
 
 describe("hàm công khai chỉ trả tài liệu published", () => {
   it("dữ liệu mẫu có đủ các trạng thái chưa công khai", () => {
@@ -65,13 +72,37 @@ describe("hàm công khai chỉ trả tài liệu published", () => {
   });
 });
 
+describe("getPublishedDocumentCounts", () => {
+  it("đếm đúng số tài liệu published của từng môn", async () => {
+    const counts = await getPublishedDocumentCounts();
+    for (const { slug } of courses) {
+      const documents = await getDocuments({ courseSlug: slug });
+      expect(counts[slug] ?? 0).toBe(documents.length);
+    }
+    expect(counts["uet-cs1058"]).toBe(5);
+  });
+
+  it("môn chỉ có tài liệu chưa công khai thì không được đếm", async () => {
+    const counts = await getPublishedDocumentCounts();
+    const publishedSlugs = new Set(
+      mockDocuments
+        .filter(({ status }) => status === "published")
+        .map(({ courseSlug }) => courseSlug),
+    );
+    expect(new Set(Object.keys(counts))).toEqual(publishedSlugs);
+    expect(Object.values(counts).reduce((sum, count) => sum + count, 0)).toBe(
+      mockDocuments.length - unpublished.length,
+    );
+  });
+});
+
 describe("tra cứu", () => {
   it("chỉ hiện trường đã có môn học", async () => {
     expect(await getSchoolsWithCourses()).toEqual(["UET"]);
   });
 
-  it("lọc môn theo học kỳ dự kiến và từ khóa", async () => {
-    expect(await getCourses({ semester: "HK1" })).toHaveLength(9);
+  it("lọc môn theo năm và từ khóa", async () => {
+    expect(await getCourses({ year: "1" })).toHaveLength(20);
     expect(await getCourses({ school: "HUS" })).toEqual([]);
     expect((await getCourses({ query: "ctdl" }))[0]?.code).toBe("UET.CS1058");
     expect((await getCourseBySlug("uet-cs1058"))?.code).toBe("UET.CS1058");
@@ -79,7 +110,10 @@ describe("tra cứu", () => {
   });
 
   it("lọc và sắp xếp tài liệu", async () => {
-    const documents = await getDocuments({ courseSlug: "uet-cs1058", sort: "upvotes" });
+    const documents = await getDocuments({
+      courseSlug: "uet-cs1058",
+      sort: "upvotes",
+    });
     const upvotes = documents.map((document) => document.upvotes);
     expect(upvotes).toEqual(upvotes.toSorted((a, b) => b - a));
     expect(await getDocuments({ type: "exam", limit: 2 })).toHaveLength(2);
@@ -118,7 +152,8 @@ describe("bảng xếp hạng, tủ tài liệu, admin", () => {
 
   it("số vote hiển thị bỏ vote của tài khoản khóa vĩnh viễn", async () => {
     const raw = mockVotes.filter(
-      ({ documentId, value }) => documentId === "tai-lieu-mau-01" && value === 1,
+      ({ documentId, value }) =>
+        documentId === "tai-lieu-mau-01" && value === 1,
     );
     const voters = raw.map(({ userId }) => userId);
     expect(voters).toEqual(expect.arrayContaining(["user-09", "user-10"]));
@@ -165,7 +200,8 @@ describe("dữ liệu mẫu nhất quán", () => {
     for (const item of mockDocuments) {
       expect(item.title.startsWith("[Mẫu] ")).toBe(true);
       expect(slugs.has(item.courseSlug)).toBe(true);
-      if (item.uploaderId !== null) expect(userIds.has(item.uploaderId)).toBe(true);
+      if (item.uploaderId !== null)
+        expect(userIds.has(item.uploaderId)).toBe(true);
       expect(item.approvedAt !== null).toBe(
         ["published", "hidden", "removed"].includes(item.status),
       );
@@ -185,23 +221,37 @@ describe("dữ liệu mẫu nhất quán", () => {
       expect(userIds.has(vote.userId)).toBe(true);
       expect(document?.uploaderId).not.toBe(vote.userId);
       const approvedAt = document?.approvedAt ?? "";
-      expect(Date.parse(vote.votedAt)).toBeGreaterThanOrEqual(Date.parse(approvedAt));
+      expect(Date.parse(vote.votedAt)).toBeGreaterThanOrEqual(
+        Date.parse(approvedAt),
+      );
       expect(Date.parse(vote.votedAt)).toBeLessThanOrEqual(now);
     }
   });
 
   it("các bản ghi khác trỏ tới dữ liệu có thật", () => {
-    for (const { documentId } of [...mockBookmarks, ...mockReports, ...mockTakedownRequests]) {
+    for (const { documentId } of [
+      ...mockBookmarks,
+      ...mockReports,
+      ...mockTakedownRequests,
+    ]) {
       expect(documentsById.has(documentId)).toBe(true);
     }
-    for (const { userId } of [...mockBookmarks, ...mockDocumentRequests, ...mockConsentLogs]) {
+    for (const { userId } of [
+      ...mockBookmarks,
+      ...mockDocumentRequests,
+      ...mockConsentLogs,
+    ]) {
       expect(userIds.has(userId)).toBe(true);
     }
     for (const { courseSlug } of mockDocumentRequests) {
       expect(slugs.has(courseSlug)).toBe(true);
     }
-    const requestKeys = mockDocumentRequests.map((item) => `${item.userId} ${item.courseSlug}`);
+    const requestKeys = mockDocumentRequests.map(
+      (item) => `${item.userId} ${item.courseSlug}`,
+    );
     expect(new Set(requestKeys).size).toBe(mockDocumentRequests.length);
-    expect(new Set(mockTakedownRequests.map(({ track }) => track)).size).toBe(2);
+    expect(new Set(mockTakedownRequests.map(({ track }) => track)).size).toBe(
+      2,
+    );
   });
 });

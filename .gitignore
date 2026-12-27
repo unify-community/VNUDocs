@@ -43,3 +43,6 @@ yarn-error.log*
 .pnpm-debug.log*
 .env*
 !.env.example
+
+# Local copies
+/Claude outputs/

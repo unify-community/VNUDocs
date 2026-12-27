@@ -18,7 +18,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
    - Chặn API của các tính năng cần tài khoản nếu chưa đồng ý hoặc khi đổi phiên bản điều khoản (ngoại trừ đăng xuất, quyền dữ liệu, khiếu nại). Tìm, xem, tải công khai không bị chặn.
 2. **Tra cứu & Tìm kiếm Môn học:**
    - Duyệt theo Trường thành viên $\rightarrow$ Môn học. Bộ lọc chỉ hiện trường đã có môn học, trước mắt là UET.
-   - Lọc môn theo **học kỳ dự kiến** trong chương trình (HK1 đến HK4). Đây là học kỳ môn thường được xếp học, khác với "Kỳ học" gắn trên tài liệu và khác với kỳ xếp hạng.
+   - Lọc môn theo **năm thường học** (dữ liệu lưu học kỳ: HK1, HK2 là Năm 1; HK3, HK4 là Năm 2). Đây là lúc môn thường được xếp học, khác với "Kỳ học" gắn trên tài liệu và khác với kỳ xếp hạng.
    - Tìm kiếm tiếng Việt không dấu (`unaccent` + `pg_trgm`), hỗ trợ tên viết tắt (`course_aliases`: `CTDL`, `GT1`, `MMT`...).
    - **Yêu cầu tài liệu:** mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
 3. **Đóng góp tài liệu (Upload):**
@@ -65,8 +65,8 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | :--- | :--- | :--- | :--- |
 | `/` | **Trang chủ (Home Dashboard)** | Công khai | Thanh tìm kiếm trung tâm (mã môn, không dấu, tên tắt), lọc theo Trường thành viên (chỉ hiện trường đã có môn học), môn học nổi bật & tài liệu mới duyệt, nút **Tải tài liệu lên**. |
 | `/search` | **Kết quả Tìm kiếm** | Công khai | Danh sách môn học và tài liệu khớp từ khóa, bộ lọc theo trường, loại tài liệu, kỳ học, giảng viên. |
-| `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **học kỳ dự kiến** HK1 đến HK4, tìm nhanh theo mã môn/tên tắt. |
-| `/courses/[code]` | **Trang Môn học** | Công khai | Tab theo loại (*Đề thi*, *Slide PDF*, *Lab/Code*, *Ghi chú*), lọc theo kỳ học/giảng viên, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
+| `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **năm thường học** (Năm 1, Năm 2), tìm nhanh theo mã môn/tên tắt. |
+| `/courses/[slug]` | **Trang Môn học** | Công khai | Tab theo loại (*Tất cả*, *Đề thi*, *Slide PDF*, *Lab/Code*; ghi chú nằm trong *Tất cả*), lọc theo kỳ học, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
 | `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Các cột: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm. |
 | `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, ô đính kèm bằng chứng được phép, checkbox cam kết bản quyền. |
@@ -90,7 +90,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | **Tìm nhanh (`Ctrl+K`)** | Mọi trang | Công khai | Ô tìm môn học/tài liệu, gợi ý theo mã môn và tên tắt, Enter để sang `/search`. |
 | **Mời đăng nhập khi upload** | Nút "Tải tài liệu lên" | Công khai (chỉ hiện với khách) | Lời mời đăng nhập để nhận điểm đóng góp, nút **"Đăng nhập bằng email VNU"** và **"Để sau"** (đóng hộp thoại, không cho gửi file). |
 | **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn lý do, mô tả vi phạm, nút gửi. |
-| **Bộ lọc trên mobile** | `/search`, `/courses`, `/courses/[code]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
+| **Bộ lọc trên mobile** | `/search`, `/courses`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
 | **Xác nhận xóa tài liệu** | `/library` | Đăng nhập | Cảnh báo mất toàn bộ điểm của tài liệu; không cho xóa khi đang tranh chấp. |
 | **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
 | **Xác nhận xóa tài khoản** | `/settings` | Đăng nhập | Chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu, nêu dữ liệu bị xóa và dữ liệu phải giữ lại. |

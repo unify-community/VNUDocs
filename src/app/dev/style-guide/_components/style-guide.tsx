@@ -8,7 +8,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { SchoolBadge } from "@/components/school-badge";
-import { SoftGradient, type SoftGradientLayout } from "@/components/soft-gradient";
+import {
+  SoftGradient,
+  type SoftGradientLayout,
+} from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import {
   getCurrentRankingTerm,
@@ -18,23 +21,99 @@ import {
 import { documentTypeLabels, schoolLabels } from "@/lib/labels";
 import { getRankingTermLabel } from "@/lib/scoring";
 import type { DocumentType, School } from "@/lib/types";
+import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
+import { GlassSamples } from "./glass-samples";
+import { HomeSamples } from "./home-samples";
 import { DocumentBrowser } from "./document-browser";
 import { LeaderboardTable } from "./leaderboard-table";
 
 const colors = [
   { name: "Nền trang", token: "--color-background-body", className: "bg-body" },
-  { name: "Thẻ, ô nhập", token: "--color-background-card", className: "bg-card" },
-  { name: "Chữ chính, nút", token: "--color-accent", className: "bg-(--color-accent)" },
-  { name: "Chữ phụ", token: "--color-text-secondary", className: "bg-(--color-text-secondary)" },
-  { name: "Viền ô nhập", token: "--color-border-control", className: "bg-(--color-border-control)" },
-  { name: "Xanh nhạt", token: "--color-background-blue", className: "bg-(--color-background-blue)" },
-  { name: "Hồng đào", token: "--color-background-pink", className: "bg-(--color-background-pink)" },
-  { name: "Tím nhạt", token: "--color-background-purple", className: "bg-(--color-background-purple)" },
-  { name: "Xám nhạt", token: "--color-background-gray", className: "bg-(--color-background-gray)" },
+  {
+    name: "Thẻ, ô nhập",
+    token: "--color-background-card",
+    className: "bg-card",
+  },
+  {
+    name: "Chữ chính, nút",
+    token: "--color-accent",
+    className: "bg-(--color-accent)",
+  },
+  {
+    name: "Chữ phụ",
+    token: "--color-text-secondary",
+    className: "bg-(--color-text-secondary)",
+  },
+  {
+    name: "Viền ô nhập",
+    token: "--color-border-control",
+    className: "bg-(--color-border-control)",
+  },
+  {
+    name: "Xanh nhạt",
+    token: "--color-background-blue",
+    className: "bg-(--color-background-blue)",
+  },
+  {
+    name: "Hồng đào",
+    token: "--color-background-pink",
+    className: "bg-(--color-background-pink)",
+  },
+  {
+    name: "Tím nhạt",
+    token: "--color-background-purple",
+    className: "bg-(--color-background-purple)",
+  },
+  {
+    name: "Xám nhạt",
+    token: "--color-background-gray",
+    className: "bg-(--color-background-gray)",
+  },
+  {
+    name: "Tím nhấn, nút tìm",
+    token: "--vnudocs-violet",
+    className: "bg-(--vnudocs-violet)",
+  },
+  {
+    name: "Nền bảng xếp hạng",
+    token: "--vnudocs-plum",
+    className: "bg-(--vnudocs-plum)",
+  },
+  {
+    name: "Gáy sách, bục, xanh",
+    token: "--vnudocs-sky",
+    className: "bg-(--vnudocs-sky)",
+  },
+  {
+    name: "Gáy sách, bục, vàng",
+    token: "--vnudocs-butter",
+    className: "bg-(--vnudocs-butter)",
+  },
+  {
+    name: "Gáy sách, bục, hồng cam",
+    token: "--vnudocs-coral",
+    className: "bg-(--vnudocs-coral)",
+  },
+  {
+    name: "Gáy sách, tím nhạt",
+    token: "--vnudocs-lilac",
+    className: "bg-(--vnudocs-lilac)",
+  },
+  {
+    name: "Gáy sách, đỏ mận",
+    token: "--vnudocs-mulberry",
+    className: "bg-(--vnudocs-mulberry)",
+  },
+  {
+    name: "Nền bảng tin",
+    token: "--vnudocs-blush-deep",
+    className: "bg-(--vnudocs-blush-deep)",
+  },
 ];
 
 const accents = "Ệ Ẵ Ỗ Ự ỷ";
+const graveAccents = "nhiều kỳ Đề ờ ằ ầ ồ ừ ộ ế";
 const displayTypes = ["display-1", "display-2", "display-3"] as const;
 const headingLevels = [1, 2, 3, 4] as const;
 const documentTypes = Object.keys(documentTypeLabels) as DocumentType[];
@@ -43,9 +122,9 @@ const avatarSizes = [32, 48, 96] as const;
 
 const gradients: { layout: SoftGradientLayout; use: string }[] = [
   { layout: "horizon", use: "Trang chủ" },
+  { layout: "band", use: "Đầu trang môn học" },
   { layout: "corner", use: "Đăng nhập" },
-  { layout: "crest", use: "Bảng xếp hạng" },
-  { layout: "drift", use: "Bố cục phụ cho trang chủ" },
+  { layout: "dusk", use: "Bảng xếp hạng" },
 ];
 
 // Ảnh vẽ sẵn để thử trường hợp có avatar, không phải ảnh của ai.
@@ -101,6 +180,12 @@ export async function StyleGuide() {
       <GuideSection title="Chữ">
         <Card padding={6}>
           <VStack gap={5}>
+            <Heading level={3} type="display-2" weight="bold">
+              {graveAccents} (700)
+            </Heading>
+            <Heading level={3} type="display-2">
+              {graveAccents} (800)
+            </Heading>
             {displayTypes.map((type) => (
               <Heading key={type} level={3} type={type}>
                 {accents} trong tiêu đề hiển thị {type}, đủ dài để xuống dòng và
@@ -129,7 +214,7 @@ export async function StyleGuide() {
         </Card>
       </GuideSection>
 
-      <GuideSection title="Tìm kiếm, bộ lọc và thẻ tài liệu">
+      <GuideSection title="Tìm kiếm, bộ lọc và dòng tài liệu">
         <DocumentBrowser documents={documents} />
       </GuideSection>
 
@@ -187,19 +272,31 @@ export async function StyleGuide() {
       <GuideSection title="Bảng xếp hạng">
         <VStack
           gap={6}
-          className="relative isolate rounded-(--radius-container) md:p-8"
+          className="on-dark relative isolate rounded-(--radius-container) md:p-8"
         >
-          <SoftGradient layout="crest" />
+          <SoftGradient layout="dusk" />
           <VStack gap={1} className="relative px-4 pt-5 md:p-0">
             <Heading level={3} type="display-2">
               Người đóng góp
             </Heading>
             <Text as="p">{getRankingTermLabel(term)}, dữ liệu mẫu</Text>
           </VStack>
-          <Card padding={0} className="relative">
+          <Card padding={0} className="on-light relative">
             <LeaderboardTable entries={entries} />
           </Card>
         </VStack>
+      </GuideSection>
+
+      <GuideSection title="Hình minh họa, kệ sách, giấy dán và bục">
+        <HomeSamples />
+      </GuideSection>
+
+      <GuideSection title="Bìa sách và chồng sách">
+        <BookSamples />
+      </GuideSection>
+
+      <GuideSection title="Kính">
+        <GlassSamples />
       </GuideSection>
 
       <GuideSection title="Nền gradient">
@@ -210,7 +307,7 @@ export async function StyleGuide() {
               vAlign="end"
               minHeight={320}
               padding={6}
-              className="relative isolate rounded-(--radius-container)"
+              className={`relative isolate rounded-(--radius-container) ${layout === "dusk" ? "on-dark" : ""}`}
             >
               <SoftGradient layout={layout} />
               <Text as="p" type="display-3" className="relative">

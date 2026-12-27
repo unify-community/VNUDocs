@@ -2,18 +2,16 @@
 
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Grid } from "@astryxdesign/core/Grid";
-import { Heading } from "@astryxdesign/core/Heading";
-import { HStack } from "@astryxdesign/core/HStack";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { DocumentTypeTag } from "@/components/document-type-tag";
+import { DocumentRow } from "@/components/documents/document-row";
 import type { DocumentView } from "@/lib/data";
-import { deletedUserLabel, documentTypeLabels } from "@/lib/labels";
+import { documentTypeLabels } from "@/lib/labels";
 import { matchesText, searchCourses } from "@/lib/search";
 
 const VISIBLE_DOCUMENTS = 6;
@@ -88,43 +86,16 @@ export function DocumentBrowser({ documents }: { documents: DocumentView[] }) {
           actions={<Button label="Xóa bộ lọc" onClick={clearFilters} />}
         />
       ) : (
-        <Grid columns={{ minWidth: 280 }} gap={4}>
-          {matched.slice(0, VISIBLE_DOCUMENTS).map((document) => (
-            <DocumentCard key={document.id} document={document} />
-          ))}
-        </Grid>
+        <Card padding={5}>
+          <ul>
+            {matched.slice(0, VISIBLE_DOCUMENTS).map((document) => (
+              <li key={document.id}>
+                <DocumentRow document={document} />
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </VStack>
-  );
-}
-
-/** Thẻ thử, chưa có trang tài liệu nên bấm vào không chuyển trang. */
-function DocumentCard({ document }: { document: DocumentView }) {
-  return (
-    <ClickableCard
-      label={document.title}
-      onClick={() => undefined}
-      padding={5}
-      height="100%"
-    >
-      <VStack gap={3} height="100%">
-        <HStack>
-          <DocumentTypeTag type={document.type} />
-        </HStack>
-        <VStack gap={1}>
-          <Heading level={3}>{document.title}</Heading>
-          <Text color="secondary">{document.course.name}</Text>
-          <Text color="secondary">{document.course.code}</Text>
-        </VStack>
-        <HStack hAlign="between" gap={3} className="mt-auto">
-          <Text type="supporting" color="secondary" wordBreak="break-word">
-            {document.uploaderNickname ?? deletedUserLabel}
-          </Text>
-          <Text type="supporting" color="secondary" className="shrink-0">
-            {document.upvotes} upvote
-          </Text>
-        </HStack>
-      </VStack>
-    </ClickableCard>
   );
 }

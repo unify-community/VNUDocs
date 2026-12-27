@@ -4,59 +4,160 @@
 
 ## Tinh thần
 
-Tối giản, thoáng, dễ đọc. Nền xám, thẻ trắng, chữ và nút đen. Màu pastel chỉ là điểm nhấn. Nội dung là tài liệu và người đóng góp, giao diện đứng phía sau. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học và trang môn học theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ. Chỉ có giao diện sáng.
+
+Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang đọc tài liệu, tìm kiếm, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
 
 ## Màu và vai trò
 
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
-| `--color-background-body` | #e0e0e0 | Nền trang |
+| `--color-text-primary`, `--color-accent` | #1c1628 | Chữ chính, nút chính, vòng focus, footer |
+| `--vnudocs-violet` | #5549c4 | Nút tìm kiếm, điểm nhấn |
+| `--color-background-body` | #f5f4fb | Nền trang |
 | `--color-background-card`, `--color-background-surface` | #ffffff | Thẻ, bảng, ô nhập |
-| `--color-text-primary`, `--color-accent` | #0b0b0b | Chữ chính, nút chính, vòng focus |
-| `--color-text-secondary` | #5a5a61 | Chú thích, thông tin phụ |
-| `--color-border-control` | #6f6f77 | Viền ô nhập |
-| `--color-background-blue` | #c3d3fb | Nhãn Slide, avatar |
-| `--color-background-pink` | #fbc9c0 | Nhãn Đề thi, avatar, nút xóa |
-| `--color-background-purple` | #dcdef8 | Nhãn Lab/Code, avatar |
-| `--color-background-gray` | #ececee | Nhãn Ghi chú |
+| `--color-text-secondary` | #5a5468 | Chú thích, thông tin phụ |
+| `--color-border-control` | #777089 | Viền ô nhập |
+| `--color-background-blue` | #d3e0fc | Avatar, nền nhạt |
+| `--color-background-pink` | #fbd0c7 | Avatar, nút xóa |
+| `--color-background-purple` | #cfd0f7 | Avatar, nền nhạt |
+| `--color-background-gray` | #e0def2 | Rãnh của cụm nút chọn |
 
-- Chữ trên nền pastel luôn là đen.
+Các màu còn lại có tên `--vnudocs-*` trong file theme. Chúng dành cho hình minh họa, gáy sách, bục, băng dính và nền từng phần, không dùng cho chữ.
+
+- Chữ trên nền pastel là mực. Chữ trắng chỉ đặt trên `plum`, `plum-light`, `mulberry`, `violet` và nền mực.
+- Vùng nền tối đặt lớp `on-dark` để chữ, liên kết và vòng focus đổi sang trắng. Thẻ sáng nằm trong đó đặt lớp `on-light`.
 - Chữ đạt ít nhất 4.5:1; viền ô nhập và vòng focus ít nhất 3:1.
 - Không dùng màu làm dấu hiệu duy nhất: nhãn, lỗi và trạng thái luôn có chữ.
-- Trang và component chỉ dùng token, không viết mã màu.
+- Trang và component chỉ dùng token, không viết mã màu. SVG cũng vậy: `fill="var(--vnudocs-sky)"`.
 
 ## Chữ
 
-Be Vietnam Pro cho mọi chữ.
+Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
-| Loại | Độ đậm | Ghi chú |
-| --- | --- | --- |
-| Tiêu đề hiển thị (`display-1` đến `display-3`) | 400 | Khoảng cách chữ -0.02em, tự nhỏ lại trên điện thoại |
-| Tiêu đề thường | 500 | Mỗi trang một `h1`, không nhảy cấp |
-| Nội dung | 400 | 16px |
-| Chú thích | 400 | 14px, chỉ cho thông tin phụ |
+| Loại | Font | Độ đậm | Cỡ và chiều cao dòng |
+| --- | --- | --- | --- |
+| `display-1` | Bricolage Grotesque | 800 | 36 đến 74px, 1.18 |
+| `display-2` | Bricolage Grotesque | 800 | 32 đến 52px, 1.2 |
+| `display-3` | Bricolage Grotesque | 800 | 26 đến 34px, 1.25 |
+| Tiêu đề thường | Bricolage Grotesque | 700 | Theo thang Astryx, 1.3 |
+| Nội dung | Be Vietnam Pro | 400 | 16px, đoạn dẫn 18px |
+| Chú thích | Be Vietnam Pro | 400 | 14px, chỉ cho thông tin phụ |
 
-Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) không chạm dòng trên. Không giảm con số này.
+- Bricolage tải bằng `next/font/google` trong `src/app/fonts.ts`, có subset `vietnamese`. Không dùng gói @fontsource của font này: bản npm 6.0.0 lệch dấu huyền ở ề, ầ, ồ, ỳ.
+- Mỗi trang một `h1`, không nhảy cấp. Khoảng cách chữ của tiêu đề hiển thị là -0.02em.
+- Chiều cao dòng ở trên theo bản vẽ và là mức thấp nhất, không giảm thêm. Ở `display-1`, chữ hoa có dấu chồng (Ỗ, Ẵ) gần chạm chân chữ dòng trên, nên tránh đặt chúng ở dòng thứ hai. Đổi font hay chiều cao dòng thì xem lại chuỗi thử dấu trong `/dev/style-guide`.
 
 ## Khoảng cách và bo góc
 
-- Dùng thang khoảng cách của Astryx qua `gap` và `padding`. Khoảng cách giữa các phần lớn hơn rõ rệt khoảng cách trong một phần.
-- Nội dung nằm trong khung giữa trang, có chiều rộng tối đa.
-- Nút và ô nhập bo 8px, thẻ bo 12px, nhãn bo 4px.
-- Thẻ tách khỏi nền bằng màu. Bóng chỉ dùng cho lớp nổi như menu và cửa sổ nổi, và phải nhẹ.
-- Màn hình 390px không được cuộn ngang.
+- Trang thường dùng thang khoảng cách của Astryx qua `gap` và `padding`. Khoảng cách giữa các phần lớn hơn rõ rệt khoảng cách trong một phần.
+- Nội dung nằm trong khung giữa trang, có chiều rộng tối đa. Trang chủ dùng lớp `home-container`.
+- Nút, ô tìm kiếm lớn, navbar, cụm nút chọn và nhãn loại tài liệu: dạng viên thuốc. Ô nhập thường bo 8px, thẻ bo 12px.
+- Riêng trang chủ: thẻ loại tài liệu và dòng xếp hạng bo 22px, thẻ vàng bo 28px, tờ giấy bo 5px, gáy sách bo 7px ở đầu.
+- Bóng ám tím, chỉ dùng cho lớp nổi và các vật trên trang chủ.
+- Không trang nào được cuộn ngang ở 320px trở lên. Kệ sách cuộn ngang trong khung của nó.
+- Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
+- Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, giấy dán nằm ngang (hình trái, chữ phải), kệ sách chạy sát mép.
 
-## Gradient
+## Điện thoại và cảm ứng
 
-`SoftGradient` chỉ dùng ở ba nơi: trang chủ (`horizon`, phụ là `drift`), đăng nhập (`corner`), bảng xếp hạng (`crest`). Mỗi trang tối đa một mảng. Gradient đứng yên và chỉ để trang trí. Chữ đặt trên gradient là đen và không nằm trên vùng mận ở mép.
+- Kiểm tra bằng giả lập cảm ứng (`pointer: coarse`), không chỉ thu nhỏ cửa sổ: dưới 1024px Astryx dùng khối token riêng cho cảm ứng. Token chữ nào sửa trong theme thì đặt trong `typeTokens` để có ở cả hai khối.
+- Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
+- Thẻ, gáy sách và tờ giấy thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Chỉ tắt vệt sáng mặc định ở phần tử đã có phản hồi riêng.
+- Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
+- Menu cách navbar 8px, thẳng mép phải navbar. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
+- Kệ sách mờ dần ở mép phải khi còn sách phía sau.
+- Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
+
+## Nền từng phần của trang chủ
+
+| Phần | Nền |
+| --- | --- |
+| Mở đầu | `SoftGradient` `horizon` |
+| Kệ sách | Nền trang |
+| Bảng tin | Từ nền trang sang `blush`, cuối phần tối dần sang `plum` |
+| Bảng xếp hạng | `SoftGradient` `dusk`, chữ trắng |
+| Footer | Mực, chữ trắng. Ở các trang khác, footer tự chuyển từ nền trang qua tím rồi mới tới mực |
+
+Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan dần vào màu mở đầu của phần dưới (`--fade-to` trong `home.css`). Trang mới dùng `PageBanner` và footer chung thì đã có sẵn.
+
+`SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
+
+- Gradient tự trôi rất chậm (16 đến 21 giây một lượt) và dời nhẹ theo chuột, tối đa 25px. `prefers-reduced-motion` thì đứng yên.
+- Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
+
+## Hình minh họa
+
+- SVG nằm trong `src/components/illustrations/`, nét phẳng, chỉ dùng token màu, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
+- `getDocumentIllustration` chọn hình: có hình theo môn (cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu và giải thuật) thì dùng, không thì theo loại tài liệu. Thêm hình cho môn mới thì thêm luật và test ở đó.
+- Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
+- Bốn khối 3D ở phần mở đầu ẩn từ 67.5rem (1080px ở cỡ chữ mặc định) trở xuống. Khối không bao giờ che tiêu đề, kể cả khi né chuột.
+
+## Kệ sách và giấy dán
+
+- Mỗi gáy sách là liên kết tới trang môn, ghi tên môn đầy đủ, không cắt chữ. `getBookSpine` tính màu, chiều cao và độ rộng cố định theo môn.
+- Kệ hiện 14 môn rút ngẫu nhiên từ mọi học kỳ, mỗi lần tải trang một khác; nút "Xếp kệ khác" rút lại. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Liên kết dưới kệ ghi tổng số môn thật.
+- Bảng tin có 3 tờ giấy nghiêng tối đa 2 độ, cả tờ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng tờ không lặp lại tiền tố.
+- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng, bằng điểm thì cao bằng nhau. Thẻ vàng bên cạnh nói cách tính điểm.
+- Rê chuột thì thẻ, gáy sách và tờ giấy nhấc lên 14px. Tắt khi `prefers-reduced-motion`.
+
+## Môn học và tài liệu
+
+- Một môn luôn cùng một màu ở gáy sách, bìa sách và chồng sách: `getBookSpine` chọn màu, lớp `book-tone-*` trong `courses.css` giữ màu nền, màu gáy và màu chữ.
+- `BookCover`: bìa sách đứng của môn đã có tài liệu. Số tờ giấy thò ra bằng số tài liệu, tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
+- `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Tên dài thì sách dày thêm, không cắt chữ.
+- `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
+- `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
+- Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Slide PDF, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
+- Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
+- Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy.
+
+## Chuyển động
+
+- Chỉ đổi `transform`, `translate`, `rotate`, `scale` và `opacity`. Đường cong vào là `--ease-enter`. Không thêm thư viện.
+- Vào trang: chữ, ô tìm kiếm, laptop, rồi bốn thẻ bung ra. Phần dưới dùng `Reveal`, hiện một lần khi cuộn tới; không có JavaScript thì nội dung vẫn hiện.
+- Chuột trong phần mở đầu (`attach-stage.ts`): thẻ và khối 3D trôi ngược chuột, khối né chuột, laptop nghiêng theo. Chỉ chạy với chuột thật.
+- Trang đọc tài liệu, tìm kiếm, upload và admin không có chuyển động trang trí.
+- Mọi chuyển động tắt khi `prefers-reduced-motion`.
+
+## Hành vi chung
+
+- Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
+- Chữ nội dung chọn và chép được. Chỉ nút, hình minh họa và phần trang trí đặt `user-select: none`.
+- Không hiện gợi ý phím tắt trên giao diện.
+
+## Kính
+
+Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn khung (hộp thoại, menu, tìm nhanh). Mã nằm trong `src/components/glass/`.
+
+| Loại | Dùng cho | Lớp trắng |
+| --- | --- | --- |
+| `lens` | Navbar | 56% |
+| `lens` với `isDense` | Menu | 85% |
+| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh | 85% |
+| `frost` | Thẻ đặt trên gradient | 58% |
+| `frost` với `isDense` | Ô tìm kiếm lớn | 85% |
+
+- Không dùng kính cho thẻ trên nền trang, bảng, ô nhập thường, nút hay footer. Ở trang đọc tài liệu, upload và admin, chỉ navbar là kính.
+- Mỗi màn hình có tối đa hai kính `lens`: navbar và một lớp nổi đang mở.
+- Thẻ đăng nhập và tìm nhanh cùng dùng lớp `floating-card` (`site.css`): neo phía trên, rộng 640px, hiện trong 280ms và ẩn trong 180ms, nền tối mờ theo. Không gắn kính bẻ cong vào hai thẻ này, vì tính lại hình bẻ cong giữa lúc mở làm chuyển động bị khựng. Thẻ nổi mới cũng dùng lớp này.
+- Không lồng kính trong kính, vì kính bên trong không lấy được nền phía ngoài. Menu và cửa sổ nổi phải ở top layer.
+- Chữ trên navbar và thẻ `frost` luôn là màu chữ chính. Màu chữ phụ chỉ dùng trên lớp trắng 85%, và không dùng trên dòng đang được chọn. Không giảm lớp trắng nếu chưa tính lại tương phản với nền đen phía sau.
+- Ánh sáng trên thẻ `frost` theo chuột, dùng chung một bộ lắng nghe trong `pointer.ts`. Không đặt `will-change`.
+
+Mức dự phòng, từ đầy đủ đến đơn giản:
+
+1. Trình duyệt nhân Chromium: mép kính bẻ cong nội dung phía sau.
+2. Safari, Firefox, mọi trình duyệt trên iOS, và lần vẽ đầu tiên: kính mờ thường.
+3. `prefers-reduced-transparency` hoặc `prefers-contrast: more`: nền trắng đặc, viền rõ.
 
 ## Trạng thái component
 
-- Nút: thường, rê chuột, nhấn, focus, bị tắt, đang xử lý. Mỗi khu vực chỉ có một nút đen.
-- Vòng focus đen 2px, hiện ngay, không bao giờ bị ẩn.
+- Nút: thường, rê chuột, nhấn, focus, bị tắt, đang xử lý. Mỗi khu vực chỉ có một nút mực. Nút tím (`variant="search"`) chỉ cho tìm kiếm.
+- Vòng focus màu mực, trên nền tối là trắng, dày ít nhất 2px, hiện ngay, không bao giờ bị ẩn.
 - Mỗi vùng dữ liệu có đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống nói rõ bước tiếp theo.
 - Bộ lọc ở trang thật được lưu trên URL.
-- Chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
+- Ngoài trang chủ, chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
 - `UserAvatar` có ba cỡ 32, 48, 96. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
 
@@ -64,7 +165,8 @@ Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) 
 
 - Luôn dùng `SchoolBadge`, file gốc nằm trong `public/schools/`.
 - Không vẽ lại, đổi màu, bóp méo hay cắt logo. Logo nằm trọn trong vòng tròn trắng viền mảnh.
-- Trường khác thuộc VNU hiện chữ "VNU", không dùng logo.
+- Trường khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
+- Không đặt logo trường hay logo ĐHQGHN ở navbar và footer.
 - Logo chỉ cho biết người dùng thuộc trường nào. Không đặt logo ở chỗ khiến người xem hiểu là trường bảo trợ trang.
 
 ## Câu chữ
@@ -73,6 +175,19 @@ Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) 
 - Nút bắt đầu bằng động từ: "Tải tài liệu lên", "Xóa bộ lọc".
 - Lỗi nói chuyện gì xảy ra và cách sửa, không đổ lỗi cho người dùng.
 - Dữ liệu mẫu phải ghi rõ là mẫu.
+- Không hứa thứ hạng hay điểm chắc chắn có. Tài liệu được duyệt mới có điểm, và bảng xếp hạng chỉ hiện người đã chọn tham gia.
+- Mỗi việc chỉ có một tên:
+
+| Dùng | Nghĩa | Không dùng |
+| --- | --- | --- |
+| Tải tài liệu lên | Gửi tài liệu cho kho | Đăng tài liệu, Upload |
+| Tải xuống | Lấy file về máy | Tải về, Download |
+| Môn học | Một môn trong chương trình; "môn" khi đi kèm số đếm | Học phần, Khóa học |
+| Tài liệu mới | Tài liệu vừa được duyệt | Mới nhất, Vừa đăng |
+| Bảng xếp hạng | Xếp người góp theo điểm từng kỳ | Leaderboard, Top |
+| Đăng nhập | Vào bằng email VNU | Sign in |
+| Quản trị viên | Vai trò | Admin |
+| Quản trị | Mục menu dẫn vào khu quản trị | Admin |
 
 ## Không làm
 
@@ -80,6 +195,5 @@ Tiêu đề lớn có chiều cao dòng 1.4 để dấu chồng (Ệ, Ẵ, Ỗ) 
 - Dòng chữ nhỏ trang trí phía trên tiêu đề.
 - Chuỗi thông tin nối bằng dấu chấm giữa.
 - Thẻ lồng thẻ.
-- Gradient tím-xanh gắt.
 - Số liệu, lời khen hay logo đối tác bịa.
 - Emoji.

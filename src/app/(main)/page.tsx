@@ -1,13 +1,37 @@
-import { Button } from "@astryxdesign/core/Button";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Text } from "@astryxdesign/core/Text";
+import { Bookshelf } from "@/components/home/bookshelf";
+import { Contributors } from "@/components/home/contributors";
+import { Hero } from "@/components/home/hero";
+import { NoticeBoard } from "@/components/home/notice-board";
+import {
+  getCourses,
+  getCurrentRankingTerm,
+  getDocuments,
+  getLeaderboard,
+  isSampleData,
+} from "@/lib/data";
+import { getRankingTermLabel } from "@/lib/scoring";
 
-export default function HomePage() {
+const NOTICE_COUNT = 3;
+const CONTRIBUTOR_COUNT = 5;
+
+export default async function HomePage() {
+  const term = await getCurrentRankingTerm();
+  const [courses, documents, entries] = await Promise.all([
+    getCourses(),
+    getDocuments({ sort: "newest", limit: NOTICE_COUNT }),
+    getLeaderboard({ term }),
+  ]);
+  const termLabel = getRankingTermLabel(term);
+
   return (
-    <main>
-      <Heading level={1}>VNUDocs</Heading>
-      <Text>Tài liệu học tập: ạ ế ộ ữ ỹ đ ơ ư</Text>
-      <Button label="Tải tài liệu lên" isDisabled />
-    </main>
+    <>
+      <Hero />
+      <Bookshelf courses={courses.map(({ slug, name }) => ({ slug, name }))} />
+      <NoticeBoard documents={documents} isSample={isSampleData} />
+      <Contributors
+        entries={entries.slice(0, CONTRIBUTOR_COUNT)}
+        caption={isSampleData ? `${termLabel}, dữ liệu mẫu` : termLabel}
+      />
+    </>
   );
 }

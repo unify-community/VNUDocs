@@ -1,0 +1,174 @@
+/* Danh sách tài liệu. Kích thước theo bản vẽ docs/design/course.html. */
+@layer components {
+  .document-row {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1.375rem;
+    padding-block: 1.125rem;
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .document-picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.7;
+    border-radius: 0.625rem;
+  }
+
+  .document-body {
+    min-width: 0;
+  }
+
+  .document-title {
+    margin: 0.25rem 0 0.125rem;
+    font-size: 1.25rem;
+    overflow-wrap: break-word;
+  }
+
+  /* Nới vùng bấm lên 44px mà không đẩy các dòng ra xa nhau. */
+  .document-title a {
+    margin-block: -0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .document-meta {
+    font-size: 0.9375rem;
+  }
+
+  .document-votes {
+    display: flex;
+    gap: 1rem;
+    font-weight: 600;
+  }
+
+  .document-votes > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+
+  /* Kẹp hồ sơ: thẻ chọn loại dính liền với tờ giấy trắng bên dưới. */
+
+  .folder-frame {
+    position: relative;
+  }
+
+  .folder-tabs {
+    display: flex;
+    gap: 0.375rem;
+    padding: 0.25rem 0.25rem 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .folder-tab {
+    flex: none;
+    height: 3.25rem;
+    padding-inline: 1.375rem;
+    border-radius: 1rem 1rem 0 0;
+    background: var(--color-background-gray);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .folder-tab[aria-pressed="true"] {
+    background: var(--color-background-card);
+  }
+
+  .folder-tab:active {
+    background: var(--vnudocs-lilac);
+  }
+
+  .folder-tab:focus-visible {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: -5px;
+  }
+
+  .folder-panel {
+    padding: clamp(1rem, 2vw, 1.75rem);
+    border-radius: 0 1.375rem 1.375rem 1.375rem;
+    background: var(--color-background-card);
+    box-shadow: 0 24px 50px -30px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
+  }
+
+  .folder-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .folder-sort {
+    margin-left: auto;
+  }
+
+  .folder-sheet-button {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .folder-tab:not([aria-pressed="true"]):hover {
+      background: var(--vnudocs-lilac);
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .document-row {
+      grid-template-columns: 5.75rem minmax(0, 1fr);
+      align-items: start;
+      gap: 0.75rem 0.875rem;
+    }
+
+    .document-votes {
+      gap: 0.75rem;
+      align-self: center;
+    }
+
+    .document-row > button {
+      justify-self: start;
+    }
+
+    .folder-tabs {
+      gap: 0.125rem;
+    }
+
+    .folder-tab {
+      padding-inline: 0.875rem;
+      font-size: 0.9375rem;
+    }
+
+    .folder-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 3rem;
+      background: linear-gradient(
+        to right,
+        transparent,
+        var(--color-background-body)
+      );
+      opacity: 0;
+      transition: opacity 200ms ease;
+      pointer-events: none;
+    }
+
+    .folder-frame[data-more]::after {
+      opacity: 1;
+    }
+
+    .folder-select {
+      display: none;
+    }
+
+    .folder-sheet-button {
+      display: inline-flex;
+    }
+  }
+}
