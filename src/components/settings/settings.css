@@ -1,0 +1,124 @@
+/* Cài đặt và cửa sổ cắt ảnh, theo docs/design/settings.html và dialogs.html. */
+@layer components {
+  .settings {
+    max-width: 65rem;
+    margin-inline: auto;
+  }
+
+  .settings-row {
+    display: grid;
+    grid-template-columns: 18.75rem minmax(0, 1fr);
+    gap: 1rem 3rem;
+    padding-block: 2.125rem;
+  }
+
+  .settings-row + .settings-row {
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .settings-row:first-child {
+    padding-top: 0;
+  }
+
+  .settings-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .settings-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.125rem;
+  }
+
+  .settings-note {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.75rem;
+    background: var(--color-background-muted);
+  }
+
+  .avatar-editor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .consent-list > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.125rem 1rem;
+    padding-block: 0.6875rem;
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .consent-list > div:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .consent-list dt {
+    color: var(--color-text-secondary);
+  }
+
+  .consent-list dd {
+    font-weight: 500;
+  }
+
+  /* Cắt ảnh: --crop-* tính theo đường kính vòng tròn. */
+
+  .crop-stage {
+    --crop-size: 13.625rem;
+    position: relative;
+    height: 16.875rem;
+    overflow: hidden;
+    border-radius: 1.125rem;
+    background: var(--vnudocs-plum);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .crop-stage:active {
+    cursor: grabbing;
+  }
+
+  .crop-stage:focus-visible {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 3px;
+  }
+
+  .crop-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--crop-size) * var(--crop-width));
+    height: calc(var(--crop-size) * var(--crop-height));
+    background-size: 100% 100%;
+    transform: translate(
+      calc(-50% + var(--crop-size) * var(--crop-x)),
+      calc(-50% + var(--crop-size) * var(--crop-y))
+    );
+  }
+
+  .crop-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--crop-size);
+    height: var(--crop-size);
+    border: 3px solid var(--color-background-card);
+    border-radius: 50%;
+    box-shadow: 0 0 0 40rem
+      color-mix(in srgb, var(--color-text-primary) 62%, transparent);
+    transform: translate(-50%, -50%);
+  }
+
+  @media (max-width: 67.5rem) {
+    .settings-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

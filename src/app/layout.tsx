@@ -9,7 +9,7 @@ import { Providers } from "./providers";
 import { vnudocsTheme } from "@/themes/vnudocs/vnudocs";
 
 export const metadata: Metadata = {
-  title: "VNUDocs",
+  title: { default: "VNUDocs", template: "%s | VNUDocs" },
   description:
     "Kho tài liệu học tập mở cho mọi người, do sinh viên Đại học Quốc gia Hà Nội (VNU) đóng góp.",
 };

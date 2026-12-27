@@ -64,13 +64,13 @@ export const vnudocsTheme = {
     "--text-supporting-size": "var(--font-size-sm)",
     "--text-supporting-weight": "var(--font-weight-normal)",
     "--text-supporting-leading": "1.5385",
-    "--text-display-1-size": "clamp(2.25rem, 5.2vw, 4.625rem)",
+    "--text-display-1-size": "clamp(2rem, 4.4vw, 3.75rem)",
     "--text-display-1-weight": "var(--font-weight-normal)",
     "--text-display-1-leading": "1.18",
-    "--text-display-2-size": "clamp(2rem, 3.8vw, 3.25rem)",
+    "--text-display-2-size": "clamp(1.75rem, 3vw, 2.625rem)",
     "--text-display-2-weight": "var(--font-weight-normal)",
     "--text-display-2-leading": "1.2",
-    "--text-display-3-size": "clamp(1.625rem, 2.5vw, 2.125rem)",
+    "--text-display-3-size": "clamp(1.375rem, 2vw, 1.75rem)",
     "--text-display-3-weight": "var(--font-weight-normal)",
     "--text-display-3-leading": "1.25",
     "--duration-fast-min": "95ms",
@@ -191,7 +191,7 @@ export const vnudocsTheme = {
     "--color-on-light": "#1c1628",
     "--color-on-accent": "#ffffff",
     "--color-on-success": "light-dark(#ffffff, #111111)",
-    "--color-on-error": "light-dark(#ffffff, #111111)",
+    "--color-on-error": "#ffffff",
     "--color-on-warning": "#111111",
     "--color-info": "light-dark(#0074e2, #6d9cfe)",
     "--color-info-muted": "light-dark(#b9d7ff, #88bcff3D)",
@@ -210,7 +210,7 @@ export const vnudocsTheme = {
     "--color-icon-disabled": "light-dark(#919191, #525252)",
     "--color-success": "light-dark(#198100, #64af4c)",
     "--color-warning": "#ffce2f",
-    "--color-error": "light-dark(#c9303a, #ff705d)",
+    "--color-error": "#a8323f",
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
@@ -290,6 +290,8 @@ export const vnudocsTheme = {
     "--vnudocs-plum-light": "#43356b",
     "--vnudocs-plum-dark": "#211838",
     "--vnudocs-plum-edge": "#46397a",
+    "--vnudocs-plum-fur": "#574783",
+    "--vnudocs-heather": "#7d6fb0",
     "--vnudocs-screen": "#1a1230",
     "--vnudocs-iris": "#9397ee",
     "--vnudocs-iris-soft": "#b3b6f6",
@@ -304,9 +306,11 @@ export const vnudocsTheme = {
     "--vnudocs-coral": "#f8b0a3",
     "--vnudocs-coral-mid": "#fac3b8",
     "--vnudocs-coral-deep": "#ec9384",
+    "--vnudocs-logo-coral": "#f28f80",
     "--vnudocs-blush": "#fbd0c7",
     "--vnudocs-blush-light": "#fde6e0",
     "--vnudocs-blush-deep": "#fbd2c9",
+    "--vnudocs-blood": "#7d1f2c",
     "--vnudocs-wine": "#a65f72",
     "--vnudocs-mulberry": "#8f5068",
     "--vnudocs-mulberry-deep": "#6d394e",
@@ -316,6 +320,8 @@ export const vnudocsTheme = {
     "--vnudocs-butter-pale": "#fff3d6",
     "--vnudocs-butter-deep": "#e6bb68",
     "--vnudocs-wood": "#d9ae74",
+    "--vnudocs-wood-edge": "#d1a24c",
+    "--vnudocs-mint": "#cdebdc",
     "--vnudocs-leaf": "#3f8f6b",
     "--vnudocs-leaf-light": "#56ad84",
     "--vnudocs-leaf-dark": "#2f7356",
@@ -323,6 +329,7 @@ export const vnudocsTheme = {
     "--vnudocs-shelf-dark": "#776cb9",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
+    "--vnudocs-rope": "#8d87d8",
     "--vnudocs-haze": "#f7f6ff",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
@@ -339,6 +346,8 @@ export const vnudocsTheme = {
     "--vnudocs-plum-light": "vnudocs",
     "--vnudocs-plum-dark": "vnudocs",
     "--vnudocs-plum-edge": "vnudocs",
+    "--vnudocs-plum-fur": "vnudocs",
+    "--vnudocs-heather": "vnudocs",
     "--vnudocs-screen": "vnudocs",
     "--vnudocs-iris": "vnudocs",
     "--vnudocs-iris-soft": "vnudocs",
@@ -353,9 +362,11 @@ export const vnudocsTheme = {
     "--vnudocs-coral": "vnudocs",
     "--vnudocs-coral-mid": "vnudocs",
     "--vnudocs-coral-deep": "vnudocs",
+    "--vnudocs-logo-coral": "vnudocs",
     "--vnudocs-blush": "vnudocs",
     "--vnudocs-blush-light": "vnudocs",
     "--vnudocs-blush-deep": "vnudocs",
+    "--vnudocs-blood": "vnudocs",
     "--vnudocs-wine": "vnudocs",
     "--vnudocs-mulberry": "vnudocs",
     "--vnudocs-mulberry-deep": "vnudocs",
@@ -365,6 +376,8 @@ export const vnudocsTheme = {
     "--vnudocs-butter-pale": "vnudocs",
     "--vnudocs-butter-deep": "vnudocs",
     "--vnudocs-wood": "vnudocs",
+    "--vnudocs-wood-edge": "vnudocs",
+    "--vnudocs-mint": "vnudocs",
     "--vnudocs-leaf": "vnudocs",
     "--vnudocs-leaf-light": "vnudocs",
     "--vnudocs-leaf-dark": "vnudocs",
@@ -372,6 +385,7 @@ export const vnudocsTheme = {
     "--vnudocs-shelf-dark": "vnudocs",
     "--vnudocs-metal-light": "vnudocs",
     "--vnudocs-metal-dark": "vnudocs",
+    "--vnudocs-rope": "vnudocs",
     "--vnudocs-haze": "vnudocs",
     "--vnudocs-mist": "vnudocs",
     "--vnudocs-mist-deep": "vnudocs",
@@ -589,8 +603,8 @@ export const vnudocsTheme = {
     },
     "button": {
       "variant:destructive": {
-        "backgroundColor": "var(--color-error-muted)",
-        "color": "var(--color-on-error-muted)"
+        "backgroundColor": "var(--color-error)",
+        "color": "var(--color-on-error)"
       },
       "base": {
         "borderRadius": "var(--radius-full)"
@@ -604,6 +618,10 @@ export const vnudocsTheme = {
         ":hover": {
           "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))"
         }
+      },
+      "variant:caution": {
+        "backgroundColor": "var(--vnudocs-blush)",
+        "color": "var(--vnudocs-blood)"
       },
       "variant:primary": {
         ":hover": {
@@ -791,6 +809,12 @@ export const vnudocsTheme = {
         "fontWeight": "var(--font-weight-bold)"
       }
     },
+    "field-label": {
+      "base": {
+        "color": "var(--color-text-primary)",
+        "fontWeight": "var(--font-weight-semibold)"
+      }
+    },
     "text-input": {
       "base": {
         ":focus-within": {
@@ -894,11 +918,11 @@ export const vnudocsTheme = {
             "--text-heading-4-weight": "var(--font-weight-bold)",
             "--text-heading-5-weight": "var(--font-weight-bold)",
             "--text-heading-6-weight": "var(--font-weight-bold)",
-            "--text-display-1-size": "clamp(2.25rem, 5.2vw, 4.625rem)",
+            "--text-display-1-size": "clamp(2rem, 4.4vw, 3.75rem)",
             "--text-display-1-leading": "1.18",
-            "--text-display-2-size": "clamp(2rem, 3.8vw, 3.25rem)",
+            "--text-display-2-size": "clamp(1.75rem, 3vw, 2.625rem)",
             "--text-display-2-leading": "1.2",
-            "--text-display-3-size": "clamp(1.625rem, 2.5vw, 2.125rem)",
+            "--text-display-3-size": "clamp(1.375rem, 2vw, 1.75rem)",
             "--text-display-3-leading": "1.25",
             "--text-large-size": "1.125rem",
             "--text-large-leading": "1.6",

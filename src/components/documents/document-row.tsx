@@ -10,14 +10,6 @@ import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel } from "@/lib/labels";
 import { DownloadButton } from "./download-button";
 
-function getSourceText({
-  lecturer,
-  studyTerm,
-}: Pick<DocumentView, "lecturer" | "studyTerm">): string {
-  const parts = [lecturer, studyTerm].filter((part) => part !== null);
-  return parts.join(", ") || "Chưa ghi giảng viên và kỳ học";
-}
-
 function getUploadText({
   uploaderNickname,
   approvedAt,
@@ -27,9 +19,9 @@ function getUploadText({
   "uploaderNickname" | "approvedAt" | "uploadedAt"
 >): string {
   const date = formatDate(approvedAt ?? uploadedAt);
-  // Viết liền thành một câu thì ngày đăng bị hiểu thành ngày xóa tài khoản.
+  // Có chữ "đăng" để ngày không bị hiểu thành ngày xóa tài khoản.
   return uploaderNickname === null
-    ? `${deletedUserLabel}. Đăng ngày ${date}`
+    ? `${deletedUserLabel}, đăng ${date}`
     : `Đăng bởi ${uploaderNickname} ngày ${date}`;
 }
 
@@ -47,28 +39,32 @@ export function DocumentRow({
     <article className="document-row">
       <DocumentIllustration name={type} className="document-picture" />
       <div className="document-body">
-        <DocumentTypeTag type={type} />
-        <Heading level={3} className="document-title">
-          <Link href={`/documents/${id}`} type="inherit" color="inherit">
-            {stripSamplePrefix(title)}
-          </Link>
-        </Heading>
-        {hasCourse && (
-          <Text as="p" display="block" weight="medium">
-            {course.name}
+        <div className="document-heading">
+          <DocumentTypeTag type={type} />
+          <Heading level={3} className="document-title">
+            <Link href={`/documents/${id}`} type="inherit" color="inherit">
+              {stripSamplePrefix(title)}
+            </Link>
+          </Heading>
+        </div>
+        <div className="document-details">
+          {hasCourse && (
+            <Text as="p" display="block" weight="medium">
+              {course.name}
+            </Text>
+          )}
+          <Text as="p" display="block">
+            {document.studyTerm ?? "Chưa ghi kỳ học"}
           </Text>
-        )}
-        <Text as="p" display="block">
-          {getSourceText(document)}
-        </Text>
-        <Text
-          as="p"
-          display="block"
-          color="secondary"
-          className="document-meta"
-        >
-          {getUploadText(document)}
-        </Text>
+          <Text
+            as="p"
+            display="block"
+            color="secondary"
+            className="document-meta"
+          >
+            {getUploadText(document)}
+          </Text>
+        </div>
       </div>
       <div className="document-votes">
         <span>
@@ -82,7 +78,10 @@ export function DocumentRow({
           <VisuallyHidden> downvote</VisuallyHidden>
         </span>
       </div>
-      <DownloadButton document={document} />
+      <DownloadButton
+        document={document}
+        courseName={hasCourse ? course.name : undefined}
+      />
     </article>
   );
 }

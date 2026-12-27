@@ -13,49 +13,67 @@ import { getMockSessionUser } from "@/lib/data/mock/session-users";
 import { MOCK_NOW } from "@/lib/data/mock/now";
 import { isUserLocked } from "@/lib/scoring";
 import type { User } from "@/lib/types";
+import { useAccountSetup, type SetupStep } from "./account-setup";
 import { DevRoleSwitcher } from "./dev-role-switcher";
-import {
-  getMockRole,
-  getServerMockRole,
-  setMockRole,
-  subscribeMockRole,
-} from "./mock-role-store";
+import { mockRoleStore } from "./mock-role-store";
 
 export type SessionStatus = "guest" | "active" | "locked";
 
 export interface Session {
   status: SessionStatus;
+  /** false ở lần render đầu, khi chưa biết người xem là ai. */
+  isReady: boolean;
   /** null khi là khách. */
   user: User | null;
   isAdmin: boolean;
+  /** null khi không còn việc gì phải làm ở /onboarding. */
+  setupStep: SetupStep | null;
+  hasWithdrawnConsent: boolean;
+  /** Tài khoản đã bị xóa rồi tạo lại, nên không còn dữ liệu cũ. */
+  isRecreated: boolean;
+  /** null khi chưa có đăng nhập. */
+  signIn: (() => void) | null;
   signOut: () => void;
 }
 
 const guestSession: Session = {
   status: "guest",
+  isReady: true,
   user: null,
   isAdmin: false,
+  setupStep: null,
+  hasWithdrawnConsent: false,
+  isRecreated: false,
+  signIn: null,
   signOut: () => undefined,
 };
+const pendingSession: Session = { ...guestSession, isReady: false };
 const SessionContext = createContext<Session | null>(null);
 
+const signIn = () => mockRoleStore.set("student");
+const signOut = () => mockRoleStore.set("guest");
+
 function MockSessionProvider({ children }: { children: ReactNode }) {
-  const role = useSyncExternalStore(
-    subscribeMockRole,
-    getMockRole,
-    getServerMockRole,
+  const role = mockRoleStore.useValue();
+  const { user, setupStep, hasWithdrawnConsent, isRecreated } = useAccountSetup(
+    getMockSessionUser(role),
+    role === "student",
   );
   const session = useMemo<Session>(() => {
-    const user = getMockSessionUser(role);
-    if (user === null) return guestSession;
+    if (user === null) return { ...guestSession, signIn };
     const isLocked = isUserLocked(user, MOCK_NOW);
     return {
       status: isLocked ? "locked" : "active",
+      isReady: true,
       user,
       isAdmin: user.role === "admin" && !isLocked,
-      signOut: () => setMockRole("guest"),
+      setupStep,
+      hasWithdrawnConsent,
+      isRecreated,
+      signIn: null,
+      signOut,
     };
-  }, [role]);
+  }, [user, setupStep, hasWithdrawnConsent, isRecreated]);
 
   return (
     <SessionContext value={session}>
@@ -114,5 +132,5 @@ export function useSession(): Session {
   if (session === null) {
     throw new Error("useSession phải được dùng bên trong SessionProvider");
   }
-  return isHydrated ? session : guestSession;
+  return isHydrated ? session : pendingSession;
 }

@@ -17,13 +17,15 @@ import {
   MenuAction,
   MenuLink,
 } from "./account-menu";
+import { attachNavPill } from "./attach-nav-pill";
+import { Logo } from "./logo";
 import { LoginInvite } from "./login-invite";
 import { QuickSearch } from "./quick-search";
 import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
 const links = [
   { label: "Môn học", href: "/courses" },
-  { label: "Tài liệu mới", href: "/#tai-lieu-moi" },
+  { label: "Tài liệu mới", href: "/new-documents" },
   { label: "Bảng xếp hạng", href: "/leaderboard" },
 ];
 
@@ -66,12 +68,20 @@ export function Navbar() {
       >
         <HStack
           as="nav"
+          ref={attachNavPill}
           aria-label="Điều hướng chính"
           vAlign="center"
-          className="py-1.5 pr-1.5 pl-4 md:pl-5"
+          className="site-nav py-1.5 pr-1.5 pl-4 md:pl-5"
         >
-          <Link href="/" type="inherit" color="inherit" className="site-name">
-            VNUDocs
+          <span aria-hidden className="nav-pill" />
+          <Link
+            href="/"
+            type="inherit"
+            color="inherit"
+            aria-label="VNUDocs, về trang chủ"
+            className="nav-logo mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
+          >
+            <Logo className="h-8" />
           </Link>
 
           <HStack className="hidden lg:flex">
@@ -82,7 +92,8 @@ export function Navbar() {
                 label={label}
                 href={href}
                 aria-current={getCurrent(pathname, href)}
-                className="nav-link h-11.5 px-4"
+                data-nav-item
+                className="nav-link nav-item h-11.5 px-4"
               />
             ))}
           </HStack>
@@ -93,7 +104,8 @@ export function Navbar() {
             icon={<Icon icon="search" />}
             aria-haspopup="dialog"
             onClick={openSearch}
-            className="hidden h-11.5 px-4 lg:flex"
+            data-nav-item
+            className="nav-item hidden h-11.5 px-4 lg:flex"
           />
 
           <HStack vAlign="center" className="hidden lg:flex">
@@ -103,14 +115,15 @@ export function Navbar() {
                 label="Đăng nhập"
                 aria-haspopup="dialog"
                 onClick={openLogin}
-                className="h-11.5 px-4"
+                data-nav-item
+                className="nav-item h-11.5 px-4"
               />
             ) : (
               <AccountMenu session={session} user={session.user} />
             )}
           </HStack>
 
-          <UploadButton className="nav-upload h-11.5 lg:ml-1 lg:px-5" />
+          <UploadButton className="nav-upload nav-item h-11.5 lg:ml-1 lg:px-5" />
 
           <IconButton
             variant="ghost"

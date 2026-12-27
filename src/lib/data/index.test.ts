@@ -152,12 +152,9 @@ describe("tra cứu", () => {
 });
 
 describe("bảng xếp hạng, tủ tài liệu, admin", () => {
-  it("có dữ liệu ở cả hai nửa năm 2026", async () => {
+  it("dữ liệu mẫu nằm trong nửa đầu năm 2027", async () => {
     const terms = await getRankingTerms();
-    expect(terms).toEqual([
-      { year: 2026, half: 2 },
-      { year: 2026, half: 1 },
-    ]);
+    expect(terms).toEqual([{ year: 2027, half: 1 }]);
     for (const term of terms) {
       const board = await getLeaderboard({ term });
       expect(board.length).toBeGreaterThan(2);

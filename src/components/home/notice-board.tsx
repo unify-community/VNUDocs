@@ -6,16 +6,22 @@ import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { Reveal } from "@/components/motion/reveal";
+import { SoftGradient } from "@/components/soft-gradient";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
 import { stripSamplePrefix } from "@/lib/format";
+
+const links = [
+  { href: "/new-documents", label: "Xem tài liệu mới" },
+  { href: "/search", label: "Xem tất cả tài liệu" },
+];
 
 type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
 
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
-    <Link href={`/documents/${id}`} className="notice">
+    <Link href={`/documents/${id}`} data-tilt-card className="notice">
       <span aria-hidden className="notice-tape" />
       <DocumentIllustration
         name={getDocumentIllustration(course.name, type)}
@@ -43,6 +49,7 @@ export function NoticeBoard({
 }) {
   return (
     <section id="tai-lieu-moi" className="notice-section">
+      <SoftGradient layout="dawn" fade="both" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>
@@ -55,15 +62,20 @@ export function NoticeBoard({
               </Text>
             )}
           </div>
-          <TextLink
-            href="/search"
-            type="inherit"
-            color="inherit"
-            hasUnderline
-            className="home-link"
-          >
-            Xem tất cả tài liệu
-          </TextLink>
+          <div className="flex flex-wrap gap-x-6">
+            {links.map(({ href, label }) => (
+              <TextLink
+                key={href}
+                href={href}
+                type="inherit"
+                color="inherit"
+                hasUnderline
+                className="home-link"
+              >
+                {label}
+              </TextLink>
+            ))}
+          </div>
         </Reveal>
         {documents.length === 0 ? (
           <EmptyState

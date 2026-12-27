@@ -163,26 +163,24 @@ describe("rankByRelevance", () => {
     id: string,
     upvotes: number,
     approvedAt: string,
-    fields: { title?: string; courseSlug?: string; lecturer?: string } = {},
+    fields: { title?: string; courseSlug?: string } = {},
   ) => ({
     ...createDocument(id, upvotes, approvedAt),
     title: "Đề cương",
     courseSlug: "khac",
-    lecturer: null,
     ...fields,
   });
   const rank = (items: ReturnType<typeof create>[]) =>
     ids(rankByRelevance(items, "giai tich", new Set(["gt1"])));
 
-  it("tên tài liệu, rồi môn học, rồi giảng viên; bỏ tài liệu không khớp", () => {
+  it("tên tài liệu, rồi môn học; bỏ tài liệu không khớp", () => {
     expect(
       rank([
         create("x", 99, NEW),
-        create("l", 9, NEW, { lecturer: "Giải Tích Mẫu" }),
         create("c", 5, NEW, { courseSlug: "gt1" }),
         create("t", 0, OLD, { title: "Bài tập Giải tích" }),
       ]),
-    ).toBe("tcl");
+    ).toBe("tc");
   });
 
   it("cùng mức khớp thì xét upvote, rồi ngày duyệt", () => {

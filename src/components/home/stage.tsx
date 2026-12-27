@@ -11,7 +11,7 @@ const typeCards: { type: DocumentType; description: string; depth: number }[] =
   [
     { type: "exam", description: "Đề đã được phép chia sẻ", depth: 14 },
     { type: "note", description: "Bài tóm tắt sinh viên tự viết", depth: 24 },
-    { type: "slide", description: "Giảng viên cho phép đăng", depth: 18 },
+    { type: "slide", description: "Slide được phép chia sẻ", depth: 18 },
     { type: "lab", description: "Code mẫu và bài thực hành", depth: 28 },
   ];
 
@@ -83,6 +83,7 @@ export function Stage() {
             if (event.pointerType !== "touch") open(type);
           }}
           onFocus={() => open(type)}
+          data-tilt-card
           className={`type-card type-card-${type}`}
         >
           <span className="type-card-face">

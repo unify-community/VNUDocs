@@ -13,7 +13,7 @@ import { Stage } from "./stage";
 export function Hero() {
   return (
     <HeroFrame>
-      <SoftGradient layout="horizon" />
+      <SoftGradient layout="horizon" fade="bottom" />
       <div aria-hidden className="hero-tiles">
         <span className="tile tile-integral" data-depth={30} data-repel>
           <span className="tile-glyph">

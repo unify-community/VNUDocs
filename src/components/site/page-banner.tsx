@@ -1,27 +1,26 @@
 import type { ReactNode } from "react";
 import { SoftGradient } from "@/components/soft-gradient";
 
-/**
- * Dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ. Chừa chỗ cho
- * navbar. "dusk" là nền tím đậm chữ trắng, chỉ dùng cho bảng xếp hạng.
- */
+/** Dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ. Chừa chỗ cho navbar. */
 export function PageBanner({
-  layout = "band",
   children,
+  art,
+  after,
 }: {
-  layout?: "band" | "dusk";
   children: ReactNode;
+  /** Hình trang trí ở góc phải dưới, chỉ hiện khi đủ rộng. */
+  art?: ReactNode;
+  /** Phần trải hết bề ngang dải màu, nằm sau nội dung. */
+  after?: ReactNode;
 }) {
   return (
-    <div
-      className={
-        layout === "dusk"
-          ? "page-banner page-banner-dusk on-dark"
-          : "page-banner"
-      }
-    >
-      <SoftGradient layout={layout} />
-      <div className="home-container">{children}</div>
+    <div className="page-banner">
+      <SoftGradient layout="band" fade="bottom" />
+      <div className="home-container">
+        {children}
+        {art !== undefined && <div className="banner-art">{art}</div>}
+      </div>
+      {after}
     </div>
   );
 }

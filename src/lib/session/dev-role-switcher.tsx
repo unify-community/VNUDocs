@@ -1,8 +1,10 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
 import { Selector } from "@astryxdesign/core/Selector";
 import type { MockRole } from "@/lib/data/mock/session-users";
-import { parseMockRole, setMockRole } from "./mock-role-store";
+import { resetMockStores } from "./browser-store";
+import { MOCK_ROLE_KEY, mockRoleStore, parseMockRole } from "./mock-role-store";
 
 const roleOptions: { value: MockRole; label: string }[] = [
   { value: "guest", label: "Khách" },
@@ -14,14 +16,22 @@ const roleOptions: { value: MockRole; label: string }[] = [
 /** Ô chọn vai để xem thử giao diện, chỉ hiện khi phát triển. */
 export function DevRoleSwitcher({ role }: { role: MockRole }) {
   return (
-    <Selector
-      label="Vai xem thử"
-      size="sm"
-      placement="above"
-      options={roleOptions}
-      value={role}
-      onChange={(value) => setMockRole(parseMockRole(value))}
-      containerClassName="fixed right-4 bottom-4 z-50 w-40"
-    />
+    <div className="dev-tools">
+      <Selector
+        label="Vai xem thử"
+        size="sm"
+        placement="above"
+        options={roleOptions}
+        value={role}
+        onChange={(value) => mockRoleStore.set(parseMockRole(value))}
+        width="100%"
+      />
+      <Button
+        size="sm"
+        label="Khôi phục dữ liệu mẫu"
+        onClick={() => resetMockStores([MOCK_ROLE_KEY])}
+        className="w-full"
+      />
+    </div>
   );
 }

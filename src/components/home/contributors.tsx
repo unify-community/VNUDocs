@@ -43,7 +43,7 @@ export function Contributors({
   const runnersUp = entries.slice(3);
   return (
     <section className="contributors on-dark">
-      <SoftGradient layout="dusk" />
+      <SoftGradient layout="dusk" fade="both" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>
@@ -85,7 +85,7 @@ export function Contributors({
             <Text as="p" display="block" className="rules-note">
               Bảng chỉ hiện người đã chọn tham gia.
             </Text>
-            <UploadButton size="lg" className="invite-button h-14 text-lg" />
+            <UploadButton size="lg" className="invite-button h-12" />
           </div>
         </Reveal>
       </div>

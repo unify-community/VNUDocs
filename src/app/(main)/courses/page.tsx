@@ -11,6 +11,7 @@ import {
   CourseSearchForm,
 } from "@/components/courses/course-search";
 import { LoadingCopy } from "@/components/loading-copy";
+import { CoursesBanner } from "@/components/illustrations/banners";
 import { PageBanner } from "@/components/site/page-banner";
 import {
   getCourses,
@@ -22,7 +23,7 @@ import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Môn học | VNUDocs",
+  title: "Môn học",
   description:
     "Danh sách môn học trên VNUDocs, lọc theo tên, mã môn và năm thường học.",
 };
@@ -44,7 +45,7 @@ export default async function CoursesPage() {
 
   return (
     <>
-      <PageBanner>
+      <PageBanner art={<CoursesBanner className="banner-courses" />}>
         <Heading level={1} type="display-1" className="banner-title">
           Môn học
         </Heading>

@@ -9,7 +9,13 @@
 @import "../components/home/home.css";
 @import "../components/site/site.css";
 @import "../components/courses/courses.css";
+@import "../components/account/account.css";
 @import "../components/documents/documents.css";
+@import "../components/documents/viewer.css";
+@import "../components/library/library.css";
+@import "../components/new-documents/new-documents.css";
+@import "../components/settings/settings.css";
+@import "../components/upload/upload.css";
 @import "../components/search/search.css";
 @import "../components/leaderboard/leaderboard.css";
 @import "tailwindcss/utilities.css" layer(utilities);
@@ -25,11 +31,20 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Chữ nội dung chọn và chép được. Chỉ nút và hình trang trí là không. */
-button,
-[role="button"],
-[role="img"],
-[aria-hidden="true"] {
+/* Bỏ ô xám trình duyệt tự vẽ khi chạm. Nút và thẻ có phản hồi riêng. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Không bôi đen, không chép được chữ trên trang. Ô nhập vẫn dùng bình thường. */
+body {
   -webkit-user-select: none;
   user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
 }

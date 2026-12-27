@@ -13,12 +13,14 @@ import {
   calculateTermPoints,
   getEffectiveVotes,
   getRankingTerm,
+  LEADERBOARD_SIZE,
   listRankingTerms,
   toTimestamp,
   type LeaderboardEntry,
   type RankingTerm,
 } from "../scoring";
 import { findSimilarCourses } from "../search";
+import { listStudyTerms } from "../study-terms";
 import type {
   ConsentLog,
   Course,
@@ -57,6 +59,12 @@ export interface DocumentView extends Document {
   downvotes: number;
 }
 
+/** Phần hồ sơ ai cũng xem được. */
+export type PublicProfile = Pick<
+  User,
+  "id" | "nickname" | "avatarUrl" | "school"
+>;
+
 export interface DocumentFilters extends Partial<DocumentListFilters> {
   courseSlug?: string;
   limit?: number;
@@ -73,6 +81,8 @@ export interface Contribution {
   daysUntilDeletion: number | null;
   /** Đang tranh chấp thì người đăng không được tự xóa. */
   isDisputed: boolean;
+  /** Hồ sơ tranh chấp đang mở, null khi không tranh chấp. */
+  disputeId: string | null;
 }
 
 export interface Library {
@@ -114,11 +124,11 @@ function getPublishedViews(): DocumentView[] {
     .map(toView);
 }
 
-function isDisputed(documentId: string): boolean {
-  return mockTakedownRequests.some(
-    (request) =>
-      request.documentId === documentId && request.resolvedAt === null,
+function getOpenDisputeId(documentId: string): string | null {
+  const request = mockTakedownRequests.find(
+    (item) => item.documentId === documentId && item.resolvedAt === null,
   );
+  return request?.id ?? null;
 }
 
 // Hàm công khai: khách cũng gọi được, chỉ trả tài liệu published.
@@ -145,6 +155,11 @@ export async function getPublishedDocumentCounts(): Promise<
   return counts;
 }
 
+/** Các kỳ học chọn được khi tải tài liệu lên, mới nhất đứng trước. */
+export async function getStudyTerms(): Promise<string[]> {
+  return listStudyTerms(MOCK_NOW);
+}
+
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   return coursesBySlug.get(slug) ?? null;
 }
@@ -168,6 +183,16 @@ export async function getDocumentById(
   return getPublishedViews().find((document) => document.id === id) ?? null;
 }
 
+/** null khi người đăng đã xóa tài khoản. */
+export async function getUploader({
+  uploaderId,
+}: Pick<Document, "uploaderId">): Promise<PublicProfile | null> {
+  const user = uploaderId === null ? undefined : usersById.get(uploaderId);
+  if (user === undefined) return null;
+  const { id, nickname, avatarUrl, school } = user;
+  return { id, nickname, avatarUrl, school };
+}
+
 /** Cùng môn trước, rồi môn trùng tên ở trường khác. */
 export async function getRelatedDocuments(
   id: string,
@@ -187,7 +212,7 @@ export async function getRelatedDocuments(
   ].slice(0, limit);
 }
 
-/** Tài liệu khớp theo tên, môn học hoặc giảng viên. Mặc định xếp khớp nhất trước. */
+/** Tài liệu khớp theo tên hoặc môn học. Mặc định xếp khớp nhất trước. */
 export async function searchAll(
   query: string,
   { sort = "relevance", ...filters }: Omit<DocumentFilters, "limit"> = {},
@@ -215,6 +240,7 @@ export async function getRankingTerms(): Promise<RankingTerm[]> {
   return listRankingTerms(first ?? MOCK_NOW, MOCK_NOW);
 }
 
+/** Chỉ trả LEADERBOARD_SIZE người đầu bảng. */
 export async function getLeaderboard({
   term = getRankingTerm(MOCK_NOW),
 }: { term?: RankingTerm } = {}): Promise<LeaderboardEntry[]> {
@@ -224,7 +250,7 @@ export async function getLeaderboard({
     votes: mockVotes,
     term,
     now: MOCK_NOW,
-  });
+  }).slice(0, LEADERBOARD_SIZE);
 }
 
 // Hàm cho người đã đăng nhập. Backend phải lấy userId từ phiên, không tin client.
@@ -246,11 +272,15 @@ export async function getLibrary(userId: string): Promise<Library> {
     contributions: mockDocuments
       .filter((document) => document.uploaderId === userId)
       .toSorted(byNewest)
-      .map((document) => ({
-        document: toView(document),
-        daysUntilDeletion: getDaysUntilDeletion(document),
-        isDisputed: isDisputed(document.id),
-      })),
+      .map((document) => {
+        const disputeId = getOpenDisputeId(document.id);
+        return {
+          document: toView(document),
+          daysUntilDeletion: getDaysUntilDeletion(document),
+          isDisputed: disputeId !== null,
+          disputeId,
+        };
+      }),
     currentTermPoints: points.get(userId) ?? 0,
   };
 }

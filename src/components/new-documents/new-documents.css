@@ -1,0 +1,229 @@
+/* Tài liệu mới, theo docs/design/new-documents.html. */
+@layer components {
+  .type-filter {
+    position: relative;
+    max-width: fit-content;
+    margin-top: 1.5rem;
+  }
+
+  .type-filter-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-full);
+    scrollbar-width: none;
+  }
+
+  .type-filter .astryx-segmented-control {
+    width: max-content;
+    max-width: none;
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 65%,
+      transparent
+    );
+  }
+
+  .type-filter .astryx-segmented-control-item {
+    flex: none;
+  }
+
+  .type-filter[data-more] > .type-filter-scroll {
+    mask-image: linear-gradient(to left, transparent, black 3rem);
+  }
+
+  /* Mèo đi trên mép dải màu, chân chạm phần danh sách. */
+  .banner-art:has(> .walking-cat) {
+    --art-drop: 2.5rem;
+  }
+
+  .walking-cat {
+    width: 13.125rem;
+  }
+
+  .months-section {
+    /* Dây dài hơn khung chữ nhưng không làm trang cuộn ngang. */
+    overflow-x: clip;
+    padding: 0.5rem var(--gutter-right) clamp(3rem, 6vw, 5.5rem)
+      var(--gutter-left);
+  }
+
+  .months {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .month-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.375rem 1rem;
+    margin-bottom: 1.125rem;
+  }
+
+  .line {
+    --line-gap: 1.625rem;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    gap: var(--line-gap);
+    padding-top: 2.75rem;
+  }
+
+  .line + .line {
+    margin-top: 2.75rem;
+  }
+
+  .line-half {
+    display: contents;
+  }
+
+  .line-half > .rope {
+    display: none;
+  }
+
+  .line-half > [role="listitem"] {
+    display: flex;
+    flex: 0 0 calc((100% - 3 * var(--line-gap)) / 4);
+    min-width: 0;
+  }
+
+  .rope {
+    position: absolute;
+    top: 0;
+    left: -3.75rem;
+    width: calc(100% + 7.5rem);
+    height: 3.75rem;
+  }
+
+  .sheet {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-top: calc(var(--drop) * 1rem);
+    padding: 0.75rem 0.75rem 1.125rem;
+    border-radius: 6px;
+    outline-offset: 3px;
+    background: var(--color-background-card);
+    box-shadow: 0 22px 30px -18px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
+    rotate: var(--tilt);
+    transform-origin: 50% -0.875rem;
+  }
+
+  .sheet:focus-visible {
+    outline: 3px solid var(--focus-outline-color);
+    rotate: 0deg;
+  }
+
+  .sheet-clip {
+    position: absolute;
+    top: -1.5rem;
+    left: calc(50% - 0.5rem);
+    width: 1rem;
+    height: 2.625rem;
+    border-radius: 4px;
+    background: var(--vnudocs-butter-deep);
+    box-shadow: inset 0 0 0 2px var(--vnudocs-wood-edge);
+  }
+
+  .sheet-picture {
+    display: block;
+    width: 100%;
+    aspect-ratio: 340 / 200;
+    border-radius: 4px;
+  }
+
+  .sheet-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.75rem 0.375rem 0;
+    overflow-wrap: break-word;
+  }
+
+  .sheet-title {
+    margin-block: 0.5rem 0.125rem;
+    font-size: 1.1875rem;
+    line-height: 1.3;
+  }
+
+  @media (max-width: 67.4375rem) {
+    .line {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.75rem;
+      padding-top: 0;
+    }
+
+    .line > .rope {
+      display: none;
+    }
+
+    .line-half {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: var(--line-gap);
+      padding-top: 2.75rem;
+    }
+
+    .line-half > .rope {
+      display: block;
+    }
+
+    .line-half > [role="listitem"] {
+      flex-basis: calc((100% - var(--line-gap)) / 2);
+    }
+
+    .sheet {
+      margin-top: calc(var(--half-drop) * 1rem);
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .line {
+      --line-gap: 0.875rem;
+    }
+
+    .sheet {
+      padding: 0.5rem 0.5rem 0.875rem;
+    }
+
+    .sheet-body {
+      padding-inline: 0.125rem;
+    }
+  }
+
+  /* Phóng chữ to: mỗi dây một tờ, chữ không bị bẻ giữa từ. */
+  @media (max-width: 19.9rem) {
+    .line-half {
+      display: grid;
+      justify-content: stretch;
+      row-gap: 2.5rem;
+    }
+  }
+
+  /* Kẹp giữ mép trên nên tờ giấy lắc quanh kẹp rồi thẳng lại. */
+  @keyframes sheet-swing {
+    20% {
+      transform: rotate(2.6deg);
+    }
+    45% {
+      transform: rotate(-1.8deg);
+    }
+    70% {
+      transform: rotate(0.9deg);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .sheet {
+      transition: rotate 500ms var(--ease-enter);
+    }
+
+    .sheet:hover {
+      rotate: 0deg;
+      animation: sheet-swing 1100ms ease-in-out;
+    }
+  }
+}
