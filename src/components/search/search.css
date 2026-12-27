@@ -1,0 +1,97 @@
+/* Trang kết quả tìm kiếm. Kích thước theo bản vẽ docs/design/search.html. */
+@layer components {
+  .search-title {
+    font-size: clamp(1.875rem, 3.4vw, 3rem);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .search-body {
+    padding: 1rem var(--gutter-right) 3rem var(--gutter-left);
+  }
+
+  .search-columns {
+    display: grid;
+    grid-template-columns: 15.625rem minmax(0, 1fr);
+    gap: 3.5rem;
+  }
+
+  .search-main {
+    min-width: 0;
+  }
+
+  .search-courses {
+    margin-bottom: 2.5rem;
+  }
+
+  .search-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.625rem;
+  }
+
+  .filter-group .astryx-field-label {
+    color: var(--color-text-primary);
+    font-weight: 600;
+  }
+
+  .filter-group .astryx-item {
+    min-height: 2.75rem;
+  }
+
+  .filter-count {
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .search-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    margin-bottom: 1rem;
+  }
+
+  .search-tools > h2 {
+    margin-right: auto;
+  }
+
+  .search-tools .folder-sort {
+    margin-left: 0;
+  }
+
+  .search-panel {
+    padding-block: 0.25rem 1.125rem;
+  }
+
+  .search-panel li:first-child .document-row {
+    border-top: 0;
+  }
+
+  .show-more {
+    display: flex;
+    justify-content: center;
+    padding-block: 1.25rem 0.5rem;
+  }
+
+  @media (max-width: 67.5rem) {
+    .search-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .search-side {
+      display: none;
+    }
+
+    .search-tools .folder-sheet-button {
+      display: inline-flex;
+    }
+  }
+
+  /* Tiêu đề một hàng, hai nút một hàng. */
+  @media (max-width: 45rem) {
+    .search-tools > h2 {
+      width: 100%;
+    }
+  }
+}

@@ -2,42 +2,14 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { emptyLeaderboardText, Podium } from "@/components/leaderboard/podium";
+import { ScoringRules } from "@/components/leaderboard/scoring-rules";
 import { Reveal } from "@/components/motion/reveal";
 import { UploadButton } from "@/components/site/upload-button";
 import { SoftGradient } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import { getPodium } from "@/lib/podium";
 import type { LeaderboardEntry } from "@/lib/scoring";
-
-const rules = [
-  { points: "+10", reason: "Tài liệu được duyệt" },
-  { points: "+1", reason: "Mỗi upvote" },
-  { points: "−1", reason: "Mỗi downvote" },
-];
-
-export function Podium({ entries }: { entries: LeaderboardEntry[] }) {
-  return (
-    <ol className="podium">
-      {getPodium(entries).map(({ entry, step }) => (
-        <li key={entry.userId}>
-          <span className="podium-avatar">
-            <UserAvatar {...entry} size={96} tone="inherit" isDecorative />
-          </span>
-          <span className="podium-name">
-            {entry.nickname}
-            <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
-          </span>
-          <span className="podium-points">{entry.points} điểm</span>
-          <span className={`podium-step podium-step-${step}`}>
-            <span className="podium-label">Hạng</span>
-            <span className="podium-rank">{entry.rank}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 function RunnersUp({ entries }: { entries: LeaderboardEntry[] }) {
   return (
@@ -97,8 +69,7 @@ export function Contributors({
           <div className="board">
             {entries.length === 0 ? (
               <Text as="p" display="block" type="large">
-                Kỳ này chưa có ai trên bảng. Góp tài liệu và chọn hiện tên để có
-                mặt ở đây.
+                {emptyLeaderboardText}
               </Text>
             ) : (
               <Podium entries={entries} />
@@ -110,14 +81,7 @@ export function Contributors({
             <Heading level={3} type="display-3">
               Góp tài liệu, có điểm khi được duyệt
             </Heading>
-            <dl className="rules">
-              {rules.map(({ points, reason }) => (
-                <div key={reason}>
-                  <dt>{reason}</dt>
-                  <dd>{points}</dd>
-                </div>
-              ))}
-            </dl>
+            <ScoringRules />
             <Text as="p" display="block" className="rules-note">
               Bảng chỉ hiện người đã chọn tham gia.
             </Text>

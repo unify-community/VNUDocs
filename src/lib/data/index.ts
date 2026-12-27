@@ -4,6 +4,7 @@ import { filterCourses, type CourseFilters } from "../course-filters";
 import {
   byNewest,
   filterDocuments,
+  rankByRelevance,
   sortDocuments,
   type DocumentListFilters,
 } from "../document-filters";
@@ -17,7 +18,7 @@ import {
   type LeaderboardEntry,
   type RankingTerm,
 } from "../scoring";
-import { findSimilarCourses, matchesText } from "../search";
+import { findSimilarCourses } from "../search";
 import type {
   ConsentLog,
   Course,
@@ -57,7 +58,6 @@ export interface DocumentView extends Document {
 }
 
 export interface DocumentFilters extends Partial<DocumentListFilters> {
-  school?: School;
   courseSlug?: string;
   limit?: number;
 }
@@ -150,7 +150,6 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 }
 
 export async function getDocuments({
-  school,
   courseSlug,
   sort = "newest",
   limit,
@@ -158,8 +157,7 @@ export async function getDocuments({
 }: DocumentFilters = {}): Promise<DocumentView[]> {
   const documents = filterDocuments(getPublishedViews(), filters).filter(
     (document) =>
-      (school === undefined || document.course.school === school) &&
-      (courseSlug === undefined || document.courseSlug === courseSlug),
+      courseSlug === undefined || document.courseSlug === courseSlug,
   );
   return sortDocuments(documents, sort).slice(0, limit);
 }
@@ -189,10 +187,10 @@ export async function getRelatedDocuments(
   ].slice(0, limit);
 }
 
-/** Tài liệu khớp theo tiêu đề, giảng viên hoặc môn học. */
+/** Tài liệu khớp theo tên, môn học hoặc giảng viên. Mặc định xếp khớp nhất trước. */
 export async function searchAll(
   query: string,
-  filters: Omit<DocumentFilters, "limit"> = {},
+  { sort = "relevance", ...filters }: Omit<DocumentFilters, "limit"> = {},
 ): Promise<SearchResults> {
   const matchedCourses = await getCourses({ school: filters.school, query });
   if (query.trim() === "") return { courses: [], documents: [] };
@@ -201,12 +199,7 @@ export async function searchAll(
   const documents = await getDocuments(filters);
   return {
     courses: matchedCourses,
-    documents: documents.filter(
-      (document) =>
-        slugs.has(document.courseSlug) ||
-        matchesText(document.title, query) ||
-        matchesText(document.lecturer ?? "", query),
-    ),
+    documents: sortDocuments(rankByRelevance(documents, query, slugs), sort),
   };
 }
 

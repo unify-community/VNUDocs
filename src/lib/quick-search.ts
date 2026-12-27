@@ -2,6 +2,15 @@ import type { SearchResults } from "./data";
 import type { DocumentType } from "./types";
 
 export const MAX_QUERY_LENGTH = 100;
+
+/** Từ khóa trên URL có thể thiếu, lặp lại hoặc quá dài. */
+export function parseQuery(
+  value: string | string[] | null | undefined,
+): string {
+  const query = (Array.isArray(value) ? value[0] : value) ?? "";
+  return [...query.trim()].slice(0, MAX_QUERY_LENGTH).join("").trim();
+}
+
 const MAX_RESULTS_PER_GROUP = 5;
 
 /** Phần dữ liệu GET /api/search trả về cho hộp tìm nhanh. */

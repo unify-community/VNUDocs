@@ -13,20 +13,15 @@ import {
   type SoftGradientLayout,
 } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
-import {
-  getCurrentRankingTerm,
-  getDocuments,
-  getLeaderboard,
-} from "@/lib/data";
+import { getDocuments } from "@/lib/data";
 import { documentTypeLabels, schoolLabels } from "@/lib/labels";
-import { getRankingTermLabel } from "@/lib/scoring";
 import type { DocumentType, School } from "@/lib/types";
 import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
 import { GlassSamples } from "./glass-samples";
 import { HomeSamples } from "./home-samples";
 import { DocumentBrowser } from "./document-browser";
-import { LeaderboardTable } from "./leaderboard-table";
+import { LeaderboardSamples } from "./leaderboard-samples";
 
 const colors = [
   { name: "Nền trang", token: "--color-background-body", className: "bg-body" },
@@ -135,11 +130,7 @@ const sampleAvatarUrl = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 export async function StyleGuide() {
-  const term = await getCurrentRankingTerm();
-  const [documents, entries] = await Promise.all([
-    getDocuments(),
-    getLeaderboard({ term }),
-  ]);
+  const documents = await getDocuments();
 
   return (
     <VStack
@@ -270,21 +261,7 @@ export async function StyleGuide() {
       </GuideSection>
 
       <GuideSection title="Bảng xếp hạng">
-        <VStack
-          gap={6}
-          className="on-dark relative isolate rounded-(--radius-container) md:p-8"
-        >
-          <SoftGradient layout="dusk" />
-          <VStack gap={1} className="relative px-4 pt-5 md:p-0">
-            <Heading level={3} type="display-2">
-              Người đóng góp
-            </Heading>
-            <Text as="p">{getRankingTermLabel(term)}, dữ liệu mẫu</Text>
-          </VStack>
-          <Card padding={0} className="on-light relative">
-            <LeaderboardTable entries={entries} />
-          </Card>
-        </VStack>
+        <LeaderboardSamples />
       </GuideSection>
 
       <GuideSection title="Hình minh họa, kệ sách, giấy dán và bục">

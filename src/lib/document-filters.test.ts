@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   filterDocuments,
   getDocumentFilterOptions,
+  getSearchList,
   parseDocumentFilters,
+  rankByRelevance,
   sortDocuments,
   toDocumentSearch,
 } from "./document-filters";
@@ -109,5 +111,88 @@ describe("filterDocuments", () => {
         }),
       ),
     ).toBe("d");
+  });
+});
+
+describe("bộ lọc trang tìm kiếm", () => {
+  const withQuery = getSearchList(true);
+  const withoutQuery = getSearchList(false);
+  const parseSearch = (search: string, list = withQuery) =>
+    parseDocumentFilters(
+      new URLSearchParams(search),
+      { ...options, schools: ["UET", "HUS"] },
+      list,
+    );
+
+  it("lọc được cả Ghi chú, giữ từ khóa trên URL", () => {
+    const filters = {
+      type: "note",
+      studyTerm: "Kỳ 1, 2026-2027",
+      school: "HUS",
+      sort: "upvotes",
+    } as const;
+    const search = toDocumentSearch(filters, withQuery, "<b> 100% & C++");
+    expect(new URLSearchParams(search).get("q")).toBe("<b> 100% & C++");
+    expect(parseSearch(search)).toEqual(filters);
+  });
+
+  it("giá trị sai thì về mặc định", () => {
+    const search = "?type=video&term=9&school=ABC&sort=random";
+    expect(parseSearch(search)).toEqual({ sort: "relevance" });
+    expect(parseSearch(search, withoutQuery)).toEqual({ sort: "newest" });
+  });
+
+  it("không có từ khóa thì không xếp theo độ khớp", () => {
+    expect(parseSearch("?sort=relevance", withoutQuery).sort).toBe("newest");
+  });
+
+  it("lọc theo trường của môn học", () => {
+    const items = (["UET", "HUS"] as const).map((school) => ({
+      ...documents[0],
+      id: school,
+      course: { school },
+    }));
+    expect(filterDocuments(items, { school: "HUS" })).toEqual([items[1]]);
+  });
+});
+
+describe("rankByRelevance", () => {
+  const OLD = "2026-01-01T10:00:00+07:00";
+  const NEW = "2026-10-01T10:00:00+07:00";
+  const create = (
+    id: string,
+    upvotes: number,
+    approvedAt: string,
+    fields: { title?: string; courseSlug?: string; lecturer?: string } = {},
+  ) => ({
+    ...createDocument(id, upvotes, approvedAt),
+    title: "Đề cương",
+    courseSlug: "khac",
+    lecturer: null,
+    ...fields,
+  });
+  const rank = (items: ReturnType<typeof create>[]) =>
+    ids(rankByRelevance(items, "giai tich", new Set(["gt1"])));
+
+  it("tên tài liệu, rồi môn học, rồi giảng viên; bỏ tài liệu không khớp", () => {
+    expect(
+      rank([
+        create("x", 99, NEW),
+        create("l", 9, NEW, { lecturer: "Giải Tích Mẫu" }),
+        create("c", 5, NEW, { courseSlug: "gt1" }),
+        create("t", 0, OLD, { title: "Bài tập Giải tích" }),
+      ]),
+    ).toBe("tcl");
+  });
+
+  it("cùng mức khớp thì xét upvote, rồi ngày duyệt", () => {
+    const courseSlug = "gt1";
+    expect(
+      rank([
+        create("a", 1, OLD, { courseSlug }),
+        create("b", 1, NEW, { courseSlug }),
+        create("c", 3, OLD, { courseSlug }),
+      ]),
+    ).toBe("cba");
   });
 });

@@ -119,6 +119,24 @@ describe("tra cứu", () => {
     expect(await getDocuments({ type: "exam", limit: 2 })).toHaveLength(2);
   });
 
+  it.each([
+    ["ctdl", "UET.CS1058"],
+    ["gt1", "UET.MAT1050"],
+    ["co so du lieu", "UET.IS2099"],
+    ["Cơ Sở Dữ Liệu", "UET.IS2099"],
+  ])("tìm không dấu và tên tắt: %s", async (query, code) => {
+    const { courses: matched, documents } = await searchAll(query);
+    expect(matched[0]?.code).toBe(code);
+    expect(documents.some(({ course }) => course.code === code)).toBe(true);
+  });
+
+  it.each(["%", "&", "<b>zzz</b>", "\\", "(", "khong co mon nay"])(
+    "từ khóa không khớp hoặc chỉ có ký hiệu: %s",
+    async (query) => {
+      expect(await searchAll(query)).toEqual({ courses: [], documents: [] });
+    },
+  );
+
   it("từ khóa trống không trả kết quả", async () => {
     expect(await searchAll(" ")).toEqual({ courses: [], documents: [] });
   });

@@ -10,6 +10,8 @@
 @import "../components/site/site.css";
 @import "../components/courses/courses.css";
 @import "../components/documents/documents.css";
+@import "../components/search/search.css";
+@import "../components/leaderboard/leaderboard.css";
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Navbar nổi không được che phần tử vừa nhận focus hay đích của liên kết. */

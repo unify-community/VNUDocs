@@ -34,8 +34,15 @@ function getUploadText({
 }
 
 /** Một tài liệu trong danh sách. Nơi dùng ghi chung một lần "Dữ liệu mẫu". */
-export function DocumentRow({ document }: { document: DocumentView }) {
-  const { id, title, type, upvotes, downvotes } = document;
+export function DocumentRow({
+  document,
+  hasCourse = false,
+}: {
+  document: DocumentView;
+  /** Bật ở danh sách gồm nhiều môn. */
+  hasCourse?: boolean;
+}) {
+  const { id, title, type, course, upvotes, downvotes } = document;
   return (
     <article className="document-row">
       <DocumentIllustration name={type} className="document-picture" />
@@ -46,6 +53,11 @@ export function DocumentRow({ document }: { document: DocumentView }) {
             {stripSamplePrefix(title)}
           </Link>
         </Heading>
+        {hasCourse && (
+          <Text as="p" display="block" weight="medium">
+            {course.name}
+          </Text>
+        )}
         <Text as="p" display="block">
           {getSourceText(document)}
         </Text>

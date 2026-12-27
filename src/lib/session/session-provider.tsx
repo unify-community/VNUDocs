@@ -71,10 +71,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   return <SessionContext value={guestSession}>{children}</SessionContext>;
 }
 
+const subscribeNothing = () => () => undefined;
+
+/**
+ * HTML từ server luôn là của khách. Phần nằm trong Suspense hydrate muộn hơn
+ * phần còn lại, có khi sau lúc phiên đã đổi, nên lần render đầu cũng phải là
+ * khách thì mới khớp với HTML.
+ */
 export function useSession(): Session {
   const session = use(SessionContext);
+  const isHydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
   if (session === null) {
     throw new Error("useSession phải được dùng bên trong SessionProvider");
   }
-  return session;
+  return isHydrated ? session : guestSession;
 }
