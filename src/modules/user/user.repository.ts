@@ -8,6 +8,29 @@ export async function findUser(id: string) {
 
   return u;
 }
+export async function findAvatarKey(id: string) {
+  const [u] = await db
+    .select({ avatarKey: user.avatarKey })
+    .from(user)
+    .where(eq(user.id, id));
+  return u?.avatarKey ?? null;
+}
+export async function updateAvatar(
+  id: string,
+  avatarKey: string | null,
+  avatarUrl: string | null,
+) {
+  return db.transaction(async (tx) => {
+    const [prev] = await tx
+      .select({ avatarKey: user.avatarKey })
+      .from(user)
+      .where(eq(user.id, id))
+      .for("update");
+    if (!prev) throw new Error("Account no longer exists");
+    await tx.update(user).set({ avatarKey, avatarUrl }).where(eq(user.id, id));
+    return prev.avatarKey;
+  });
+}
 export async function latestConsent(id: string) {
   return db
     .selectDistinctOn([consents.docType])

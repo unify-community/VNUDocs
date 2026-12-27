@@ -22,7 +22,10 @@ const updated = () =>
     .$onUpdate(() => new Date());
 const id = () => uuid("id").defaultRandom().primaryKey();
 
-export const schools = pgTable("schools", { code: text().primaryKey() });
+export const schools = pgTable("schools", {
+  code: text().primaryKey(),
+  name: text().notNull().default(""),
+});
 export const user = pgTable("users", {
   id: text().primaryKey(),
   name: text().notNull(),
@@ -36,6 +39,7 @@ export const user = pgTable("users", {
   cohort: text(),
   nickname: text(),
   avatarUrl: text("avatar_url"),
+  avatarKey: text("avatar_key"),
   role: text({ enum: ["student", "admin"] })
     .notNull()
     .default("student"),
@@ -114,7 +118,10 @@ export const aliases = pgTable(
   { courseSlug: course(), alias: text().notNull() },
   (t) => [primaryKey({ columns: [t.courseSlug, t.alias] })],
 );
-export const categories = pgTable("categories", { type: text().primaryKey() });
+export const categories = pgTable("categories", {
+  type: text().primaryKey(),
+  label: text().notNull().default(""),
+});
 export const status = pgEnum("document_status", [
   "uploading",
   "pending",
@@ -143,6 +150,8 @@ export const documents = pgTable(
     extension: text().notNull(),
     mime: text().notNull(),
     objectKey: text("object_key").unique(),
+    fileHash: text("file_hash"),
+    downloadCount: integer("download_count").notNull().default(0),
     uploadedAt: time("uploaded_at").defaultNow().notNull(),
     status: status().notNull().default("uploading"),
     reviewerId: text("reviewer_id").references(() => user.id, {
@@ -151,11 +160,18 @@ export const documents = pgTable(
     approvedAt: time("approved_at"),
     rejectedAt: time("rejected_at"),
     rejectionReason: text("rejection_reason"),
+    hiddenAt: time("hidden_at"),
+    hiddenReason: text("hidden_reason"),
+    removedAt: time("removed_at"),
+    removedBy: text("removed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
   },
   (t) => [
     index().on(t.status, t.uploadedAt),
     index().on(t.courseSlug),
     index().on(t.uploaderId),
+    index().on(t.fileHash),
   ],
 );
 const doc = () =>
@@ -200,6 +216,11 @@ export const reports = pgTable(
     reason: text().notNull(),
     details: text().notNull(),
     status: text().notNull().default("open"),
+    resolvedBy: text("resolved_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: time("resolved_at"),
+    resolutionNote: text("resolution_note"),
     createdAt: created(),
   },
   (t) => [index().on(t.documentId)],
@@ -247,9 +268,34 @@ export const takedowns = pgTable(
     hiddenAt: time("hidden_at"),
     counterDeadlineAt: time("counter_deadline_at"),
     counterNotice: jsonb("counter_notice").$type<CounterNotice>(),
+    handlerId: text("handler_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    notifiedAt: time("notified_at"),
+    restoredAt: time("restored_at"),
+    resolutionNote: text("resolution_note"),
     resolvedAt: time("resolved_at"),
   },
   (t) => [index().on(t.documentId, t.status)],
+);
+export const userSanctions = pgTable(
+  "user_sanctions",
+  {
+    id: id(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    level: text({
+      enum: ["warning", "temporary", "permanent", "lifted"],
+    }).notNull(),
+    reason: text().notNull(),
+    unlockAt: time("unlock_at"),
+    appealNote: text("appeal_note"),
+    appealStatus: text("appeal_status"),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.userId, t.createdAt)],
 );
 export const limits = pgTable(
   "rate_limits",

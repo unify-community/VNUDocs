@@ -12,8 +12,22 @@ import {
 } from "@/app/api/documents/[id]/route";
 import { GET as download } from "@/app/api/documents/[id]/download/route";
 import { POST as report } from "@/app/api/documents/[id]/reports/route";
+import {
+  POST as beginAvatar,
+  DELETE as deleteAvatar,
+} from "@/app/api/account/avatar/route";
+import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
+import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
+import { GET as maintenance } from "@/app/api/maintenance/route";
 import { db } from "@/db";
-import { user, session, courses, schools, categories } from "@/db/schema";
+import {
+  user,
+  session,
+  courses,
+  schools,
+  categories,
+  documents,
+} from "@/db/schema";
 
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
@@ -29,7 +43,8 @@ vi.mock("./storage", async (importOriginal) => {
   vi.stubEnv("R2_SECRET_ACCESS_KEY", "test");
   return {
     ...(await importOriginal<typeof import("./storage")>()),
-    copyAndCheck: vi.fn(),
+    copyAndCheck: vi.fn(async () => ({ fileHash: "a".repeat(64) })),
+    copyObjectAndCheck: vi.fn(async () => ({ fileHash: "b".repeat(64) })),
     remove: vi.fn(async () => {}),
   };
 });
@@ -55,8 +70,20 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0000_vnudocs.sql", "utf8"),
     );
-    await db.insert(schools).values({ code: "UET" });
-    await db.insert(categories).values({ type: "note" });
+    await db.$client.query(
+      readFileSync(
+        "src/db/migrations/0001_backend_audit_and_evidence.sql",
+        "utf8",
+      ),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0002_drop_permission_evidence.sql", "utf8"),
+    );
+    await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
+    await db.insert(categories).values([
+      { type: "note", label: "Ghi chú" },
+      { type: "slide", label: "Slide" },
+    ]);
     await db.insert(courses).values({
       slug: "test",
       name: "Toán",
@@ -126,6 +153,81 @@ it.runIf(process.env.VNU_TEST_URL)(
       }),
       {},
     );
+    const slideCreated = await upload(
+      req("student", {
+        courseSlug: "test",
+        type: "slide",
+        filename: "slides.pdf",
+        sizeBytes: 100,
+        title: "Slides without evidence",
+        copyright: true,
+      }),
+      {},
+    );
+    expect(slideCreated.status).toBe(201);
+    const slideJson = await slideCreated.json();
+    expect(slideJson).not.toHaveProperty("evidenceUrl");
+    expect(
+      (
+        await confirm(req("student", {}), {
+          params: Promise.resolve({ id: slideJson.id }),
+        })
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await review(
+          req("admin", { status: "rejected", reason: "Old" }, "PATCH"),
+          { params: Promise.resolve({ id: slideJson.id }) },
+        )
+      ).status,
+    ).toBe(200);
+    await db.$client.query(
+      "update documents set rejected_at = now() - interval '31 days' where id = $1",
+      [slideJson.id],
+    );
+    vi.stubEnv("CRON_SECRET", "cron-test-secret");
+    const maintRes = await maintenance(
+      new Request(origin + "/api/maintenance", {
+        headers: { authorization: "Bearer cron-test-secret" },
+      }),
+      {},
+    );
+    expect(maintRes.status).toBe(200);
+    expect(await maintRes.json()).toMatchObject({ rejectedCleaned: 1 });
+    const [clearedSlide] = await db
+      .select({ objectKey: documents.objectKey })
+      .from(documents)
+      .where((await import("drizzle-orm")).eq(documents.id, slideJson.id));
+    expect(clearedSlide).toEqual({ objectKey: null });
+    const avatarInit = await beginAvatar(
+      req("student", { filename: "me.png", sizeBytes: 42 }),
+      {},
+    );
+    expect(avatarInit.status).toBe(201);
+    const { ticket } = await avatarInit.json();
+    const avatarDone = await confirmAvatar(req("student", { ticket }), {});
+    expect(avatarDone.status).toBe(200);
+    expect((await avatarDone.json()).avatarUrl).toMatch(
+      /^\/api\/users\/student\/avatar/,
+    );
+    expect(
+      (
+        await getAvatar(new Request(origin + "/api/users/student/avatar"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).status,
+    ).toBe(307);
+    expect(
+      (await deleteAvatar(req("student", undefined, "DELETE"), {})).status,
+    ).toBe(204);
+    expect(
+      (
+        await getAvatar(new Request(origin + "/api/users/student/avatar"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).status,
+    ).toBe(404);
     const { id, url } = await created.json();
     expect(new URL(url).searchParams.get("X-Amz-SignedHeaders")).toContain(
       "content-length;content-type",
@@ -158,8 +260,12 @@ it.runIf(process.env.VNU_TEST_URL)(
     const visible = await (await search(req(), {})).json();
     expect(visible).toMatchObject([{ id }]);
     expect(visible[0]).not.toHaveProperty("objectKey");
+    expect(visible[0]).not.toHaveProperty("fileHash");
     expect(visible[0]).not.toHaveProperty("reviewerId");
+    expect(visible[0]).toHaveProperty("downloadCount", 0);
     expect((await download(req(), ctx)).status).toBe(200);
+    const afterDownload = await (await search(req(), {})).json();
+    expect(afterDownload[0]).toHaveProperty("downloadCount", 1);
     expect(
       (
         await report(

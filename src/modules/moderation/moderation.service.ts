@@ -11,6 +11,12 @@ export async function review(req: Request, id: string) {
 }
 export async function removeDocument(req: Request, id: string) {
   const actor = await member(req);
-  if (!(await markRemoved(id, actor.role === "admin" ? null : actor.id)))
+  if (
+    !(await markRemoved(
+      id,
+      actor.role === "admin" ? null : actor.id,
+      actor.id,
+    ))
+  )
     throw new Failure(404, "DOCUMENT");
 }

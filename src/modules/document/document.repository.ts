@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   documents as d,
@@ -48,11 +48,16 @@ export async function confirmUpload(
   ownerId: string,
   key: string,
   version: string,
+  fileHash: string | null,
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
       .update(d)
-      .set({ status: "pending", objectKey: key })
+      .set({
+        status: "pending",
+        objectKey: key,
+        fileHash,
+      })
       .where(ownedUpload(id, ownerId))
       .returning({ id: d.id });
     if (!updated) return false;
@@ -67,6 +72,12 @@ export async function confirmUpload(
 
     return true;
   });
+}
+export function incrementDownload(id: string) {
+  return db
+    .update(d)
+    .set({ downloadCount: sql`${d.downloadCount}+1` })
+    .where(and(eq(d.id, id), eq(d.status, "published")));
 }
 export async function findDownload(id: string) {
   const [doc] = await db
@@ -86,4 +97,23 @@ export function expiredUploads() {
 }
 export function deleteExpired(id: string) {
   return db.delete(d).where(and(eq(d.id, id), expired));
+}
+const rejectedExpired = and(
+  eq(d.status, "rejected"),
+  lt(d.rejectedAt, sql`now()-interval '30 days'`),
+  isNotNull(d.objectKey),
+  sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+);
+export function expiredRejected() {
+  return db
+    .select({ id: d.id, objectKey: d.objectKey })
+    .from(d)
+    .where(rejectedExpired)
+    .limit(100);
+}
+export function clearRejectedFiles(id: string) {
+  return db
+    .update(d)
+    .set({ objectKey: null })
+    .where(and(eq(d.id, id), rejectedExpired));
 }

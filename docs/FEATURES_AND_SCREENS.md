@@ -25,7 +25,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
 3. **Đóng góp tài liệu (Upload):**
    - Hỗ trợ **PDF, Markdown, Code** và **ảnh JPG/PNG**: chọn nhiều ảnh, sắp thứ tự, ghép thành một PDF ngay trên trình duyệt và loại bỏ metadata (gồm vị trí GPS).
    - Khách bấm "Tải tài liệu lên" sẽ thấy hộp thoại mời đăng nhập để nhận điểm đóng góp; bấm "Để sau" thì đóng hộp thoại, không cho gửi file.
-   - Gắn Trường, Mã môn, Loại tài liệu, Kỳ học, Giảng viên; bắt buộc đính kèm bằng chứng được phép chia sẻ công khai (với Slide/Đề thi) và tick cam kết bản quyền theo từng file.
+   - Gắn Trường, Mã môn, Loại tài liệu, Kỳ học, Giảng viên và tick cam kết bản quyền theo từng file.
    - Upload trực tiếp lên `tmp/` R2 $\rightarrow$ Server copy sang key chính thức, kiểm tra magic bytes (PDF) / UTF-8 (Markdown/Code) $\rightarrow$ Trạng thái `pending`.
    - Tài liệu `rejected` được giữ file 30 ngày; trong thời gian đó người đăng được sửa và gửi lại (về `pending`), quá hạn thì file tự xóa.
 4. **Xem & Tải tài liệu:**
@@ -70,7 +70,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/courses/[slug]` | **Trang Môn học** | Công khai | Tab theo loại (*Tất cả*, *Đề thi*, *Slide PDF*, *Lab/Code*; ghi chú nằm trong *Tất cả*), lọc theo kỳ học, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
 | `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Bục cho 3 người đầu, danh sách từ người thứ 4: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm; mỗi lần 50 người. Thẻ cách tính điểm. Người đang đăng nhập được đánh dấu "Bạn"; chưa chọn hiện tên thì có liên kết tới `/settings`. |
-| `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, ô đính kèm bằng chứng được phép, checkbox cam kết bản quyền. |
+| `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, checkbox cam kết bản quyền. |
 | `/library` | **Tủ Tài liệu Cá nhân (User Dashboard)** | Đăng nhập | Tab *Đã lưu (Bookmarks)* và Tab *Đã đóng góp* (theo dõi trạng thái `pending` / `published` / `rejected` kèm lý do / `hidden` / `removed`, điểm đóng góp, nút xóa nếu không tranh chấp). Với tài liệu `rejected`: hiện số ngày còn lại trước khi file bị xóa (30 ngày) và nút **Sửa và gửi lại**. |
 | `/library/disputes/[id]` | **Hồ sơ Tranh chấp** | Đăng nhập (chỉ người đăng) | Lý do tạm ẩn, chứng cứ của bên yêu cầu, hạn phản đối 10 ngày làm việc, biểu mẫu gửi phản đối kèm chứng cứ, kết quả xử lý. |
 | `/settings` | **Cài đặt & Quyền Dữ liệu** | Đăng nhập | Đổi/xóa avatar, sửa nickname/trường, bật/tắt **"Hiện tôi trên bảng xếp hạng"** (mặc định tắt), xem lịch sử consent, rút lại đồng ý, nút **Xóa tài khoản** (chọn xóa hẳn hoặc ẩn danh tài liệu). |
@@ -79,7 +79,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
 | `/admin` | **Admin Overview Dashboard** | Admin | Thống kê số bài `pending`, số report mới, hồ sơ Takedown đang mở và cảnh báo mốc thời hạn (24h / 72h). |
-| `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Xem trước file `pending` + bằng chứng cho phép $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do. |
+| `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Xem trước file `pending` $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do. |
 | `/admin/takedown` | **Xử lý Report & Takedown** | Admin | Quản lý Luồng A (ẩn ngay) và Luồng B (đếm hạn 72h tạm ẩn, 10 ngày làm việc phản đối, 72h khôi phục; lưu chứng cứ 2 chiều). |
 | `/admin/users` | **Quản lý Tài khoản** | Admin | Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. |
 | `/admin/courses` | **Quản lý Môn học** | Admin | Thêm/sửa trường, môn học, mã học phần và tên viết tắt (`course_aliases`). |

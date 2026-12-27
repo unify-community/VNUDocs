@@ -38,9 +38,17 @@ export async function confirm(req: Request, id: string) {
   // Concurrent confirmations never overwrite each other's validated copy.
   const key = "documents/" + id + "/" + crypto.randomUUID();
   try {
-    await copyAndCheck(id, key, doc.sizeBytes, doc.format);
+    const checked = await copyAndCheck(id, key, doc.sizeBytes, doc.format);
 
-    if (!(await repository.confirmUpload(id, owner.id, key, version)))
+    if (
+      !(await repository.confirmUpload(
+        id,
+        owner.id,
+        key,
+        version,
+        checked?.fileHash ?? null,
+      ))
+    )
       throw new Failure(409, "ALREADY_CONFIRMED");
   } catch (err) {
     await remove(key).catch(() => {});
@@ -59,6 +67,7 @@ export async function getDownload(req: Request, id: string) {
     ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
     : null;
   await rate("download", uid ? "user:" + uid : "ip:" + (ip ?? "local"), 60);
+  if (doc.status === "published") await repository.incrementDownload(id);
 
   return {
     url: await download(doc.objectKey, id + "." + doc.extension),
@@ -72,4 +81,12 @@ export async function cleanupUploads() {
     await repository.deleteExpired(id);
   }
   return { cleaned: batch.length };
+}
+export async function cleanupRejected() {
+  const batch = await repository.expiredRejected();
+  for (const { id, objectKey } of batch) {
+    if (objectKey) await remove(objectKey);
+    await repository.clearRejectedFiles(id);
+  }
+  return { rejectedCleaned: batch.length };
 }

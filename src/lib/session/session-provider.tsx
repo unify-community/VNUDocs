@@ -11,6 +11,7 @@ import {
 } from "react";
 import { getMockSessionUser } from "@/lib/data/mock/session-users";
 import { MOCK_NOW } from "@/lib/data/mock/now";
+import { authClient } from "@/lib/client-api";
 import { isUserLocked } from "@/lib/scoring";
 import type { User } from "@/lib/types";
 import { DevRoleSwitcher } from "./dev-role-switcher";
@@ -79,6 +80,16 @@ function AccountSession({ children }: { children: ReactNode }) {
           user,
           status: locked ? "locked" : "active",
           isAdmin: !locked && user.role === "admin",
+          signOut: async () => {
+            try {
+              const { error } = await authClient.signOut();
+              if (error) throw error;
+              setSession(guestSession);
+              window.location.replace("/");
+            } catch {
+              window.alert("Chưa đăng xuất được. Vui lòng thử lại.");
+            }
+          },
         });
       })
       .catch(() => {});

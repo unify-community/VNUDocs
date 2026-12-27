@@ -16,8 +16,8 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 | :--- | :--- |
 | **Ghi chú, tóm tắt, đề cương ôn tập** | Do chính sinh viên tự biên soạn, tổng hợp từ quá trình học tập. Nếu có trích dẫn tài liệu gốc, chỉ trích dẫn đoạn ngắn hợp lý phục vụ minh họa/phân tích và **ghi rõ tên tác giả, nguồn gốc**. |
 | **Bài giải tham khảo** | Lời giải, phân tích hướng giải do sinh viên tự viết. **Không được chép lại nguyên văn toàn bộ đề thi** chưa được phép công bố vào trong tài liệu bài giải; chỉ tóm tắt dữ kiện cần thiết để giải thích. |
-| **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả cho phép **chia sẻ công khai**, hoặc đã được đơn vị đào tạo công bố công khai; người đăng phải **đính kèm bằng chứng được phép** khi tải lên, trong đó thể hiện rõ việc cho phép chia sẻ công khai (ai cũng xem và tải được, không chỉ trong lớp hoặc trong trường). |
-| **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép **chia sẻ công khai** hoặc công bố công khai rộng rãi; người đăng phải **đính kèm bằng chứng được phép** khi tải lên, trong đó thể hiện rõ việc cho phép chia sẻ công khai (không áp dụng cho đề thuộc ngân hàng bảo mật). |
+| **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả cho phép **chia sẻ công khai** (ai cũng xem và tải được, không chỉ trong lớp hoặc trong trường), hoặc đã được đơn vị đào tạo công bố công khai. |
+| **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép **chia sẻ công khai** (ai cũng xem và tải được) hoặc công bố công khai rộng rãi (không áp dụng cho đề thuộc ngân hàng bảo mật). |
 | **Code mẫu, tài liệu lập trình** | Do sinh viên tự viết, chỉ được đăng khi quy định của môn học hoặc giảng viên cho phép chia sẻ công khai. |
 
 **Quy định riêng cho ảnh chụp (JPG, PNG):**
@@ -46,7 +46,7 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 
 | Mức độ | Hành vi điển hình | Hình thức xử lý |
 | :--- | :--- | :--- |
-| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, thiếu bằng chứng cho phép ở slide/đề, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
+| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, thiếu quyền chia sẻ ở slide/đề, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
 | **Mức 2 — Tái phạm** | Tái phạm các lỗi trên sau khi đã bị cảnh cáo | Xóa tài liệu + **Khóa tài khoản tạm thời (7–30 ngày)** |
 | **Mức 3 — Nghiêm trọng** | Đăng đề thi bảo mật (HSA...), phát tán mã độc, lộ dữ liệu cá nhân, hoặc tiếp tục tái phạm sau khóa tạm thời | Xóa tài liệu + **Khóa tài khoản vĩnh viễn** |
 
