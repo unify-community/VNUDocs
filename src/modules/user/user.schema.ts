@@ -10,3 +10,16 @@ export const onboardingSchema = z.object({
   privacy: z.literal(true),
   showOnLeaderboard: z.boolean().optional(),
 });
+export const avatarUploadSchema = z.object({
+  filename: z
+    .string()
+    .max(255)
+    .regex(/^.+\.(png|jpg|jpeg|webp)$/i),
+  sizeBytes: z
+    .int()
+    .min(1)
+    .max(5 * 1024 * 1024),
+});
+export const avatarConfirmSchema = z.object({
+  ticket: z.string().min(10).max(2000),
+});

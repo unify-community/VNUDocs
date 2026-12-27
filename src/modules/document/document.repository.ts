@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, inArray, sql } from "drizzle-orm";
+import { and, eq, gt, lt, inArray, or, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   documents as d,
@@ -48,11 +48,18 @@ export async function confirmUpload(
   ownerId: string,
   key: string,
   version: string,
+  fileHash: string | null,
+  permissionEvidenceKey: string | null,
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
       .update(d)
-      .set({ status: "pending", objectKey: key })
+      .set({
+        status: "pending",
+        objectKey: key,
+        fileHash,
+        permissionEvidenceKey,
+      })
       .where(ownedUpload(id, ownerId))
       .returning({ id: d.id });
     if (!updated) return false;
@@ -68,6 +75,12 @@ export async function confirmUpload(
     return true;
   });
 }
+export function incrementDownload(id: string) {
+  return db
+    .update(d)
+    .set({ downloadCount: sql`${d.downloadCount}+1` })
+    .where(and(eq(d.id, id), eq(d.status, "published")));
+}
 export async function findDownload(id: string) {
   const [doc] = await db
     .select()
@@ -82,8 +95,34 @@ const expired = and(
 );
 
 export function expiredUploads() {
-  return db.select({ id: d.id }).from(d).where(expired).limit(100);
+  return db
+    .select({ id: d.id, evidenceFormat: d.evidenceFormat })
+    .from(d)
+    .where(expired)
+    .limit(100);
 }
 export function deleteExpired(id: string) {
   return db.delete(d).where(and(eq(d.id, id), expired));
+}
+const rejectedExpired = and(
+  eq(d.status, "rejected"),
+  lt(d.rejectedAt, sql`now()-interval '30 days'`),
+  or(isNotNull(d.objectKey), isNotNull(d.permissionEvidenceKey)),
+);
+export function expiredRejected() {
+  return db
+    .select({
+      id: d.id,
+      objectKey: d.objectKey,
+      permissionEvidenceKey: d.permissionEvidenceKey,
+    })
+    .from(d)
+    .where(rejectedExpired)
+    .limit(100);
+}
+export function clearRejectedFiles(id: string) {
+  return db
+    .update(d)
+    .set({ objectKey: null, permissionEvidenceKey: null })
+    .where(and(eq(d.id, id), rejectedExpired));
 }

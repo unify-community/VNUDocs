@@ -22,7 +22,7 @@
 ### 1.3. Tính năng cốt lõi MVP
 1. **Đăng nhập & Onboarding:** Google OAuth (kiểm tra danh sách domain VNU), chọn **Trường thành viên / Khoa / Khóa** lần đầu (UET, HUS, USSH hoặc "Trường khác thuộc VNU"). Trường chỉ dùng cho hồ sơ và bảng xếp hạng, không giới hạn tài liệu được xem.
 2. **Trang Môn học:** Lọc tài liệu theo loại (*Đề thi được phép công bố*, *Slide PDF*, *Bài tập/Lab*, *Ghi chú tự soạn*). Có nút **Yêu cầu tài liệu**: mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
-3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu. Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do; người đăng được sửa và gửi lại trong 30 ngày).
+3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu (**Slide/Đề thi** bắt buộc đính kèm bằng chứng được phép chia sẻ công khai qua `evidence` / `permissionNote`). Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do; người đăng được sửa và gửi lại trong 30 ngày).
 4. **Trình xem tài liệu:** Xem PDF/Markdown/Code trực tiếp trên web + nút tải xuống, không cần đăng nhập. Cuối trang có **Tài liệu liên quan**: cùng môn trước, rồi môn tương tự ở trường khác (so tên môn sau khi bỏ dấu và chuyển chữ thường, chưa cần đổi schema).
 5. **Tương tác, Cài đặt & Kiểm duyệt:** Upvote/Downvote, Bookmark, trang **Cài đặt tài khoản** (xem, sửa, xóa tài khoản, rút đồng ý), nút **Báo cáo (Report)** và trang **Admin duyệt/từ chối/ẩn/gỡ bài**.
    - *Không có tính năng **Bình luận / Hỏi đáp** công khai ở mọi giai đoạn để giảm rủi ro bị xếp loại là mạng xã hội (theo NĐ 147/2024/NĐ-CP). Cũng không có tính năng đánh giá giảng viên.*
@@ -64,8 +64,8 @@
 | **Xem tài liệu** | **PDF.js** + Markdown Renderer + Code Highlighter | Sanitize HTML khi render Markdown. |
 | **Xác thực (Auth)** | **Better Auth** (Google OAuth) | Kiểm tra ở server: `email_verified === true` và domain nằm trong danh sách cấu hình. |
 | **Database** | **PostgreSQL** (**Neon**) | Gói free 1GB, 100 CU-giờ/tháng; tránh ping DB liên tục. |
-| **ORM** | **Drizzle ORM** *(hoặc Prisma)* | Dễ migrate/chuyển sang VPS sau này. |
-| **Tìm kiếm** | **Postgres Full-Text Search** (`unaccent` + `pg_trgm`) | Cần hàm bọc `IMMUTABLE` cho `unaccent` để đánh index. |
+| **ORM** | **Drizzle ORM** | Dễ migrate/chuyển sang VPS sau này; schema tại `src/db/schema.ts`. |
+| **Tìm kiếm** | **Postgres Full-Text Search** (`unaccent` + `pg_trgm`) | Tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Cần hàm bọc `IMMUTABLE` cho `unaccent` để đánh index. |
 | **File Storage** | **Cloudflare R2 (Private Bucket)** + `@aws-sdk/client-s3` | Dùng Presigned URL ngắn hạn; cấu hình CORS; không mở public bucket. |
 | **Hosting & DDoS** | **Vercel** (gói Hobby) | Phi thương mại; Vercel đã có chống DDoS tự động, upload thẳng lên R2 (né giới hạn 4.5MB body). |
 | **Domain & DNS** | `*.vercel.app` $\rightarrow$ **`.id.vn`** + **Cloudflare DNS (DNS Only)** | **Bỏ Cloudflare Proxy** (chỉ dùng DNS Only) theo khuyến nghị của Vercel; đăng ký `.id.vn` sau **1/1/2027** (free 3 năm cho công dân 18–23 tuổi). |
@@ -90,19 +90,19 @@
 ### 3.2. Luồng Upload File (Client $\rightarrow$ `tmp/` R2 $\rightarrow$ Key chính thức)
 1. **Nếu người dùng chọn ảnh JPG/PNG:** Client cho sắp thứ tự, ghép thành **một file PDF** ngay trên trình duyệt và loại bỏ metadata của ảnh (gồm vị trí GPS). Từ bước 2, file này đi theo đúng luồng PDF, server vẫn kiểm tra như mọi PDF khác.
 2. Client gửi metadata (tên file, dung lượng, MIME type, mã môn, cam kết bản quyền...) lên Next.js API (yêu cầu session hợp lệ và đã consent).
-3. Server validate bằng **Zod** (kiểm tra định dạng cho phép, giới hạn dung lượng tối đa VD: 25MB) và kiểm tra **Rate Limit** (lưu ở Postgres/Redis).
-4. Server tạo **Presigned Put URL** (hết hạn sau vài phút) trỏ vào thư mục tạm **`tmp/`** trên R2, **ký cả `Content-Type` và `Content-Length`** vào URL.
+3. Server validate bằng **Zod** (định dạng `pdf`, `md`, `txt`, `py`, `java`, `cpp`, `c`, `js`, `ts`; dung lượng 1 byte – 25 MiB) và kiểm tra **Rate Limit** (10 lần khởi tạo/phút/tài khoản, lưu ở bảng `rate_limits` trong PostgreSQL).
+4. Server tạo **Presigned Put URL** (hết hạn sau **300 giây**) trỏ vào thư mục tạm **`tmp/`** trên R2, **ký cả `Content-Type` và `Content-Length`** vào URL.
 5. Client upload file trực tiếp lên `tmp/` trên R2 (không đi qua Vercel Function).
-6. Upload xong, Client gọi API xác nhận:
+6. Upload xong (trong vòng **15 phút**), Client gọi API xác nhận (`POST /api/upload/{id}/confirm`):
    - Server kiểm tra quyền sở hữu object key, **copy file từ `tmp/` sang key chính thức** (nơi client không có quyền ghi để tránh bị ghi đè sau khi kiểm tra), rồi kiểm tra trên bản chép đó:
-     - **Với PDF:** Kiểm tra dung lượng và **magic bytes**.
+     - **Với PDF:** Kiểm tra dung lượng và **magic bytes** `%PDF-`.
      - **Với Markdown / Code:** Kiểm tra đuôi file hợp lệ, giải mã **UTF-8** được; khi trả về để xem/tải phải dùng `text/plain` hoặc ép tải xuống, không để trình duyệt chạy như HTML.
-   - Lưu metadata với `status = 'pending'` (chờ duyệt) và ghi `consent_logs` gắn với `document_id`. Tự động dọn dẹp các file trong `tmp/` hoặc trạng thái `uploading` bị bỏ dở.
+   - Lưu metadata với `status = 'pending'` (chờ duyệt) và ghi `consent_logs` gắn với `document_id` **trong cùng một giao dịch PostgreSQL**. Tự động dọn dẹp các file trong `tmp/` (lifecycle R2 1 ngày) và các bản upload bỏ dở quá 1 giờ (Vercel Cron `/api/maintenance`, 02:00 UTC hằng ngày).
 7. **Khi tài liệu bị từ chối (`rejected`):** giữ file **30 ngày**. Trong thời gian đó người đăng được sửa và gửi lại (trạng thái về `pending`; nếu thay file thì đi lại luồng upload từ bước 1). Quá hạn thì hệ thống tự xóa file.
 
 ### 3.3. Luồng Xem & Tải File (Private Bucket)
 1. Bất kỳ ai, kể cả khách không đăng nhập, yêu cầu xem/tải tài liệu (`status = 'published'`).
-2. Server kiểm tra trạng thái tài liệu và **Rate Limit lượt tải** (lưu ở Postgres/Redis): theo `user_id` nếu đã đăng nhập, theo **IP** nếu là khách. Bucket vẫn private; server tạo **Presigned Get URL** ngắn hạn từ R2.
+2. Server kiểm tra trạng thái tài liệu (`published` công khai; `pending` chỉ dành cho `admin`) và **Rate Limit lượt tải** (60 lượt/phút, lưu ở bảng `rate_limits` trong PostgreSQL): theo `user_id` nếu đã đăng nhập, theo **IP** nếu là khách trên Vercel. Bucket vẫn private; server tạo **Presigned Get URL** hết hạn sau **60 giây** từ R2.
 3. Trình duyệt dùng URL tạm thời này để tải/hiển thị PDF qua `PDF.js`.
 
 ---
@@ -113,14 +113,14 @@
   - Validate toàn bộ API input bằng **Zod**.
   - Tuyệt đối không render HTML thô trong Markdown nếu chưa qua thư viện sanitize (chống XSS).
 - **Rate Limiting:**
-  - Lưu bộ đếm ở **Postgres hoặc Redis** (không lưu trong bộ nhớ serverless), giới hạn **lượt upload** theo từng `user_id` và **lượt tải** theo `user_id` nếu đã đăng nhập, theo **IP** nếu là khách.
+  - Lưu bộ đếm trong bảng `rate_limits` ở **PostgreSQL** (khóa HMAC, không lưu trong bộ nhớ serverless), giới hạn **lượt khởi tạo upload** (10/phút/tài khoản) và **lượt cấp URL tải** (60/phút theo `user_id` nếu đã đăng nhập, theo **IP** nếu là khách trên Vercel).
 - **Quy chuẩn nội dung nghiêm ngặt:**
-  - Chỉ cho đăng slide và đề thi khi giảng viên/đơn vị đào tạo cho phép chia sẻ công khai hoặc đã công bố công khai.
+  - Chỉ cho đăng slide và đề thi khi giảng viên/đơn vị đào tạo cho phép chia sẻ công khai hoặc đã công bố công khai (kèm bằng chứng được phép).
   - Cấm tuyệt đối đề thi HSA (kể cả chép lại theo trí nhớ), đề thi đang diễn ra, giáo trình scan nguyên cuốn và code lab vi phạm liêm chính học thuật.
 - **Quy trình Takedown (Ẩn trước, xóa sau & Luồng khẩn cấp):**
   - Mọi tài liệu đều có nút **Report** (cần đăng nhập; khách được dẫn sang `/takedown`); công khai biểu mẫu trên `/takedown` **không cần đăng nhập** (cho giảng viên/tổ chức ngoài); bảng `takedown_requests` lưu đầy đủ: hồ sơ bên yêu cầu (kể cả SĐT, số giấy tờ tùy thân, chứng cứ), giờ nhận, giờ ẩn, hồ sơ phản đối, kết quả. Trong thời gian tranh chấp, người đăng **không thể tự xóa** tài liệu gốc để bảo toàn chứng cứ.
   - **Luồng khẩn cấp (phi bản quyền):** Đề thi bảo mật (HSA...), mã độc, lộ dữ liệu cá nhân $\rightarrow$ ẩn/gỡ ngay lập tức, không áp dụng vòng phản đối.
-  - **Luồng bản quyền (Điều 114 NĐ 17/2023):** Cơ quan thẩm quyền yêu cầu thì xử lý trong **24 giờ**; chủ thể quyền yêu cầu thì tạm ẩn chậm nhất **72 giờ**, gửi thông báo cho **cả hai bên** (kèm chứng cứ của bên yêu cầu cho người đăng); tiếp nhận phản đối trong **10 ngày làm việc**; **khôi phục trong 72 giờ** khi phản đối có chứng cứ và chuyển hồ sơ phản đối cho bên yêu cầu; sau khôi phục giữ nguyên trừ khi có quyết định thụ lý của Tòa án/cơ quan thẩm quyền.
+  - **Luồng bản quyền (Điều 114 NĐ 17/2023/NĐ-CP, sửa đổi bởi NĐ 134/2026/NĐ-CP):** Cơ quan thẩm quyền yêu cầu thì xử lý trong **24 giờ**; chủ thể quyền yêu cầu thì tạm ẩn chậm nhất **72 giờ**, gửi thông báo cho **cả hai bên** (kèm chứng cứ của bên yêu cầu cho người đăng); tiếp nhận phản đối trong **10 ngày làm việc**; **khôi phục trong 72 giờ** khi phản đối có chứng cứ và chuyển hồ sơ phản đối cho bên yêu cầu; sau khôi phục giữ nguyên trừ khi có quyết định thụ lý của Tòa án/cơ quan thẩm quyền.
 - **Dữ liệu cá nhân (Luật 91/2025/QH15 & NĐ 356/2025/NĐ-CP):**
   - Giới hạn độ tuổi từ **đủ 16 tuổi trở lên**. Lưu IP/access log tối đa **90 ngày**, áp dụng cả với IP, access log và lượt tải của khách (chỉ dùng để chống lạm dụng). Cam kết báo cáo sự cố lộ dữ liệu cá nhân trong **72 giờ**.
   - Công khai trang `/privacy` nêu rõ danh tính người vận hành, nhóm dữ liệu thành viên, nhóm dữ liệu hồ sơ Takedown và nhóm dữ liệu khách truy cập, bên nhận dữ liệu & máy chủ ở nước ngoài (Vercel, Neon, R2, **Google**, **Sentry** — kiểm tra thực tế đã tắt PII/IP), đầy đủ quyền (gồm quyền cung cấp dữ liệu, khiếu nại A05/khởi kiện/đòi bồi thường) và thời hạn: **phản hồi 2 ngày làm việc, xem/sửa/cung cấp 10 ngày, rút đồng ý/hạn chế/phản đối 15 ngày, xóa 20 ngày (30 ngày nếu qua bên thứ ba); chỉ gia hạn tối đa 1 lần**.
@@ -135,7 +135,7 @@
   - Hỏi luật sư về việc **cho mọi người xem và tải tài liệu công khai**: rủi ro bản quyền, phạm vi giấy phép người đăng cấp, và căn cứ pháp lý để xử lý dữ liệu của khách (IP, access log, lượt tải).
   - Setup Next.js + TypeScript + Tailwind, kết nối Neon + Drizzle, tích hợp Better Auth (Google OAuth + danh sách domain VNU) và luồng Onboarding + `consent_logs`.
 - **Giai đoạn 2 — Database Schema & Dữ liệu Môn học:**
-  - Thiết kế đầy đủ schema: `users` (có `role` phân quyền admin), `consent_logs` (có `document_id`, không cascade delete theo `users`), `schools`, `courses`, `course_aliases`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm lý do từ chối, thời điểm duyệt và thời điểm từ chối), `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`. `users` có thêm lựa chọn hiện trên bảng xếp hạng, mặc định là **không hiện**, và `avatar_url` cho phép null.
+  - Thiết kế đầy đủ **19 bảng** (chi tiết tại [docs/ERD.md](docs/ERD.md) và `src/db/schema.ts`): `users` (có `role`, `show_on_leaderboard` mặc định tắt, `avatar_url`/`avatar_key` nullable, `lock`), `user_sanctions` (lịch sử cảnh cáo/khóa 3 mức và khiếu nại), `accounts`, `sessions`, `verifications`, `consent_logs` (có `document_id`, `SET NULL` khi xóa `users`/`documents`), `schools`, `courses`, `course_aliases`, `categories`, `tags`, `documents` (`uploading`/`pending`/`published`/`rejected`/`hidden`/`removed`, kèm `file_hash`, `permission_evidence_key`, `download_count`, lý do từ chối, thời điểm duyệt/từ chối/ẩn/gỡ), `document_tags`, `votes` (kèm thời điểm vote, cập nhật lại khi đổi vote), `bookmarks`, `reports`, `document_requests` (duy nhất theo cặp `user_id` + môn học), `takedown_requests`, `rate_limits`.
   - **Điểm đóng góp tính từ `documents` và `votes`** khi truy vấn, không lưu một con số tổng riêng có thể bị lệch.
   - Bật `unaccent` (kèm hàm bọc `IMMUTABLE`) + `pg_trgm`, seed môn học của **UET** trước, **HUS** và **USSH** bổ sung sau (thêm trường chỉ cần bổ sung dữ liệu, không đổi schema). Bộ lọc chỉ hiện trường đã có môn học.
 - **Giai đoạn 3 — Storage & Viewer:**
@@ -143,4 +143,6 @@
 - **Giai đoạn 4 — Khai thác, Cài đặt & Kiểm duyệt:**
   - Làm tìm kiếm, Upvote/Downvote, Bookmark, Tài liệu liên quan, Yêu cầu tài liệu, điểm đóng góp & `/leaderboard`, trang **Cài đặt tài khoản** (xem/sửa/xóa/rút đồng ý), nút Report, trang Admin duyệt bài (`pending` $\rightarrow$ `published` / `rejected`) & xử lý Takedown, cùng 4 trang pháp lý (`/terms`, `/privacy`, `/takedown`, `/guidelines`).
 - **Giai đoạn 5 — Hoàn thiện & Launch:**
-  - Gắn Sentry (tắt PII), Rate Limit (Postgres/Redis), thiết lập backup `pg_dump` (GitHub Actions, mã hóa, test khôi phục) + sao lưu R2, seed 10–15 môn hot nhất của UET bằng tài liệu hợp lệ và mở chạy thử nghiệm.
+  - Gắn Sentry (tắt PII), Rate Limit (bảng `rate_limits` trong PostgreSQL — đã có cho upload/download), thiết lập backup `pg_dump` (GitHub Actions, mã hóa, test khôi phục) + sao lưu R2, seed 10–15 môn hot nhất của UET bằng tài liệu hợp lệ và mở chạy thử nghiệm.
+
+Xem trạng thái triển khai backend hiện tại tại [docs/BACKEND.md](docs/BACKEND.md) và hợp đồng API tại [docs/API_CONTRACT.md](docs/API_CONTRACT.md).

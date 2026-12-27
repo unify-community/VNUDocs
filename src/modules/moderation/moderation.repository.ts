@@ -20,10 +20,14 @@ export async function decide(id: string, reviewerId: string, input: Review) {
 
   return doc;
 }
-export async function markRemoved(id: string, ownerId: string | null) {
+export async function markRemoved(
+  id: string,
+  ownerId: string | null,
+  actorId: string,
+) {
   const [doc] = await db
     .update(d)
-    .set({ status: "removed" })
+    .set({ status: "removed", removedAt: new Date(), removedBy: actorId })
     .where(
       and(
         eq(d.id, id),

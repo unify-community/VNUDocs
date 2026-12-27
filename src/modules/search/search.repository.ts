@@ -40,6 +40,7 @@ export function findDocuments({
       studyTerm: d.studyTerm,
       pageCount: d.pageCount,
       sizeBytes: d.sizeBytes,
+      downloadCount: d.downloadCount,
       uploadedAt: d.uploadedAt,
       approvedAt: d.approvedAt,
       rejectedAt: d.rejectedAt,
