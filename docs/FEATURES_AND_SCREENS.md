@@ -55,9 +55,9 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 #### A. Nhóm Cổng vào & Pháp lý (`(auth)/`, `(legal)/`)
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
-| `/login` | **Trang Đăng nhập** | Công khai | Giới thiệu ngắn, nút Google OAuth (`@vnu.edu.vn`), footer 4 trang pháp lý. |
-| `/onboarding` | **Thiết lập lần đầu / Xác nhận lại** | Đăng nhập | Chọn Trường (UET, HUS, USSH, "Trường khác thuộc VNU")/Khoa/Khóa, nickname, **2 ô checkbox consent** tách biệt, ô tùy chọn "Hiện tôi trên bảng xếp hạng" (không tick sẵn). |
-| `/account-locked` | **Tài khoản bị khóa** | Đăng nhập | Mức khóa, lý do, ngày mở khóa (nếu khóa tạm), hướng dẫn gửi khiếu nại; vẫn cho đăng xuất và thực hiện quyền dữ liệu cá nhân. |
+| `/login` | **Trang Đăng nhập** | Công khai | Giới thiệu ngắn, nút "Tiếp tục với Google" (`@vnu.edu.vn`), footer 4 trang pháp lý. `?next=` giữ trang trước đó, chỉ nhận đường dẫn nội bộ. `?error=domain` hiện thẻ "Email này không dùng được". Đã đăng nhập thì chuyển đi luôn. |
+| `/onboarding` | **Thiết lập lần đầu / Xác nhận lại** | Đăng nhập | Chọn Trường (UET, HUS, USSH, "Trường khác thuộc VNU")/Khoa/Khóa, nickname, **2 ô checkbox consent** tách biệt, ô tùy chọn "Hiện tôi trên bảng xếp hạng" (không tick sẵn), "Thẻ thư viện" xem trước theo những gì đang nhập, nút đăng xuất. Khoa và Khóa là ô nhập chữ. Nickname 3 đến 24 ký tự gồm chữ, số, dấu chấm, gạch dưới; cảnh báo khi giống mã sinh viên. `?reason=terms`: chỉ hiện 2 ô consent để xác nhận lại. |
+| `/account-locked` | **Tài khoản bị khóa** | Đăng nhập | Mức khóa, lý do, ngày mở khóa (nếu khóa tạm), hướng dẫn gửi khiếu nại qua email (trong 15 ngày, trả lời trong 5 ngày làm việc); vẫn cho đăng xuất và thực hiện quyền dữ liệu cá nhân ở `/settings`. Người không bị khóa được đưa về trang chủ. |
 | `/terms`, `/privacy`, `/guidelines` | **Trang Pháp lý tĩnh** | Công khai | Hiển thị nội dung 3 văn bản pháp lý chuẩn. |
 | `/takedown` | **Trang Yêu cầu Gỡ bỏ (Công khai)** | Công khai | Biểu mẫu gửi yêu cầu gỡ bỏ bản quyền/khẩn cấp **không cần đăng nhập**. |
 
@@ -68,7 +68,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | `/search` | **Kết quả Tìm kiếm** | Công khai | Môn học khớp hiện trước (tối đa 5, có liên kết xem hết), rồi tài liệu, mỗi lần 20. Bộ lọc loại tài liệu (gồm cả *Ghi chú*) và kỳ học, mỗi nhóm chọn một, kèm số tài liệu; bộ lọc trường chỉ hiện khi có từ 2 trường. Sắp xếp *Khớp nhất* / *Nhiều upvote nhất* / *Mới nhất*. Không có từ khóa thì hiện tất cả tài liệu. |
 | `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **năm thường học** (Năm 1, Năm 2), tìm nhanh theo mã môn/tên tắt. |
 | `/courses/[slug]` | **Trang Môn học** | Công khai | Tab theo loại (*Tất cả*, *Đề thi*, *Slide PDF*, *Lab/Code*; ghi chú nằm trong *Tất cả*), lọc theo kỳ học, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
-| `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
+| `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code; trước khi có tệp thật thì hiện trang vẽ sẵn ghi "Trang mẫu"): chuyển trang với PDF, thu phóng 50% đến 200%, toàn màn hình. Metadata tài liệu, người đăng, Tải xuống, **Cùng môn này** ở cuối trang (tối đa 4). Không vote được tài liệu của mình. Tài liệu không `published` trả 404. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
 | `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Bục cho 3 người đầu, danh sách từ người thứ 4: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm; mỗi lần 50 người. Thẻ cách tính điểm. Người đang đăng nhập được đánh dấu "Bạn"; chưa chọn hiện tên thì có liên kết tới `/settings`. |
 | `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, ô đính kèm bằng chứng được phép, checkbox cam kết bản quyền. |
 | `/library` | **Tủ Tài liệu Cá nhân (User Dashboard)** | Đăng nhập | Tab *Đã lưu (Bookmarks)* và Tab *Đã đóng góp* (theo dõi trạng thái `pending` / `published` / `rejected` kèm lý do / `hidden` / `removed`, điểm đóng góp, nút xóa nếu không tranh chấp). Với tài liệu `rejected`: hiện số ngày còn lại trước khi file bị xóa (30 ngày) và nút **Sửa và gửi lại**. |
@@ -89,8 +89,8 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | Cửa sổ | Mở từ | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
 | **Tìm nhanh (`Ctrl+K`)** | Mọi trang | Công khai | Ô tìm môn học/tài liệu, gợi ý theo mã môn và tên tắt, Enter để sang `/search`. |
-| **Mời đăng nhập khi upload** | Nút "Tải tài liệu lên" | Công khai (chỉ hiện với khách) | Lời mời đăng nhập để nhận điểm đóng góp, nút **"Đăng nhập bằng email VNU"** và **"Để sau"** (đóng hộp thoại, không cho gửi file). |
-| **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn lý do, mô tả vi phạm, nút gửi. |
+| **Mời đăng nhập** | Nút "Tải tài liệu lên", yêu cầu tài liệu, vote, lưu, báo cáo | Công khai (chỉ hiện với khách) | Tiêu đề và lý do riêng cho từng nút (với upload: nhận điểm đóng góp), nút **"Đăng nhập bằng email VNU"** và **"Để sau"** (đóng hộp thoại, không cho gửi file). |
+| **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn 1 trong 6 lý do (không chọn sẵn), mô tả tối đa 500 ký tự (bắt buộc với *Lý do khác*), nút gửi. Mỗi tài khoản báo một lần cho mỗi tài liệu, xong thì nút thành "Đã báo cáo". Khách được chọn đăng nhập hoặc sang `/takedown`. |
 | **Bộ lọc trên mobile** | `/search`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
 | **Xác nhận xóa tài liệu** | `/library` | Đăng nhập | Cảnh báo mất toàn bộ điểm của tài liệu; không cho xóa khi đang tranh chấp. |
 | **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |

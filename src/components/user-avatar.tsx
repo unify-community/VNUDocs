@@ -7,11 +7,12 @@ import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { SchoolBadge, type SchoolBadgeSize } from "./school-badge";
 
-export type UserAvatarSize = 32 | 48 | 96;
+export type UserAvatarSize = 32 | 48 | 72 | 96;
 
 const badgeSizes: Record<UserAvatarSize, SchoolBadgeSize> = {
   32: 18,
   48: 22,
+  72: 28,
   96: 40,
 };
 
@@ -25,7 +26,8 @@ export interface UserAvatarProps {
   userId: string;
   nickname: string;
   avatarUrl: string | null;
-  school: School;
+  /** null khi chưa chọn trường, avatar không có logo. */
+  school: School | null;
   size?: UserAvatarSize;
   /** "inherit" lấy màu nền từ --vnudocs-avatar-fill của phần tử cha. */
   tone?: "inherit";
@@ -65,12 +67,14 @@ export function UserAvatar({
       ref={checkImage}
       src={avatarUrl === brokenUrl ? undefined : (avatarUrl ?? undefined)}
       name={nickname}
-      alt={`${nickname}, ${schoolLabels[school]}`}
+      alt={school === null ? nickname : `${nickname}, ${schoolLabels[school]}`}
       aria-hidden={isDecorative || undefined}
       size={size}
       tooltip={false}
       status={
-        <SchoolBadge school={school} size={badgeSizes[size]} isDecorative />
+        school !== null && (
+          <SchoolBadge school={school} size={badgeSizes[size]} isDecorative />
+        )
       }
       className={
         tone === "inherit" ? undefined : toneClassNames[getAvatarTone(userId)]

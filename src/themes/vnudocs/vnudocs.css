@@ -883,6 +883,11 @@
     font-weight: var(--font-weight-bold);
   }
 
+  .astryx-field-label {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
   .astryx-text-input:focus-within {
     outline: 2px solid var(--focus-outline-color);
     outline-offset: 1px;

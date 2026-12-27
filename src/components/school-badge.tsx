@@ -12,7 +12,7 @@ const logos: Record<School, { src: string; className: string }> = {
   OTHER: { src: "/schools/vnu.png", className: "size-11/12" },
 };
 
-export type SchoolBadgeSize = 18 | 22 | 32 | 40 | 48;
+export type SchoolBadgeSize = 18 | 22 | 28 | 32 | 40 | 48;
 
 export interface SchoolBadgeProps {
   school: School;

@@ -57,6 +57,12 @@ export interface DocumentView extends Document {
   downvotes: number;
 }
 
+/** Phần hồ sơ ai cũng xem được. */
+export type PublicProfile = Pick<
+  User,
+  "id" | "nickname" | "avatarUrl" | "school"
+>;
+
 export interface DocumentFilters extends Partial<DocumentListFilters> {
   courseSlug?: string;
   limit?: number;
@@ -166,6 +172,16 @@ export async function getDocumentById(
   id: string,
 ): Promise<DocumentView | null> {
   return getPublishedViews().find((document) => document.id === id) ?? null;
+}
+
+/** null khi người đăng đã xóa tài khoản. */
+export async function getUploader({
+  uploaderId,
+}: Pick<Document, "uploaderId">): Promise<PublicProfile | null> {
+  const user = uploaderId === null ? undefined : usersById.get(uploaderId);
+  if (user === undefined) return null;
+  const { id, nickname, avatarUrl, school } = user;
+  return { id, nickname, avatarUrl, school };
 }
 
 /** Cùng môn trước, rồi môn trùng tên ở trường khác. */

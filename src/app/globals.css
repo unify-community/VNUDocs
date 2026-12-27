@@ -9,7 +9,9 @@
 @import "../components/home/home.css";
 @import "../components/site/site.css";
 @import "../components/courses/courses.css";
+@import "../components/account/account.css";
 @import "../components/documents/documents.css";
+@import "../components/documents/viewer.css";
 @import "../components/search/search.css";
 @import "../components/leaderboard/leaderboard.css";
 @import "tailwindcss/utilities.css" layer(utilities);

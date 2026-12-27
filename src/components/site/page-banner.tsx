@@ -8,9 +8,12 @@ import { SoftGradient } from "@/components/soft-gradient";
 export function PageBanner({
   layout = "band",
   children,
+  after,
 }: {
   layout?: "band" | "dusk";
   children: ReactNode;
+  /** Phần trải hết bề ngang dải màu, nằm sau nội dung. */
+  after?: ReactNode;
 }) {
   return (
     <div
@@ -22,6 +25,7 @@ export function PageBanner({
     >
       <SoftGradient layout={layout} />
       <div className="home-container">{children}</div>
+      {after}
     </div>
   );
 }

@@ -1,8 +1,7 @@
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
+import { CONTACT_EMAIL } from "@/lib/legal";
 import { Logo } from "./logo";
-
-const CONTACT_EMAIL = "Sovereignos.contact@gmail.com";
 
 const legalLinks = [
   { label: "Điều khoản sử dụng", href: "/terms" },

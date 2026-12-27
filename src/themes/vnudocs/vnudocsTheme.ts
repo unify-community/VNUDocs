@@ -226,6 +226,12 @@ export const vnudocsTheme = defineTheme({
         fontWeight: "var(--font-weight-bold)",
       },
     },
+    "field-label": {
+      base: {
+        color: "var(--color-text-primary)",
+        fontWeight: "var(--font-weight-semibold)",
+      },
+    },
     "text-input": { base: { ":focus-within": fieldFocusRing } },
     "text-area": { base: { ":focus-within": fieldFocusRing } },
     "table-cell": { base: compactCell },

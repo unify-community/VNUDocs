@@ -1,0 +1,72 @@
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Text } from "@astryxdesign/core/Text";
+import { DocumentTypeTag } from "@/components/document-type-tag";
+import { UserAvatar } from "@/components/user-avatar";
+import type { DocumentView, PublicProfile } from "@/lib/data";
+import { formatDate } from "@/lib/format";
+import { deletedUserLabel, schoolLabels } from "@/lib/labels";
+
+function getFacts({
+  course,
+  lecturer,
+  studyTerm,
+  approvedAt,
+}: DocumentView): [term: string, detail: string][] {
+  const facts: [string, string | null][] = [
+    ["Môn học", course.code],
+    ["Giảng viên", lecturer ?? "Chưa ghi"],
+    ["Kỳ học", studyTerm ?? "Chưa ghi"],
+    ["Ngày duyệt", approvedAt && formatDate(approvedAt)],
+  ];
+  return facts.filter((fact): fact is [string, string] => fact[1] !== null);
+}
+
+export function DocumentInfo({
+  document,
+  uploader,
+}: {
+  document: DocumentView;
+  /** null khi người đăng đã xóa tài khoản. */
+  uploader: PublicProfile | null;
+}) {
+  return (
+    <section aria-label="Thông tin tài liệu" className="side-card">
+      <DocumentTypeTag type={document.type} />
+      <dl className="fact-list mt-3.5">
+        {getFacts(document).map(([term, detail]) => (
+          <div key={term}>
+            <dt>{term}</dt>
+            <dd>{detail}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="uploader">
+        {uploader === null ? (
+          <Avatar size={48} tooltip={false} aria-hidden />
+        ) : (
+          <UserAvatar
+            {...uploader}
+            userId={uploader.id}
+            size={48}
+            isDecorative
+          />
+        )}
+        <div className="min-w-0">
+          <Text
+            as="p"
+            display="block"
+            weight="semibold"
+            className="wrap-anywhere"
+          >
+            {uploader?.nickname ?? deletedUserLabel}
+          </Text>
+          <Text as="p" display="block" color="secondary">
+            {uploader === null
+              ? "Người đăng"
+              : `Người đăng, ${schoolLabels[uploader.school]}`}
+          </Text>
+        </div>
+      </div>
+    </section>
+  );
+}

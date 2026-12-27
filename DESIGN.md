@@ -113,6 +113,24 @@ Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan d
 - Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
 - Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy. Trang có `PageBanner` cao ít nhất một màn hình để footer không nhảy lên khi kết quả trống.
 
+## Tài khoản
+
+- `/login`, `/onboarding`, `/account-locked` nằm trong nhóm `(auth)`, vẫn có navbar và footer, đặt `noindex`. Kiểu dáng ở `src/components/account/account.css`.
+- `/login`: thẻ giữa trang, hàng sách ở đáy dùng màu của `BookCover`. Nút "Tiếp tục với Google" chỉ có chữ.
+- `LibraryCard`: "Thẻ thư viện" viền tím, ruột trắng, gồm avatar, nickname, trường, khoa và khóa. Ô chưa điền thì hiện chữ gợi ý. Dùng ở `/onboarding` và tủ tài liệu.
+- `LockedCard`: khóa vĩnh viễn thì đổi tiêu đề và không ghi ngày mở lại.
+- `fact-list` (`site.css`): danh sách tên và giá trị, mỗi dòng một cặp, viết bằng `dl`.
+- Tính năng cần tài khoản gọi `useAccountGate`: khách thấy thẻ mời đăng nhập, tài khoản bị khóa sang `/account-locked`, chưa thiết lập xong thì sang `/onboarding`. Mọi liên kết đăng nhập mang theo `?next=` là trang hiện tại, đọc lại bằng `getSafeNext`.
+- Biểu mẫu: không khóa nút gửi. Bấm gửi khi thiếu thì báo lỗi ngay tại ô và focus vào ô lỗi đầu tiên, lỗi mất khi sửa đúng.
+
+## Trang xem tài liệu
+
+- Nền trang phẳng, chỉ navbar là kính. Cột trái là `DocumentViewer`, cột phải 340px là hai thẻ trắng và nút báo cáo. Từ 67.5rem trở xuống còn một cột, thẻ tải xuống, vote và lưu nằm ngay dưới tiêu đề.
+- `DocumentViewer` lo chuyển trang, thu phóng 50% đến 200% và toàn màn hình. Ở 100% cả trang nằm vừa trong khung, phóng to thì cuộn trong khung. Markdown và code không có số trang. Trình duyệt không hỗ trợ toàn màn hình thì ẩn nút.
+- `SamplePage` là trang vẽ sẵn, luôn có nhãn "Trang mẫu". Khi có tệp thật, thay riêng component này. Kích thước bên trong tính theo `em` để đi theo mức thu phóng.
+- Vote và lưu đang bật có nền xanh nhạt và viền mực. Nút lưu đổi cả chữ ("Đã lưu") và hình (dấu trang tô đặc). Tài liệu của chính mình thì nút vote bị tắt, vẫn thấy số, kèm một dòng lý do.
+- `RelatedDocuments`: tối đa 4 thẻ, không có tài liệu nào thì ẩn cả phần.
+
 ## Tìm kiếm
 
 - Từ khóa, loại, kỳ học, trường và cách sắp xếp nằm trên URL: `/search?q=&type=&term=&school=&sort=`. Giá trị mặc định không ghi lên URL. Tìm từ khóa mới thì bỏ các bộ lọc cũ.
@@ -150,7 +168,7 @@ Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn
 | --- | --- | --- |
 | `lens` | Navbar | 56% |
 | `lens` với `isDense` | Menu | 85% |
-| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh | 85% |
+| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh, báo cáo | 85% |
 | `frost` | Thẻ đặt trên gradient | 58% |
 | `frost` với `isDense` | Ô tìm kiếm lớn | 85% |
 
@@ -174,7 +192,7 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - Mỗi vùng dữ liệu có đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống nói rõ bước tiếp theo.
 - Bộ lọc ở trang thật được lưu trên URL.
 - Ngoài trang chủ, chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
-- `UserAvatar` có ba cỡ 32, 48, 96. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
+- `UserAvatar` có bốn cỡ 32, 48, 72, 96. Chưa có trường thì không gắn logo. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
 
 ## Logo VNUDocs

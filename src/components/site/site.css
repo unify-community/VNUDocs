@@ -164,6 +164,48 @@
       var(--gutter-right) clamp(4rem, 6vw, 5.5rem) var(--gutter-left);
   }
 
+  /* Phóng chữ 200% trên điện thoại thì nhãn nút xuống dòng, không bị cắt. */
+  .account-card .astryx-button,
+  .dialog-actions .astryx-button,
+  .viewer-bar > .astryx-button,
+  .report-button {
+    height: auto;
+    min-height: 3rem;
+    padding-block: 0.25rem;
+  }
+
+  .account-card .astryx-button span,
+  .dialog-actions .astryx-button span,
+  .viewer-bar > .astryx-button span,
+  .report-button span {
+    white-space: normal;
+  }
+
+  /* Danh sách tên và giá trị, mỗi dòng một cặp. */
+
+  .fact-list > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.6875rem;
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .fact-list dt {
+    flex: none;
+    color: var(--color-text-secondary);
+  }
+
+  /* Còn dưới 8rem thì xuống dòng riêng, chữ không bị bẻ giữa từ. */
+  .fact-list dd {
+    flex: 1 1 8rem;
+    min-width: 0;
+    font-weight: 500;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+
   /*
    * LoadingCopy che toàn bộ nội dung rồi hiện lại một số khối ở dạng màu trơn.
    * Dùng visibility để mọi kích thước giữ nguyên.
@@ -186,6 +228,9 @@
       .document-details > *,
       .podium-step,
       .standing,
+      .account-card,
+      .library-card,
+      .library-card-body,
       .invite-card
     ) {
     visibility: visible;

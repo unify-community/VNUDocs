@@ -12,6 +12,19 @@ export function formatDate(value: IsoDateTime): string {
   return dateFormat.format(new Date(value));
 }
 
+const sizeFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+const KILOBYTE = 1024;
+const MEGABYTE = KILOBYTE ** 2;
+
+/** "14 KB" hoặc "2,1 MB". */
+export function formatFileSize(bytes: number): string {
+  // Làm tròn trước khi so, để không ra "1.024 KB".
+  const kilobytes = Math.max(1, Math.round(bytes / KILOBYTE));
+  return kilobytes < KILOBYTE
+    ? `${kilobytes} KB`
+    : `${sizeFormat.format(bytes / MEGABYTE)} MB`;
+}
+
 /** "năm 1 hoặc năm 2". */
 export function joinWithOr(items: readonly string[]): string {
   if (items.length < 2) return items.join("");

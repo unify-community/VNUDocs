@@ -1,0 +1,121 @@
+import { useSyncExternalStore } from "react";
+
+export interface BrowserStore<T> {
+  get: () => T;
+  set: (value: T) => void;
+  useValue: () => T;
+}
+
+interface BrowserStoreOptions<T> {
+  key: string;
+  /** Giá trị khi chưa lưu gì, cũng là giá trị ở server và lần render đầu. */
+  initial: T;
+  /** Nhận chuỗi đã lưu, có thể đã bị sửa tay nên phải tự kiểm tra. */
+  parse: (stored: string) => T;
+  serialize: (value: T) => string;
+}
+
+/**
+ * Kho giả lập nằm trong trình duyệt này, dùng tới khi có API. Các tab đang mở
+ * cùng đổi theo.
+ */
+export function createBrowserStore<T>({
+  key,
+  initial,
+  parse,
+  serialize,
+}: BrowserStoreOptions<T>): BrowserStore<T> {
+  const listeners = new Set<() => void>();
+  // undefined là chưa đọc localStorage.
+  let current: T | undefined;
+
+  const read = (stored: string | null) =>
+    stored === null ? initial : parse(stored);
+
+  const get = () => {
+    if (current === undefined) {
+      try {
+        current = read(window.localStorage.getItem(key));
+      } catch {
+        // Trình duyệt chặn localStorage thì coi như chưa lưu gì.
+        current = initial;
+      }
+    }
+    return current;
+  };
+
+  const set = (value: T) => {
+    current = value;
+    try {
+      window.localStorage.setItem(key, serialize(value));
+    } catch {
+      // Không lưu được thì giá trị chỉ giữ đến khi tải lại trang.
+    }
+    listeners.forEach((listener) => listener());
+  };
+
+  const subscribe = (listener: () => void) => {
+    const onStorage = (event: StorageEvent) => {
+      // key là null khi tab khác gọi localStorage.clear().
+      if (event.key !== null && event.key !== key) return;
+      current = read(event.newValue);
+      listener();
+    };
+    listeners.add(listener);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      listeners.delete(listener);
+      window.removeEventListener("storage", onStorage);
+    };
+  };
+
+  return {
+    get,
+    set,
+    useValue: () => useSyncExternalStore(subscribe, get, () => initial),
+  };
+}
+
+export type StoredRecord<T> = Readonly<Record<string, T>>;
+
+/** Bỏ những mục không đúng kiểu thay vì bỏ cả kho. */
+export function parseRecord<T>(
+  stored: string,
+  isValid: (value: unknown) => value is T,
+): StoredRecord<T> {
+  let data: unknown;
+  try {
+    data = JSON.parse(stored);
+  } catch {
+    return {};
+  }
+  if (typeof data !== "object" || data === null) return {};
+  return Object.fromEntries(
+    Object.entries(data).filter((entry): entry is [string, T] =>
+      isValid(entry[1]),
+    ),
+  );
+}
+
+export function createRecordStore<T>(
+  key: string,
+  isValid: (value: unknown) => value is T,
+) {
+  const store = createBrowserStore<StoredRecord<T>>({
+    key,
+    initial: {},
+    parse: (stored) => parseRecord(stored, isValid),
+    serialize: JSON.stringify,
+  });
+  return {
+    useValue: store.useValue,
+    setItem: (id: string, value: T) =>
+      store.set({ ...store.get(), [id]: value }),
+  };
+}
+
+/** Khóa của một lựa chọn mà mỗi người chỉ có một lần cho mỗi mục. */
+export const toUserKey = (userId: string, itemId: string) =>
+  `${userId}:${itemId}`;
+
+export const isTrue = (value: unknown): value is true => value === true;
