@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 256 256">
+  <!-- Lệch 8 đơn vị để ở 16px khe giữa hai trang rơi trọn vào một điểm ảnh. -->
+  <style>
+    .left { fill: #5549c4; }
+    @media (prefers-color-scheme: dark) { .left { fill: #9397ee; } }
+  </style>
+  <path class="left" d="M38 28H50A70 70 0 0 1 120 96V228H66A44 44 0 0 1 22 184V44A16 16 0 0 1 38 28Z"/>
+  <path d="M218 28H206A70 70 0 0 0 136 96V228H190A44 44 0 0 0 234 184V44A16 16 0 0 0 218 28Z" fill="#f28f80"/>
+</svg>

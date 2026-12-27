@@ -12,6 +12,7 @@ import {
   DocumentsFolder,
   DocumentsFolderFallback,
 } from "@/components/documents/documents-folder";
+import { CatPeek } from "@/components/illustrations/cats";
 import { PageBanner } from "@/components/site/page-banner";
 import { UploadButton } from "@/components/site/upload-button";
 import { getStudyYears } from "@/lib/course-filters";
@@ -38,9 +39,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const course = await getCourseBySlug((await params).slug);
-  if (course === null) return { title: "Không tìm thấy trang | VNUDocs" };
+  if (course === null) return { title: "Không tìm thấy trang" };
   return {
-    title: `${course.name} | VNUDocs`,
+    title: course.name,
     description: `Đề thi, slide, lab và ghi chú môn ${course.name} (${course.code}).`,
   };
 }
@@ -91,16 +92,25 @@ export default async function CoursePage({
       <div className="course-content">
         {documents.length === 0 ? (
           <section className="course-empty home-container">
+            <div aria-hidden className="course-empty-art">
+              <CatPeek className="course-empty-cat" />
+              <div className="course-empty-book">
+                <span>{course.code}</span>
+              </div>
+            </div>
             <Heading level={2} type="display-3">
               Môn này chưa có tài liệu
             </Heading>
             <Text as="p" display="block">
-              Bạn có đề thi, slide hay ghi chú của môn thì góp tài liệu đầu
-              tiên. Đang cần thì gửi yêu cầu, mỗi tài khoản gửi một lần cho mỗi
-              môn.
+              Góp tài liệu đầu tiên, hoặc gửi yêu cầu cho người học trước. Mỗi
+              tài khoản gửi một lần cho mỗi môn.
             </Text>
-            <HStack gap={2} wrap="wrap" className="mt-4">
-              <UploadButton size="lg" className="h-13 px-6.5" />
+            <HStack gap={2} wrap="wrap" hAlign="center" className="mt-4">
+              <UploadButton
+                size="lg"
+                className="h-13 px-6.5"
+                courseSlug={course.slug}
+              />
               <RequestButton courseSlug={course.slug} />
             </HStack>
           </section>

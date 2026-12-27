@@ -16,6 +16,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { getDocuments } from "@/lib/data";
 import { documentTypeLabels, schoolLabels } from "@/lib/labels";
 import type { DocumentType, School } from "@/lib/types";
+import { AccountSamples } from "./account-samples";
 import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
 import { GlassSamples } from "./glass-samples";
@@ -258,6 +259,10 @@ export async function StyleGuide() {
             </HStack>
           </VStack>
         </Card>
+      </GuideSection>
+
+      <GuideSection title="Thẻ thư viện và tài khoản bị khóa">
+        <AccountSamples />
       </GuideSection>
 
       <GuideSection title="Bảng xếp hạng">

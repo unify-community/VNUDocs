@@ -1,0 +1,68 @@
+import { useMemo } from "react";
+import { mockDocuments } from "@/lib/data/mock/documents";
+import { MOCK_NOW } from "@/lib/data/mock/now";
+import { mockUsers } from "@/lib/data/mock/users";
+import { mockVotes } from "@/lib/data/mock/votes";
+import {
+  buildLeaderboard,
+  calculateTermPoints,
+  type LeaderboardEntry,
+  type RankingTerm,
+} from "@/lib/scoring";
+import { useDeletedDocuments } from "./own-documents";
+import { useSession } from "./session-provider";
+
+export interface OwnStanding extends Omit<LeaderboardEntry, "rank"> {
+  /** null khi chưa có điểm trong kỳ, nên chưa có hạng. */
+  rank: number | null;
+}
+
+/** Tài liệu người dùng đã tự xóa thì mất điểm, nên không còn được tính. */
+function useCountedDocuments() {
+  const { user, isRecreated } = useSession();
+  const deleted = useDeletedDocuments();
+  const recreatedId = isRecreated ? user?.id : undefined;
+  return useMemo(
+    () =>
+      mockDocuments.filter(
+        ({ id, uploaderId }) =>
+          deleted[id] === undefined &&
+          (recreatedId === undefined || uploaderId !== recreatedId),
+      ),
+    [deleted, recreatedId],
+  );
+}
+
+/** Điểm trong kỳ của người đang đăng nhập, kể cả khi không hiện trên bảng. */
+export function useOwnPoints({ year, half }: RankingTerm): number {
+  const { user } = useSession();
+  const documents = useCountedDocuments();
+  return useMemo(() => {
+    if (user === null) return 0;
+    const term = { year, half };
+    const points = calculateTermPoints(documents, mockVotes, mockUsers, term);
+    return points.get(user.id) ?? 0;
+  }, [documents, user, year, half]);
+}
+
+/**
+ * Hạng của người đang đăng nhập, kể cả khi ở ngoài LEADERBOARD_SIZE người đầu.
+ * null khi là khách, đang bị khóa hoặc chưa chọn hiện tên. Backend tính ở server
+ * và chỉ trả dòng của chính người đó.
+ */
+export function useOwnStanding({ year, half }: RankingTerm): OwnStanding | null {
+  const { status, user } = useSession();
+  const documents = useCountedDocuments();
+  return useMemo(() => {
+    if (status !== "active" || !user?.showOnLeaderboard) return null;
+    const entry = buildLeaderboard({
+      users: mockUsers.map((item) => (item.id === user.id ? user : item)),
+      documents,
+      votes: mockVotes,
+      term: { year, half },
+      now: MOCK_NOW,
+    }).find(({ userId }) => userId === user.id);
+    const { id: userId, nickname, avatarUrl, school } = user;
+    return entry ?? { rank: null, userId, nickname, avatarUrl, school, points: 0 };
+  }, [status, user, documents, year, half]);
+}

@@ -82,21 +82,20 @@ export function sortDocuments<T extends SortableDocument & { upvotes: number }>(
 }
 
 type RankableDocument = SortableDocument &
-  Pick<Document, "title" | "lecturer" | "courseSlug"> & { upvotes: number };
+  Pick<Document, "title" | "courseSlug"> & { upvotes: number };
 
 /**
- * Chỉ giữ tài liệu khớp từ khóa: khớp ở tên đứng trước, rồi tới môn học, rồi
- * giảng viên. Bằng nhau thì xét upvote, rồi ngày duyệt.
+ * Chỉ giữ tài liệu khớp từ khóa: khớp ở tên đứng trước, rồi tới môn học. Bằng
+ * nhau thì xét upvote, rồi ngày duyệt.
  */
 export function rankByRelevance<T extends RankableDocument>(
   documents: readonly T[],
   query: string,
   matchedCourseSlugs: ReadonlySet<string>,
 ): T[] {
-  const getScore = ({ title, courseSlug, lecturer }: T) => {
-    if (matchesText(title, query)) return 3;
-    if (matchedCourseSlugs.has(courseSlug)) return 2;
-    return matchesText(lecturer ?? "", query) ? 1 : 0;
+  const getScore = ({ title, courseSlug }: T) => {
+    if (matchesText(title, query)) return 2;
+    return matchedCourseSlugs.has(courseSlug) ? 1 : 0;
   };
   return sortDocuments(documents, "upvotes")
     .map((document) => ({ document, score: getScore(document) }))

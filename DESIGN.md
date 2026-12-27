@@ -4,7 +4,7 @@
 
 ## Tinh thần
 
-Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không lọc giảng viên, footer tự chuyển màu. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không có giảng viên, cỡ chữ và hình nhỏ hơn, bảng xếp hạng gộp bục với danh sách, footer tự chuyển màu. Chỉ có giao diện sáng.
 
 Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang tìm kiếm chỉ có dải gradient đầu trang. Trang đọc tài liệu, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
 
@@ -37,9 +37,9 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
 | Loại | Font | Độ đậm | Cỡ và chiều cao dòng |
 | --- | --- | --- | --- |
-| `display-1` | Bricolage Grotesque | 800 | 36 đến 74px, 1.18 |
-| `display-2` | Bricolage Grotesque | 800 | 32 đến 52px, 1.2 |
-| `display-3` | Bricolage Grotesque | 800 | 26 đến 34px, 1.25 |
+| `display-1` | Bricolage Grotesque | 800 | 32 đến 60px, 1.18 |
+| `display-2` | Bricolage Grotesque | 800 | 28 đến 42px, 1.2 |
+| `display-3` | Bricolage Grotesque | 800 | 22 đến 28px, 1.25 |
 | Tiêu đề thường | Bricolage Grotesque | 700 | Theo thang Astryx, 1.3 |
 | Nội dung | Be Vietnam Pro | 400 | 16px, đoạn dẫn 18px |
 | Chú thích | Be Vietnam Pro | 400 | 14px, chỉ cho thông tin phụ |
@@ -51,7 +51,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 ## Khoảng cách và bo góc
 
 - Trang thường dùng thang khoảng cách của Astryx qua `gap` và `padding`. Khoảng cách giữa các phần lớn hơn rõ rệt khoảng cách trong một phần.
-- Nội dung nằm trong khung giữa trang, có chiều rộng tối đa. Trang chủ dùng lớp `home-container`.
+- Nội dung nằm trong khung giữa trang, có chiều rộng tối đa. Khung chung là lớp `home-container`, rộng tối đa 72rem.
 - Nút, ô tìm kiếm lớn, navbar, cụm nút chọn và nhãn loại tài liệu: dạng viên thuốc. Ô nhập thường bo 8px, thẻ bo 12px.
 - Riêng trang chủ: thẻ loại tài liệu và dòng xếp hạng bo 22px, thẻ vàng bo 28px, tờ giấy bo 5px, gáy sách bo 7px ở đầu.
 - Bóng ám tím, chỉ dùng cho lớp nổi và các vật trên trang chủ.
@@ -63,7 +63,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
 - Kiểm tra bằng giả lập cảm ứng (`pointer: coarse`), không chỉ thu nhỏ cửa sổ: dưới 1024px Astryx dùng khối token riêng cho cảm ứng. Token chữ nào sửa trong theme thì đặt trong `typeTokens` để có ở cả hai khối.
 - Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
-- Thẻ, gáy sách và tờ giấy thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Chỉ tắt vệt sáng mặc định ở phần tử đã có phản hồi riêng.
+- Thẻ, gáy sách và tờ giấy thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Vệt xám mặc định của trình duyệt đã tắt ở cả trang, nên phần tử bấm được phải có kiểu nhấn riêng.
 - Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
 - Menu cách navbar 8px, thẳng mép phải navbar. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
 - Kệ sách mờ dần ở mép phải khi còn sách phía sau.
@@ -75,15 +75,15 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 | --- | --- |
 | Mở đầu | `SoftGradient` `horizon` |
 | Kệ sách | Nền trang |
-| Bảng tin | Từ nền trang sang `blush`, cuối phần tối dần sang `plum` |
-| Bảng xếp hạng | `SoftGradient` `dusk`, chữ trắng |
+| Bảng tin | `SoftGradient` `dawn`, tan về nền trang ở cả hai đầu |
+| Bảng xếp hạng | Từ nền trang qua tím tới mực trong một nền duy nhất, phủ `SoftGradient` `dusk`, chữ trắng |
 | Footer | Mực, chữ trắng. Ở các trang khác, footer tự chuyển từ nền trang qua tím rồi mới tới mực |
 
-Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan dần vào màu mở đầu của phần dưới (`--fade-to` trong `home.css`). Trang mới dùng `PageBanner` và footer chung thì đã có sẵn.
+Hai mảng nền cạnh nhau không được lộ mép: `SoftGradient` có `fade` thì trong suốt hẳn trước mép 2px, để lộ nền trang. Không phủ thêm một lớp màu lên trên gradient: ở mức hiển thị 125% và 150% của Windows, chỗ đó lộ thành vạch 1px. Kiểm tra viền thì phải thử ở hai mức này. Trang mới dùng `PageBanner` và footer chung thì đã có sẵn.
 
-`SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng ở trang chủ và đầu trang `/leaderboard` (`PageBanner layout="dusk"`), `corner` cho đăng nhập.
+`SoftGradient` có năm kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dawn` cho bảng tin, `dusk` cho bảng xếp hạng ở trang chủ và phần bục của `/leaderboard`, `corner` cho đăng nhập.
 
-- Gradient tự trôi rất chậm (16 đến 21 giây một lượt) và dời nhẹ theo chuột, tối đa 25px. `prefers-reduced-motion` thì đứng yên.
+- Mỗi quầng màu tự trôi theo đường riêng, 11 đến 17 giây một lượt, và cả nền dời nhẹ theo chuột, tối đa 25px. Quầng tan hết trong khung của nó nên không lộ mép. `prefers-reduced-motion` thì đứng yên.
 - Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
 
 ## Hình minh họa
@@ -98,8 +98,8 @@ Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan d
 - Mỗi gáy sách là liên kết tới trang môn, ghi tên môn đầy đủ, không cắt chữ. `getBookSpine` tính màu, chiều cao và độ rộng cố định theo môn.
 - Kệ hiện 14 môn rút ngẫu nhiên từ mọi học kỳ, mỗi lần tải trang một khác; nút "Xếp kệ khác" rút lại. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Liên kết dưới kệ ghi tổng số môn thật.
 - Bảng tin có 3 tờ giấy nghiêng tối đa 2 độ, cả tờ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng tờ không lặp lại tiền tố.
-- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng, bằng điểm thì cao bằng nhau. Thẻ vàng bên cạnh nói cách tính điểm.
-- Rê chuột thì thẻ, gáy sách và tờ giấy nhấc lên 14px. Tắt khi `prefers-reduced-motion`.
+- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng. Thẻ vàng bên cạnh nói cách tính điểm.
+- Rê chuột: thẻ có `data-tilt-card` nhấc lên và nghiêng theo chuột (`attach-tilt.ts`), tờ giấy xoay thẳng lại, giấy trong sách trồi lên, gáy sách được rút lên và hai cuốn bên cạnh ngả ra. Tắt khi `prefers-reduced-motion`.
 
 ## Môn học và tài liệu
 
@@ -107,25 +107,47 @@ Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan d
 - `BookCover`: bìa sách đứng của môn đã có tài liệu. Số tờ giấy thò ra bằng số tài liệu, tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
 - `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Ở trang tìm kiếm có `documentCounts`: mỗi cuốn một hàng, to hơn, ghi số tài liệu. Tên dài thì sách dày thêm, không cắt chữ.
 - `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
-- Danh sách gồm nhiều môn thì `DocumentRow` bật `hasCourse` để ghi tên môn.
+- Danh sách gồm nhiều môn thì `DocumentRow` bật `hasCourse` để ghi tên môn, nhãn nút "Tải xuống" cũng đọc tên môn. Trên điện thoại chữ phụ rộng hết dòng, mỗi ý một dòng, rồi tới một hàng gồm số vote và nút "Tải xuống".
 - `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
 - Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Slide PDF, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
-- Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
-- Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy.
+- Trang danh sách hiện 6 môn đầu ở mỗi nhóm, nút "Xem tất cả N môn" mở hết. Đang gõ tìm thì hiện đủ.
+- Rê chuột thì sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
+- Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy. Trang có `PageBanner` cao ít nhất một màn hình để footer không nhảy lên khi kết quả trống.
+
+## Tài khoản
+
+- `/login`, `/onboarding`, `/account-locked` nằm trong nhóm `(auth)`, vẫn có navbar và footer, đặt `noindex`. Kiểu dáng ở `src/components/account/account.css`.
+- `/login`: thẻ giữa trang, hàng sách ở đáy dùng màu của `BookCover`. Nút "Tiếp tục với Google" chỉ có chữ.
+- `LibraryCard`: "Thẻ thư viện" viền tím, ruột trắng, gồm avatar, nickname, trường, khoa và khóa. Ô chưa điền thì hiện chữ gợi ý. Dùng ở `/onboarding` và tủ tài liệu.
+- `LockedCard`: khóa vĩnh viễn thì đổi tiêu đề và không ghi ngày mở lại.
+- `fact-list` (`site.css`): danh sách tên và giá trị, mỗi dòng một cặp, viết bằng `dl`.
+- Tính năng cần tài khoản gọi `useAccountGate`: khách thấy thẻ mời đăng nhập, tài khoản bị khóa sang `/account-locked`, chưa thiết lập xong thì sang `/onboarding`. Mọi liên kết đăng nhập mang theo `?next=` là trang hiện tại, đọc lại bằng `getSafeNext`.
+- Chọn trường bằng một ô chọn, trên điện thoại danh sách mở từ đáy màn hình.
+- Biểu mẫu: không khóa nút gửi. Bấm gửi khi thiếu thì báo lỗi ngay tại ô và focus vào ô lỗi đầu tiên, lỗi mất khi sửa đúng.
+
+## Trang xem tài liệu
+
+- Nền trang phẳng, chỉ navbar là kính. Cột trái là `DocumentViewer`, cột phải 340px là hai thẻ trắng và nút báo cáo. Từ 67.5rem trở xuống còn một cột, thẻ tải xuống, vote và lưu nằm ngay dưới tiêu đề.
+- `DocumentViewer` lo chuyển trang, thu phóng 50% đến 200% và toàn màn hình. Ở 100% cả trang nằm vừa trong khung, phóng to thì cuộn trong khung. Markdown và code không có số trang. Trình duyệt không hỗ trợ toàn màn hình thì ẩn nút.
+- `SamplePage` là trang vẽ sẵn, luôn có nhãn "Trang mẫu". Khi có tệp thật, thay riêng component này. Kích thước bên trong tính theo `em` để đi theo mức thu phóng.
+- Vote và lưu đang bật có nền xanh nhạt và viền mực. Nút lưu đổi cả chữ ("Đã lưu") và hình (dấu trang tô đặc). Tài liệu của chính mình thì nút vote bị tắt, vẫn thấy số, kèm một dòng lý do.
+- `RelatedDocuments`: tối đa 4 thẻ, không có tài liệu nào thì ẩn cả phần.
 
 ## Tìm kiếm
 
 - Từ khóa, loại, kỳ học, trường và cách sắp xếp nằm trên URL: `/search?q=&type=&term=&school=&sort=`. Giá trị mặc định không ghi lên URL. Tìm từ khóa mới thì bỏ các bộ lọc cũ.
+- `getSearchHeading`: tiêu đề và số đầu trang đi theo bộ lọc, luôn bằng số trong danh sách. Không có từ khóa thì tiêu đề là tên bộ lọc. Từ khóa chỉ nêu một lần, ở tiêu đề, cắt sau 2 dòng; ô tìm kiếm giữ đủ từ khóa.
 - `getSearchList` và `courseList` trong `document-filters.ts` khai báo mỗi trang lọc được loại nào, sắp xếp được kiểu nào.
 - `DocumentFilterGroups`: mỗi nhóm chọn một mục, số cạnh mục là số tài liệu sẽ thấy khi bấm. Màn hình rộng nằm bên trái, từ 67.5rem trở xuống nằm trong `FilterSheet`.
 - Danh sách dài dùng `useShowMore`: nút "Xem thêm" ghi số mục sắp hiện, bấm xong focus tới mục mới đầu tiên.
 
 ## Trang bảng xếp hạng
 
-- Kỳ nằm trên URL: `/leaderboard?term=2026-2`. Tối đa 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
-- `Podium` và `ScoringRules` dùng chung với trang chủ. Chân bục và nền tím cùng tan vào nền trang; chữ trắng và số hạng luôn nằm trên phần chưa tan.
-- Không có ai từ người thứ 4 thì thẻ vàng nằm giữa, rộng bằng bục.
-- Nhãn "Bạn" (`you-tag`) đánh dấu người đang đăng nhập ở bục và trong danh sách. Trên điện thoại cột trường ẩn đi nhưng trình đọc màn hình vẫn đọc.
+- Bục và danh sách nằm chung một bảng (`Board`) để đọc liền từ hạng 1. Thẻ vàng cách tính điểm ở bên phải, từ 60rem trở xuống nằm dưới bảng.
+- Mỗi người một hạng. Bằng điểm thì ai đạt số điểm đó trước đứng trên. Bảng có tối đa 100 người, mở trang thấy 20 người, nút "Xem đủ N người" mở hết.
+- Người đang xem ở ngoài phần đang hiện thì có dòng riêng ở cuối bảng, ghi đúng hạng. Chưa có điểm thì hạng là "??" (`useOwnStanding`).
+- Kỳ nằm trên URL: `/leaderboard?term=2027-2`. Một kỳ thì ẩn phần chọn, 2 hoặc 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
+- Nhãn "Bạn" (`you-tag`) đánh dấu người đang đăng nhập, dòng của họ có nền vàng nhạt. Trên điện thoại tên trường nằm dưới nickname.
 
 ## Chuyển động
 
@@ -138,7 +160,8 @@ Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan d
 ## Hành vi chung
 
 - Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
-- Chữ nội dung chọn và chép được. Chỉ nút, hình minh họa và phần trang trí đặt `user-select: none`.
+- Không bôi đen và không chép được chữ trên trang (`user-select: none` ở `body`). Ô nhập vẫn chọn, chép, dán bình thường.
+- Navbar có một viên nền trượt theo mục đang rê chuột hay focus, không có thì nằm ở trang hiện tại (`attach-nav-pill.ts`). Mục mới trong navbar cần `data-nav-item` và lớp `nav-item`.
 - Không hiện gợi ý phím tắt trên giao diện.
 
 ## Kính
@@ -149,7 +172,7 @@ Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn
 | --- | --- | --- |
 | `lens` | Navbar | 56% |
 | `lens` với `isDense` | Menu | 85% |
-| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh | 85% |
+| Kính mờ, lớp `floating-card` | Thẻ đăng nhập, tìm nhanh, báo cáo | 85% |
 | `frost` | Thẻ đặt trên gradient | 58% |
 | `frost` với `isDense` | Ô tìm kiếm lớn | 85% |
 
@@ -173,8 +196,16 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - Mỗi vùng dữ liệu có đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống nói rõ bước tiếp theo.
 - Bộ lọc ở trang thật được lưu trên URL.
 - Ngoài trang chủ, chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
-- `UserAvatar` có ba cỡ 32, 48, 96. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
+- `UserAvatar` có bốn cỡ 32, 48, 72, 96. Chưa có trường thì không gắn logo. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
+
+## Logo VNUDocs
+
+Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho lớn lên. File gốc nằm trong `docs/design/logo/`, trên trang dùng component `Logo`.
+
+- Ba kiểu: `default` trên nền sáng, `dark` trên nền tối, `mono` một màu theo chữ xung quanh.
+- Cỡ nhỏ nhất 16px. Khoảng trống quanh logo ít nhất bằng 1/4 chiều cao logo.
+- Không xoay, không đổi màu, không thêm bóng, không đặt sát logo trường hay logo ĐHQGHN.
 
 ## Logo trường
 

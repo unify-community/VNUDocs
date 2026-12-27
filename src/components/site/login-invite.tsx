@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
-import { signIn } from "@/lib/client-api";
+import { Suspense, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { withNext } from "@/lib/safe-next";
 
 interface LoginInviteProps {
   isOpen: boolean;
@@ -14,6 +15,31 @@ interface LoginInviteProps {
   title: string;
   /** Lý do cần đăng nhập. */
   children: ReactNode;
+  /** Cách làm việc đó mà không cần tài khoản, thay cho nút "Để sau". */
+  alternative?: { label: string; href: string };
+}
+
+const loginButton = {
+  variant: "primary",
+  size: "lg",
+  label: "Đăng nhập bằng email VNU",
+} as const;
+
+/** Đăng nhập xong thì quay lại trang đang xem, giữ cả bộ lọc trên URL. */
+function LoginLink({ onClick }: { onClick: () => void }) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const next =
+    pathname === "/login"
+      ? searchParams.get("next")
+      : `${pathname}?${searchParams}`.replace(/\?$/, "");
+  return (
+    <Button
+      {...loginButton}
+      href={withNext("/login", next)}
+      onClick={onClick}
+    />
+  );
 }
 
 export function LoginInvite({
@@ -21,24 +47,9 @@ export function LoginInvite({
   onOpenChange,
   title,
   children,
+  alternative,
 }: LoginInviteProps) {
   const close = () => onOpenChange(false);
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-  async function login() {
-    setPending(true);
-    setFailed(false);
-    try {
-      const result = await signIn();
-      if (result?.error) {
-        setFailed(true);
-        setPending(false);
-      }
-    } catch {
-      setFailed(true);
-      setPending(false);
-    }
-  }
   return (
     <Dialog
       isOpen={isOpen}
@@ -50,16 +61,15 @@ export function LoginInvite({
       <VStack gap={5}>
         <DialogHeader title={title} onOpenChange={onOpenChange} />
         <Text as="p">{children}</Text>
-        {failed && <Text as="p">Không thể mở Google. Vui lòng thử lại.</Text>}
         <HStack gap={2} wrap="wrap" className="invite-actions">
-          <Button
-            variant="primary"
-            size="lg"
-            label="Đăng nhập bằng email VNU"
-            isDisabled={pending}
-            onClick={login}
-          />
-          <Button variant="ghost" size="lg" label="Để sau" onClick={close} />
+          <Suspense fallback={<Button {...loginButton} href="/login" />}>
+            <LoginLink onClick={close} />
+          </Suspense>
+          {alternative ? (
+            <Button size="lg" {...alternative} onClick={close} />
+          ) : (
+            <Button variant="ghost" size="lg" label="Để sau" onClick={close} />
+          )}
         </HStack>
       </VStack>
     </Dialog>

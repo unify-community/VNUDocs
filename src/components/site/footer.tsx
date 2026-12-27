@@ -1,7 +1,9 @@
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-
-const CONTACT_EMAIL = "Sovereignos.contact@gmail.com";
+import { CONTACT_EMAIL } from "@/lib/legal";
+import { CatSleep } from "@/components/illustrations/cats";
+import { Logo } from "./logo";
+import { ShelfBooks, type ShelfBook } from "./shelf-books";
 
 const legalLinks = [
   { label: "Điều khoản sử dụng", href: "/terms" },
@@ -10,11 +12,30 @@ const legalLinks = [
   { label: "Yêu cầu gỡ bỏ", href: "/takedown" },
 ];
 
+const books: readonly ShelfBook[] = [
+  ["violet", 5.75],
+  ["butter", 7.375],
+  ["coral", 5],
+  ["sky", 6.625],
+  ["lilac", 8],
+];
+
 export function Footer() {
   return (
     <footer className="site-footer on-dark">
+      <div aria-hidden className="footer-shelf">
+        <div className="shelf-row">
+          <CatSleep className="footer-cat" />
+          <ShelfBooks books={books} />
+        </div>
+        <div className="shelf-board" />
+      </div>
       <div className="home-container site-footer-row">
         <div>
+          <p className="site-footer-brand">
+            <Logo variant="dark" className="h-8" />
+            VNUDocs
+          </p>
           <Text as="p" display="block" className="max-w-lg">
             Dự án độc lập, phi thương mại, không phải kênh chính thức của
             ĐHQGHN.

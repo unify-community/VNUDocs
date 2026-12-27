@@ -12,12 +12,16 @@ import {
   parseCourseFilters,
   type CourseFilters,
 } from "@/lib/course-filters";
+import { useShowMore } from "@/components/show-more";
 import { schoolLabels, studyYearLabels } from "@/lib/labels";
 import type { Course, School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { BookCover } from "./book-cover";
 import { BookPile } from "./book-pile";
 import { COURSE_RESULTS_ID, COURSE_SEARCH_ID } from "./element-ids";
+
+/** Số môn thấy ngay ở mỗi nhóm, vừa một hàng bìa sách trên màn hình rộng. */
+const FIRST_COUNT = 6;
 
 interface CourseGroupsProps {
   courses: Course[];
@@ -37,6 +41,25 @@ function describeFilters({ query = "", year, school }: CourseFilters) {
     .join(" ");
 }
 
+function ShowAllButton({
+  count,
+  onClick,
+}: {
+  count: number;
+  onClick: () => void;
+}) {
+  return (
+    <div className="show-more">
+      <Button
+        size="lg"
+        label={`Xem tất cả ${count} môn`}
+        className="px-6"
+        onClick={onClick}
+      />
+    </div>
+  );
+}
+
 function clearFilters() {
   writeSearch("", "push");
   // Nút vừa bấm sẽ biến mất, nên đưa focus về ô lọc.
@@ -52,6 +75,19 @@ export function CourseGroupList({
   const { documented, pending } = groupCourses(
     filterCourses(courses, filters),
     documentCounts,
+  );
+  // Đang gõ tìm thì hiện đủ, vì môn cần tìm có thể nằm ở phần bị rút gọn.
+  const firstCount = filters.query ? Infinity : FIRST_COUNT;
+  const resetKey = JSON.stringify(filters);
+  const { listRef: coversRef, ...covers } = useShowMore(
+    firstCount,
+    Infinity,
+    resetKey,
+  );
+  const { listRef: pileRef, ...pile } = useShowMore(
+    firstCount,
+    Infinity,
+    resetKey,
   );
   if (documented.length + pending.length === 0) {
     return (
@@ -85,13 +121,19 @@ export function CourseGroupList({
               {documented.length} môn, xếp theo số tài liệu.
               {isSample && " Dữ liệu mẫu."}
             </Text>
-            <ul className="book-covers">
-              {documented.map(({ course, documentCount }) => (
+            <ul ref={coversRef} className="book-covers">
+              {documented.slice(0, covers.limit).map(({ course, documentCount }) => (
                 <li key={course.slug}>
                   <BookCover course={course} documentCount={documentCount} />
                 </li>
               ))}
             </ul>
+            {documented.length > covers.limit && (
+              <ShowAllButton
+                count={documented.length}
+                onClick={covers.showMore}
+              />
+            )}
           </div>
         </section>
       )}
@@ -104,7 +146,13 @@ export function CourseGroupList({
             <Text as="p" display="block" className="mt-1">
               {pending.length} môn đang chờ người góp đầu tiên.
             </Text>
-            <BookPile courses={pending} />
+            <BookPile
+              courses={pending.slice(0, pile.limit)}
+              listRef={pileRef}
+            />
+            {pending.length > pile.limit && (
+              <ShowAllButton count={pending.length} onClick={pile.showMore} />
+            )}
           </div>
         </section>
       )}

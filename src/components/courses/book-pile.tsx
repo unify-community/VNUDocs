@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, Ref } from "react";
 import Link from "next/link";
 import { getBookSpine } from "@/lib/book-spine";
 import type { Course } from "@/lib/types";
@@ -10,12 +10,14 @@ import type { Course } from "@/lib/types";
 export function BookPile({
   courses,
   documentCounts,
+  listRef,
 }: {
   courses: Pick<Course, "slug" | "code" | "name">[];
   documentCounts?: Readonly<Record<string, number>>;
+  listRef?: Ref<HTMLUListElement>;
 }) {
   return (
-    <ul className={`book-pile ${documentCounts ? "book-pile-wide" : ""}`}>
+    <ul ref={listRef} className={`book-pile ${documentCounts ? "book-pile-wide" : ""}`}>
       {courses.map(({ slug, code, name }) => {
         const { tone, height } = getBookSpine(slug, name);
         return (

@@ -4,14 +4,14 @@ import { MessagePage } from "@/components/site/message-page";
 import { SearchForm } from "@/components/site/search-form";
 import { SiteShell } from "@/components/site/site-shell";
 
-export const metadata: Metadata = { title: "Không tìm thấy trang | VNUDocs" };
+export const metadata: Metadata = { title: "Không tìm thấy trang" };
 
 export default function NotFound() {
   return (
     <SiteShell>
       <MessagePage
         title="Không tìm thấy trang"
-        description="Đường dẫn có thể bị sai, hoặc tài liệu không còn hiển thị. Thử tìm bằng mã môn hoặc tên tài liệu."
+        description="Cuốn này không có trên kệ. Thử tìm bằng mã môn hoặc tên tài liệu."
       >
         <SearchForm />
         <Button label="Về trang chủ" size="lg" href="/" />

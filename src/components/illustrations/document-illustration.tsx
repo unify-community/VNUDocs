@@ -6,12 +6,30 @@ import {
   NetworkScene,
   TreeScene,
 } from "./course-scenes";
+import {
+  AiScene,
+  ElectronicsScene,
+  LanguageScene,
+  MechanicsScene,
+  OperatingSystemScene,
+  PhilosophyScene,
+  PhysicsScene,
+  StatisticsScene,
+} from "./subject-scenes";
 import { ExamScene, LabScene, NoteScene, SlideScene } from "./type-scenes";
 
 const scenes: Record<
   IllustrationName,
   ComponentType<SVGProps<SVGSVGElement>>
 > = {
+  ai: AiScene,
+  statistics: StatisticsScene,
+  philosophy: PhilosophyScene,
+  language: LanguageScene,
+  physics: PhysicsScene,
+  "operating-system": OperatingSystemScene,
+  mechanics: MechanicsScene,
+  electronics: ElectronicsScene,
   database: DatabaseScene,
   network: NetworkScene,
   calculus: CalculusScene,

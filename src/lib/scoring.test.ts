@@ -41,7 +41,6 @@ const makeDocument = (overrides: Partial<Document> = {}): Document => ({
   status: "published",
   courseSlug: "uet-cs1058",
   uploaderId: "owner",
-  lecturer: null,
   studyTerm: null,
   pageCount: 1,
   sizeBytes: 1024,
@@ -239,7 +238,7 @@ describe("bảng xếp hạng", () => {
     });
   };
 
-  it("bằng điểm thì cùng hạng, hạng sau nhảy số, xếp theo nickname", () => {
+  it("bằng điểm và cùng lúc thì xếp theo nickname, mỗi người một hạng", () => {
     const users = ["d", "c", "b", "a"].map((id) => makeUser(id));
     const board = build(users, [1, 3, 3, 5]);
     expect(
@@ -247,9 +246,40 @@ describe("bảng xếp hạng", () => {
     ).toEqual([
       [1, "a", 15],
       [2, "b", 13],
-      [2, "c", 13],
+      [3, "c", 13],
       [4, "d", 11],
     ]);
+  });
+
+  it("bằng điểm thì ai đạt số điểm đó trước đứng trên", () => {
+    const early = makeDocument({ id: "som", uploaderId: "z-som" });
+    const late = makeDocument({
+      id: "muon",
+      uploaderId: "a-muon",
+      approvedAt: "2026-06-20T09:00:00+07:00",
+    });
+    const vote = (documentId: string, votedAt: string): Vote => ({
+      userId: "voter",
+      documentId,
+      value: 1,
+      votedAt,
+    });
+    const rank = (votes: Vote[]) =>
+      buildLeaderboard({
+        users: [makeUser("a-muon"), makeUser("z-som")],
+        documents: [late, early],
+        votes,
+        term: H1,
+        now: NOW,
+      }).map(({ userId }) => userId);
+    expect(rank([])).toEqual(["z-som", "a-muon"]);
+    // Được duyệt trước nhưng lên 11 điểm sau thì đứng dưới.
+    expect(
+      rank([
+        vote("som", "2026-06-25T09:00:00+07:00"),
+        vote("muon", "2026-06-21T09:00:00+07:00"),
+      ]),
+    ).toEqual(["a-muon", "z-som"]);
   });
 
   it("không hiện người bị khóa và người không tham gia", () => {

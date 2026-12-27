@@ -77,11 +77,11 @@ const typeTokens = {
       "var(--font-weight-bold)",
     ]),
   ),
-  "--text-display-1-size": "clamp(2.25rem, 5.2vw, 4.625rem)",
+  "--text-display-1-size": "clamp(2rem, 4.4vw, 3.75rem)",
   "--text-display-1-leading": "1.18",
-  "--text-display-2-size": "clamp(2rem, 3.8vw, 3.25rem)",
+  "--text-display-2-size": "clamp(1.75rem, 3vw, 2.625rem)",
   "--text-display-2-leading": "1.2",
-  "--text-display-3-size": "clamp(1.625rem, 2.5vw, 2.125rem)",
+  "--text-display-3-size": "clamp(1.375rem, 2vw, 1.75rem)",
   "--text-display-3-leading": "1.25",
   "--text-large-size": "1.125rem",
   "--text-large-leading": "1.6",
@@ -146,6 +146,10 @@ export const vnudocsTheme = defineTheme({
     "--color-on-warning-muted": ink,
     "--color-on-error-muted": ink,
 
+    // Việc không hoàn tác được. Chữ trắng trên nền này đạt hơn 6:1.
+    "--color-error": "#a8323f",
+    "--color-on-error": white,
+
     "--focus-outline-color": ink,
 
     "--radius-inner": "0.25rem",
@@ -172,6 +176,9 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-plum-light": "#43356b",
     "--vnudocs-plum-dark": "#211838",
     "--vnudocs-plum-edge": "#46397a",
+    // Phần lông sáng của mèo.
+    "--vnudocs-plum-fur": "#574783",
+    "--vnudocs-heather": "#7d6fb0",
     "--vnudocs-screen": "#1a1230",
     "--vnudocs-iris": "#9397ee",
     "--vnudocs-iris-soft": "#b3b6f6",
@@ -186,9 +193,12 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-coral": "#f8b0a3",
     "--vnudocs-coral-mid": "#fac3b8",
     "--vnudocs-coral-deep": "#ec9384",
+    // Trang bên phải của logo.
+    "--vnudocs-logo-coral": "#f28f80",
     "--vnudocs-blush": blush,
     "--vnudocs-blush-light": "#fde6e0",
     "--vnudocs-blush-deep": "#fbd2c9",
+    "--vnudocs-blood": "#7d1f2c",
     "--vnudocs-wine": "#a65f72",
     "--vnudocs-mulberry": "#8f5068",
     "--vnudocs-mulberry-deep": "#6d394e",
@@ -198,6 +208,8 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-butter-pale": "#fff3d6",
     "--vnudocs-butter-deep": "#e6bb68",
     "--vnudocs-wood": "#d9ae74",
+    "--vnudocs-wood-edge": "#d1a24c",
+    "--vnudocs-mint": "#cdebdc",
     "--vnudocs-leaf": "#3f8f6b",
     "--vnudocs-leaf-light": "#56ad84",
     "--vnudocs-leaf-dark": "#2f7356",
@@ -205,6 +217,8 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-shelf-dark": "#776cb9",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
+    // Dây treo giấy ở trang Tài liệu mới.
+    "--vnudocs-rope": "#8d87d8",
     "--vnudocs-haze": "#f7f6ff",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
@@ -222,6 +236,12 @@ export const vnudocsTheme = defineTheme({
         color: "var(--color-on-light)",
         fontFamily: "var(--font-family-heading)",
         fontWeight: "var(--font-weight-bold)",
+      },
+    },
+    "field-label": {
+      base: {
+        color: "var(--color-text-primary)",
+        fontWeight: "var(--font-weight-semibold)",
       },
     },
     "text-input": { base: { ":focus-within": fieldFocusRing } },
@@ -267,6 +287,16 @@ export const vnudocsTheme = defineTheme({
           backgroundColor:
             "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
         },
+      },
+      // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
+      "variant:destructive": {
+        backgroundColor: "var(--color-error)",
+        color: "var(--color-on-error)",
+      },
+      // Mở cửa sổ xác nhận của một việc như vậy.
+      "variant:caution": {
+        backgroundColor: "var(--vnudocs-blush)",
+        color: "var(--vnudocs-blood)",
       },
       // Lớp phủ hover mặc định là màu đen, không thấy được trên nút đen.
       "variant:primary": {

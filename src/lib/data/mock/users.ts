@@ -106,7 +106,7 @@ export const mockUsers: readonly User[] = [
     lock: {
       level: "temporary",
       reason: "[Mẫu] Tái phạm sau khi đã bị cảnh cáo.",
-      unlockAt: "2027-01-10T00:00:00+07:00",
+      unlockAt: "2027-06-30T00:00:00+07:00",
     },
   },
   {

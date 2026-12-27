@@ -12,6 +12,7 @@ export {};
 declare module '@astryxdesign/core/Button' {
   interface ButtonVariantMap {
     'search': true;
+    'caution': true;
   }
 }
 

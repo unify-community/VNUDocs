@@ -1,8 +1,9 @@
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import { getPodium } from "@/lib/podium";
 import type { LeaderboardEntry } from "@/lib/scoring";
+
+export const PODIUM_SIZE = 3;
 
 export const emptyLeaderboardText =
   "Kỳ này chưa có ai trên bảng. Góp tài liệu và chọn hiện tên để có mặt ở đây.";
@@ -18,10 +19,10 @@ export function Podium({
 }) {
   return (
     <ol className="podium">
-      {getPodium(entries).map(({ entry, step }) => (
+      {entries.slice(0, PODIUM_SIZE).map((entry) => (
         <li key={entry.userId}>
           <span className="podium-avatar">
-            <UserAvatar {...entry} size={96} tone="inherit" isDecorative />
+            <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
           </span>
           <span className="podium-name">
             {entry.nickname}
@@ -34,8 +35,8 @@ export function Podium({
             <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
           </span>
           <span className="podium-points">{entry.points} điểm</span>
-          <span className={`podium-step podium-step-${step}`}>
-            <span className="podium-label">Hạng</span>
+          <span className="podium-step">
+            <VisuallyHidden>Hạng </VisuallyHidden>
             <span className="podium-rank">{entry.rank}</span>
           </span>
         </li>
