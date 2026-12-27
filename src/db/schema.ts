@@ -1,0 +1,262 @@
+import {
+  pgTable,
+  text,
+  boolean,
+  integer,
+  timestamp,
+  uuid,
+  primaryKey,
+  index,
+  jsonb,
+  pgEnum,
+  unique,
+} from "drizzle-orm/pg-core";
+import type { AccountLock, TakedownParty, CounterNotice } from "@/lib/types";
+
+const time = (name: string) => timestamp(name, { withTimezone: true });
+const created = () => time("created_at").notNull().defaultNow();
+const updated = () =>
+  time("updated_at")
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+const id = () => uuid("id").defaultRandom().primaryKey();
+
+export const schools = pgTable("schools", { code: text().primaryKey() });
+export const user = pgTable("users", {
+  id: text().primaryKey(),
+  name: text().notNull(),
+  email: text().notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text(),
+  createdAt: created(),
+  updatedAt: updated(),
+  school: text().references(() => schools.code),
+  faculty: text(),
+  cohort: text(),
+  nickname: text(),
+  avatarUrl: text("avatar_url"),
+  role: text({ enum: ["student", "admin"] })
+    .notNull()
+    .default("student"),
+  showOnLeaderboard: boolean("show_on_leaderboard").notNull().default(false),
+  lock: jsonb().$type<AccountLock>(),
+});
+const uid = () =>
+  text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" });
+export const session = pgTable(
+  "sessions",
+  {
+    id: text().primaryKey(),
+    token: text().unique().notNull(),
+    userId: uid(),
+    expiresAt: time("expires_at").notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index().on(t.userId)],
+);
+export const account = pgTable(
+  "accounts",
+  {
+    id: text().primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: uid(),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: time("access_token_expires_at"),
+    refreshTokenExpiresAt: time("refresh_token_expires_at"),
+    scope: text(),
+    password: text(),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [unique().on(t.providerId, t.accountId), index().on(t.userId)],
+);
+export const verification = pgTable(
+  "verifications",
+  {
+    id: text().primaryKey(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: time("expires_at").notNull(),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index().on(t.identifier)],
+);
+export const courses = pgTable(
+  "courses",
+  {
+    slug: text().primaryKey(),
+    code: text().notNull(),
+    name: text().notNull(),
+    school: text()
+      .notNull()
+      .references(() => schools.code),
+    credits: integer().notNull(),
+    semesters: text().array().notNull(),
+  },
+  (t) => [unique().on(t.school, t.code)],
+);
+const course = () =>
+  text("course_slug")
+    .notNull()
+    .references(() => courses.slug);
+export const aliases = pgTable(
+  "course_aliases",
+  { courseSlug: course(), alias: text().notNull() },
+  (t) => [primaryKey({ columns: [t.courseSlug, t.alias] })],
+);
+export const categories = pgTable("categories", { type: text().primaryKey() });
+export const status = pgEnum("document_status", [
+  "uploading",
+  "pending",
+  "published",
+  "rejected",
+  "hidden",
+  "removed",
+]);
+export const documents = pgTable(
+  "documents",
+  {
+    id: id(),
+    title: text().notNull(),
+    courseSlug: course(),
+    type: text()
+      .notNull()
+      .references(() => categories.type),
+    uploaderId: text("uploader_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    lecturer: text(),
+    studyTerm: text("study_term"),
+    pageCount: integer("page_count"),
+    sizeBytes: integer("size_bytes").notNull(),
+    format: text().notNull(),
+    extension: text().notNull(),
+    mime: text().notNull(),
+    objectKey: text("object_key").unique(),
+    uploadedAt: time("uploaded_at").defaultNow().notNull(),
+    status: status().notNull().default("uploading"),
+    reviewerId: text("reviewer_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    approvedAt: time("approved_at"),
+    rejectedAt: time("rejected_at"),
+    rejectionReason: text("rejection_reason"),
+  },
+  (t) => [
+    index().on(t.status, t.uploadedAt),
+    index().on(t.courseSlug),
+    index().on(t.uploaderId),
+  ],
+);
+const doc = () =>
+  uuid("document_id")
+    .notNull()
+    .references(() => documents.id, { onDelete: "cascade" });
+export const tags = pgTable("tags", { name: text().primaryKey() });
+export const documentTags = pgTable(
+  "document_tags",
+  {
+    documentId: doc(),
+    tag: text()
+      .notNull()
+      .references(() => tags.name),
+  },
+  (t) => [primaryKey({ columns: [t.documentId, t.tag] }), index().on(t.tag)],
+);
+export const consents = pgTable(
+  "consent_logs",
+  {
+    id: id(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    documentId: uuid("document_id").references(() => documents.id, {
+      onDelete: "set null",
+    }),
+    docType: text("doc_type").notNull(),
+    version: text().notNull(),
+    purpose: text().notNull(),
+    action: text().notNull(),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.userId, t.docType, t.createdAt)],
+);
+export const reports = pgTable(
+  "reports",
+  {
+    id: id(),
+    reporterId: text("reporter_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    documentId: doc(),
+    reason: text().notNull(),
+    details: text().notNull(),
+    status: text().notNull().default("open"),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.documentId)],
+);
+export const votes = pgTable(
+  "votes",
+  {
+    userId: uid(),
+    documentId: doc(),
+    value: integer().notNull(),
+    votedAt: time("voted_at")
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.documentId] }),
+    index().on(t.documentId),
+  ],
+);
+export const bookmarks = pgTable(
+  "bookmarks",
+  { userId: uid(), documentId: doc(), createdAt: created() },
+  (t) => [primaryKey({ columns: [t.userId, t.documentId] })],
+);
+export const requests = pgTable(
+  "document_requests",
+  { userId: uid(), courseSlug: course(), createdAt: created() },
+  (t) => [primaryKey({ columns: [t.userId, t.courseSlug] })],
+);
+export const takedowns = pgTable(
+  "takedown_requests",
+  {
+    id: id(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documents.id),
+    track: text().notNull(),
+    requesterType: text("requester_type").notNull(),
+    requester: jsonb().$type<TakedownParty>().notNull(),
+    reason: text().notNull(),
+    evidence: text().array().notNull(),
+    status: text().notNull().default("received"),
+    receivedAt: time("received_at").notNull().defaultNow(),
+    hiddenAt: time("hidden_at"),
+    counterDeadlineAt: time("counter_deadline_at"),
+    counterNotice: jsonb("counter_notice").$type<CounterNotice>(),
+    resolvedAt: time("resolved_at"),
+  },
+  (t) => [index().on(t.documentId, t.status)],
+);
+export const limits = pgTable(
+  "rate_limits",
+  {
+    key: text().primaryKey(),
+    count: integer().notNull(),
+    expires: time("expires").notNull(),
+  },
+  (t) => [index().on(t.expires)],
+);
