@@ -10,7 +10,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Sử dụng các tính năng cần tài khoản",
     action: "accepted",
-    createdAt: "2026-01-04T08:00:00+07:00",
+    createdAt: "2027-01-02T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-02",
@@ -20,7 +20,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Xử lý dữ liệu cá nhân để cung cấp dịch vụ",
     action: "accepted",
-    createdAt: "2026-01-04T08:00:00+07:00",
+    createdAt: "2027-01-02T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-03",
@@ -30,7 +30,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Cam kết bản quyền cho tài liệu tải lên",
     action: "accepted",
-    createdAt: "2026-01-10T08:00:00+07:00",
+    createdAt: "2027-01-05T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-04",
@@ -40,7 +40,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Sử dụng các tính năng cần tài khoản",
     action: "accepted",
-    createdAt: "2026-01-06T08:00:00+07:00",
+    createdAt: "2027-01-03T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-05",
@@ -50,7 +50,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Xử lý dữ liệu cá nhân để cung cấp dịch vụ",
     action: "accepted",
-    createdAt: "2026-01-06T08:00:00+07:00",
+    createdAt: "2027-01-03T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-06",
@@ -60,7 +60,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Sử dụng các tính năng cần tài khoản",
     action: "accepted",
-    createdAt: "2026-07-01T08:00:00+07:00",
+    createdAt: "2027-03-21T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-07",
@@ -70,7 +70,7 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Xử lý dữ liệu cá nhân để cung cấp dịch vụ",
     action: "accepted",
-    createdAt: "2026-07-01T08:00:00+07:00",
+    createdAt: "2027-03-21T08:00:00+07:00",
   },
   {
     id: "dong-y-mau-08",
@@ -80,6 +80,6 @@ export const mockConsentLogs: readonly ConsentLog[] = [
     version: "v1.0",
     purpose: "Xử lý dữ liệu cá nhân để cung cấp dịch vụ",
     action: "withdrawn",
-    createdAt: "2026-12-10T08:00:00+07:00",
+    createdAt: "2027-06-04T08:00:00+07:00",
   },
 ];

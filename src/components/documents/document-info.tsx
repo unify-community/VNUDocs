@@ -8,13 +8,11 @@ import { deletedUserLabel, schoolLabels } from "@/lib/labels";
 
 function getFacts({
   course,
-  lecturer,
   studyTerm,
   approvedAt,
 }: DocumentView): [term: string, detail: string][] {
   const facts: [string, string | null][] = [
     ["Môn học", course.code],
-    ["Giảng viên", lecturer ?? "Chưa ghi"],
     ["Kỳ học", studyTerm ?? "Chưa ghi"],
     ["Ngày duyệt", approvedAt && formatDate(approvedAt)],
   ];

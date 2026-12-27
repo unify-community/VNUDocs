@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Drift } from "./glass/drift";
 
 /** Một quầng màu: tâm, bán kính ngang x dọc, màu ở tâm rồi màu ở điểm giữa. */
@@ -10,13 +11,20 @@ interface Glow {
 
 const color = (name: string) => `var(--vnudocs-${name})`;
 
-const glow = ({ at, radius, core, middle }: Glow) => {
+/** Quầng tan hết trong khung của chính nó, nên trôi tới đâu cũng không lộ mép. */
+function getGlowStyle({ at, radius, core, middle }: Glow): CSSProperties {
+  const [x, y] = at.split(" ");
+  const [radiusX, radiusY] = radius.split(" ");
   const stops = [`${color(core)} 0%`];
   if (middle) stops.push(`${color(middle.color)} ${middle.stop}`);
-  return `radial-gradient(${radius} at ${at}, ${stops.join(", ")}, transparent 100%)`;
-};
-
-const paint = (glows: Glow[]) => glows.map(glow).join(", ");
+  return {
+    left: `calc(${x} - ${radiusX})`,
+    top: `calc(${y} - ${radiusY})`,
+    width: `calc(2 * ${radiusX})`,
+    height: `calc(2 * ${radiusY})`,
+    backgroundImage: `radial-gradient(closest-side, ${stops.join(", ")}, transparent)`,
+  };
+}
 
 // Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
@@ -100,12 +108,22 @@ const layouts = {
       { at: "100% 0%", radius: "78% 62%", core: "sky-mid" },
     ],
   },
+  /** Bảng tin ở trang chủ: nắng chiều nhạt, không có màu nền riêng. */
+  dawn: {
+    base: "transparent",
+    glows: [
+      { at: "14% 40%", radius: "46% 56%", core: "blush" },
+      { at: "88% 34%", radius: "44% 52%", core: "butter-soft" },
+      { at: "56% 74%", radius: "56% 48%", core: "lilac" },
+    ],
+  },
   /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */
   dusk: {
     base: color("plum"),
     glows: [
-      { at: "16% 0%", radius: "60% 80%", core: "violet-soft" },
-      { at: "100% 100%", radius: "50% 80%", core: "rose" },
+      { at: "12% 14%", radius: "56% 70%", core: "violet-soft" },
+      { at: "96% 70%", radius: "44% 64%", core: "wine" },
+      { at: "62% 20%", radius: "40% 56%", core: "violet" },
     ],
   },
 } satisfies Record<string, { base: string; glows: Glow[] }>;
@@ -114,29 +132,28 @@ export type SoftGradientLayout = keyof typeof layouts;
 
 /**
  * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên
- * horizon, band và corner là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
+ * horizon, band, corner và dawn là mực, trên dusk là trắng (đặt lớp `on-dark` ở
+ * cha). Có `fade` thì nền trong suốt dần về phía mép đó, để lộ màu của cha.
  */
-export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
+export function SoftGradient({
+  layout,
+  fade,
+}: {
+  layout: SoftGradientLayout;
+  fade?: "bottom" | "both";
+}) {
   const { base, glows } = layouts[layout];
-  const middle = Math.ceil(glows.length / 2);
-  const front = glows.slice(0, middle);
-  const back = glows.slice(middle);
   return (
     <div
       aria-hidden
-      className="pointer-events-none absolute inset-0 -z-1 overflow-hidden rounded-[inherit]"
+      data-fade={fade}
+      className="soft-gradient"
       style={{ background: base }}
     >
-      {/* Hai lớp quầng trôi ngược nhau. Rộng hơn khung để trôi không hở mép. */}
-      <Drift className="absolute -inset-8">
-        <div
-          className="flow flow-back"
-          style={{ backgroundImage: paint(back) }}
-        />
-        <div
-          className="flow flow-front"
-          style={{ backgroundImage: paint(front) }}
-        />
+      <Drift className="absolute inset-0">
+        {glows.toReversed().map((glow) => (
+          <span key={glow.at} className="glow" style={getGlowStyle(glow)} />
+        ))}
       </Drift>
       <div
         className="absolute inset-0"

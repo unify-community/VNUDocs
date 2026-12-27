@@ -35,7 +35,7 @@ export function BookCover({
     );
   }
   return (
-    <Link href={`/courses/${slug}`} className={className}>
+    <Link href={`/courses/${slug}`} data-tilt-card className={className}>
       {papers}
       <span className="book-face">
         <span className="book-name">{name}</span>

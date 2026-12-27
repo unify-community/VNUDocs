@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { LeaderboardTop, Standings } from "@/components/leaderboard/standings";
+import { Standings } from "@/components/leaderboard/standings";
 import {
   CurrentLeaderboardHead,
   LeaderboardHead,
@@ -13,49 +13,27 @@ import {
   getRankingTerms,
   isSampleData,
 } from "@/lib/data";
-import {
-  parseRankingTerm,
-  type LeaderboardEntry,
-  type RankingTerm,
-} from "@/lib/scoring";
+import { parseRankingTerm } from "@/lib/scoring";
 
 export const metadata: Metadata = {
   title: "Bảng xếp hạng",
   description:
-    "Người góp nhiều tài liệu nhất trên VNUDocs theo từng nửa năm, và cách tính điểm.",
+    "100 người góp nhiều tài liệu nhất trên VNUDocs theo từng nửa năm, và cách tính điểm.",
 };
 
 type LeaderboardPageProps = PageProps<"/leaderboard">;
 
-interface Board {
-  term: RankingTerm;
-  entries: LeaderboardEntry[];
-}
-
-async function loadBoard(
-  searchParams: LeaderboardPageProps["searchParams"],
-): Promise<Board> {
+async function CurrentStandings({ searchParams }: LeaderboardPageProps) {
   const [{ term: value }, terms, currentTerm] = await Promise.all([
     searchParams,
     getRankingTerms(),
     getCurrentRankingTerm(),
   ]);
   const term = parseRankingTerm(value, terms, currentTerm);
-  return { term, entries: await getLeaderboard({ term }) };
+  return <Standings term={term} entries={await getLeaderboard({ term })} />;
 }
 
-async function BoardTop({ board }: { board: Promise<Board> }) {
-  return <LeaderboardTop entries={(await board).entries} />;
-}
-
-async function BoardStandings({ board }: { board: Promise<Board> }) {
-  return <Standings {...await board} />;
-}
-
-export default async function LeaderboardPage({
-  searchParams,
-}: LeaderboardPageProps) {
-  const board = loadBoard(searchParams);
+export default async function LeaderboardPage(props: LeaderboardPageProps) {
   const [terms, currentTerm] = await Promise.all([
     getRankingTerms(),
     getCurrentRankingTerm(),
@@ -63,7 +41,7 @@ export default async function LeaderboardPage({
   const preview = await getLeaderboard({ term: currentTerm });
   return (
     <>
-      <PageBanner layout="dusk">
+      <PageBanner>
         <Suspense
           fallback={
             <LoadingCopy>
@@ -81,15 +59,6 @@ export default async function LeaderboardPage({
             isSample={isSampleData}
           />
         </Suspense>
-        <Suspense
-          fallback={
-            <LoadingCopy>
-              <LeaderboardTop entries={preview} />
-            </LoadingCopy>
-          }
-        >
-          <BoardTop board={board} />
-        </Suspense>
       </PageBanner>
       <Suspense
         fallback={
@@ -98,7 +67,7 @@ export default async function LeaderboardPage({
           </LoadingCopy>
         }
       >
-        <BoardStandings board={board} />
+        <CurrentStandings {...props} />
       </Suspense>
     </>
   );

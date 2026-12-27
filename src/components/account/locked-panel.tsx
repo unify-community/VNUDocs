@@ -11,7 +11,7 @@ import { LockedCard } from "./locked-card";
 const placeholderLock: AccountLock = {
   level: "temporary",
   reason: "Đang tải lý do",
-  unlockAt: "2027-01-01T00:00:00+07:00",
+  unlockAt: "2027-06-30T00:00:00+07:00",
 };
 
 export function LockedPanel({ isSample }: { isSample: boolean }) {

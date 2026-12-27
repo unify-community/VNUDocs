@@ -27,11 +27,20 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* Chữ nội dung chọn và chép được. Chỉ nút và hình trang trí là không. */
-button,
-[role="button"],
-[role="img"],
-[aria-hidden="true"] {
+/* Bỏ ô xám trình duyệt tự vẽ khi chạm. Nút và thẻ có phản hồi riêng. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Không bôi đen, không chép được chữ trên trang. Ô nhập vẫn dùng bình thường. */
+body {
   -webkit-user-select: none;
   user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
 }

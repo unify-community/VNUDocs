@@ -7,7 +7,7 @@ import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Link } from "@astryxdesign/core/Link";
-import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
+import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { SchoolBadge } from "@/components/school-badge";
 import { schoolLabels } from "@/lib/labels";
@@ -36,12 +36,8 @@ type FieldName = (typeof fieldOrder)[number];
 
 const toFieldId = (name: FieldName) => `setup-${name}`;
 
-/** Nhóm trường là một khối chứa các nút chọn, còn lại chính là ô nhập. */
-function focusField(name: FieldName) {
-  const field = document.getElementById(toFieldId(name));
-  const input = field?.matches("input") ? field : field?.querySelector("input");
-  input?.focus();
-}
+const focusField = (name: FieldName) =>
+  document.getElementById(toFieldId(name))?.focus();
 
 const toStatus = (message: string | undefined) =>
   message === undefined ? undefined : { type: "error" as const, message };
@@ -200,11 +196,21 @@ function ProfileFields({
 
   return (
     <>
-      <RadioList
+      <Selector
+        aria-required
         id={toFieldId("school")}
         label="Trường"
         description="Chỉ dùng cho hồ sơ và bảng xếp hạng. Bạn vẫn xem được tài liệu của mọi trường."
-        value={draft.school ?? ""}
+        placeholder="Chọn trường của bạn"
+        size="lg"
+        width="100%"
+        presentation="adaptive"
+        options={schools.map((school) => ({
+          value: school,
+          label: schoolLabels[school],
+          icon: <SchoolBadge school={school} size={22} isDecorative />,
+        }))}
+        value={draft.school ?? undefined}
         onChange={(value) =>
           onChange({
             ...draft,
@@ -212,20 +218,7 @@ function ProfileFields({
           })
         }
         status={getStatus("school")}
-        controlClassName="school-options"
-      >
-        {schools.map((school) => (
-          <RadioListItem
-            key={school}
-            value={school}
-            label={schoolLabels[school]}
-            startContent={
-              <SchoolBadge school={school} size={40} isDecorative />
-            }
-            className="school-option"
-          />
-        ))}
-      </RadioList>
+      />
 
       <div className="setup-pair">
         <TextInput

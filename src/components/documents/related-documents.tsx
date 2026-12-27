@@ -26,7 +26,7 @@ export function RelatedDocuments({
       <ul className="related-grid">
         {documents.map(({ id, title, type, course }) => (
           <li key={id}>
-            <Link href={`/documents/${id}`} className="related-card">
+            <Link href={`/documents/${id}`} data-tilt-card className="related-card">
               <DocumentIllustration name={type} className="related-picture" />
               <span className="related-body">
                 <DocumentTypeTag type={type} />

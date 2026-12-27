@@ -29,8 +29,9 @@ interface TermPickerProps {
   onChange?: (term: RankingTerm) => void;
 }
 
-/** Tối đa 3 kỳ thì là nhóm nút, nhiều hơn thì là ô chọn. */
+/** Một kỳ thì không có gì để chọn, tối đa 3 kỳ là nhóm nút, nhiều hơn là ô chọn. */
 export function TermPicker({ terms, term, onChange }: TermPickerProps) {
+  if (terms.length < 2) return null;
   const value = getRankingTermKey(term);
   const change = (key: string) =>
     onChange?.(parseRankingTerm(key, terms, term));
@@ -47,7 +48,7 @@ export function TermPicker({ terms, term, onChange }: TermPickerProps) {
         }))}
         value={value}
         onChange={change}
-        containerClassName="term-select on-light"
+        containerClassName="term-select"
       />
     );
   }

@@ -48,7 +48,7 @@
   /* Phần đầu trang danh sách */
 
   .banner-title {
-    font-size: clamp(2.25rem, 4.4vw, 3.875rem);
+    font-size: clamp(2rem, 3.6vw, 3rem);
     text-wrap: balance;
   }
 
@@ -104,9 +104,13 @@
 
   .book-covers {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 3.5rem 1.75rem;
-    margin-top: 3rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3rem 1.5rem;
+    margin-top: 2.75rem;
+  }
+
+  .course-group .show-more {
+    padding-top: 2.25rem;
   }
 
   .book-cover {
@@ -167,12 +171,12 @@
     flex-direction: column;
     min-height: 100%;
     aspect-ratio: 0.78;
-    padding: 1.5rem 1.125rem 1.125rem 2.125rem;
+    padding: 1.125rem 0.875rem 0.875rem 1.625rem;
     border-radius: 0.375rem 0.875rem 0.875rem 0.375rem;
     background: linear-gradient(
       90deg,
-      var(--book-edge) 0 0.875rem,
-      var(--book-fill) 0.875rem
+      var(--book-edge) 0 0.6875rem,
+      var(--book-fill) 0.6875rem
     );
     box-shadow: 0 26px 34px -18px
       color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
@@ -180,7 +184,7 @@
 
   .book-name {
     font-family: var(--font-family-heading);
-    font-size: 1.4375rem;
+    font-size: 1.125rem;
     font-weight: 700;
     line-height: 1.25;
     letter-spacing: -0.01em;
@@ -300,21 +304,21 @@
 
   .course-title {
     margin-top: 0.25rem;
-    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    font-size: clamp(1.875rem, 3.4vw, 2.75rem);
     text-wrap: balance;
   }
 
   /* Sách thò xuống phần dưới của trang. */
   .book-cover-large {
     flex: none;
-    width: 13.375rem;
+    width: 11.5rem;
     height: auto;
     margin-bottom: -6rem;
     rotate: -5deg;
   }
 
   .book-cover-large .book-name {
-    font-size: 1.5625rem;
+    font-size: 1.375rem;
   }
 
   .course-content {
@@ -349,10 +353,6 @@
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .book-cover[href]:hover {
-      transform: translateY(-0.625rem);
-    }
-
     .pile-book:hover {
       transform: translateX(0.875rem);
     }
@@ -380,10 +380,6 @@
 
     .book-face {
       padding: 1rem 0.75rem 0.875rem 1.5rem;
-    }
-
-    .book-name {
-      font-size: 1.125rem;
     }
 
     .book-cover-large {

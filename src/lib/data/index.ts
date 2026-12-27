@@ -13,6 +13,7 @@ import {
   calculateTermPoints,
   getEffectiveVotes,
   getRankingTerm,
+  LEADERBOARD_SIZE,
   listRankingTerms,
   toTimestamp,
   type LeaderboardEntry,
@@ -203,7 +204,7 @@ export async function getRelatedDocuments(
   ].slice(0, limit);
 }
 
-/** Tài liệu khớp theo tên, môn học hoặc giảng viên. Mặc định xếp khớp nhất trước. */
+/** Tài liệu khớp theo tên hoặc môn học. Mặc định xếp khớp nhất trước. */
 export async function searchAll(
   query: string,
   { sort = "relevance", ...filters }: Omit<DocumentFilters, "limit"> = {},
@@ -231,6 +232,7 @@ export async function getRankingTerms(): Promise<RankingTerm[]> {
   return listRankingTerms(first ?? MOCK_NOW, MOCK_NOW);
 }
 
+/** Chỉ trả LEADERBOARD_SIZE người đầu bảng. */
 export async function getLeaderboard({
   term = getRankingTerm(MOCK_NOW),
 }: { term?: RankingTerm } = {}): Promise<LeaderboardEntry[]> {
@@ -240,7 +242,7 @@ export async function getLeaderboard({
     votes: mockVotes,
     term,
     now: MOCK_NOW,
-  });
+  }).slice(0, LEADERBOARD_SIZE);
 }
 
 // Hàm cho người đã đăng nhập. Backend phải lấy userId từ phiên, không tin client.

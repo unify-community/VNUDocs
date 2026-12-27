@@ -1,79 +1,19 @@
-/* Trang bảng xếp hạng. Kích thước theo bản vẽ docs/design/leaderboard.html. */
+/* Trang bảng xếp hạng: bục và danh sách nằm chung một bảng, đọc liền từ hạng 1. */
 @layer components {
-  /*
-   * Nền tím tan dần vào nền trang. Chân bục chuyển thẳng từ màu bục sang màu nền
-   * trang, không trong suốt, để nền tím không lẫn vào làm đục màu. Chữ trắng
-   * luôn nằm trên phần chưa tan.
-   */
-  .page-banner-dusk {
-    --fade-height: 7rem;
-    padding-bottom: var(--fade-height);
-  }
-
-  .page-banner-dusk:has(.podium) {
-    padding-bottom: 0;
-  }
-
-  .page-banner-dusk .home-header {
-    align-items: flex-end;
-  }
-
   .term-buttons.astryx-segmented-control {
-    background: color-mix(in srgb, var(--color-on-accent) 16%, transparent);
-  }
-
-  .term-buttons .astryx-segmented-control-item[data-selected] {
-    background: var(--color-background-card);
-    color: var(--color-on-light);
-  }
-
-  .page-banner-dusk .podium {
-    gap: 1rem;
-    max-width: 53.75rem;
-    margin: 3.25rem auto 0;
-  }
-
-  .page-banner-dusk .podium li {
-    max-width: 17.25rem;
-  }
-
-  .page-banner-dusk .podium-step {
-    background: linear-gradient(
-      to top,
-      var(--color-background-body),
-      var(--vnudocs-avatar-fill) 4.5rem
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 60%,
+      transparent
     );
   }
 
-  .page-banner-dusk .podium-step-high {
-    height: 15rem;
-  }
-  .page-banner-dusk .podium-step-middle {
-    height: 12.75rem;
-  }
-  .page-banner-dusk .podium-step-low {
-    height: 10.5rem;
-  }
-
-  .top-empty {
-    text-wrap: balance;
-    max-width: 34em;
-    padding-block: 3.25rem 2rem;
-  }
-
-  /* Đánh dấu dòng hay bục của người đang xem. */
-  .you-tag {
-    display: inline-block;
-    padding: 0.0625rem 0.5625rem;
-    border-radius: var(--radius-full);
-    background: var(--vnudocs-lilac);
-    color: var(--color-on-light);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
   .standings-body {
-    padding: 2rem var(--gutter-right) 3rem var(--gutter-left);
+    padding: 0 var(--gutter-right) 3rem var(--gutter-left);
+  }
+
+  .page-banner:has(+ .standings-body) {
+    padding-bottom: 2.25rem;
   }
 
   .standings-notice {
@@ -86,125 +26,204 @@
 
   .standings-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    grid-template-columns: minmax(0, 1fr) 20rem;
     align-items: start;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
-  .standings-panel {
-    padding-block: 0.5rem 1.125rem;
+  .rank-board {
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--color-background-card);
+    box-shadow: 0 24px 50px -30px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
+  }
+
+  .rank-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 1.75rem 1.5rem 0;
+  }
+
+  .rank-empty {
+    max-width: 30em;
+    margin-inline: auto;
+    padding-block: 1.5rem 3.25rem;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .standings {
+    padding: 0.5rem 0.75rem;
   }
 
   .standing {
+    position: relative;
     display: grid;
-    grid-template-columns: 2.75rem 3.5rem minmax(0, 1fr) minmax(0, 0.8fr) auto;
+    grid-template-columns: 2.75rem 3rem minmax(0, 1fr) auto;
     align-items: center;
-    gap: 1.125rem;
-    min-height: 5.25rem;
-    border-bottom: 1px solid var(--color-background-gray);
+    gap: 1rem;
+    min-height: 4rem;
+    padding: 0.375rem 1rem 0.375rem 0.75rem;
+    border-radius: 0.875rem;
+  }
+
+  .standing + .standing::before {
+    content: "";
+    position: absolute;
+    inset: 0 0.75rem auto;
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .standing[data-current="true"] {
+    background: var(--vnudocs-butter-pale);
+    box-shadow: inset 0 0 0 2px var(--vnudocs-butter);
   }
 
   .standing:focus-visible {
     outline: 3px solid var(--focus-outline-color);
     outline-offset: -3px;
-    border-radius: var(--radius-element);
   }
 
   .standing-rank {
     font-family: var(--font-family-heading);
-    font-size: 1.625rem;
+    font-size: 1.25rem;
     font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
 
-  .standing-name,
-  .standing-points {
-    font-size: 1.125rem;
-    font-weight: 600;
+  .standing-person {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+    align-items: center;
+    gap: 0 1rem;
   }
 
   .standing-name {
+    font-weight: 600;
     overflow-wrap: anywhere;
   }
 
+  .standing-school {
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+  }
+
   .standing-points {
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
-  .standings-panel .participation {
-    margin-top: 1.125rem;
+  .standing-points strong {
+    color: var(--color-text-primary);
+    font-family: var(--font-family-heading);
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+
+  .rank-board .show-more {
+    margin-block: 0.25rem 1rem;
+  }
+
+  /* Dòng của người đang xem khi hạng nằm ngoài phần đang hiện. */
+  .own-standing {
+    padding: 0.75rem;
+  }
+
+  .rank-stage ~ :is(.standings, .show-more) + .own-standing {
+    border-top: 2px dashed var(--color-background-gray);
+  }
+
+  .participation {
+    padding: 0.75rem 1.5rem 1.25rem;
     color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  /* Đánh dấu dòng hay bục của người đang xem. */
+  .you-tag {
+    display: inline-block;
+    padding: 0.0625rem 0.5625rem;
+    border-radius: var(--radius-full);
+    background: var(--vnudocs-lilac);
+    color: var(--color-on-light);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .podium .you-tag {
+    margin-block: 0.125rem 0.25rem;
+  }
+
+  .rules-card {
+    padding: 1.5rem;
+    border-radius: 1.5rem;
   }
 
   .rules-card .rules {
-    margin-top: 0.875rem;
+    margin-top: 0.5rem;
   }
 
-  .rules-card .rules-note {
-    margin-block: 1rem 1.25rem;
-  }
+  @media (min-width: 60.01rem) {
+    .rules-card {
+      position: sticky;
+      top: calc(var(--navbar-top) + 4.5rem);
+    }
 
-  .rules-card .participation {
-    margin-bottom: 1.25rem;
-  }
-
-  /* Không có ai dưới bục: thẻ vàng nằm giữa, rộng bằng bục, chia hai nửa. */
-  .standings-grid[data-compact="true"] {
-    grid-template-columns: minmax(0, 53.75rem);
-    justify-content: center;
-  }
-
-  .standings-grid[data-compact="true"] .rules-card {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
-    gap: 0 3rem;
+    .rank-stage .podium {
+      gap: 1rem;
+      max-width: 38rem;
+      margin-inline: auto;
+    }
   }
 
   @media (max-width: 60rem) {
     .standings-grid {
       grid-template-columns: minmax(0, 1fr);
-      gap: 1.5rem;
     }
   }
 
   @media (max-width: 45rem) {
-    .standings-grid[data-compact="true"] .rules-card {
-      grid-template-columns: minmax(0, 1fr);
+    .rank-stage {
+      padding: 1.25rem 0.75rem 0;
     }
 
-    .page-banner-dusk .podium {
-      gap: 0.5rem;
-      margin-top: 2.25rem;
-    }
-
-    .page-banner-dusk .podium-step-high {
-      height: 13.5rem;
-    }
-    .page-banner-dusk .podium-step-middle {
-      height: 11.75rem;
-    }
-    .page-banner-dusk .podium-step-low {
-      height: 10rem;
+    .standings,
+    .own-standing {
+      padding-inline: 0.375rem;
     }
 
     .standing {
-      grid-template-columns: 1.875rem 3rem minmax(0, 1fr) auto;
-      gap: 0.75rem;
+      grid-template-columns: 2rem 3rem minmax(0, 1fr) auto;
+      gap: 0.625rem;
+      padding-inline: 0.375rem 0.625rem;
     }
 
-    .standing-name,
-    .standing-points {
-      font-size: 1rem;
+    .standing-rank,
+    .standing-points strong {
+      font-size: 1.125rem;
     }
 
-    /* Hết chỗ cho cột trường, nhưng trình đọc màn hình vẫn đọc. */
+    /* Trường xuống dưới tên, nên hàng vẫn thoáng mà không mất thông tin. */
+    .standing-person {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .standing-school {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+      font-size: 0.8125rem;
+      line-height: 1.35;
+    }
+
+    .standing-points {
+      font-size: 0.875rem;
+    }
+
+    .participation {
+      padding-inline: 1rem;
     }
 
     /* Tên kỳ dài: xuống hai dòng thay vì bị cắt. */
@@ -225,16 +244,14 @@
     }
   }
 
-  /* Đủ chỗ cho nickname 12 ký tự trên một dòng. */
-  @media (max-width: 24.3rem) {
+  /* Phóng chữ to: điểm xuống dưới tên để tên không bị bóp hẹp. */
+  @media (max-width: 19.9rem) {
     .standing {
-      grid-template-columns: 1.125rem 3rem minmax(0, 1fr) auto;
-      gap: 0.5rem;
+      grid-template-columns: 1.75rem 3rem minmax(0, 1fr);
     }
 
-    .standing-name,
     .standing-points {
-      font-size: 0.875rem;
+      grid-column: 3;
     }
   }
 }

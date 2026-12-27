@@ -20,10 +20,12 @@ export function Logo({ variant = "default", className }: LogoProps) {
     <svg viewBox="22 28 212 200" aria-hidden="true" className={className}>
       <path
         d="M38 28H50A70 70 0 0 1 120 96V228H66A44 44 0 0 1 22 184V44A16 16 0 0 1 38 28Z"
+        className="logo-left"
         fill={left}
       />
       <path
         d="M218 28H206A70 70 0 0 0 136 96V228H190A44 44 0 0 0 234 184V44A16 16 0 0 0 218 28Z"
+        className="logo-right"
         fill={right}
       />
     </svg>

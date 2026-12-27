@@ -17,6 +17,7 @@ import {
   MenuAction,
   MenuLink,
 } from "./account-menu";
+import { attachNavPill } from "./attach-nav-pill";
 import { Logo } from "./logo";
 import { LoginInvite } from "./login-invite";
 import { QuickSearch } from "./quick-search";
@@ -67,16 +68,18 @@ export function Navbar() {
       >
         <HStack
           as="nav"
+          ref={attachNavPill}
           aria-label="Điều hướng chính"
           vAlign="center"
-          className="py-1.5 pr-1.5 pl-4 md:pl-5"
+          className="site-nav py-1.5 pr-1.5 pl-4 md:pl-5"
         >
+          <span aria-hidden className="nav-pill" />
           <Link
             href="/"
             type="inherit"
             color="inherit"
             aria-label="VNUDocs, về trang chủ"
-            className="mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
+            className="nav-logo mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
           >
             <Logo className="h-8" />
           </Link>
@@ -89,7 +92,8 @@ export function Navbar() {
                 label={label}
                 href={href}
                 aria-current={getCurrent(pathname, href)}
-                className="nav-link h-11.5 px-4"
+                data-nav-item
+                className="nav-link nav-item h-11.5 px-4"
               />
             ))}
           </HStack>
@@ -100,7 +104,8 @@ export function Navbar() {
             icon={<Icon icon="search" />}
             aria-haspopup="dialog"
             onClick={openSearch}
-            className="hidden h-11.5 px-4 lg:flex"
+            data-nav-item
+            className="nav-item hidden h-11.5 px-4 lg:flex"
           />
 
           <HStack vAlign="center" className="hidden lg:flex">
@@ -110,14 +115,15 @@ export function Navbar() {
                 label="Đăng nhập"
                 aria-haspopup="dialog"
                 onClick={openLogin}
-                className="h-11.5 px-4"
+                data-nav-item
+                className="nav-item h-11.5 px-4"
               />
             ) : (
               <AccountMenu session={session} user={session.user} />
             )}
           </HStack>
 
-          <UploadButton className="nav-upload h-11.5 lg:ml-1 lg:px-5" />
+          <UploadButton className="nav-upload nav-item h-11.5 lg:ml-1 lg:px-5" />
 
           <IconButton
             variant="ghost"

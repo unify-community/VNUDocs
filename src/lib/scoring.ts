@@ -17,6 +17,9 @@ export interface LeaderboardEntry {
 
 const APPROVED_DOCUMENT_POINTS = 10;
 
+/** Bảng xếp hạng chỉ hiện chừng này người đầu. */
+export const LEADERBOARD_SIZE = 100;
+
 /** Quy tắc điểm, hiện ở trang chủ và trang bảng xếp hạng. */
 export const scoringRules = [
   { reason: "Tài liệu được duyệt", points: `+${APPROVED_DOCUMENT_POINTS}` },
@@ -120,17 +123,28 @@ export function getEffectiveVotes(
   return [...latest.values()];
 }
 
+interface TermScore {
+  points: number;
+  /** Lúc điểm đổi lần cuối, tức là lúc đạt số điểm đang có. */
+  reachedAt: number;
+}
+
 /** Điểm trong một kỳ của từng người đăng, đã áp mức sàn 0. */
-export function calculateTermPoints(
+function calculateTermScores(
   documents: readonly Document[],
   votes: readonly Vote[],
   users: readonly User[],
   term: RankingTerm,
-): Map<string, number> {
+): Map<string, TermScore> {
   const uploaderByDocument = new Map<string, string>();
-  const totals = new Map<string, number>();
-  const add = (userId: string, points: number) =>
-    totals.set(userId, (totals.get(userId) ?? 0) + points);
+  const scores = new Map<string, TermScore>();
+  const add = (userId: string, points: number, at: IsoDateTime) => {
+    const score = scores.get(userId);
+    scores.set(userId, {
+      points: (score?.points ?? 0) + points,
+      reachedAt: Math.max(score?.reachedAt ?? 0, toTimestamp(at)),
+    });
+  };
 
   for (const document of documents) {
     if (document.status !== "published" || document.uploaderId === null) {
@@ -141,7 +155,11 @@ export function calculateTermPoints(
       document.approvedAt !== null &&
       isSameTerm(getRankingTerm(document.approvedAt), term)
     ) {
-      add(document.uploaderId, APPROVED_DOCUMENT_POINTS);
+      add(
+        document.uploaderId,
+        APPROVED_DOCUMENT_POINTS,
+        document.approvedAt,
+      );
     }
   }
 
@@ -149,15 +167,26 @@ export function calculateTermPoints(
     const uploaderId = uploaderByDocument.get(vote.documentId);
     if (uploaderId === undefined || uploaderId === vote.userId) continue;
     if (isSameTerm(getRankingTerm(vote.votedAt), term)) {
-      add(uploaderId, vote.value);
+      add(uploaderId, vote.value, vote.votedAt);
     }
   }
 
   // Chỉ áp mức sàn sau khi đã cộng hết điểm trong kỳ.
-  for (const [userId, points] of totals) {
-    totals.set(userId, Math.max(0, points));
+  for (const score of scores.values()) {
+    score.points = Math.max(0, score.points);
   }
-  return totals;
+  return scores;
+}
+
+export function calculateTermPoints(
+  ...input: Parameters<typeof calculateTermScores>
+): Map<string, number> {
+  return new Map(
+    [...calculateTermScores(...input)].map(([userId, { points }]) => [
+      userId,
+      points,
+    ]),
+  );
 }
 
 export interface LeaderboardInput {
@@ -168,7 +197,10 @@ export interface LeaderboardInput {
   now: IsoDateTime;
 }
 
-/** Thứ hạng luôn tính trên toàn bảng, không tách theo trường. */
+/**
+ * Mọi người có điểm trong kỳ, mỗi người một hạng, không tách theo trường. Bằng
+ * điểm thì ai đạt số điểm đó trước đứng trên.
+ */
 export function buildLeaderboard({
   users,
   documents,
@@ -176,24 +208,25 @@ export function buildLeaderboard({
   term,
   now,
 }: LeaderboardInput): LeaderboardEntry[] {
-  const points = calculateTermPoints(documents, votes, users, term);
-  const entries = users
+  const scores = calculateTermScores(documents, votes, users, term);
+  return users
     .filter((user) => user.showOnLeaderboard && !isUserLocked(user, now))
-    .map((user) => ({
+    .flatMap((user) => {
+      const score = scores.get(user.id);
+      return score && score.points > 0 ? [{ user, ...score }] : [];
+    })
+    .sort(
+      (a, b) =>
+        b.points - a.points ||
+        a.reachedAt - b.reachedAt ||
+        a.user.nickname.localeCompare(b.user.nickname, "vi"),
+    )
+    .map(({ user, points }, index) => ({
+      rank: index + 1,
       userId: user.id,
       nickname: user.nickname,
       avatarUrl: user.avatarUrl,
       school: user.school,
-      points: points.get(user.id) ?? 0,
-    }))
-    .filter((entry) => entry.points > 0)
-    .sort(
-      (a, b) =>
-        b.points - a.points || a.nickname.localeCompare(b.nickname, "vi"),
-    );
-
-  return entries.map((entry) => ({
-    ...entry,
-    rank: entries.findIndex((other) => other.points === entry.points) + 1,
-  }));
+      points,
+    }));
 }

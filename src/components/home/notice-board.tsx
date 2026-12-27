@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { Reveal } from "@/components/motion/reveal";
+import { SoftGradient } from "@/components/soft-gradient";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
 import { stripSamplePrefix } from "@/lib/format";
@@ -15,7 +16,7 @@ type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
-    <Link href={`/documents/${id}`} className="notice">
+    <Link href={`/documents/${id}`} data-tilt-card className="notice">
       <span aria-hidden className="notice-tape" />
       <DocumentIllustration
         name={getDocumentIllustration(course.name, type)}
@@ -43,6 +44,7 @@ export function NoticeBoard({
 }) {
   return (
     <section id="tai-lieu-moi" className="notice-section">
+      <SoftGradient layout="dawn" fade="both" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>

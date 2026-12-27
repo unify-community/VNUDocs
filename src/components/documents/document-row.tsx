@@ -10,14 +10,6 @@ import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel } from "@/lib/labels";
 import { DownloadButton } from "./download-button";
 
-function getSourceText({
-  lecturer,
-  studyTerm,
-}: Pick<DocumentView, "lecturer" | "studyTerm">): string {
-  const parts = [lecturer, studyTerm].filter((part) => part !== null);
-  return parts.join(", ") || "Chưa ghi giảng viên và kỳ học";
-}
-
 function getUploadText({
   uploaderNickname,
   approvedAt,
@@ -62,7 +54,7 @@ export function DocumentRow({
             </Text>
           )}
           <Text as="p" display="block">
-            {getSourceText(document)}
+            {document.studyTerm ?? "Chưa ghi kỳ học"}
           </Text>
           <Text
             as="p"

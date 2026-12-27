@@ -38,7 +38,6 @@ export interface Document {
   courseSlug: string;
   /** null khi người đăng đã xóa tài khoản và chọn ẩn danh hóa tài liệu. */
   uploaderId: string | null;
-  lecturer: string | null;
   /** "Kỳ học" của tài liệu, ví dụ "Kỳ 1, 2025-2026". */
   studyTerm: string | null;
   /** null với định dạng không chia trang. */
