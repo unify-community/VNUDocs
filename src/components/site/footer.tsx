@@ -1,5 +1,6 @@
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
+import { Logo } from "./logo";
 
 const CONTACT_EMAIL = "Sovereignos.contact@gmail.com";
 
@@ -15,6 +16,10 @@ export function Footer() {
     <footer className="site-footer on-dark">
       <div className="home-container site-footer-row">
         <div>
+          <p className="site-footer-brand">
+            <Logo variant="dark" className="h-8" />
+            VNUDocs
+          </p>
           <Text as="p" display="block" className="max-w-lg">
             Dự án độc lập, phi thương mại, không phải kênh chính thức của
             ĐHQGHN.

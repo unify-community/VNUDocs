@@ -1,8 +1,17 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/design/logo/logo-dark.svg">
+  <img src="docs/design/logo/logo.svg" alt="Logo VNUDocs" height="96">
+</picture>
+
 # VNUDocs
 
 Kho tài liệu học tập mở cho mọi người, do sinh viên **Đại học Quốc gia Hà Nội (VNU)** đóng góp. Ai cũng tìm, xem và tải được tài liệu mà không cần đăng nhập; chỉ cần email VNU khi muốn đóng góp.
 Chạy thử nghiệm với **UET** trước, **HUS** và **USSH** bổ sung sau.
 *(Dự án độc lập, phi thương mại — không phải kênh chính thức của ĐHQGHN.)*
+
+</div>
 
 ## Tech Stack
 
@@ -17,6 +26,7 @@ Chạy thử nghiệm với **UET** trước, **HUS** và **USSH** bổ sung sau
 ```text
 VNUDocs/
 ├── docs/
+│   ├── design/                 # Bản vẽ giao diện đã duyệt (HTML) và logo (SVG)
 │   ├── FEATURES_AND_SCREENS.md # Đặc tả chức năng & màn hình frontend theo từng stage
 │   └── legal/                  # Tài liệu pháp lý (điều khoản, bảo mật, takedown, quy chuẩn)
 ├── public/                     # Tài nguyên tĩnh

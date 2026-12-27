@@ -177,6 +177,14 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - `UserAvatar` có ba cỡ 32, 48, 96. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
 
+## Logo VNUDocs
+
+Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho lớn lên. File gốc nằm trong `docs/design/logo/`, trên trang dùng component `Logo`.
+
+- Ba kiểu: `default` trên nền sáng, `dark` trên nền tối, `mono` một màu theo chữ xung quanh.
+- Cỡ nhỏ nhất 16px. Khoảng trống quanh logo ít nhất bằng 1/4 chiều cao logo.
+- Không xoay, không đổi màu, không thêm bóng, không đặt sát logo trường hay logo ĐHQGHN.
+
 ## Logo trường
 
 - Luôn dùng `SchoolBadge`, file gốc nằm trong `public/schools/`.

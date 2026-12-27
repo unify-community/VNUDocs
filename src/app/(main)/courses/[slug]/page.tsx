@@ -38,9 +38,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const course = await getCourseBySlug((await params).slug);
-  if (course === null) return { title: "Không tìm thấy trang | VNUDocs" };
+  if (course === null) return { title: "Không tìm thấy trang" };
   return {
-    title: `${course.name} | VNUDocs`,
+    title: course.name,
     description: `Đề thi, slide, lab và ghi chú môn ${course.name} (${course.code}).`,
   };
 }

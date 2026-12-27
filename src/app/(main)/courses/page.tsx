@@ -22,7 +22,7 @@ import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 
 export const metadata: Metadata = {
-  title: "Môn học | VNUDocs",
+  title: "Môn học",
   description:
     "Danh sách môn học trên VNUDocs, lọc theo tên, mã môn và năm thường học.",
 };

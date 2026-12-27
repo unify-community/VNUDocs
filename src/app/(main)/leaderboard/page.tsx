@@ -20,7 +20,7 @@ import {
 } from "@/lib/scoring";
 
 export const metadata: Metadata = {
-  title: "Bảng xếp hạng | VNUDocs",
+  title: "Bảng xếp hạng",
   description:
     "Người góp nhiều tài liệu nhất trên VNUDocs theo từng nửa năm, và cách tính điểm.",
 };

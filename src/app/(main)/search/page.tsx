@@ -31,13 +31,13 @@ export async function generateMetadata({
   const query = parseQuery((await searchParams).q);
   if (query === "") {
     return {
-      title: `${ALL_DOCUMENTS} | VNUDocs`,
+      title: ALL_DOCUMENTS,
       description:
         "Đề thi, slide, lab và ghi chú trên VNUDocs, lọc theo loại và kỳ học.",
     };
   }
   return {
-    title: `Kết quả cho “${query}” | VNUDocs`,
+    title: `Kết quả cho “${query}”`,
     description: `Môn học và tài liệu khớp “${query}” trên VNUDocs.`,
     robots: { index: false },
   };

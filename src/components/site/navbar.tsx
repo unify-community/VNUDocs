@@ -17,6 +17,7 @@ import {
   MenuAction,
   MenuLink,
 } from "./account-menu";
+import { Logo } from "./logo";
 import { LoginInvite } from "./login-invite";
 import { QuickSearch } from "./quick-search";
 import { UploadButton, uploadLabel, useUpload } from "./upload-button";
@@ -70,8 +71,14 @@ export function Navbar() {
           vAlign="center"
           className="py-1.5 pr-1.5 pl-4 md:pl-5"
         >
-          <Link href="/" type="inherit" color="inherit" className="site-name">
-            VNUDocs
+          <Link
+            href="/"
+            type="inherit"
+            color="inherit"
+            aria-label="VNUDocs, về trang chủ"
+            className="mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
+          >
+            <Logo className="h-8" />
           </Link>
 
           <HStack className="hidden lg:flex">

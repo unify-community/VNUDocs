@@ -186,6 +186,8 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-coral": "#f8b0a3",
     "--vnudocs-coral-mid": "#fac3b8",
     "--vnudocs-coral-deep": "#ec9384",
+    // Trang bên phải của logo.
+    "--vnudocs-logo-coral": "#f28f80",
     "--vnudocs-blush": blush,
     "--vnudocs-blush-light": "#fde6e0",
     "--vnudocs-blush-deep": "#fbd2c9",
