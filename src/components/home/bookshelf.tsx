@@ -58,14 +58,14 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
               size="lg"
               label={`Xem cả ${courses.length} môn`}
               href="/courses"
-              className="more-link h-12 px-3.5 sm:px-6"
+              className="more-link h-auto min-h-12 px-3.5 sm:px-6"
             />
             <Button
               variant="primary"
               size="lg"
               label="Xếp kệ khác"
               onClick={shuffle}
-              className="h-12 px-5 sm:px-6"
+              className="h-auto min-h-12 px-5 sm:px-6"
             />
           </div>
         </Reveal>

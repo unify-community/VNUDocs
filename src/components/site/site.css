@@ -428,6 +428,7 @@
   }
 
   /* Phóng chữ 200% trên điện thoại thì nhãn nút xuống dòng, không bị cắt. */
+  .home-actions .astryx-button,
   .account-card .astryx-button,
   .dialog-actions .astryx-button,
   .viewer-bar > .astryx-button,
@@ -437,6 +438,7 @@
     padding-block: 0.25rem;
   }
 
+  .home-actions .astryx-button span,
   .account-card .astryx-button span,
   .dialog-actions .astryx-button span,
   .viewer-bar > .astryx-button span,

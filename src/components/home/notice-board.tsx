@@ -72,7 +72,7 @@ export function NoticeBoard({
                 size="lg"
                 label={label}
                 href={href}
-                className="more-link h-12 px-3.5 sm:px-6"
+                className="more-link h-auto min-h-12 px-3.5 sm:px-6"
               />
             ))}
           </div>

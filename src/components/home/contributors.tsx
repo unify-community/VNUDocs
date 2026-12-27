@@ -68,7 +68,7 @@ export function Contributors({
               size="lg"
               label="Xem cả bảng xếp hạng"
               href="/leaderboard"
-              className="more-link h-12 px-3.5 sm:px-6"
+              className="more-link h-auto min-h-12 px-3.5 sm:px-6"
             />
           </div>
         </Reveal>
