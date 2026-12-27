@@ -5,6 +5,7 @@ import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
+import { PaperPlane } from "@/components/illustrations/paper-plane";
 import { Reveal } from "@/components/motion/reveal";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentIllustration } from "@/lib/document-illustration";
@@ -20,7 +21,7 @@ type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
-    <Link href={`/documents/${id}`} className="notice">
+    <Link href={`/documents/${id}`} data-tilt-card className="notice">
       <span className="notice-frame">
         <DocumentIllustration
           name={getDocumentIllustration(course.name, type)}
@@ -49,6 +50,7 @@ export function NoticeBoard({
 }) {
   return (
     <section id="tai-lieu-moi" className="notice-section">
+      <PaperPlane className="paper-plane" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>

@@ -146,10 +146,6 @@
     line-height: 1.4;
   }
 
-  .podium .you-tag {
-    margin-block: 0.125rem 0.25rem;
-  }
-
   .rules-card {
     padding: 1.5rem;
     border-radius: 1.5rem;
@@ -166,7 +162,7 @@
     }
 
     .rank-stage .podium {
-      gap: 1rem;
+      gap: 0.625rem;
       max-width: 38rem;
       margin-inline: auto;
     }
@@ -180,7 +176,7 @@
     display: none;
   }
 
-  @media (min-width: 67.51rem) {
+  @media (min-width: 75rem) {
     .rank-stage .podium-wide {
       max-width: 52rem;
     }
@@ -188,26 +184,41 @@
     .podium-wide li:nth-child(n + 4) {
       display: block;
     }
+    .podium-wide li:nth-child(1) {
+      --step: 12.5rem;
+    }
+    .podium-wide li:nth-child(2) {
+      --step: 9.25rem;
+    }
+    .podium-wide li:nth-child(3) {
+      --step: 7rem;
+    }
     .podium-wide li:nth-child(4) {
-      --vnudocs-avatar-fill: var(--vnudocs-lilac);
+      --step: 5.25rem;
       order: 0;
     }
     .podium-wide li:nth-child(5) {
-      --vnudocs-avatar-fill: var(--vnudocs-mist);
+      --step: 3.5rem;
       order: 4;
     }
 
-    .podium-wide li:nth-child(1) .podium-step {
-      height: 9.5rem;
+    .podium-wide li:nth-child(1) .podium-avatar {
+      zoom: 1.35;
     }
-    .podium-wide li:nth-child(2) .podium-step {
-      height: 7.75rem;
+
+    /* Hạng 4 và 5 lùi lại: avatar nhỏ, bục tím trong thay vì màu huy chương. */
+    .podium-wide li:nth-child(n + 4) {
+      --vnudocs-avatar-fill: var(--vnudocs-lilac);
     }
-    .podium-wide li:nth-child(3) .podium-step {
-      height: 6.25rem;
+    .podium-wide li:nth-child(n + 4) .podium-avatar {
+      zoom: 0.8;
     }
-    .podium-wide li:nth-child(4) .podium-step {
-      height: 5rem;
+    .podium-wide li:nth-child(n + 4) .podium-step {
+      padding-top: 0.875rem;
+      background: color-mix(in srgb, var(--color-on-accent) 16%, transparent);
+      box-shadow: inset 0 0.25rem 0
+        color-mix(in srgb, var(--color-on-accent) 24%, transparent);
+      color: inherit;
     }
 
     .standings > :nth-child(-n + 2),
@@ -294,10 +305,10 @@
   /* Các bục trồi lên từ hạng thấp tới hạng nhất rồi người đứng xuống bục. */
   @media (prefers-reduced-motion: no-preference) {
     .rank-stage .podium li {
-      --wait: 480ms;
+      --wait: 160ms;
     }
     .rank-stage .podium li:nth-child(2) {
-      --wait: 240ms;
+      --wait: 80ms;
     }
     .rank-stage .podium li:nth-child(n + 3) {
       --wait: 0ms;

@@ -10,6 +10,21 @@ export const WIDE_PODIUM_SIZE = 5;
 export const emptyLeaderboardText =
   "Kỳ này chưa có ai trên bảng. Góp tài liệu và chọn hiện tên để có mặt ở đây.";
 
+function Crown() {
+  return (
+    <svg aria-hidden viewBox="0 0 48 34" className="podium-crown">
+      <path
+        d="M4 8l10 9L24 3l10 14 10-9-4 22H8z"
+        fill="var(--vnudocs-butter)"
+        stroke="var(--vnudocs-butter-deep)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <circle cx="24" cy="21" r="3" fill="var(--vnudocs-coral)" />
+    </svg>
+  );
+}
+
 /** Bục những người đầu, dùng ở trang chủ và trang bảng xếp hạng. */
 export function Podium({
   entries,
@@ -24,28 +39,31 @@ export function Podium({
 }) {
   return (
     <ol className={isWide ? "podium podium-wide" : "podium"}>
-      {entries.slice(0, isWide ? WIDE_PODIUM_SIZE : PODIUM_SIZE).map((entry) => (
-        <li key={entry.userId}>
-          <span className="podium-avatar">
-            <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
-          </span>
-          <span className="podium-name">
-            {entry.nickname}
-            {entry.userId === currentUserId && (
-              <>
-                {" "}
+      {entries
+        .slice(0, isWide ? WIDE_PODIUM_SIZE : PODIUM_SIZE)
+        .map((entry) => (
+          <li key={entry.userId}>
+            <span
+              className="podium-avatar"
+              data-poke={entry.rank === 1 ? "confetti" : ""}
+            >
+              {entry.rank === 1 && <Crown />}
+              <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
+              {entry.userId === currentUserId && (
                 <span className="you-tag">Bạn</span>
-              </>
-            )}
-            <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
-          </span>
-          <span className="podium-points">{entry.points} điểm</span>
-          <span className="podium-step">
-            <VisuallyHidden>Hạng </VisuallyHidden>
-            <span className="podium-rank">{entry.rank}</span>
-          </span>
-        </li>
-      ))}
+              )}
+            </span>
+            <span className="podium-name">
+              {entry.nickname}
+              <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
+            </span>
+            <span className="podium-points">{entry.points} điểm</span>
+            <span className="podium-step">
+              <VisuallyHidden>Hạng </VisuallyHidden>
+              <span className="podium-rank">{entry.rank}</span>
+            </span>
+          </li>
+        ))}
     </ol>
   );
 }

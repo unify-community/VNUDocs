@@ -188,6 +188,78 @@
     }
   }
 
+  /* Hàng và bìa sách trồi lên theo nhịp cuộn, mỗi cột chậm hơn cột trước. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .book-covers > li,
+      .related-grid > li,
+      li:has(> .document-row),
+      .standings > li {
+        animation: scroll-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--lag, 0) * 9%) entry
+          calc(70% + var(--lag, 0) * 9%);
+      }
+
+      :is(.book-covers, .related-grid) > :nth-child(3n + 2) {
+        --lag: 1;
+      }
+      :is(.book-covers, .related-grid) > :nth-child(3n) {
+        --lag: 2;
+      }
+    }
+  }
+
+  @keyframes scroll-in {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .podium-crown {
+      transform-origin: 50% 100%;
+      animation: crown-sway 2.8s ease-in-out infinite alternate;
+    }
+
+    .podium-avatar[data-poked] {
+      animation: avatar-hop 800ms ease-in-out;
+    }
+
+    /* Vừa vote hay lưu thì biểu tượng nảy một cái. */
+    .actions-card [aria-pressed="true"] svg {
+      animation: icon-pop 420ms var(--ease-spring);
+    }
+  }
+
+  @keyframes crown-sway {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: translateY(-0.1875rem) rotate(5deg);
+    }
+  }
+
+  @keyframes avatar-hop {
+    20% {
+      transform: scale(1.1, 0.88);
+    }
+    50% {
+      transform: translateY(-1.25rem) rotate(8deg);
+    }
+    80% {
+      transform: scale(1.06, 0.94);
+    }
+  }
+
+  @keyframes icon-pop {
+    from {
+      transform: scale(0.5) rotate(-14deg);
+    }
+  }
+
   @keyframes cat-blink {
     0%,
     94%,

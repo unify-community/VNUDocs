@@ -209,7 +209,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 ## Trang bảng xếp hạng
 
-- Bục và danh sách nằm chung một bảng (`Board`) để đọc liền từ hạng 1. Từ 67.5rem trở lên bục có 5 người, hẹp hơn thì 3 người và hạng 4, 5 đứng đầu danh sách. Thẻ vàng cách tính điểm ở bên phải, từ 60rem trở xuống nằm dưới bảng.
+- Bục và danh sách nằm chung một bảng (`Board`) để đọc liền từ hạng 1. Từ 75rem trở lên bục có 5 người, hẹp hơn thì 3 người và hạng 4, 5 đứng đầu danh sách. Hạng 1 có vương miện, avatar to và đèn rọi; hạng 4, 5 lùi lại với avatar nhỏ và bục tím trong. Bậc cách nhau ít nhất 1.75rem và nhãn "Bạn" đè lên avatar, để người hạng dưới không bao giờ cao hơn hạng trên. Thẻ vàng cách tính điểm ở bên phải, từ 60rem trở xuống nằm dưới bảng.
 - Mỗi người một hạng. Bằng điểm thì ai đạt số điểm đó trước đứng trên. Bảng có tối đa 100 người, mở trang thấy 20 người, nút "Xem đủ N người" mở hết.
 - Người đang xem ở ngoài phần đang hiện thì có dòng riêng ở cuối bảng, ghi đúng hạng. Chưa có điểm thì hạng là "??" (`useOwnStanding`).
 - Kỳ nằm trên URL: `/leaderboard?term=2027-2`. Một kỳ thì ẩn phần chọn, 2 hoặc 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
@@ -222,6 +222,8 @@ Xem đủ bộ tại `/dev/style-guide`.
 - Chuột trong phần mở đầu (`attach-stage.ts`): thẻ và khối 3D trôi ngược chuột, khối né chuột, laptop nghiêng theo. Chỉ chạy với chuột thật.
 - Mỗi trang có một trò riêng, không lặp lại kiểu của trang khác (bảng dưới). Mã dùng chung nằm trong `src/components/motion/`, đặt một lần bằng `PagePlay` ở khung trang.
 - Hình `data-poke` bấm hay chạm được: `attach-play.ts` gắn `data-poked` 1,5 giây để CSS chạy, giá trị `confetti` thì tung thêm giấy vụn. Chỉ dùng cho hình `aria-hidden`, không dùng cho việc cần làm thật.
+- Hàng tài liệu, bìa sách và dòng xếp hạng trồi lên theo nhịp cuộn bằng `animation-timeline: view()`; trình duyệt chưa có thì hiện sẵn. Tiêu đề đầu trang trồi lên một lần.
+- Ảnh trong khung phóng to khi rê chuột nhưng không dùng đường cong nảy: nảy là có lúc ảnh nhỏ hơn khung và lộ viền.
 - Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` cao lên quanh chuột. Hai thứ này chỉ chạy với chuột thật.
 - Chuyển động lặp mãi chỉ có ở nền gradient và hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Chữ và nút không tự chuyển động.
 - Trang đọc tài liệu, pháp lý và quản trị không có chuyển động trang trí.
@@ -229,11 +231,12 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 | Trang | Trò riêng |
 | --- | --- |
+| Trang chủ | Máy bay giấy bay ngang khi cuộn tới "Vừa được duyệt" |
 | Môn học | Rê chuột thì bìa sách mở ra. Bấm chồng sách thì sách xô nhau, mèo tỉnh dậy |
 | Trang môn | Bấm cuốn lớn thì giấy bật lên |
 | Tài liệu mới | Mèo đi theo chuột, không có chuột thì tự đi dạo (`attach-walker.ts`). Thẻ không tự chuyển động |
 | Tìm kiếm | Kính lúp rà theo chuột, chữ dưới kính phóng to (`attach-lens.ts`). Hình của dòng đang rê nhấc lên |
-| Bảng xếp hạng | Các bục trồi lên từ hạng thấp tới hạng nhất. Bấm cúp thì tung giấy vụn |
+| Bảng xếp hạng | Các bục trồi lên từ hạng thấp tới hạng nhất. Bấm cúp hay avatar hạng 1 thì tung giấy vụn, avatar khác thì nhảy lên |
 | Tủ tài liệu | Mèo trốn sau tủ, rê hay chạm thì thụt xuống. Thẻ thư viện nghiêng và có vệt sáng |
 | Tải tài liệu lên | Mèo ngóng ở mép ô kéo tệp, thấy tệp thì rướn lên. Gửi xong tung giấy vụn |
 | Đăng nhập, chân trang | Hàng sách nhấp nhô quanh chuột, bấm thì gợn sóng |
@@ -243,7 +246,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 - Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
 - Không bôi đen và không chép được chữ trên trang (`user-select: none` ở `body`). Ô nhập vẫn chọn, chép, dán bình thường.
-- Navbar có một viên nền trượt theo mục đang rê chuột hay focus, không có thì nằm ở trang hiện tại (`attach-nav-pill.ts`). Mục mới trong navbar cần `data-nav-item` và lớp `nav-item`.
+- Navbar có một viên nền trượt theo mục đang rê chuột hay focus, không có thì nằm ở trang hiện tại (`attach-nav-pill.ts`). Viên nền trắng nổi nhẹ, đợi 90ms mới chạy theo chuột và 280ms mới quay về, nên lướt ngang qua thì nó đứng yên. Mục mới trong navbar cần `data-nav-item` và lớp `nav-item`.
 - Không hiện gợi ý phím tắt trên giao diện.
 
 ## Kính

@@ -106,6 +106,7 @@ export function AccountMenu({
   return (
     <GlassMenu
       label={label}
+      className="account-menu"
       renderTrigger={(props) => (
         <button
           type="button"

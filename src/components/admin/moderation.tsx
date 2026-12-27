@@ -19,6 +19,7 @@ import {
   approveDocument,
   rejectDocument,
 } from "@/lib/session/document-changes";
+import { APPROVED_DOCUMENT_POINTS } from "@/lib/scoring";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
 import { useAdminData } from "./admin-data";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
@@ -103,7 +104,7 @@ function Checklist({
       <Button
         variant="primary"
         size="lg"
-        label="Duyệt, cộng 10 điểm"
+        label={`Duyệt, cộng ${APPROVED_DOCUMENT_POINTS} điểm`}
         onClick={approve}
       />
       <Button

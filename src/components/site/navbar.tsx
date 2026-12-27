@@ -73,7 +73,9 @@ export function Navbar() {
           vAlign="center"
           className="site-nav py-1.5 pr-1.5 pl-4 md:pl-5"
         >
-          <span aria-hidden className="nav-pill" />
+          <span aria-hidden className="nav-pill">
+            <span className="nav-pill-face" />
+          </span>
           <Link
             href="/"
             type="inherit"

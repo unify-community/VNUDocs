@@ -31,7 +31,12 @@ function Sheet({
 }) {
   const { id, title, type, course, approvedAt } = document;
   return (
-    <Link href={`/documents/${id}`} className="sheet" style={style}>
+    <Link
+      href={`/documents/${id}`}
+      data-tilt-card
+      className="sheet"
+      style={style}
+    >
       <span className="sheet-frame">
         <DocumentIllustration
           name={getDocumentIllustration(course.name, type)}

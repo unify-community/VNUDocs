@@ -144,6 +144,17 @@
       color-mix(in srgb, var(--vnudocs-heather) 32%, transparent);
   }
 
+  /* Tờ trên cùng có dòng kẻ, thấy khi bìa mở. */
+  .book-paper:has(+ .book-face) {
+    background:
+      repeating-linear-gradient(
+          transparent 0 1.1875rem,
+          var(--vnudocs-mist-deep) 1.1875rem 1.25rem
+        )
+        0 1.5rem no-repeat,
+      var(--color-background-card);
+  }
+
   /* Tên dài thì bìa cao thêm, không cắt chữ. */
   .book-face {
     position: relative;

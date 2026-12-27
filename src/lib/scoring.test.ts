@@ -106,7 +106,7 @@ describe("điểm trong kỳ", () => {
       ...makeVotes(5, 1, JULY, "up"),
       ...makeVotes(2, -1, JULY, "down"),
     ];
-    expect(ownerPoints([makeDocument()], votes, H1)).toBe(10);
+    expect(ownerPoints([makeDocument()], votes, H1)).toBe(5);
     expect(ownerPoints([makeDocument()], votes, H2)).toBe(3);
   });
 
@@ -121,14 +121,14 @@ describe("điểm trong kỳ", () => {
       makeDocument({ id: "doc-2", approvedAt: JULY }),
     ];
     const votes = makeVotes(4, -1, JULY, "down");
-    expect(ownerPoints(documents, votes, H2)).toBe(6);
+    expect(ownerPoints(documents, votes, H2)).toBe(1);
   });
 
   it("bỏ qua vote cho tài liệu của chính mình", () => {
     const votes: Vote[] = [
       { userId: "owner", documentId: "doc", value: 1, votedAt: JUNE },
     ];
-    expect(ownerPoints([makeDocument()], votes, H1)).toBe(10);
+    expect(ownerPoints([makeDocument()], votes, H1)).toBe(5);
   });
 
   it("đổi vote sang kỳ khác thì chỉ tính vào kỳ của ngày đổi", () => {
@@ -143,16 +143,16 @@ describe("điểm trong kỳ", () => {
       makeDocument(),
       makeDocument({ id: "doc-2", approvedAt: JULY }),
     ];
-    expect(ownerPoints(documents, [before], H1)).toBe(11);
-    expect(ownerPoints(documents, [after], H1)).toBe(10);
-    expect(ownerPoints(documents, [after], H2)).toBe(9);
+    expect(ownerPoints(documents, [before], H1)).toBe(6);
+    expect(ownerPoints(documents, [after], H1)).toBe(5);
+    expect(ownerPoints(documents, [after], H2)).toBe(4);
     // Dữ liệu còn sót bản ghi cũ thì vẫn chỉ lần vote mới nhất có hiệu lực.
-    expect(ownerPoints(documents, [after, before], H1)).toBe(10);
-    expect(ownerPoints(documents, [after, before], H2)).toBe(9);
+    expect(ownerPoints(documents, [after, before], H1)).toBe(5);
+    expect(ownerPoints(documents, [after, before], H2)).toBe(4);
   });
 
   it.each(["uploading", "pending", "rejected", "hidden", "removed"] as const)(
-    "tài liệu %s không tính cả +10 lẫn vote",
+    "tài liệu %s không tính cả +5 lẫn vote",
     (status) => {
       const votes = makeVotes(3, 1, JUNE, "up");
       expect(ownerPoints([makeDocument({ status })], votes, H1)).toBe(0);
@@ -176,14 +176,14 @@ describe("vote của tài khoản bị xử lý", () => {
   ] as const)("%s: còn %i vote có hiệu lực", (level, count) => {
     const users = withLevel(level, level === "temporary" ? JULY : null);
     expect(getEffectiveVotes(votes, users)).toHaveLength(count);
-    expect(ownerPoints([makeDocument()], votes, H1, users)).toBe(10 + count);
+    expect(ownerPoints([makeDocument()], votes, H1, users)).toBe(5 + count);
   });
 
   it("bỏ cả downvote của tài khoản khóa vĩnh viễn", () => {
     const down = makeVotes(1, -1, JUNE, "bi-xu-ly");
     const users = withLevel("permanent");
-    expect(ownerPoints([makeDocument()], down, H1)).toBe(9);
-    expect(ownerPoints([makeDocument()], down, H1, users)).toBe(10);
+    expect(ownerPoints([makeDocument()], down, H1)).toBe(4);
+    expect(ownerPoints([makeDocument()], down, H1, users)).toBe(5);
   });
 
   it("bảng xếp hạng cũng bỏ các vote này", () => {
@@ -195,7 +195,7 @@ describe("vote của tài khoản bị xử lý", () => {
       now: NOW,
     });
     expect(board.map(({ nickname, points }) => [nickname, points])).toEqual([
-      ["owner", 11],
+      ["owner", 6],
     ]);
   });
 });
@@ -244,10 +244,10 @@ describe("bảng xếp hạng", () => {
     expect(
       board.map(({ rank, nickname, points }) => [rank, nickname, points]),
     ).toEqual([
-      [1, "a", 15],
-      [2, "b", 13],
-      [3, "c", 13],
-      [4, "d", 11],
+      [1, "a", 10],
+      [2, "b", 8],
+      [3, "c", 8],
+      [4, "d", 6],
     ]);
   });
 
@@ -273,7 +273,7 @@ describe("bảng xếp hạng", () => {
         now: NOW,
       }).map(({ userId }) => userId);
     expect(rank([])).toEqual(["z-som", "a-muon"]);
-    // Được duyệt trước nhưng lên 11 điểm sau thì đứng dưới.
+    // Được duyệt trước nhưng lên 6 điểm sau thì đứng dưới.
     expect(
       rank([
         vote("som", "2026-06-25T09:00:00+07:00"),

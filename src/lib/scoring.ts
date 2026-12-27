@@ -15,7 +15,7 @@ export interface LeaderboardEntry {
   points: number;
 }
 
-const APPROVED_DOCUMENT_POINTS = 10;
+export const APPROVED_DOCUMENT_POINTS = 5;
 
 /** Bảng xếp hạng chỉ hiện chừng này người đầu. */
 export const LEADERBOARD_SIZE = 100;
@@ -164,11 +164,7 @@ function calculateTermScores(
       document.approvedAt !== null &&
       isSameTerm(getRankingTerm(document.approvedAt), term)
     ) {
-      add(
-        document.uploaderId,
-        APPROVED_DOCUMENT_POINTS,
-        document.approvedAt,
-      );
+      add(document.uploaderId, APPROVED_DOCUMENT_POINTS, document.approvedAt);
     }
   }
 

@@ -37,16 +37,40 @@
     pointer-events: none;
   }
 
-  .nav-link[aria-current],
+  /* Bóng đặt ở lớp ngoài vì clip-path của mặt viên nền cắt mất bóng của nó. */
   .nav-pill {
-    background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    filter: drop-shadow(
+        0 1px 1px
+          color-mix(in srgb, var(--vnudocs-shadow-tint) 14%, transparent)
+      )
+      drop-shadow(
+        0 4px 8px
+          color-mix(in srgb, var(--vnudocs-shadow-tint) 16%, transparent)
+      );
+  }
+
+  .nav-pill-face {
+    position: absolute;
+    inset: 0;
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 94%,
+      transparent
+    );
+  }
+
+  /* Trang hiện tại vẫn được đánh dấu nhạt khi viên nền đang ở mục khác. */
+  .nav-link[aria-current],
+  .site-nav[data-pill][data-away] .nav-link[aria-current] {
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   }
 
   .nav-pill[data-shown] {
     opacity: 1;
   }
 
-  .site-nav[data-pill] .nav-link {
+  .site-nav[data-pill]:not([data-away]) .nav-link {
     background: transparent;
   }
 
@@ -66,9 +90,21 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .nav-pill {
-      transition:
-        clip-path 320ms var(--ease-enter),
-        opacity 180ms ease;
+      transition: opacity 260ms ease;
+    }
+
+    .nav-pill-face {
+      transition: clip-path 520ms cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .nav-link {
+      transition: background-color 260ms ease;
+    }
+
+    .nav-menu,
+    .account-menu {
+      transform-origin: 100% 0;
+      animation: menu-open 260ms cubic-bezier(0.32, 0.72, 0, 1);
     }
 
     .nav-item,
@@ -105,9 +141,20 @@
    * Astryx neo menu vào nút, còn nút nằm lọt trong navbar 0.375rem. Bù phần đó
    * để menu cách navbar 0.5rem và thẳng mép phải navbar.
    */
+  [popover]:has(.account-menu) {
+    margin-block-start: 0.875rem;
+  }
+
   [popover]:has(.nav-menu) {
     margin-block-start: 0.875rem;
     margin-inline-end: -0.375rem;
+  }
+
+  @keyframes menu-open {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem) scale(0.94);
+    }
   }
 
   /* Màn hình xoay ngang thấp hơn menu: menu tự cuộn thay vì đè lên navbar. */
@@ -237,6 +284,16 @@
     isolation: isolate;
     padding: calc(var(--navbar-top) + 3.75rem + clamp(2.5rem, 4.7vw, 4rem))
       var(--gutter-right) clamp(4rem, 6vw, 5.5rem) var(--gutter-left);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page-banner .banner-title,
+    .page-banner .banner-title + * {
+      animation: rise 640ms var(--ease-enter) backwards;
+    }
+    .page-banner .banner-title + * {
+      animation-delay: 80ms;
+    }
   }
 
   .page-banner > .home-container {
