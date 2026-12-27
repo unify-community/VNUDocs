@@ -54,3 +54,18 @@ export function CodeGlyph(props: IllustrationProps) {
     </svg>
   );
 }
+
+export function SigmaGlyph(props: IllustrationProps) {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden {...props}>
+      <path
+        d="M45 16V10H15L33 30L15 50H45V44"
+        fill="none"
+        stroke="var(--color-accent)"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

@@ -4,10 +4,10 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { DocumentTypeTag } from "@/components/document-type-tag";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import type { DocumentView } from "@/lib/data";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel } from "@/lib/labels";
+import { DocumentCover } from "./document-cover";
 import { DownloadButton } from "./download-button";
 
 function getUploadText({
@@ -37,7 +37,11 @@ export function DocumentRow({
   const { id, title, type, course, upvotes, downvotes } = document;
   return (
     <article className="document-row">
-      <DocumentIllustration name={type} className="document-picture" />
+      <DocumentCover
+        document={document}
+        isByType
+        className="document-picture"
+      />
       <div className="document-body">
         <div className="document-heading">
           <DocumentTypeTag type={type} />

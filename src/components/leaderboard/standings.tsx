@@ -21,6 +21,7 @@ import { useOwnStanding, type OwnStanding } from "@/lib/session/own-standing";
 import { useSession } from "@/lib/session/session-provider";
 import { emptyLeaderboardText, Podium, PODIUM_SIZE } from "./podium";
 import { ScoringRules } from "./scoring-rules";
+import { getShareStyle } from "./share-style";
 
 /** Số người thấy ngay khi mở trang, tính cả ba người trên bục. */
 const FIRST_PAGE_SIZE = 20;
@@ -111,6 +112,7 @@ export function Board({
   term: RankingTerm;
 }) {
   const rows = entries.slice(PODIUM_SIZE);
+  const topPoints = entries[0]?.points ?? 0;
   const { limit, listRef, showMore } = useShowMore(
     FIRST_PAGE_SIZE - PODIUM_SIZE,
     LEADERBOARD_SIZE,
@@ -156,6 +158,7 @@ export function Board({
                 key={entry.userId}
                 tabIndex={-1}
                 data-current={isCurrentUser}
+                style={getShareStyle(entry.points, topPoints)}
                 className="standing"
               >
                 <StandingCells entry={entry} isCurrentUser={isCurrentUser} />

@@ -4,7 +4,6 @@ import { useSyncExternalStore, type CSSProperties } from "react";
 import Link from "next/link";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { Plant } from "@/components/illustrations/plant";
 import { Reveal } from "@/components/motion/reveal";
@@ -53,13 +52,22 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
               Mỗi gáy sách là một môn, xếp ngẫu nhiên.
             </Text>
           </div>
-          <Button
-            variant="primary"
-            size="lg"
-            label="Xếp kệ khác"
-            onClick={shuffle}
-            className="h-12 px-6"
-          />
+          <div className="home-actions">
+            <Button
+              variant="ghost"
+              size="lg"
+              label={`Xem cả ${courses.length} môn`}
+              href="/courses"
+              className="more-link h-12 px-3.5 sm:px-6"
+            />
+            <Button
+              variant="primary"
+              size="lg"
+              label="Xếp kệ khác"
+              onClick={shuffle}
+              className="h-12 px-5 sm:px-6"
+            />
+          </div>
         </Reveal>
 
         <Reveal>
@@ -93,15 +101,6 @@ export function Bookshelf({ courses }: { courses: ShelfCourse[] }) {
             </div>
           </div>
         </Reveal>
-        <TextLink
-          href="/courses"
-          type="inherit"
-          color="inherit"
-          hasUnderline
-          className="home-link mt-1.5"
-        >
-          Xem cả {courses.length} môn
-        </TextLink>
       </div>
     </section>
   );

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
+import { DocumentCover } from "./document-cover";
 import type { DocumentView } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
 
@@ -24,29 +24,35 @@ export function RelatedDocuments({
         {isSample && <Text color="secondary">Dữ liệu mẫu</Text>}
       </div>
       <ul className="related-grid">
-        {documents.map(({ id, title, type, course }) => (
-          <li key={id}>
-            <Link
-              href={`/documents/${id}`}
-              data-tilt-card
-              className="related-card"
-            >
-              <span className="related-frame">
-                <DocumentIllustration name={type} className="related-picture" />
-              </span>
-              <span className="related-body">
-                <DocumentTypeTag type={type} />
-                <span className="related-title">
-                  {stripSamplePrefix(title)}
+        {documents.map((document) => {
+          const { id, title, type, course } = document;
+          return (
+            <li key={id}>
+              <Link
+                href={`/documents/${id}`}
+                data-tilt-card
+                className="related-card"
+              >
+                <DocumentCover
+                  hasPageCount
+                  isByType
+                  document={document}
+                  className="related-frame"
+                />
+                <span className="related-body">
+                  <DocumentTypeTag type={type} />
+                  <span className="related-title">
+                    {stripSamplePrefix(title)}
+                  </span>
+                  {/* Môn trùng tên ở trường khác thì ghi mã để phân biệt. */}
+                  {course.slug !== courseSlug && (
+                    <Text color="secondary">{course.code}</Text>
+                  )}
                 </span>
-                {/* Môn trùng tên ở trường khác thì ghi mã để phân biệt. */}
-                {course.slug !== courseSlug && (
-                  <Text color="secondary">{course.code}</Text>
-                )}
-              </span>
-            </Link>
-          </li>
-        ))}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

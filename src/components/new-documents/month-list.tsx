@@ -7,10 +7,9 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
+import { DocumentCover } from "@/components/documents/document-cover";
 import { EmptyShelf } from "@/components/empty-shelf";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import type { DocumentView } from "@/lib/data";
-import { getDocumentIllustration } from "@/lib/document-illustration";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
 import {
@@ -37,12 +36,7 @@ function Sheet({
       className="sheet"
       style={style}
     >
-      <span className="sheet-frame">
-        <DocumentIllustration
-          name={getDocumentIllustration(course.name, type)}
-          className="sheet-picture"
-        />
-      </span>
+      <DocumentCover hasPageCount document={document} className="sheet-frame" />
       <span className="sheet-body">
         <DocumentTypeTag type={type} />
         <Heading level={3} className="sheet-title">

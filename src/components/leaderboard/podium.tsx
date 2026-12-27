@@ -25,6 +25,19 @@ function Crown() {
   );
 }
 
+/** Vị trí từng sao nằm trong `.podium-stars` của home.css. */
+const STAR_COUNT = 7;
+
+function Stars() {
+  return (
+    <span aria-hidden className="podium-stars">
+      {Array.from({ length: STAR_COUNT }, (_, index) => (
+        <span key={index} />
+      ))}
+    </span>
+  );
+}
+
 /** Bục những người đầu, dùng ở trang chủ và trang bảng xếp hạng. */
 export function Podium({
   entries,
@@ -38,32 +51,36 @@ export function Podium({
   isWide?: boolean;
 }) {
   return (
-    <ol className={isWide ? "podium podium-wide" : "podium"}>
-      {entries
-        .slice(0, isWide ? WIDE_PODIUM_SIZE : PODIUM_SIZE)
-        .map((entry) => (
-          <li key={entry.userId}>
-            <span
-              className="podium-avatar"
-              data-poke={entry.rank === 1 ? "confetti" : ""}
-            >
-              {entry.rank === 1 && <Crown />}
-              <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
-              {entry.userId === currentUserId && (
-                <span className="you-tag">Bạn</span>
-              )}
-            </span>
-            <span className="podium-name">
-              {entry.nickname}
-              <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
-            </span>
-            <span className="podium-points">{entry.points} điểm</span>
-            <span className="podium-step">
-              <VisuallyHidden>Hạng </VisuallyHidden>
-              <span className="podium-rank">{entry.rank}</span>
-            </span>
-          </li>
-        ))}
-    </ol>
+    <>
+      <Stars />
+      <ol className={isWide ? "podium podium-wide" : "podium"}>
+        {entries
+          .slice(0, isWide ? WIDE_PODIUM_SIZE : PODIUM_SIZE)
+          .map((entry) => (
+            <li key={entry.userId}>
+              {entry.rank === 1 && <span aria-hidden className="podium-rays" />}
+              <span
+                className="podium-avatar"
+                data-poke={entry.rank === 1 ? "confetti" : ""}
+              >
+                {entry.rank === 1 && <Crown />}
+                <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
+                {entry.userId === currentUserId && (
+                  <span className="you-tag">Bạn</span>
+                )}
+              </span>
+              <span className="podium-name">
+                {entry.nickname}
+                <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
+              </span>
+              <span className="podium-points">{entry.points} điểm</span>
+              <span className="podium-step">
+                <VisuallyHidden>Hạng </VisuallyHidden>
+                <span className="podium-rank">{entry.rank}</span>
+              </span>
+            </li>
+          ))}
+      </ol>
+    </>
   );
 }

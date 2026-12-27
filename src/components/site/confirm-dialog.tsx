@@ -63,10 +63,7 @@ export function DialogActions({
   variant,
   onCancel,
   ...confirm
-}: Pick<
-  ConfirmDialogProps,
-  "confirmLabel" | "cancelLabel" | "variant"
-> & {
+}: Pick<ConfirmDialogProps, "confirmLabel" | "cancelLabel" | "variant"> & {
   onCancel: () => void;
 } & (
     | { onConfirm: () => void; type?: undefined }

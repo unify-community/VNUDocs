@@ -17,7 +17,6 @@ import {
   MenuAction,
   MenuLink,
 } from "./account-menu";
-import { attachNavPill } from "./attach-nav-pill";
 import { Logo } from "./logo";
 import { LoginInvite } from "./login-invite";
 import { QuickSearch } from "./quick-search";
@@ -68,14 +67,10 @@ export function Navbar() {
       >
         <HStack
           as="nav"
-          ref={attachNavPill}
           aria-label="Điều hướng chính"
           vAlign="center"
           className="site-nav py-1.5 pr-1.5 pl-4 md:pl-5"
         >
-          <span aria-hidden className="nav-pill">
-            <span className="nav-pill-face" />
-          </span>
           <Link
             href="/"
             type="inherit"
@@ -94,8 +89,7 @@ export function Navbar() {
                 label={label}
                 href={href}
                 aria-current={getCurrent(pathname, href)}
-                data-nav-item
-                className="nav-link nav-item h-11.5 px-4"
+                className="nav-tab nav-item h-11.5 px-4"
               />
             ))}
           </HStack>
@@ -106,8 +100,7 @@ export function Navbar() {
             icon={<Icon icon="search" />}
             aria-haspopup="dialog"
             onClick={openSearch}
-            data-nav-item
-            className="nav-item hidden h-11.5 px-4 lg:flex"
+            className="nav-tab nav-item hidden h-11.5 px-4 lg:flex"
           />
 
           <HStack vAlign="center" className="hidden lg:flex">
@@ -117,8 +110,7 @@ export function Navbar() {
                 label="Đăng nhập"
                 aria-haspopup="dialog"
                 onClick={openLogin}
-                data-nav-item
-                className="nav-item h-11.5 px-4"
+                className="nav-tab nav-item h-11.5 px-4"
               />
             ) : (
               <AccountMenu session={session} user={session.user} />

@@ -91,14 +91,9 @@
   }
 
   .sheet-frame {
-    display: block;
-    overflow: hidden;
-  }
-
-  .sheet-picture {
-    display: block;
+    flex: none;
     width: 100%;
-    aspect-ratio: 340 / 220;
+    aspect-ratio: 340 / 250;
   }
 
   .sheet-body {
@@ -140,7 +135,7 @@
       grid-template-columns: 7.5rem minmax(0, 1fr);
     }
 
-    .sheet-picture {
+    .sheet-frame {
       height: 100%;
       aspect-ratio: auto;
     }

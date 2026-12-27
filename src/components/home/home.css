@@ -20,6 +20,30 @@
     gap: 1.25rem;
   }
 
+  .home-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+
+  /* Nút dẫn sang trang đầy đủ, một kiểu cho mọi phần của trang chủ. */
+  .more-link {
+    border-radius: var(--radius-full);
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 62%,
+      transparent
+    );
+    box-shadow: var(--surface-shadow);
+  }
+
+  .on-dark .more-link {
+    background: color-mix(in srgb, var(--color-on-accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-on-accent) 26%, transparent);
+    color: var(--color-on-accent);
+  }
+
   .home-link {
     display: inline-flex;
     align-items: center;
@@ -93,7 +117,7 @@
   }
 
   .hero-lead {
-    max-width: 34em;
+    max-width: 40em;
     margin: 1.25rem auto 2rem;
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     text-wrap: balance;
@@ -168,6 +192,10 @@
       inset 0 -6px 12px -6px var(--vnudocs-butter-deep),
       0 26px 34px -16px
         color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent);
+  }
+
+  .tile-plain svg {
+    width: 2.375rem;
   }
 
   .tile-tree {
@@ -638,7 +666,7 @@
   .notice {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
     padding: 0.625rem;
     border-radius: var(--surface-radius);
     background: var(--surface);
@@ -653,15 +681,9 @@
 
   .notice-frame {
     display: block;
-    min-height: 11.5rem;
+    min-height: 13.5rem;
     overflow: hidden;
     border-radius: 1.125rem;
-  }
-
-  .notice-picture {
-    display: block;
-    width: 100%;
-    height: 100%;
   }
 
   .notice-body {
@@ -723,9 +745,17 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    padding: 1.5rem 1.5rem 0.5rem;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 2rem 1.5rem 0.75rem;
     border-radius: 1.75rem;
-    background: color-mix(in srgb, var(--color-on-accent) 11%, transparent);
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-on-accent) 18%, transparent),
+      color-mix(in srgb, var(--color-on-accent) 7%, transparent)
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--color-on-accent) 16%, transparent);
   }
 
   /*
@@ -777,6 +807,84 @@
       transparent
     );
     pointer-events: none;
+  }
+
+  /* Tia sáng xoay chậm sau lưng hạng nhất. */
+  .podium-rays {
+    position: absolute;
+    top: 4.75rem;
+    left: 50%;
+    z-index: -1;
+    width: 26rem;
+    height: 26rem;
+    margin: -13rem;
+    background: repeating-conic-gradient(
+      color-mix(in srgb, var(--vnudocs-butter) 34%, transparent) 0 7deg,
+      transparent 11deg 26deg,
+      color-mix(in srgb, var(--vnudocs-butter) 34%, transparent) 30deg
+    );
+    mask-image: radial-gradient(closest-side, #000 25%, transparent);
+    pointer-events: none;
+  }
+
+  .podium-stars {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .podium-stars > span {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--size, 0.875rem);
+    aspect-ratio: 1;
+    background: var(--vnudocs-butter);
+    clip-path: polygon(
+      50% 0,
+      60% 40%,
+      100% 50%,
+      60% 60%,
+      50% 100%,
+      40% 60%,
+      0 50%,
+      40% 40%
+    );
+  }
+
+  .podium-stars > :nth-child(1) {
+    --x: 7%;
+    --y: 14%;
+    --size: 1.25rem;
+  }
+  .podium-stars > :nth-child(2) {
+    --x: 19%;
+    --y: 7%;
+  }
+  .podium-stars > :nth-child(3) {
+    --x: 30%;
+    --y: 17%;
+    --size: 0.625rem;
+  }
+  .podium-stars > :nth-child(4) {
+    --x: 66%;
+    --y: 8%;
+    --size: 0.75rem;
+  }
+  .podium-stars > :nth-child(5) {
+    --x: 77%;
+    --y: 17%;
+    --size: 1.125rem;
+  }
+  .podium-stars > :nth-child(6) {
+    --x: 88%;
+    --y: 7%;
+    --size: 0.625rem;
+  }
+  .podium-stars > :nth-child(7) {
+    --x: 93%;
+    --y: 26%;
   }
 
   .podium-avatar {
@@ -831,6 +939,8 @@
   }
 
   .podium-step {
+    position: relative;
+    overflow: hidden;
     display: block;
     height: var(--step);
     margin-top: 0.625rem;
@@ -843,6 +953,20 @@
     box-shadow: inset 0 0.5rem 0
       color-mix(in srgb, var(--color-background-card) 40%, transparent);
     color: var(--color-on-light);
+  }
+
+  /* Vệt sáng quét chéo mặt bục, đứng ngoài khung khi không chạy. */
+  .podium-step::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      color-mix(in srgb, var(--color-background-card) 60%, transparent) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
   }
 
   .podium-rank {
@@ -861,13 +985,44 @@
     font-size: 2.5rem;
   }
 
+  /* Hai dòng dưới bục nối liền chân bục, cùng một mặt sàn. */
+  .runners {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 4px solid
+      color-mix(in srgb, var(--color-on-accent) 34%, transparent);
+  }
+
   .runners li {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 1.125rem;
-    padding: 0.5rem 0.25rem;
-    border-top: 1px solid
-      color-mix(in srgb, var(--color-on-accent) 28%, transparent);
+    padding: 0.5rem 1.125rem 0.5rem 0.875rem;
+    border-radius: 1rem;
+    background: color-mix(in srgb, var(--color-on-accent) 7%, transparent);
+  }
+
+  /* Dải nền dài theo điểm so với hạng nhất, `--share` từ 0 tới 1. */
+  .runners li::after,
+  .standing::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: calc(var(--share, 0) * 100%);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--color-on-accent) 13%, transparent);
+    transform-origin: 0 50%;
+  }
+
+  .runner-school {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.3;
   }
 
   .runner-rank {
@@ -922,15 +1077,58 @@
   }
 
   .rules dd {
+    min-width: 3.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-on-light) 10%, transparent);
     font-family: var(--font-family-heading);
-    font-size: 1.375rem;
+    font-size: 1.25rem;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  /* Tài liệu được duyệt là việc chính, nên nổi nhất. */
+  .rules div:first-child dd {
+    background: var(--vnudocs-violet);
+    color: var(--color-on-accent);
+  }
+
+  .rules div:last-child {
+    border-bottom: 0;
+  }
+
+  .invite-card h3 {
+    text-wrap: balance;
+  }
+
+  /* Mèo nằm ngủ ngay trên nút, dòng ghi chú nằm bên trái. */
+  .invite-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: auto;
+  }
+
+  .invite-foot .rules-note {
+    margin-block: 0.75rem 1rem;
+  }
+
+  .invite-cat {
+    flex: none;
+    width: 8.5rem;
+    margin-bottom: -0.25rem;
+    transform-origin: 50% 100%;
   }
 
   .invite-button {
     width: 100%;
     margin-top: auto;
+  }
+
+  .invite-foot + .invite-button {
+    margin-top: 0;
   }
 
   /* Navbar */
@@ -1035,13 +1233,6 @@
         box-shadow 380ms ease;
     }
 
-    /* Ảnh lấp kín khung nên không được nảy: nảy là có lúc nhỏ hơn khung. */
-    .notice-picture,
-    .related-picture,
-    .sheet-picture {
-      transition: transform 520ms var(--ease-enter);
-    }
-
     .type-card:hover .type-card-face,
     .book-cover[href]:hover {
       transform: perspective(48rem) translateY(-0.625rem)
@@ -1058,7 +1249,7 @@
       inset: 100% 0 -0.75rem;
     }
 
-    /* Thẻ nhấc nhẹ, hình bên trong phóng to trong khung của nó. */
+    /* Thẻ nhấc nhẹ, giấy bên trong trồi lên (document-cover.css). */
     .notice:hover,
     .related-card:hover,
     .sheet:hover {
@@ -1088,12 +1279,6 @@
       opacity: 1;
     }
 
-    .notice:hover .notice-picture,
-    .related-card:hover .related-picture,
-    .sheet:hover .sheet-picture {
-      transform: scale(1.05);
-    }
-
     /* Giấy kẹp trong sách trồi lên đều nhau, tờ sau cao hơn tờ trước. */
     .book-cover[href]:hover .book-paper {
       translate: 0 calc((var(--sheet) + 1) * -0.1875rem);
@@ -1116,6 +1301,11 @@
     }
     li:has(> .spine:hover) + li > .spine {
       transform: rotate(1.5deg);
+    }
+
+    .podium li:hover .podium-step::after {
+      transform: translateX(100%);
+      transition: transform 800ms ease-out;
     }
 
     .podium li:hover .podium-avatar {
@@ -1255,16 +1445,6 @@
 
     .reveal[data-reveal="shown"] .shelf-books li {
       animation: rise 600ms var(--ease-enter) calc(var(--i) * 40ms) backwards;
-    }
-
-    .reveal[data-reveal="shown"] .podium li {
-      animation: rise 700ms var(--ease-enter) 300ms backwards;
-    }
-    .reveal[data-reveal="shown"] .podium li:nth-child(2) {
-      animation-delay: 200ms;
-    }
-    .reveal[data-reveal="shown"] .podium li:nth-child(3) {
-      animation-delay: 100ms;
     }
   }
 
@@ -1486,8 +1666,7 @@
 
     /* Không để rơi một chữ lẻ xuống dòng cuối của tiêu đề. */
     .hero-title,
-    .home-header h2,
-    .invite-card h3 {
+    .home-header h2 {
       text-wrap: balance;
     }
 
@@ -1495,8 +1674,14 @@
       gap: 0.5rem 1.25rem;
     }
 
-    .home-header > button {
+    .home-actions {
       margin-top: 0.75rem;
+    }
+
+    /* Khoảng trống trên tiêu đề thấp hơn, máy bay nhỏ lại để không đè chữ. */
+    .paper-plane {
+      top: -1rem;
+      width: 7rem;
     }
 
     .notice-grid {
@@ -1533,7 +1718,7 @@
     }
 
     .board {
-      padding: 1.5rem 1rem 0.375rem;
+      padding: 1.75rem 1rem 0.75rem;
       border-radius: 1.375rem;
     }
 

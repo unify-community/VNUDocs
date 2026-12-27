@@ -12,7 +12,7 @@
   .document-picture {
     display: block;
     width: 100%;
-    aspect-ratio: 1.7;
+    aspect-ratio: 1.4;
     border-radius: 0.875rem;
   }
 
@@ -126,14 +126,11 @@
   /* Hình của dòng đang rê chuột được nhấc lên khỏi mặt giấy. */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .document-picture {
-      transition:
-        rotate 300ms var(--ease-enter),
-        scale 300ms var(--ease-enter);
+      transition: rotate 300ms var(--ease-enter);
     }
 
     .document-row:hover .document-picture {
       rotate: -3deg;
-      scale: 1.06;
     }
   }
 

@@ -12,6 +12,7 @@
 @import "../components/courses/courses.css";
 @import "../components/account/account.css";
 @import "../components/documents/documents.css";
+@import "../components/documents/document-cover.css";
 @import "../components/documents/viewer.css";
 @import "../components/library/library.css";
 @import "../components/legal/legal.css";

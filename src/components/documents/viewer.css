@@ -360,15 +360,9 @@
     outline-offset: 3px;
   }
 
-  .related-picture {
-    display: block;
-    width: 100%;
-    aspect-ratio: 1.8;
-  }
-
   .related-frame {
-    display: block;
-    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1.5;
     border-radius: 1.25rem;
   }
 

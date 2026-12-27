@@ -119,14 +119,16 @@ Xem đủ bộ tại `/dev/style-guide`.
 ## Kệ sách và phần đầu trang chủ
 
 - Mỗi gáy sách là liên kết tới trang môn, ghi tên môn đầy đủ, không cắt chữ. `getBookSpine` tính màu, chiều cao và độ rộng cố định theo môn.
-- Kệ hiện 14 môn rút ngẫu nhiên từ mọi học kỳ, mỗi lần tải trang một khác; nút "Xếp kệ khác" rút lại. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Liên kết dưới kệ ghi tổng số môn thật.
+- Kệ hiện 14 môn rút ngẫu nhiên từ mọi học kỳ, mỗi lần tải trang một khác; nút "Xếp kệ khác" rút lại. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Nút "Xem cả ... môn" cạnh đó ghi tổng số môn thật.
 - "Vừa được duyệt" có 3 thẻ: một thẻ lớn bên trái, hai thẻ ngang bên phải. Cả thẻ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng thẻ không lặp lại tiền tố.
+- Nút dẫn sang trang đầy đủ ở mọi phần dùng lớp `more-link`, đặt trong `home-actions` bên phải tiêu đề.
 - Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm dưới tên. Chiều cao bục đi theo hạng. Thẻ vàng bên cạnh nói cách tính điểm.
-- Rê chuột: thẻ có `data-tilt-card` nhấc lên và nghiêng theo chuột (`attach-tilt.ts`), thẻ tài liệu nổi lên và hình bên trong phóng nhẹ, bìa sách mở ra và giấy kẹp trồi lên, gáy sách được rút lên và hai cuốn bên cạnh ngả ra. Tắt khi `prefers-reduced-motion`.
+- Rê chuột: thẻ có `data-tilt-card` nhấc lên và nghiêng theo chuột (`attach-tilt.ts`), thẻ tài liệu nổi lên và giấy bên trong trồi lên, bìa sách mở ra và giấy kẹp trồi lên, gáy sách được rút lên và hai cuốn bên cạnh ngả ra. Tắt khi `prefers-reduced-motion`.
 
 ## Môn học và tài liệu
 
 - Một môn luôn cùng một màu ở gáy sách, bìa sách và chồng sách: `getBookSpine` chọn màu, lớp `book-tone-*` trong `courses.css` giữ màu nền, màu gáy và màu chữ.
+- Ảnh của tài liệu luôn dùng `DocumentCover`, ở thẻ, danh sách và "Cùng môn này": trang đầu nằm trên hai tờ giấy, khung cắt phần dưới của trang. Có `previewUrl` (ảnh chụp trang đầu, căn mép trên) thì hiện chính tài liệu, chưa có thì vẽ tạm một trang. Nền theo màu của môn; danh sách nhiều tài liệu cùng môn (`isByType`) thì theo loại. Loại Slide dùng trang ngang.
 - `BookCover`: bìa sách đứng của môn đã có tài liệu. Giấy khổ gần bằng bìa kẹp giữa bìa trước và bìa sau, lòi ra ở mép trên: số tờ bằng số tài liệu, từ 1 tới tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
 - `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Ở trang tìm kiếm có `documentCounts`: mỗi cuốn một hàng, to hơn, ghi số tài liệu. Tên dài thì sách dày thêm, không cắt chữ.
 - `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
@@ -223,7 +225,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 - Mỗi trang có một trò riêng, không lặp lại kiểu của trang khác (bảng dưới). Mã dùng chung nằm trong `src/components/motion/`, đặt một lần bằng `PagePlay` ở khung trang.
 - Hình `data-poke` bấm hay chạm được: `attach-play.ts` gắn `data-poked` 1,5 giây để CSS chạy, giá trị `confetti` thì tung thêm giấy vụn. Chỉ dùng cho hình `aria-hidden`, không dùng cho việc cần làm thật.
 - Hàng tài liệu, bìa sách và dòng xếp hạng trồi lên theo nhịp cuộn bằng `animation-timeline: view()`; trình duyệt chưa có thì hiện sẵn. Tiêu đề đầu trang trồi lên một lần.
-- Ảnh trong khung phóng to khi rê chuột nhưng không dùng đường cong nảy: nảy là có lúc ảnh nhỏ hơn khung và lộ viền.
+- Rê chuột vào thẻ tài liệu thì trang đầu được rút lên, hai tờ sau xòe ra. Không phóng to thu nhỏ ảnh lấp kín khung bằng đường cong nảy: có lúc ảnh nhỏ hơn khung và lộ viền.
 - Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` cao lên quanh chuột. Hai thứ này chỉ chạy với chuột thật.
 - Chuyển động lặp mãi chỉ có ở nền gradient và hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Chữ và nút không tự chuyển động.
 - Trang đọc tài liệu, pháp lý và quản trị không có chuyển động trang trí.
@@ -231,12 +233,12 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 | Trang | Trò riêng |
 | --- | --- |
-| Trang chủ | Máy bay giấy bay ngang khi cuộn tới "Vừa được duyệt" |
+| Trang chủ | Máy bay giấy bay ngang khi cuộn tới "Vừa được duyệt". Mèo ngủ trên nút trong thẻ vàng, bấm thì tỉnh |
 | Môn học | Rê chuột thì bìa sách mở ra. Bấm chồng sách thì sách xô nhau, mèo tỉnh dậy |
 | Trang môn | Bấm cuốn lớn thì giấy bật lên |
 | Tài liệu mới | Mèo đi theo chuột, không có chuột thì tự đi dạo (`attach-walker.ts`). Thẻ không tự chuyển động |
 | Tìm kiếm | Kính lúp rà theo chuột, chữ dưới kính phóng to (`attach-lens.ts`). Hình của dòng đang rê nhấc lên |
-| Bảng xếp hạng | Các bục trồi lên từ hạng thấp tới hạng nhất. Bấm cúp hay avatar hạng 1 thì tung giấy vụn, avatar khác thì nhảy lên |
+| Bảng xếp hạng | Các bục cùng trồi lên nên hạng 1 luôn cao nhất, rồi vệt sáng quét qua. Tia sáng xoay chậm sau hạng 1, sao nhấp nháy, dải nền của từng dòng dài theo điểm. Bấm cúp hay avatar hạng 1 thì tung giấy vụn, avatar khác thì nhảy lên |
 | Tủ tài liệu | Mèo trốn sau tủ, rê hay chạm thì thụt xuống. Thẻ thư viện nghiêng và có vệt sáng |
 | Tải tài liệu lên | Mèo ngóng ở mép ô kéo tệp, thấy tệp thì rướn lên. Gửi xong tung giấy vụn |
 | Đăng nhập, chân trang | Hàng sách nhấp nhô quanh chuột, bấm thì gợn sóng |
@@ -246,7 +248,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 - Trang không nảy khi kéo quá đầu hay cuối (`overscroll-behavior-y: none`).
 - Không bôi đen và không chép được chữ trên trang (`user-select: none` ở `body`). Ô nhập vẫn chọn, chép, dán bình thường.
-- Navbar có một viên nền trượt theo mục đang rê chuột hay focus, không có thì nằm ở trang hiện tại (`attach-nav-pill.ts`). Viên nền trắng nổi nhẹ, đợi 90ms mới chạy theo chuột và 280ms mới quay về, nên lướt ngang qua thì nó đứng yên. Mục mới trong navbar cần `data-nav-item` và lớp `nav-item`.
+- Navbar: trang hiện tại nằm trên viên nền trắng đứng yên. Rê chuột sang mục khác chỉ hiện nền mờ ngay tại mục đó, không có gì chạy theo chuột. Mục mới trong navbar dùng lớp `nav-tab nav-item`.
 - Không hiện gợi ý phím tắt trên giao diện.
 
 ## Kính

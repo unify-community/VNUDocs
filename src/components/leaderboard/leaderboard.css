@@ -51,6 +51,7 @@
 
   .standing {
     position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 2.75rem 3rem minmax(0, 1fr) auto;
     align-items: center;
@@ -65,6 +66,14 @@
     position: absolute;
     inset: 0 0.75rem auto;
     border-top: 1px solid var(--color-background-gray);
+  }
+
+  .standing::after {
+    background: color-mix(in srgb, var(--vnudocs-lilac) 42%, transparent);
+  }
+
+  .standing[data-current="true"]::after {
+    background: color-mix(in srgb, var(--vnudocs-butter) 55%, transparent);
   }
 
   .standing[data-current="true"] {
@@ -302,26 +311,65 @@
     }
   }
 
-  /* Các bục trồi lên từ hạng thấp tới hạng nhất rồi người đứng xuống bục. */
+  /*
+   * Các bục cùng trồi lên nên lúc nào hạng nhất cũng cao nhất, rồi người đứng
+   * xuống bục theo thứ tự hạng, cuối cùng vệt sáng quét qua.
+   */
   @media (prefers-reduced-motion: no-preference) {
-    .rank-stage .podium li {
-      --wait: 160ms;
-    }
-    .rank-stage .podium li:nth-child(2) {
-      --wait: 80ms;
-    }
-    .rank-stage .podium li:nth-child(n + 3) {
-      --wait: 0ms;
-    }
-
-    .rank-stage .podium-step {
+    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-step {
       transform-origin: 50% 100%;
-      animation: step-rise 560ms var(--ease-enter) var(--wait) backwards;
+      animation: step-rise 700ms var(--ease-enter) backwards;
     }
 
-    .rank-stage :is(.podium-avatar, .podium-name, .podium-points) {
-      animation: step-land 520ms var(--ease-spring) calc(var(--wait) + 260ms)
+    :is(.rank-stage, .reveal[data-reveal="shown"])
+      :is(.podium-avatar, .podium-name, .podium-points) {
+      animation: step-land 560ms var(--ease-spring) calc(300ms + var(--turn))
         backwards;
+    }
+
+    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-step::after {
+      animation: step-shine 1100ms ease-out calc(1000ms + var(--turn));
+    }
+
+    .podium li {
+      --turn: 0ms;
+    }
+    .podium li:nth-child(2) {
+      --turn: 90ms;
+    }
+    .podium li:nth-child(3) {
+      --turn: 180ms;
+    }
+    .podium li:nth-child(4) {
+      --turn: 270ms;
+    }
+    .podium li:nth-child(5) {
+      --turn: 360ms;
+    }
+
+    .podium-rays {
+      animation: rays-turn 60s linear infinite;
+    }
+
+    .podium-stars > span {
+      animation: twinkle 2.4s ease-in-out infinite alternate;
+    }
+    .podium-stars > :nth-child(2n) {
+      animation-delay: -1.1s;
+      animation-duration: 3.1s;
+    }
+    .podium-stars > :nth-child(3n) {
+      animation-delay: -1.8s;
+      animation-duration: 2.7s;
+    }
+
+    @supports (animation-timeline: view()) {
+      .standing::after,
+      .runners li::after {
+        animation: share-grow linear both;
+        animation-timeline: view();
+        animation-range: entry 30% cover 28%;
+      }
     }
   }
 
@@ -335,6 +383,24 @@
     from {
       opacity: 0;
       transform: translateY(-1.75rem);
+    }
+  }
+
+  @keyframes step-shine {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes rays-turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes share-grow {
+    from {
+      transform: scaleX(0);
     }
   }
 }
