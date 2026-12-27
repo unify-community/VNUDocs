@@ -25,11 +25,11 @@ export async function beginUpload(req: Request) {
   const url = await put(id, mime, data.sizeBytes);
 
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
-  await repository.insertUpload(
+  const storageWarning = await repository.insertUpload(
     { ...data, id, extension, format, mime, uploaderId: owner.id },
     names,
   );
-  return { id, url, mime, status: "uploading" };
+  return { id, url, mime, status: "uploading", storageWarning };
 }
 export async function confirm(req: Request, id: string) {
   const owner = await member(req);
@@ -76,17 +76,39 @@ export async function getDownload(req: Request, id: string) {
 }
 export async function cleanupUploads() {
   const batch = await repository.expiredUploads();
+  let cleaned = 0;
+  let failed = 0;
   for (const { id } of batch) {
-    await remove("tmp/" + id);
-    await repository.deleteExpired(id);
+    try {
+      await remove("tmp/" + id);
+      await repository.deleteExpired(id);
+      cleaned += 1;
+    } catch (err) {
+      failed += 1;
+      console.error(
+        "cleanupUploads error",
+        err instanceof Error ? err.name : "unknown",
+      );
+    }
   }
-  return { cleaned: batch.length };
+  return { cleaned, ...(failed ? { failed } : {}) };
 }
 export async function cleanupRejected() {
   const batch = await repository.expiredRejected();
+  let rejectedCleaned = 0;
+  let rejectedFailed = 0;
   for (const { id, objectKey } of batch) {
-    if (objectKey) await remove(objectKey);
-    await repository.clearRejectedFiles(id);
+    try {
+      if (objectKey) await remove(objectKey);
+      await repository.clearRejectedFiles(id);
+      rejectedCleaned += 1;
+    } catch (err) {
+      rejectedFailed += 1;
+      console.error(
+        "cleanupRejected error",
+        err instanceof Error ? err.name : "unknown",
+      );
+    }
   }
-  return { rejectedCleaned: batch.length };
+  return { rejectedCleaned, ...(rejectedFailed ? { rejectedFailed } : {}) };
 }

@@ -13,7 +13,9 @@ import {
   findAvatarKey,
   latestConsent,
   saveProfile,
+  withdrawPrivacy,
   updateAvatar,
+  reserveAvatar,
 } from "./user.repository";
 import type { Access } from "./user.types";
 import {
@@ -116,6 +118,10 @@ export async function onboard(req: Request) {
   await saveProfile(id, input, version);
   return member(req, "profile");
 }
+export async function withdraw(req: Request) {
+  const { id } = await member(req, "profile");
+  await withdrawPrivacy(id);
+}
 export async function beginAvatarUpload(req: Request) {
   const actor = await member(req);
   const input = avatarUploadSchema.parse(await req.json());
@@ -124,6 +130,7 @@ export async function beginAvatarUpload(req: Request) {
   const meta = avatarMeta(input.filename);
   const sourceKey = "tmp/avatar/" + actor.id + "/" + token;
   const url = await putObject(sourceKey, meta.mime, input.sizeBytes);
+  const storageWarning = await reserveAvatar(actor.id, token, input.sizeBytes);
   const ticket = signTicket({
     userId: actor.id,
     token,
@@ -131,14 +138,15 @@ export async function beginAvatarUpload(req: Request) {
     sizeBytes: input.sizeBytes,
     exp: Date.now() + 15 * 60 * 1000,
   });
-  return { url, mime: meta.mime, ticket };
+  return { url, mime: meta.mime, ticket, storageWarning };
 }
 export async function confirmAvatarUpload(req: Request) {
   const actor = await member(req);
   const { ticket } = avatarConfirmSchema.parse(await req.json());
   const data = readTicket(ticket, actor.id);
   const sourceKey = "tmp/avatar/" + actor.id + "/" + data.token;
-  const targetKey = "avatars/" + actor.id + "/" + crypto.randomUUID() + "." + data.ext;
+  const targetKey =
+    "avatars/" + actor.id + "/" + crypto.randomUUID() + "." + data.ext;
   try {
     await copyObjectAndCheck(sourceKey, targetKey, data.sizeBytes, data.format);
     const avatarUrl =
@@ -146,7 +154,12 @@ export async function confirmAvatarUpload(req: Request) {
       encodeURIComponent(actor.id) +
       "/avatar?v=" +
       data.token.slice(0, 8);
-    const prevKey = await updateAvatar(actor.id, targetKey, avatarUrl);
+    const prevKey = await updateAvatar(
+      actor.id,
+      targetKey,
+      avatarUrl,
+      data.token,
+    );
     if (prevKey) await remove(prevKey).catch(() => {});
     await remove(sourceKey).catch(() => {});
     return { avatarUrl };

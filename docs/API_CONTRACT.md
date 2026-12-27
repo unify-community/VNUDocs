@@ -11,14 +11,30 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | POST /account/avatar/confirm | `{ticket}` sau khi PUT ảnh lên `url` | 200 `{avatarUrl}` |
 | DELETE /account/avatar | Phiên đăng nhập | 204 rỗng (xóa ảnh trên R2) |
 | GET /users/{id}/avatar | Công khai | 307 redirect tới presigned GET ngắn hạn (hoặc 404) |
-| GET /courses | Công khai | 200 Course[] |
+| GET /courses | Công khai | 200 Course[] kèm requestCount |
+| PUT, DELETE /courses/{slug}/request | Thành viên gửi hoặc hủy yêu cầu tài liệu | 204 |
+| GET /account/requests | Thành viên, limit, offset | 200 mảng {courseSlug,createdAt} |
+| GET /account/bookmarks | Thành viên, limit, offset | 200 mảng {id,title,courseSlug,type,format,savedAt} chỉ gồm bài công khai |
+| DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
+| GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
 | POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
 | POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |
-| GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags và downloadCount |
-| PATCH /documents/{id} | Admin gửi {"status":"published"} hoặc {"status":"rejected","reason":"Trùng bài"} | 200 {id,status} |
+| GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags, downloadCount, upvotes và downvotes |
+| GET /documents/{id} | Công khai, bài published | 200 metadata, lượt tải, phiếu, tags và related (tối đa 6 bài, ưu tiên cùng môn rồi môn trùng tên không dấu ở trường khác) |
+| GET /documents/{id}/interaction | Thành viên | 200 {vote,bookmarked}, vote là 1, -1 hoặc null |
+| PUT, DELETE /documents/{id}/vote | PUT gửi {"value":1} hoặc {"value":-1}, DELETE bỏ phiếu | 204, 403 SELF_VOTE nếu tự vote |
+| PUT, DELETE /documents/{id}/bookmark | Thành viên lưu hoặc bỏ lưu | 204 |
+| PATCH /documents/{id} | Admin duyệt pending với {"status":"published"} hoặc từ chối với {"status":"rejected","reason":"Trùng bài"}. Ẩn published với {"status":"hidden","reason":"Cần xác minh"} | 200 {id,status} |
+| POST /documents/{id}/restore | Admin khôi phục bài đã duyệt đang ẩn, không có tranh chấp mở | 200 {id,status}, giữ nguyên ngày duyệt |
+| GET /admin/reports | Admin, status mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung và kết quả xử lý, không trả danh tính người báo cáo |
+| PATCH /admin/reports/{id} | Admin gửi status (resolved hoặc dismissed) và resolutionNote (1–1000 ký tự) | 200 {id,status,resolvedAt}, 409 nếu không còn mở. Không tự đổi trạng thái tài liệu |
 | GET /documents/{id}/download | Published công khai, pending dành cho admin | 200 {url,expiresIn:60} |
 | POST /documents/{id}/reports | {"reason":"wrong_information","details":"Sai môn"} | 201 {id,status:"open"} |
 | DELETE /documents/{id} | Chủ bài hoặc admin | 204 rỗng |
+
+Các thao tác ghi vote, bookmark và yêu cầu môn dùng chung 60 lượt/phút/tài khoản, gửi báo cáo có 10 lượt/phút/tài khoản. Gửi lại cùng giá trị vote giữ nguyên thời điểm. PUT và DELETE không cần body trừ PUT vote. Thành viên cần hoàn tất onboarding và không bị khóa. Sau khi rút đồng ý, có thể dùng POST /account để đồng ý lại. Phiên đăng nhập vẫn dùng được cho quản lý hồ sơ.
+
+Danh sách cá nhân, báo cáo và bảng xếp hạng mặc định limit 20 (1–100), offset 0 (0–100000). Bảng xếp hạng lấy kỳ hiện tại theo giờ Việt Nam nếu thiếu term, trả 400 nếu kỳ tương lai. Người bằng điểm đồng hạng, thứ hạng tính trước khi phân trang.
 
 ## Onboarding
 
@@ -29,6 +45,8 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 Hai ô terms và privacy bắt buộc, tách riêng và không tick sẵn. Ô showOnLeaderboard là tùy chọn độc lập, mặc định tắt với tài khoản mới. Bỏ qua trường này khi cập nhật sẽ giữ lựa chọn hiện có. Các trường văn bản từ 1 đến 100 ký tự. Chọn UET, HUS, USSH hoặc OTHER. Sau onboarding tải lại trang để cập nhật SessionProvider.
 
 ## Upload
+
+Tài liệu và avatar dùng chung 10 lượt cấp URL mỗi ngày theo giờ Việt Nam và 250 MB mỗi tài khoản. Lượt đã cấp vẫn tính khi bỏ dở. API trả 429 DAILY_UPLOAD_LIMIT hoặc 409 ACCOUNT_STORAGE_LIMIT khi vượt hạn mức. Dung lượng hệ thống tính cả chỗ dành cho bản sao của file đang upload. Từ 7 GB, API trả thêm storageWarning=true và ghi cảnh báo server. Nếu dự kiến vượt 9 GB, trả 507 STORAGE_FULL. Phép tính dựa trên metadata PostgreSQL, không bao gồm object ngoài ứng dụng và không giới hạn hóa đơn Cloudflare.
 
 ~~~json
 {"courseSlug":"uet-cs1058","title":"Ôn tập cây","type":"note","filename":"tree.md","sizeBytes":128,"copyright":true,"tags":["CTDL"],"studyTerm":"HK1","lecturer":"Giảng viên A"}

@@ -1,5 +1,6 @@
 import { and, eq, gt, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { reserve } from "@/lib/server/quota";
 import {
   documents as d,
   courses,
@@ -15,10 +16,11 @@ export async function courseExists(slug: string) {
   return !!course;
 }
 export async function insertUpload(
-  data: typeof d.$inferInsert & { id: string },
+  data: typeof d.$inferInsert & { id: string; uploaderId: string },
   names: string[],
 ) {
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const warning = await reserve(tx, data.uploaderId, data.sizeBytes);
     await tx.insert(d).values(data);
     if (names.length) {
       await tx
@@ -29,6 +31,7 @@ export async function insertUpload(
         .insert(documentTags)
         .values(names.map((tag) => ({ tag, documentId: data.id })));
     }
+    return warning;
   });
 }
 function ownedUpload(id: string, ownerId: string) {
@@ -89,7 +92,7 @@ export async function findDownload(id: string) {
 }
 const expired = and(
   eq(d.status, "uploading"),
-  lt(d.uploadedAt, sql`now()-interval '1 hour'`),
+  lt(d.uploadedAt, sql`now()-interval '24 hours'`),
 );
 
 export function expiredUploads() {

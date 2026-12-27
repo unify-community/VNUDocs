@@ -1,8 +1,46 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { db } from "@/db";
 import { documents as d, reports } from "@/db/schema";
 
 import type { ReportInput } from "./report.types";
+export function reportQueue(status: string, limit: number, offset: number) {
+  return db
+    .select({
+      id: reports.id,
+      documentId: d.id,
+      title: d.title,
+      documentStatus: d.status,
+      reason: reports.reason,
+      details: reports.details,
+      status: reports.status,
+      createdAt: reports.createdAt,
+      resolvedAt: reports.resolvedAt,
+      resolutionNote: reports.resolutionNote,
+    })
+    .from(reports)
+    .innerJoin(d, eq(reports.documentId, d.id))
+    .where(eq(reports.status, status))
+    .orderBy(desc(reports.createdAt), reports.id)
+    .limit(limit)
+    .offset(offset);
+}
+export async function closeReport(
+  id: string,
+  resolvedBy: string,
+  status: "resolved" | "dismissed",
+  resolutionNote: string,
+) {
+  const [result] = await db
+    .update(reports)
+    .set({ resolvedBy, status, resolutionNote, resolvedAt: new Date() })
+    .where(and(eq(reports.id, id), eq(reports.status, "open")))
+    .returning({
+      id: reports.id,
+      status: reports.status,
+      resolvedAt: reports.resolvedAt,
+    });
+  return result;
+}
 export async function insertReport(
   id: string,
   reporterId: string,

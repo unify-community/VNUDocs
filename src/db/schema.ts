@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   text,
@@ -40,12 +41,26 @@ export const user = pgTable("users", {
   nickname: text(),
   avatarUrl: text("avatar_url"),
   avatarKey: text("avatar_key"),
+  avatarBytes: integer("avatar_bytes").notNull().default(0),
   role: text({ enum: ["student", "admin"] })
     .notNull()
     .default("student"),
   showOnLeaderboard: boolean("show_on_leaderboard").notNull().default(false),
   lock: jsonb().$type<AccountLock>(),
 });
+export const avatarUploads = pgTable(
+  "avatar_uploads",
+  {
+    token: uuid().primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    sizeBytes: integer("size_bytes").notNull(),
+    confirmed: boolean().notNull().default(false),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.userId)],
+);
 const uid = () =>
   text("user_id")
     .notNull()
@@ -172,6 +187,12 @@ export const documents = pgTable(
     index().on(t.courseSlug),
     index().on(t.uploaderId),
     index().on(t.fileHash),
+    index("documents_object_key_not_null_idx")
+      .on(t.uploaderId)
+      .where(sql`${t.objectKey} is not null`),
+    index("documents_uploading_at_idx")
+      .on(t.uploadedAt)
+      .where(sql`${t.status} = 'uploading'`),
   ],
 );
 const doc = () =>

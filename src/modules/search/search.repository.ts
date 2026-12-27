@@ -1,7 +1,54 @@
 import { and, eq, desc, sql, or } from "drizzle-orm";
 import { db } from "@/db";
-import { documents as d, courses, aliases } from "@/db/schema";
+import {
+  documents as d,
+  courses,
+  aliases,
+  votes,
+  user,
+  documentTags,
+} from "@/db/schema";
 import type { SearchQuery } from "./search.types";
+import {
+  voteCount,
+  effectiveVote,
+} from "@/modules/interaction/interaction.repository";
+
+export async function publishedDetail(id: string) {
+  const [item] = await db
+    .select({
+      id: d.id,
+      title: d.title,
+      type: d.type,
+      format: d.format,
+      courseSlug: d.courseSlug,
+      uploaderId: d.uploaderId,
+      lecturer: d.lecturer,
+      studyTerm: d.studyTerm,
+      pageCount: d.pageCount,
+      sizeBytes: d.sizeBytes,
+      downloadCount: d.downloadCount,
+      approvedAt: d.approvedAt,
+      uploadedAt: d.uploadedAt,
+      upvotes: voteCount(1),
+      downvotes: voteCount(-1),
+      tags: sql<
+        string[]
+      >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
+      related: sql`array_to_json(array(
+      select json_build_object('id',other.id,'title',other.title,'type',other.type,
+        'format',other.format,'courseSlug',other.course_slug,'school',c.school)
+      from documents other join courses c on c.slug=other.course_slug
+      where other.status='published' and other.id<>${d.id}
+      and (c.slug=${courses.slug} or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
+      order by (c.slug=${courses.slug}) desc,other.approved_at desc,other.id limit 6
+    ))`,
+    })
+    .from(d)
+    .innerJoin(courses, eq(d.courseSlug, courses.slug))
+    .where(and(eq(d.id, id), eq(d.status, "published")));
+  return item;
+}
 export function listCourses() {
   return db
     .select({
@@ -11,6 +58,7 @@ export function listCourses() {
       school: courses.school,
       credits: courses.credits,
       semesters: courses.semesters,
+      requestCount: sql<number>`(select count(*)::int from document_requests where course_slug=${courses.slug})`,
       aliases: sql`coalesce(array_agg(${aliases.alias}) filter(where ${aliases.alias} is not null),'{}')`,
     })
     .from(courses)
@@ -26,6 +74,33 @@ export function findDocuments({
   courseSlug,
 }: SearchQuery) {
   const term = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+  const voteTotals = db
+    .select({
+      documentId: votes.documentId,
+      upvotes: sql<number>`count(*) filter (where ${votes.value} = 1)::int`.as(
+        "upvotes",
+      ),
+      downvotes:
+        sql<number>`count(*) filter (where ${votes.value} = -1)::int`.as(
+          "downvotes",
+        ),
+    })
+    .from(votes)
+    .innerJoin(d, eq(votes.documentId, d.id))
+    .innerJoin(user, eq(votes.userId, user.id))
+    .where(effectiveVote)
+    .groupBy(votes.documentId)
+    .as("vote_totals");
+  const tagTotals = db
+    .select({
+      documentId: documentTags.documentId,
+      tags: sql<string[]>`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as(
+        "tags",
+      ),
+    })
+    .from(documentTags)
+    .groupBy(documentTags.documentId)
+    .as("tag_totals");
 
   return db
     .select({
@@ -41,16 +116,18 @@ export function findDocuments({
       pageCount: d.pageCount,
       sizeBytes: d.sizeBytes,
       downloadCount: d.downloadCount,
+      upvotes: sql<number>`coalesce(${voteTotals.upvotes}, 0)::int`,
+      downvotes: sql<number>`coalesce(${voteTotals.downvotes}, 0)::int`,
       uploadedAt: d.uploadedAt,
       approvedAt: d.approvedAt,
       rejectedAt: d.rejectedAt,
       rejectionReason: d.rejectionReason,
-      tags: sql<
-        string[]
-      >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
+      tags: sql<string[]>`coalesce(${tagTotals.tags}, '{}')`,
     })
     .from(d)
     .innerJoin(courses, eq(d.courseSlug, courses.slug))
+    .leftJoin(voteTotals, eq(voteTotals.documentId, d.id))
+    .leftJoin(tagTotals, eq(tagTotals.documentId, d.id))
     .where(
       and(
         eq(d.status, status),
