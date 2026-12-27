@@ -66,6 +66,10 @@
     max-width: 40rem;
   }
 
+  .course-search > .loading-copy {
+    flex: 1 1 20rem;
+  }
+
   .course-search .search-pill {
     padding: 0.375rem;
   }
@@ -238,6 +242,44 @@
 
   .pile-code {
     font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  /* Kết quả tìm kiếm: mỗi cuốn một hàng, to hơn. */
+  .book-pile.book-pile-wide {
+    columns: 1;
+    margin-top: 0.875rem;
+  }
+
+  .book-pile-wide li {
+    padding-bottom: 0.75rem;
+  }
+
+  .book-pile-wide .pile-book {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    width: 100%;
+    padding: 1.375rem 1.625rem 1.375rem 2.625rem;
+    border-radius: 0.4375rem 1rem 1rem 0.4375rem;
+    background: linear-gradient(
+      90deg,
+      var(--book-edge) 0 1rem,
+      var(--book-fill) 1rem
+    );
+  }
+
+  .book-pile-wide .pile-name {
+    flex: 1 1 15rem;
+    font-size: 1.5625rem;
+    overflow-wrap: break-word;
+  }
+
+  .book-pile-wide .pile-code {
+    font-size: 1rem;
+  }
+
+  .pile-count {
+    font-weight: 600;
     white-space: nowrap;
   }
 

@@ -4,7 +4,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Bookshelf } from "@/components/home/bookshelf";
-import { Podium } from "@/components/home/contributors";
+import { Podium } from "@/components/leaderboard/podium";
 import { Notice } from "@/components/home/notice-board";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { SoftGradient } from "@/components/soft-gradient";

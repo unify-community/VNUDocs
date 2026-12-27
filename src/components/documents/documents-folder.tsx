@@ -10,7 +10,7 @@ import { LoadingCopy } from "@/components/loading-copy";
 import { createScrollHint } from "@/components/scroll-hint";
 import type { DocumentView } from "@/lib/data";
 import {
-  defaultDocumentFilters,
+  courseList,
   filterDocuments,
   filterableTypes,
   getDocumentFilterOptions,
@@ -102,7 +102,20 @@ function FolderView({
             filters={filters}
             onChange={onChange}
           />
-          <FilterSheet options={options} filters={filters} onApply={onChange} />
+          <FilterSheet
+            filters={{ studyTerm, sort }}
+            cleared={{ studyTerm: undefined, sort: courseList.defaultSort }}
+            onApply={onChange}
+          >
+            {(draft, change) => (
+              <DocumentSelectors
+                options={options}
+                filters={draft}
+                onChange={change}
+                isStacked
+              />
+            )}
+          </FilterSheet>
         </div>
         {visible.length === 0 ? (
           <EmptyState
@@ -165,7 +178,7 @@ export function DocumentsFolderFallback(props: DocumentsFolderProps) {
     <LoadingCopy>
       <FolderView
         {...props}
-        filters={defaultDocumentFilters}
+        filters={{ sort: courseList.defaultSort }}
         onChange={() => undefined}
       />
     </LoadingCopy>

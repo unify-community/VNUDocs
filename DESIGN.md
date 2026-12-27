@@ -4,9 +4,9 @@
 
 ## Tinh thần
 
-Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học và trang môn học theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không lọc giảng viên, footer tự chuyển màu. Chỉ có giao diện sáng.
 
-Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang đọc tài liệu, tìm kiếm, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
+Trang chủ được dùng nền màu, hình nghiêng và hình minh họa. Trang tìm kiếm chỉ có dải gradient đầu trang. Trang đọc tài liệu, upload và admin ưu tiên nền trơn, không nghiêng, không trang trí.
 
 ## Màu và vai trò
 
@@ -81,7 +81,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
 Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan dần vào màu mở đầu của phần dưới (`--fade-to` trong `home.css`). Trang mới dùng `PageBanner` và footer chung thì đã có sẵn.
 
-`SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng, `corner` cho đăng nhập.
+`SoftGradient` chỉ có bốn kiểu: `horizon` cho trang chủ, `band` cho dải đầu trang (`PageBanner`), `dusk` cho bảng xếp hạng ở trang chủ và đầu trang `/leaderboard` (`PageBanner layout="dusk"`), `corner` cho đăng nhập.
 
 - Gradient tự trôi rất chậm (16 đến 21 giây một lượt) và dời nhẹ theo chuột, tối đa 25px. `prefers-reduced-motion` thì đứng yên.
 - Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
@@ -105,12 +105,27 @@ Hai mảng nền cạnh nhau không được lộ mép: phần trên luôn tan d
 
 - Một môn luôn cùng một màu ở gáy sách, bìa sách và chồng sách: `getBookSpine` chọn màu, lớp `book-tone-*` trong `courses.css` giữ màu nền, màu gáy và màu chữ.
 - `BookCover`: bìa sách đứng của môn đã có tài liệu. Số tờ giấy thò ra bằng số tài liệu, tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
-- `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Tên dài thì sách dày thêm, không cắt chữ.
+- `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Ở trang tìm kiếm có `documentCounts`: mỗi cuốn một hàng, to hơn, ghi số tài liệu. Tên dài thì sách dày thêm, không cắt chữ.
 - `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
+- Danh sách gồm nhiều môn thì `DocumentRow` bật `hasCourse` để ghi tên môn.
 - `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
 - Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Slide PDF, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
 - Rê chuột thì bìa sách nhấc 10px, sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
 - Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy.
+
+## Tìm kiếm
+
+- Từ khóa, loại, kỳ học, trường và cách sắp xếp nằm trên URL: `/search?q=&type=&term=&school=&sort=`. Giá trị mặc định không ghi lên URL. Tìm từ khóa mới thì bỏ các bộ lọc cũ.
+- `getSearchList` và `courseList` trong `document-filters.ts` khai báo mỗi trang lọc được loại nào, sắp xếp được kiểu nào.
+- `DocumentFilterGroups`: mỗi nhóm chọn một mục, số cạnh mục là số tài liệu sẽ thấy khi bấm. Màn hình rộng nằm bên trái, từ 67.5rem trở xuống nằm trong `FilterSheet`.
+- Danh sách dài dùng `useShowMore`: nút "Xem thêm" ghi số mục sắp hiện, bấm xong focus tới mục mới đầu tiên.
+
+## Trang bảng xếp hạng
+
+- Kỳ nằm trên URL: `/leaderboard?term=2026-2`. Tối đa 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
+- `Podium` và `ScoringRules` dùng chung với trang chủ. Chân bục và nền tím cùng tan vào nền trang; chữ trắng và số hạng luôn nằm trên phần chưa tan.
+- Không có ai từ người thứ 4 thì thẻ vàng nằm giữa, rộng bằng bục.
+- Nhãn "Bạn" (`you-tag`) đánh dấu người đang đăng nhập ở bục và trong danh sách. Trên điện thoại cột trường ẩn đi nhưng trình đọc màn hình vẫn đọc.
 
 ## Chuyển động
 

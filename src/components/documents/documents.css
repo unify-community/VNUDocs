@@ -91,10 +91,14 @@
 
   .folder-panel {
     padding: clamp(1rem, 2vw, 1.75rem);
-    border-radius: 0 1.375rem 1.375rem 1.375rem;
+    border-radius: 1.375rem;
     background: var(--color-background-card);
     box-shadow: 0 24px 50px -30px
       color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
+  }
+
+  .folder-frame + .folder-panel {
+    border-top-left-radius: 0;
   }
 
   .folder-filters {
@@ -163,7 +167,7 @@
       opacity: 1;
     }
 
-    .folder-select {
+    .folder-filters .folder-select {
       display: none;
     }
 

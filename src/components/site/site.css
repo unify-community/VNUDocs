@@ -174,7 +174,10 @@
       .folder-tab,
       .folder-panel,
       .document-picture,
-      .document-body > *
+      .document-body > *,
+      .podium-step,
+      .standing,
+      .invite-card
     ) {
     visibility: visible;
   }

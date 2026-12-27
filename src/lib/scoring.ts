@@ -1,10 +1,4 @@
-import type {
-  Document,
-  IsoDateTime,
-  School,
-  User,
-  Vote,
-} from "./types";
+import type { Document, IsoDateTime, School, User, Vote } from "./types";
 
 /** Kỳ xếp hạng, khác với "Kỳ học" của tài liệu và học kỳ dự kiến của môn. */
 export interface RankingTerm {
@@ -22,6 +16,14 @@ export interface LeaderboardEntry {
 }
 
 const APPROVED_DOCUMENT_POINTS = 10;
+
+/** Quy tắc điểm, hiện ở trang chủ và trang bảng xếp hạng. */
+export const scoringRules = [
+  { reason: "Tài liệu được duyệt", points: `+${APPROVED_DOCUMENT_POINTS}` },
+  { reason: "Mỗi upvote", points: "+1" },
+  { reason: "Mỗi downvote", points: "−1" },
+] as const;
+
 // Việt Nam dùng UTC+7 quanh năm, không có giờ mùa hè.
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 
@@ -47,6 +49,24 @@ export function isSameTerm(a: RankingTerm, b: RankingTerm): boolean {
 
 export function getRankingTermLabel({ year, half }: RankingTerm): string {
   return `${half === 1 ? "Nửa đầu năm" : "Nửa cuối năm"} ${year}`;
+}
+
+export function getRankingTermRange({ year, half }: RankingTerm): string {
+  return half === 1 ? `Từ 1/1 đến 30/6/${year}` : `Từ 1/7 đến 31/12/${year}`;
+}
+
+/** Cách viết kỳ trên URL: 2026-2 là nửa cuối năm 2026. */
+export function getRankingTermKey({ year, half }: RankingTerm): string {
+  return `${year}-${half}`;
+}
+
+/** Giá trị sai hoặc kỳ không có trong danh sách thì về kỳ hiện tại. */
+export function parseRankingTerm(
+  value: string | string[] | null | undefined,
+  terms: readonly RankingTerm[],
+  current: RankingTerm,
+): RankingTerm {
+  return terms.find((term) => getRankingTermKey(term) === value) ?? current;
 }
 
 /** Các kỳ từ kỳ của mốc đầu tiên đến kỳ của mốc cuối, mới nhất đứng trước. */

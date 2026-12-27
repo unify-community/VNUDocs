@@ -4,9 +4,12 @@ import {
   calculateTermPoints,
   getEffectiveVotes,
   getRankingTerm,
+  getRankingTermKey,
   getRankingTermLabel,
+  getRankingTermRange,
   isUserLocked,
   listRankingTerms,
+  parseRankingTerm,
   type RankingTerm,
 } from "./scoring";
 import type { Document, LockLevel, User, Vote, VoteValue } from "./types";
@@ -239,7 +242,9 @@ describe("bảng xếp hạng", () => {
   it("bằng điểm thì cùng hạng, hạng sau nhảy số, xếp theo nickname", () => {
     const users = ["d", "c", "b", "a"].map((id) => makeUser(id));
     const board = build(users, [1, 3, 3, 5]);
-    expect(board.map(({ rank, nickname, points }) => [rank, nickname, points])).toEqual([
+    expect(
+      board.map(({ rank, nickname, points }) => [rank, nickname, points]),
+    ).toEqual([
       [1, "a", 15],
       [2, "b", 13],
       [2, "c", 13],
@@ -278,5 +283,33 @@ describe("bảng xếp hạng", () => {
       now: NOW,
     });
     expect(board).toEqual([]);
+  });
+});
+
+describe("kỳ xếp hạng trên URL", () => {
+  const terms = [H2, H1];
+
+  it("đọc lại đúng kỳ đã ghi", () => {
+    for (const term of terms) {
+      expect(parseRankingTerm(getRankingTermKey(term), terms, H2)).toEqual(
+        term,
+      );
+    }
+  });
+
+  it.each([null, undefined, "", "2026", "2026-3", "2026-02", "2025-1", "abc"])(
+    "giá trị sai thì về kỳ hiện tại: %s",
+    (value) => {
+      expect(parseRankingTerm(value, terms, H2)).toEqual(H2);
+    },
+  );
+
+  it("tham số lặp lại thì về kỳ hiện tại", () => {
+    expect(parseRankingTerm(["2026-1", "2026-2"], terms, H2)).toEqual(H2);
+  });
+
+  it("khoảng ngày của hai nửa năm", () => {
+    expect(getRankingTermRange(H1)).toBe("Từ 1/1 đến 30/6/2026");
+    expect(getRankingTermRange(H2)).toBe("Từ 1/7 đến 31/12/2026");
   });
 });

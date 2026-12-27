@@ -20,6 +20,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
    - Duyệt theo Trường thành viên $\rightarrow$ Môn học. Bộ lọc chỉ hiện trường đã có môn học, trước mắt là UET.
    - Lọc môn theo **năm thường học** (dữ liệu lưu học kỳ: HK1, HK2 là Năm 1; HK3, HK4 là Năm 2). Đây là lúc môn thường được xếp học, khác với "Kỳ học" gắn trên tài liệu và khác với kỳ xếp hạng.
    - Tìm kiếm tiếng Việt không dấu (`unaccent` + `pg_trgm`), hỗ trợ tên viết tắt (`course_aliases`: `CTDL`, `GT1`, `MMT`...).
+   - Kết quả tài liệu xếp theo độ khớp: khớp ở tên tài liệu, rồi môn học, rồi giảng viên; bằng nhau thì xét upvote, rồi ngày duyệt. Giảng viên chỉ để tìm theo từ khóa, không có bộ lọc riêng.
    - **Yêu cầu tài liệu:** mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
 3. **Đóng góp tài liệu (Upload):**
    - Hỗ trợ **PDF, Markdown, Code** và **ảnh JPG/PNG**: chọn nhiều ảnh, sắp thứ tự, ghép thành một PDF ngay trên trình duyệt và loại bỏ metadata (gồm vị trí GPS).
@@ -63,12 +64,12 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 #### B. Nhóm Kho tài liệu & Không gian Sinh viên (`(main)/`)
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
-| `/` | **Trang chủ (Home Dashboard)** | Công khai | Thanh tìm kiếm trung tâm (mã môn, không dấu, tên tắt), lọc theo Trường thành viên (chỉ hiện trường đã có môn học), môn học nổi bật & tài liệu mới duyệt, nút **Tải tài liệu lên**. |
-| `/search` | **Kết quả Tìm kiếm** | Công khai | Danh sách môn học và tài liệu khớp từ khóa, bộ lọc theo trường, loại tài liệu, kỳ học, giảng viên. |
+| `/` | **Trang chủ (Home Dashboard)** | Công khai | Thanh tìm kiếm trung tâm (mã môn, không dấu, tên tắt), 4 thẻ loại tài liệu dẫn sang `/search`, kệ sách môn học, 3 tài liệu mới duyệt, 5 người đầu bảng xếp hạng và cách tính điểm, nút **Tải tài liệu lên**. |
+| `/search` | **Kết quả Tìm kiếm** | Công khai | Môn học khớp hiện trước (tối đa 5, có liên kết xem hết), rồi tài liệu, mỗi lần 20. Bộ lọc loại tài liệu (gồm cả *Ghi chú*) và kỳ học, mỗi nhóm chọn một, kèm số tài liệu; bộ lọc trường chỉ hiện khi có từ 2 trường. Sắp xếp *Khớp nhất* / *Nhiều upvote nhất* / *Mới nhất*. Không có từ khóa thì hiện tất cả tài liệu. |
 | `/courses` | **Danh sách Môn học** | Công khai | Duyệt môn theo Trường thành viên (chỉ hiện trường đã có môn học), lọc theo **năm thường học** (Năm 1, Năm 2), tìm nhanh theo mã môn/tên tắt. |
 | `/courses/[slug]` | **Trang Môn học** | Công khai | Tab theo loại (*Tất cả*, *Đề thi*, *Slide PDF*, *Lab/Code*; ghi chú nằm trong *Tất cả*), lọc theo kỳ học, sắp xếp theo Upvote/Mới nhất, nút **Yêu cầu tài liệu** (cần đăng nhập, một lần cho mỗi môn). |
 | `/documents/[id]` | **Trang Xem Tài liệu** | Công khai | Trình xem trực tiếp (`PDF.js` / Markdown / Code), metadata tài liệu, Tải xuống, **Tài liệu liên quan** ở cuối trang. Upvote/Downvote, Bookmark và nút Báo cáo (Report) cần đăng nhập; khách muốn báo vi phạm được dẫn sang `/takedown`. |
-| `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Các cột: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm. |
+| `/leaderboard` | **Bảng xếp hạng Đóng góp** | Công khai | Bộ chọn kỳ (*Nửa đầu năm* / *Nửa cuối năm* của từng năm, mặc định kỳ hiện tại). Bục cho 3 người đầu, danh sách từ người thứ 4: thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm; mỗi lần 50 người. Thẻ cách tính điểm. Người đang đăng nhập được đánh dấu "Bạn"; chưa chọn hiện tên thì có liên kết tới `/settings`. |
 | `/upload` | **Trang Đóng góp Tài liệu** | Đăng nhập | Kéo-thả file, chọn và sắp thứ tự nhiều ảnh JPG/PNG để ghép thành một PDF, chọn Trường & Mã môn (autocomplete), kỳ học/giảng viên, ô đính kèm bằng chứng được phép, checkbox cam kết bản quyền. |
 | `/library` | **Tủ Tài liệu Cá nhân (User Dashboard)** | Đăng nhập | Tab *Đã lưu (Bookmarks)* và Tab *Đã đóng góp* (theo dõi trạng thái `pending` / `published` / `rejected` kèm lý do / `hidden` / `removed`, điểm đóng góp, nút xóa nếu không tranh chấp). Với tài liệu `rejected`: hiện số ngày còn lại trước khi file bị xóa (30 ngày) và nút **Sửa và gửi lại**. |
 | `/library/disputes/[id]` | **Hồ sơ Tranh chấp** | Đăng nhập (chỉ người đăng) | Lý do tạm ẩn, chứng cứ của bên yêu cầu, hạn phản đối 10 ngày làm việc, biểu mẫu gửi phản đối kèm chứng cứ, kết quả xử lý. |
@@ -90,7 +91,7 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 | **Tìm nhanh (`Ctrl+K`)** | Mọi trang | Công khai | Ô tìm môn học/tài liệu, gợi ý theo mã môn và tên tắt, Enter để sang `/search`. |
 | **Mời đăng nhập khi upload** | Nút "Tải tài liệu lên" | Công khai (chỉ hiện với khách) | Lời mời đăng nhập để nhận điểm đóng góp, nút **"Đăng nhập bằng email VNU"** và **"Để sau"** (đóng hộp thoại, không cho gửi file). |
 | **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn lý do, mô tả vi phạm, nút gửi. |
-| **Bộ lọc trên mobile** | `/search`, `/courses`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
+| **Bộ lọc trên mobile** | `/search`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
 | **Xác nhận xóa tài liệu** | `/library` | Đăng nhập | Cảnh báo mất toàn bộ điểm của tài liệu; không cho xóa khi đang tranh chấp. |
 | **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
 | **Xác nhận xóa tài khoản** | `/settings` | Đăng nhập | Chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu, nêu dữ liệu bị xóa và dữ liệu phải giữ lại. |

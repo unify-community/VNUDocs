@@ -76,7 +76,7 @@ export function Stage() {
       {typeCards.map(({ type, description, depth }) => (
         <Link
           key={type}
-          href={`/search?loai=${type}`}
+          href={`/search?type=${type}`}
           data-depth={depth}
           onPointerEnter={(event) => {
             // Ngón tay lướt qua để cuộn trang không phải là rê chuột.

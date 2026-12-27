@@ -1,20 +1,24 @@
 import { Selector } from "@astryxdesign/core/Selector";
-import type {
-  DocumentFilterOptions,
-  DocumentListFilters,
-  DocumentSort,
+import {
+  courseList,
+  type DocumentFilterOptions,
+  type DocumentListFilters,
+  type DocumentListKind,
+  type DocumentSort,
 } from "@/lib/document-filters";
 
 const ALL = "all";
-const sortOptions: { value: DocumentSort; label: string }[] = [
-  { value: "upvotes", label: "Nhiều upvote nhất" },
-  { value: "newest", label: "Mới nhất" },
-];
+const sortLabels: Record<DocumentSort, string> = {
+  relevance: "Khớp nhất",
+  upvotes: "Nhiều upvote nhất",
+  newest: "Mới nhất",
+};
 
 interface DocumentSelectorsProps {
   options: DocumentFilterOptions;
   filters: DocumentListFilters;
   onChange: (next: Partial<DocumentListFilters>) => void;
+  list?: DocumentListKind;
   /** Xếp dọc và hiện nhãn, dùng trong ngăn kéo. */
   isStacked?: boolean;
 }
@@ -24,6 +28,7 @@ export function DocumentSelectors({
   options: { studyTerms },
   filters: { studyTerm, sort },
   onChange,
+  list: { sorts, defaultSort } = courseList,
   isStacked = false,
 }: DocumentSelectorsProps) {
   const shared = {
@@ -54,10 +59,15 @@ export function DocumentSelectors({
         {...shared}
         containerClassName={isStacked ? undefined : "folder-select folder-sort"}
         label="Sắp xếp"
-        options={sortOptions}
+        options={sorts.map((item) => ({
+          value: item,
+          label: sortLabels[item],
+        }))}
         value={sort}
         onChange={(value) =>
-          onChange({ sort: value === "newest" ? "newest" : "upvotes" })
+          onChange({
+            sort: sorts.find((item) => item === value) ?? defaultSort,
+          })
         }
       />
     </>
