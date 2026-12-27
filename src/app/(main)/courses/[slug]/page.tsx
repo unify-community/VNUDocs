@@ -25,6 +25,7 @@ import {
 import { joinWithOr } from "@/lib/format";
 import { studyYearLabels } from "@/lib/labels";
 import type { Course } from "@/lib/types";
+import { createPageMetadata, toCoursePath } from "@/lib/site";
 
 // Slug lạ được dựng xong mới trả về, nên trang 404 có đúng mã 404.
 export const ensureStatic = "navigation";
@@ -40,10 +41,11 @@ export async function generateMetadata({
 }: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const course = await getCourseBySlug((await params).slug);
   if (course === null) return { title: "Không tìm thấy trang" };
-  return {
+  return createPageMetadata({
     title: course.name,
     description: `Đề thi, slide, lab và ghi chú môn ${course.name} (${course.code}).`,
-  };
+    path: toCoursePath(course.slug),
+  });
 }
 
 function describeCourse(course: Course): string {

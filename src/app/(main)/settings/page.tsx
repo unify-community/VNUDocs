@@ -29,7 +29,7 @@ export default function SettingsPage() {
       <div className="setup-section settings-page">
         <div className="home-container">
           <Suspense fallback={<SettingsPanelFallback />}>
-            <SettingsPanel />
+            <SettingsPanel isSample={isSampleData} />
           </Suspense>
         </div>
       </div>

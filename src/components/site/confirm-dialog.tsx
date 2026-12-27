@@ -38,6 +38,7 @@ export function ConfirmDialog({
       }}
       purpose="form"
       width={520}
+      maxHeight="var(--card-height)"
       padding={6}
       className="glass glass-dense floating-card"
     >

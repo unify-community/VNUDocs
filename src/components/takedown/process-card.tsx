@@ -43,6 +43,10 @@ export function ProcessCard() {
         Việc khẩn cấp thì tài liệu được ẩn ngay sau khi kiểm tra, không qua bước
         phản đối.
       </Text>
+      <Text as="p" display="block" className="upload-retention">
+        Yêu cầu hợp lệ của cơ quan nhà nước thì tài liệu bị gỡ hẳn trong 24 giờ
+        từ lúc nhận, không chờ phản đối.
+      </Text>
       <Link
         href="/takedown-policy"
         type="inherit"

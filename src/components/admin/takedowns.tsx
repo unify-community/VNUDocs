@@ -24,14 +24,15 @@ import {
   performAction,
   type TakedownCase,
 } from "@/lib/session/takedown-store";
-import type { TakedownAction } from "@/lib/takedown";
+import { needsRejectionReason, type TakedownAction } from "@/lib/takedown";
 import type { Report, ReportStatus } from "@/lib/types";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
 import { getActionCopy } from "./action-copy";
 import { useAdminData } from "./admin-data";
-import { useDialogTarget } from "./admin-dialog";
+import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { CaseDetail } from "./case-detail";
+import { CounterRejectionForm } from "./counter-rejection-form";
 import { focusSoon } from "./focus-soon";
 import { ReportDetail } from "./report-detail";
 
@@ -69,8 +70,12 @@ export function Takedowns() {
   const selectedReport =
     reports.find(({ id }) => id === search.get("report")) ?? reports[0];
 
-  const runAction = (item: TakedownCase, action: TakedownAction) => {
-    performAction(item, action);
+  const runAction = (
+    item: TakedownCase,
+    action: TakedownAction,
+    reason?: string,
+  ) => {
+    performAction(item, action, reason);
     // Thứ tự danh sách vừa đổi, nên giữ hồ sơ này trên URL.
     showCase(item.id, "replace");
     showToast({ body: getActionCopy(action, item).done });
@@ -124,6 +129,9 @@ export function Takedowns() {
           show: () => showCase(item.id, "push"),
         };
       });
+  const isRejectingCounter =
+    dialog.target !== null &&
+    needsRejectionReason(dialog.target.item, dialog.target.action);
   const confirm =
     dialog.target === null
       ? null
@@ -226,8 +234,24 @@ export function Takedowns() {
               )}
         </div>
       )}
+      <AdminDialog
+        title="Gỡ hẳn dù đã có phản đối?"
+        isOpen={dialog.isOpen && isRejectingCounter}
+        onClose={dialog.close}
+      >
+        <CounterRejectionForm
+          key={dialog.attempt}
+          onCancel={dialog.close}
+          onReject={(reason) => {
+            dialog.close();
+            if (dialog.target !== null) {
+              runAction(dialog.target.item, dialog.target.action, reason);
+            }
+          }}
+        />
+      </AdminDialog>
       <ConfirmDialog
-        isOpen={dialog.isOpen}
+        isOpen={dialog.isOpen && !isRejectingCounter}
         onClose={dialog.close}
         title={confirm?.confirm?.title ?? ""}
         confirmLabel={confirm?.label ?? ""}

@@ -1,8 +1,14 @@
 import { mockBookmarks } from "@/lib/data/mock/activity";
 import { mockVotes } from "@/lib/data/mock/votes";
+import type { OwnActivity } from "@/lib/account-export";
 import type { Vote } from "@/lib/types";
 import { countVotes, type VoteChoice } from "@/lib/votes";
-import { createRecordStore, isTrue, toUserKey } from "./browser-store";
+import {
+  createRecordStore,
+  getOwnItemIds,
+  isTrue,
+  toUserKey,
+} from "./browser-store";
 import { reportSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 
@@ -98,6 +104,33 @@ export function useDocumentReport(documentId: string) {
     sendReport: () => {
       if (key !== null) reportStore.setItem(key, true);
     },
+  };
+}
+
+/** Mọi vote, tài liệu đã lưu và đã báo cáo của người đang đăng nhập. */
+export function useOwnReactions(): Omit<OwnActivity, "requestedCourseSlugs"> {
+  const { user, isRecreated } = useSession();
+  const votes = voteStore.useValue();
+  const bookmarks = bookmarkStore.useValue();
+  const reports = reportStore.useValue();
+  if (user === null) {
+    return { votes: [], bookmarkedDocumentIds: [], reportedDocumentIds: [] };
+  }
+  const getIds = (existing: Iterable<string>, stored: object) =>
+    getOwnItemIds(
+      [...(isRecreated ? [] : existing), ...Object.keys(stored)],
+      user.id,
+    );
+  return {
+    votes: getIds(mockVoteValues.keys(), votes).flatMap((documentId) => {
+      const key = toUserKey(user.id, documentId);
+      const value = votes[key] ?? mockVoteValues.get(key) ?? 0;
+      return value === 0 ? [] : [{ documentId, value }];
+    }),
+    bookmarkedDocumentIds: getIds(mockBookmarkKeys, bookmarks).filter(
+      (documentId) => bookmarks[toUserKey(user.id, documentId)] !== false,
+    ),
+    reportedDocumentIds: getIds(mockReportKeys, reports),
   };
 }
 

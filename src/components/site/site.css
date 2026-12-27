@@ -164,9 +164,19 @@
    */
   .floating-card {
     --card-top: 6rem;
+    --card-height: calc(
+      var(--visible-height, 100dvh) - var(--card-top) -
+        max(0.75rem, env(safe-area-inset-bottom, 0px))
+    );
     margin-block: calc(var(--visible-top, 0px) + var(--card-top)) auto;
     /* Animation của Astryx đổi hướng theo nút vừa bấm và không có lúc đóng. */
     animation: none;
+  }
+
+  /* Thẻ cao hơn màn hình thì nội dung cuộn, ví dụ khi bàn phím ảo đang mở. */
+  .floating-card:not(.quick-search) > div {
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   .floating-card,
@@ -214,13 +224,7 @@
   }
 
   .quick-search {
-    --quick-search-height: min(
-      30rem,
-      calc(
-        var(--visible-height, 100dvh) - var(--card-top) -
-          max(0.75rem, env(safe-area-inset-bottom, 0px))
-      )
-    );
+    --quick-search-height: min(30rem, var(--card-height));
   }
 
   .quick-search:not([open]) {
@@ -348,6 +352,7 @@
 
   .message-shelf {
     width: min(100%, 34rem);
+    overflow-x: clip;
     margin-inline: auto;
   }
 
@@ -424,6 +429,13 @@
     .footer-shelf,
     .message-shelf {
       --book-scale: 0.38;
+    }
+  }
+
+  /* Phóng chữ to thì thanh điều hướng không đủ chỗ, nút này vẫn có trong menu. */
+  @media (max-width: 19.9rem) {
+    .nav-upload {
+      display: none;
     }
   }
 

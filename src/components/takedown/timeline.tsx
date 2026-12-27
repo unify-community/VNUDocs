@@ -2,6 +2,7 @@ import { formatDateTime } from "@/lib/format";
 import {
   getCounterDeadlineOf,
   getRestoreDeadline,
+  isAuthorityCase,
   type TakedownRecord,
 } from "@/lib/takedown";
 
@@ -34,7 +35,9 @@ function getSteps(record: TakedownRecord): TimelineStep[] {
     });
   } else if (status === "received") {
     steps.push({
-      title: "Kiểm tra và tạm ẩn",
+      title: isAuthorityCase(record)
+        ? "Kiểm tra và gỡ hẳn"
+        : "Kiểm tra và tạm ẩn",
       detail:
         dueAt === null
           ? "Làm ngay sau khi kiểm tra"
@@ -63,7 +66,7 @@ function getSteps(record: TakedownRecord): TimelineStep[] {
     const outcome = outcomes[status as keyof typeof outcomes];
     result = `${outcome}, ${formatDateTime(resolvedAt)}`;
   } else if (record.counteredAt !== null) {
-    result = `Khôi phục chậm nhất ${formatDateTime(getRestoreDeadline(record.counteredAt))}`;
+    result = `Phản đối hợp lệ thì khôi phục chậm nhất ${formatDateTime(getRestoreDeadline(record.counteredAt))}`;
   }
   steps.push({
     title: "Kết quả",

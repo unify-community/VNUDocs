@@ -53,7 +53,7 @@ const statusByTakedown = {
 export function applyDocumentChanges<T extends Document>(
   document: T,
   moderation: StoredRecord<ModerationRecord>,
-  takedowns: StoredRecord<TakedownRecord>,
+  takedowns: StoredRecord<Pick<TakedownRecord, "documentId" | "status">>,
 ): T {
   let next = document;
   const decision = moderation[document.id];

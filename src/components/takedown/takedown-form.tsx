@@ -76,7 +76,7 @@ function ReceiptDialog({
   const { track, role } = receipt ?? {};
   const next =
     role === "authority"
-      ? "Yêu cầu hợp lệ của cơ quan nhà nước được xử lý trong 24 giờ."
+      ? "Yêu cầu hợp lệ của cơ quan nhà nước được xử lý trong 24 giờ từ lúc nhận. Tài liệu bị gỡ hẳn, không chờ người đăng phản đối."
       : track === "A"
         ? "Ban quản trị kiểm tra và ẩn tài liệu ngay nếu đúng là vi phạm khẩn cấp."
         : "Hồ sơ đủ thì tài liệu bị tạm ẩn trong 72 giờ. Người đăng nhận chứng cứ của bạn và có 10 ngày làm việc để phản đối.";
@@ -86,6 +86,7 @@ function ReceiptDialog({
       onOpenChange={onClose}
       purpose="form"
       width={520}
+      maxHeight="var(--card-height)"
       padding={6}
       className="glass glass-dense floating-card"
     >
@@ -217,8 +218,10 @@ export function TakedownForm({
           size="lg"
           value={draft.link}
           onChange={(link) => change({ link })}
+          inputMode="url"
           autoComplete="off"
           autoCapitalize="none"
+          hasAutoCorrect={false}
           hasSpellCheck={false}
           status={toStatus(errors.link)}
         />
@@ -261,7 +264,8 @@ export function TakedownForm({
         <div role="status">
           {role === "authority" && (
             <Text as="p" display="block" className="settings-note mt-3">
-              Yêu cầu hợp lệ của cơ quan nhà nước được xử lý trong 24 giờ.
+              Yêu cầu hợp lệ của cơ quan nhà nước được xử lý trong 24 giờ từ lúc
+              nhận. Tài liệu bị gỡ hẳn, không chờ người đăng phản đối.
             </Text>
           )}
         </div>

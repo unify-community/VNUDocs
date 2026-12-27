@@ -105,8 +105,27 @@
     background: var(--color-skeleton);
   }
 
-  .viewer:fullscreen {
+  .viewer:fullscreen,
+  .viewer[data-filling] {
     border-radius: 0;
+  }
+
+  .viewer[data-filling] {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+  }
+
+  /* Trang phía sau đứng yên khi khung xem phủ kín màn hình. */
+  html:has(.viewer[data-filling]) {
+    overflow: hidden;
+  }
+
+  /* Tai thỏ, góc bo và thanh vuốt về màn hình chính. */
+  :is(.viewer:fullscreen, .viewer[data-filling]) .viewer-bar {
+    padding-top: max(0.625rem, env(safe-area-inset-top, 0px));
+    padding-right: max(0.875rem, env(safe-area-inset-right, 0px));
+    padding-left: max(0.875rem, env(safe-area-inset-left, 0px));
   }
 
   .viewer-bar {
@@ -143,6 +162,13 @@
     text-align: center;
   }
 
+  .viewer-goto {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+  }
+
   /* Khung hẹp: chuyển trang chiếm một hàng, thu phóng và toàn màn hình hàng dưới. */
   @container (max-width: 30rem) {
     .viewer-bar {
@@ -164,9 +190,16 @@
     }
   }
 
+  /* Không đủ chỗ cho cả hai thì PDF dùng chụm tay và chạm đúp để phóng to. */
+  @container (max-width: 19rem) {
+    .viewer-pages + .viewer-group {
+      display: none;
+    }
+  }
+
   /*
-   * Ở mức 100% cả trang nằm vừa trong khung. Phóng to thì khung giữ nguyên, trang
-   * cuộn bên trong.
+   * Ở mức 100% cả trang nằm vừa bề ngang. Phóng to thì khung giữ nguyên, trang
+   * cuộn bên trong. Cuộn dọc tới hết khung thì trang web cuộn tiếp.
    */
   .viewer-stage {
     --stage-padding: clamp(0.875rem, 3vw, 2.25rem);
@@ -176,9 +209,22 @@
     overscroll-behavior-x: contain;
   }
 
-  .viewer:fullscreen .viewer-stage {
+  /* Vuốt ngang và chụm tay do trình xem xử lý, cuộn dọc để trình duyệt. */
+  .viewer-stage[data-format="pdf"] {
+    touch-action: pan-y;
+  }
+
+  .viewer-stage[data-format="pdf"][data-zoomed] {
+    touch-action: pan-x pan-y;
+  }
+
+  :is(.viewer:fullscreen, .viewer[data-filling]) .viewer-stage {
     flex: 1;
     max-height: none;
+    padding-right: max(var(--stage-padding), env(safe-area-inset-right, 0px));
+    padding-bottom: max(var(--stage-padding), env(safe-area-inset-bottom, 0px));
+    padding-left: max(var(--stage-padding), env(safe-area-inset-left, 0px));
+    overscroll-behavior: contain;
   }
 
   .viewer-stage:focus-visible {
@@ -186,110 +232,291 @@
     outline-offset: -3px;
   }
 
-  /* Mọi kích thước trong trang tính theo em, nên cỡ chữ gốc là mức thu phóng. */
   .viewer-paper {
-    width: calc(min(42.5rem, 100cqw - 2 * var(--stage-padding)) * var(--zoom));
-    margin-inline: auto;
-    font-size: calc(1rem * var(--zoom));
-  }
-
-  /* Trang mẫu, thay bằng PDF.js khi có tệp thật */
-
-  .sample-page {
     position: relative;
-    display: grid;
-    align-content: start;
-    gap: 1.125em;
-    min-height: 47.5em;
-    padding: calc(clamp(1.25rem, 7cqw, 3.75rem) * var(--zoom));
+    width: min(42.5rem, 100%);
+    margin-inline: auto;
     background: var(--color-background-card);
     box-shadow: 0 10px 26px -12px
       color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
   }
 
-  .sample-label {
-    justify-self: start;
-    padding: 0.2em 0.75em;
-    border-radius: var(--radius-full);
-    background: var(--color-background-muted);
-    font-size: 0.875em;
-    font-weight: 600;
+  /* Đang tải và lỗi: chiếm chỗ của một trang giấy dọc. */
+
+  .viewer-message {
+    display: grid;
+    place-items: center;
+    min-height: min(60rem, 141cqw - 2 * var(--stage-padding));
+    padding: clamp(1.25rem, 5cqw, 3rem);
   }
 
-  .sample-title {
-    font-family: var(--font-family-heading);
-    font-size: calc(clamp(1.375rem, 4cqw, 2rem) * var(--zoom));
-    font-weight: 700;
-    line-height: 1.25;
-    overflow-wrap: break-word;
+  .viewer-progress {
+    width: min(18rem, 100%);
   }
 
-  .sample-heading {
-    width: 44%;
-    height: 1.375em;
-    border-radius: 0.375em;
-    background: var(--vnudocs-lilac);
+  /* PDF */
+
+  .pdf-paper {
+    width: calc(min(42.5rem, 100%) * var(--zoom));
   }
 
-  .sample-line {
-    height: 0.6875em;
-    border-radius: 0.375em;
-    background: var(--color-background-gray);
+  .pdf-paper[data-waiting] {
+    height: 0;
+    overflow: hidden;
   }
 
-  .sample-figure {
-    height: 11em;
-    border-radius: 0.5em;
-    background: var(--vnudocs-sky-soft);
+  .pdf-holder {
+    aspect-ratio: 210 / 297;
   }
 
-  .sample-picture {
+  .pdf-canvas {
     display: block;
     width: 100%;
-    max-height: 14em;
-    margin-top: 0.875em;
-    border-radius: 0.5em;
+    height: 100%;
   }
 
-  .sample-note {
+  .pdf-text {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+  }
+
+  /* Markdown và code */
+
+  .text-paper {
+    padding: clamp(1rem, 6cqw, 3.5rem);
+    font-size: calc(1rem * var(--zoom));
+  }
+
+  .text-note {
     padding: 0.75em 1em;
     border-radius: 0.5em;
     background: var(--vnudocs-butter-pale);
-    font-size: 1em;
+    font-size: 1rem;
   }
 
-  .sample-bullet {
-    display: grid;
-    padding-left: 1.5em;
-    background: radial-gradient(
-        circle,
-        var(--color-border-control) 0 0.2em,
-        transparent 0.25em
-      )
-      0 50% / 1em 1em no-repeat;
+  :is(.markdown-view, .code-view) + .text-note {
+    margin-top: 1.5rem;
   }
 
-  .sample-code {
-    display: grid;
-    grid-template-columns: 2em minmax(0, 1fr);
-    align-items: center;
-    gap: 1em;
-    min-height: 0.75em;
-    margin-bottom: -0.25em;
+  .markdown-view {
+    line-height: 1.7;
+    overflow-wrap: break-word;
   }
 
-  .sample-number {
-    color: var(--color-text-secondary);
+  .markdown-view :is(p, li, td, th) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .markdown-view > * + * {
+    margin-top: 1em;
+  }
+
+  .markdown-view > * + :is(h3, h4, h5, h6) {
+    margin-top: 1.6em;
+  }
+
+  .markdown-view h3 {
+    font-size: 1.75em;
+    line-height: 1.25;
+  }
+
+  .markdown-view h4 {
+    font-size: 1.375em;
+    line-height: 1.3;
+  }
+
+  .markdown-view :is(h5, h6) {
+    font-size: 1.125em;
+    line-height: 1.4;
+  }
+
+  .markdown-view :is(ul, ol) {
+    padding-left: 1.375em;
+  }
+
+  .markdown-view ul {
+    list-style: disc;
+  }
+
+  .markdown-view ol {
+    list-style: decimal;
+  }
+
+  .markdown-view .contains-task-list {
+    padding-left: 0;
+    list-style: none;
+  }
+
+  .markdown-view .task-list-item input {
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    vertical-align: -0.125em;
+    accent-color: var(--color-accent);
+  }
+
+  .markdown-view :is(li + li, li > ul, li > ol) {
+    margin-top: 0.375em;
+  }
+
+  .markdown-view blockquote {
+    padding: 0.875em 1.125em;
+    border-radius: 0.75em;
+    background: var(--vnudocs-butter-pale);
+  }
+
+  .markdown-view hr {
+    border: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .markdown-view :is(code, pre) {
+    font-family: var(--font-family-code);
+    font-size: 0.9375em;
+  }
+
+  .markdown-view :not(pre) > code {
+    padding: 0.0625em 0.3125em;
+    border-radius: 0.375em;
+    background: var(--color-background-gray);
+    overflow-wrap: anywhere;
+  }
+
+  .markdown-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+
+  .markdown-scroll:focus-visible {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+
+  pre.markdown-scroll {
+    padding: 0.875em 1em;
+    background: var(--color-background-body);
+    line-height: 1.6;
+    tab-size: 4;
+  }
+
+  pre.markdown-scroll code {
+    font-size: inherit;
+  }
+
+  .markdown-scroll table {
+    min-width: 100%;
+    border-collapse: collapse;
+  }
+
+  .markdown-scroll :is(th, td) {
+    min-width: 8em;
+    padding: 0.625em 0.875em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .markdown-scroll th {
+    background: var(--color-background-body);
+    font-weight: 600;
+  }
+
+  .markdown-scroll td {
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .text-paper:has(.code-view) {
+    width: 100%;
+    max-width: 60rem;
+    padding: clamp(0.75rem, 2.5cqw, 1.5rem) clamp(0.5rem, 2.5cqw, 1.5rem);
+  }
+
+  .code-view {
+    --code-gutter: 3.25em;
+    --code-leading: 1.65;
+    color: var(--color-syntax-variable);
     font-size: 0.875em;
+  }
+
+  .code-view[data-wide] {
+    --code-gutter: 4.5em;
+  }
+
+  /* Khối ngoài màn hình không được dựng, nên tệp dài vẫn cuộn mượt. */
+  .code-block {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(var(--lines) * var(--code-leading) * 1em);
+    font-family: var(--font-family-code);
+    font-size: inherit;
+    line-height: var(--code-leading);
+    tab-size: 4;
+  }
+
+  /* Dòng dài tự xuống hàng, số dòng vẫn đứng riêng ở bên trái. */
+  .code-line {
+    position: relative;
+    display: block;
+    min-height: calc(var(--code-leading) * 1em);
+    padding-left: var(--code-gutter);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    counter-increment: code-line;
+  }
+
+  .code-line::before {
+    content: counter(code-line);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--code-gutter) - 1.125em);
+    color: var(--color-text-secondary);
     text-align: right;
   }
 
-  .sample-keyword {
-    background: var(--vnudocs-iris-soft);
+  .code-view :is(.hljs-comment, .hljs-quote) {
+    color: var(--color-syntax-comment);
   }
 
-  .sample-comment {
-    background: var(--vnudocs-coral-mid);
+  .code-view
+    :is(.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-doctag) {
+    color: var(--color-syntax-keyword);
+  }
+
+  .code-view :is(.hljs-string, .hljs-regexp, .hljs-char, .hljs-addition) {
+    color: var(--color-syntax-string);
+  }
+
+  .code-view :is(.hljs-number, .hljs-literal, .hljs-symbol, .hljs-meta) {
+    color: var(--color-syntax-number);
+  }
+
+  .code-view :is(.hljs-title, .hljs-section) {
+    color: var(--color-syntax-function);
+  }
+
+  .code-view :is(.hljs-type, .hljs-title.class_) {
+    color: var(--color-syntax-type);
+  }
+
+  .code-view :is(.hljs-tag, .hljs-name, .hljs-deletion) {
+    color: var(--color-syntax-tag);
+  }
+
+  .code-view :is(.hljs-attr, .hljs-attribute, .hljs-selector-class) {
+    color: var(--color-syntax-attribute);
+  }
+
+  .code-view :is(.hljs-property, .hljs-params, .hljs-template-variable) {
+    color: var(--color-syntax-property);
+  }
+
+  .code-view :is(.hljs-operator, .hljs-punctuation) {
+    color: var(--color-syntax-punctuation);
   }
 
   /* Báo cáo */
@@ -302,13 +529,6 @@
   .report-button[aria-disabled="true"] {
     color: var(--color-text-secondary);
     opacity: 1;
-  }
-
-  .report-dialog {
-    --report-height: calc(
-      var(--visible-height, 100dvh) - var(--card-top) -
-        max(0.75rem, env(safe-area-inset-bottom, 0px))
-    );
   }
 
   .report-reasons {
@@ -411,6 +631,13 @@
 
     .actions-pills .action-pill {
       height: 3.5rem;
+    }
+  }
+
+  /* Chừa chỗ ngoài khung để ngón tay còn cuộn được trang web, kể cả khi xoay ngang. */
+  @media (max-width: 45rem), (max-height: 500px) {
+    .viewer-stage {
+      max-height: 75svh;
     }
   }
 

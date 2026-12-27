@@ -1,5 +1,9 @@
 import { MOCK_NOW } from "@/lib/data/mock/now";
-import { takedownStatusLabels, takedownTrackLabels } from "@/lib/labels";
+import {
+  takedownRequesterTypeLabels,
+  takedownStatusLabels,
+  takedownTrackLabels,
+} from "@/lib/labels";
 import {
   applyAction,
   applyCounter,
@@ -7,11 +11,7 @@ import {
   type TakedownAction,
   type TakedownRecord,
 } from "@/lib/takedown";
-import type {
-  Report,
-  TakedownRequest,
-  TakedownRequesterType,
-} from "@/lib/types";
+import type { Report, TakedownRequest } from "@/lib/types";
 import { createRecordStore, type StoredRecord } from "./browser-store";
 
 /** Trang mẫu lấy thời điểm này làm hiện tại. */
@@ -23,12 +23,21 @@ const isTime = (value: unknown) =>
   typeof value === "string" && !Number.isNaN(Date.parse(value));
 const isTimeOrNull = (value: unknown) => value === null || isTime(value);
 
-export function isTakedownRecord(value: unknown): value is TakedownRecord {
+/** Bản ghi lưu trước đây chưa có tư cách bên yêu cầu và lý do bác phản đối. */
+type SavedRecord = Omit<TakedownRecord, "requesterType" | "counterRejection"> &
+  Partial<Pick<TakedownRecord, "requesterType" | "counterRejection">>;
+
+export function isTakedownRecord(value: unknown): value is SavedRecord {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<keyof TakedownRecord, unknown>;
   return (
     typeof record.documentId === "string" &&
     isKey(takedownTrackLabels, record.track) &&
+    (record.requesterType === undefined ||
+      isKey(takedownRequesterTypeLabels, record.requesterType)) &&
+    (record.counterRejection === undefined ||
+      record.counterRejection === null ||
+      typeof record.counterRejection === "string") &&
     isKey(takedownStatusLabels, record.status) &&
     isTime(record.receivedAt) &&
     isTimeOrNull(record.dueAt) &&
@@ -60,29 +69,33 @@ export interface TakedownCase extends TakedownRecord {
 const toRecord = ({
   documentId,
   track,
+  requesterType = "other",
   status,
   receivedAt,
   dueAt,
   hiddenAt,
   counterDeadlineAt,
   counteredAt,
+  counterRejection = null,
   resolvedAt,
-}: TakedownRecord): TakedownRecord => ({
+}: SavedRecord): TakedownRecord => ({
   documentId,
   track,
+  requesterType,
   status,
   receivedAt,
   dueAt,
   hiddenAt,
   counterDeadlineAt,
   counteredAt,
+  counterRejection,
   resolvedAt,
 });
 
 /** Hồ sơ mẫu cộng với phần đã đổi trong trình duyệt này, mới nhận đứng trước. */
 export function mergeCases(
   requests: readonly TakedownRequest[],
-  records: StoredRecord<TakedownRecord>,
+  records: StoredRecord<SavedRecord>,
 ): TakedownCase[] {
   const ids = new Set(requests.map(({ id }) => id));
   const existing = requests.map((details): TakedownCase => {
@@ -91,18 +104,34 @@ export function mergeCases(
       dueAt: getReceivedDeadline(details),
       counteredAt: details.counterNotice?.submittedAt ?? null,
     };
-    return { ...toRecord(record), id: details.id, details };
+    const { requesterType } = details;
+    return {
+      ...toRecord({ requesterType, ...record }),
+      id: details.id,
+      details,
+    };
   });
   const added = Object.entries(records)
     .filter(([id]) => !ids.has(id))
-    .map(([id, record]): TakedownCase => ({ ...record, id, details: null }));
+    .map(([id, record]): TakedownCase => ({
+      ...toRecord(record),
+      id,
+      details: null,
+    }));
   return [...added.toReversed(), ...existing].toSorted(
     (a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt),
   );
 }
 
-export function performAction(item: TakedownCase, action: TakedownAction) {
-  takedownStore.setItem(item.id, applyAction(toRecord(item), action, MOCK_NOW));
+export function performAction(
+  item: TakedownCase,
+  action: TakedownAction,
+  reason?: string,
+) {
+  takedownStore.setItem(
+    item.id,
+    applyAction(toRecord(item), action, MOCK_NOW, reason),
+  );
 }
 
 export function sendCounter(item: TakedownCase) {
@@ -111,19 +140,19 @@ export function sendCounter(item: TakedownCase) {
 
 const receive = (
   id: string,
-  request: Pick<TakedownRecord, "documentId" | "track"> & {
-    requesterType: TakedownRequesterType;
-  },
+  request: Pick<TakedownRecord, "documentId" | "track" | "requesterType">,
 ) =>
   takedownStore.setItem(id, {
     documentId: request.documentId,
     track: request.track,
+    requesterType: request.requesterType,
     status: "received",
     receivedAt: MOCK_NOW,
     dueAt: getReceivedDeadline({ ...request, receivedAt: MOCK_NOW }),
     hiddenAt: null,
     counterDeadlineAt: null,
     counteredAt: null,
+    counterRejection: null,
     resolvedAt: null,
   });
 

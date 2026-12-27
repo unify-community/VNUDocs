@@ -48,9 +48,9 @@ export function AdminDialog({
       }}
       purpose="form"
       width={560}
-      maxHeight="var(--report-height)"
+      maxHeight="var(--card-height)"
       padding={6}
-      className="glass glass-dense floating-card report-dialog"
+      className="glass glass-dense floating-card"
     >
       <VStack gap={5}>
         <DialogHeader title={title} onOpenChange={onClose} />

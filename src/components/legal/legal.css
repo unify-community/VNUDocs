@@ -138,8 +138,10 @@
     display: none;
   }
 
-  .legal-contents-list a:hover {
-    text-decoration: underline;
+  @media (hover: hover) and (pointer: fine) {
+    .legal-contents-list a:hover {
+      text-decoration: underline;
+    }
   }
 
   .legal-paper {

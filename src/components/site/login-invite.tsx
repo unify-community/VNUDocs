@@ -55,6 +55,7 @@ export function LoginInvite({
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       width={640}
+      maxHeight="var(--card-height)"
       padding={6}
       className="glass glass-dense floating-card"
     >

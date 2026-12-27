@@ -13,6 +13,7 @@ import { focusField } from "@/components/focus-field";
 import { toStatus } from "@/components/to-status";
 import { needsEvidenceCheck } from "@/lib/admin-forms";
 import type { DocumentView } from "@/lib/data";
+import { getDocumentFile } from "@/lib/document-file";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel, documentTypeLabels } from "@/lib/labels";
 import {
@@ -199,13 +200,8 @@ export function Moderation() {
             </Heading>
             <DocumentViewer
               key={selected.id}
-              document={{
-                title: selected.title,
-                type: selected.type,
-                format: selected.format,
-                courseName: selected.course.name,
-              }}
-              pageCount={selected.pageCount}
+              document={selected}
+              file={getDocumentFile(selected)}
             />
           </div>
           <div className="moderation-side">

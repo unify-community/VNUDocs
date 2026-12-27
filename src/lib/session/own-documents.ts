@@ -2,6 +2,7 @@ import { use } from "react";
 import type { Contribution, DocumentView, Library } from "@/lib/data";
 import { courses } from "@/lib/data/courses";
 import { MOCK_NOW } from "@/lib/data/mock/now";
+import { dropPickedFile, keepPickedFile } from "@/lib/document-file";
 import {
   documentFormatLabels,
   documentStatusLabels,
@@ -74,13 +75,18 @@ export type SubmissionInput = Pick<
 /** Chưa có máy chủ nên chỉ bản phát triển mới gửi thử được. */
 export const canSubmitDocuments = process.env.NODE_ENV === "development";
 
-/** Có `id` là gửi lại tài liệu bị từ chối, không thì là tài liệu mới. */
+/**
+ * Có `id` là gửi lại tài liệu bị từ chối, không thì là tài liệu mới. `file` là
+ * null khi giữ tệp của lần gửi trước.
+ */
 export function submitDocument(
   userId: string,
   input: SubmissionInput,
+  file: { source: Blob; fileName: string } | null,
   id: string = crypto.randomUUID(),
 ) {
   clearModeration(id);
+  if (file !== null) keepPickedFile(id, file.source, file.fileName);
   submissionStore.setItem(id, {
     ...input,
     id,
@@ -100,6 +106,7 @@ export function submitDocument(
 }
 
 export function deleteDocument(id: string) {
+  dropPickedFile(id);
   deletedDocumentStore.setItem(id, true);
   submissionStore.removeItems((key) => key === id);
 }
@@ -226,6 +233,13 @@ export function useContributions(): Contribution[] {
         document.status !== "uploading" && deleted[document.id] === undefined,
     )
     .map(update);
+}
+
+/** Các hồ sơ gỡ bỏ nhắm vào tài liệu của người đang đăng nhập. */
+export function useOwnDisputes(): TakedownCase[] {
+  const contributions = useContributions();
+  const ids = new Set(contributions.map(({ document }) => document.id));
+  return useCases().filter(({ documentId }) => ids.has(documentId));
 }
 
 /** null khi mã hồ sơ lạ hoặc tài liệu không phải của người đang xem. */

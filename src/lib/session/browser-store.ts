@@ -165,4 +165,12 @@ export function createRecordStore<T>(
 export const toUserKey = (userId: string, itemId: string) =>
   `${userId}:${itemId}`;
 
+/** Id các mục thuộc một người, lấy từ những khóa `toUserKey` tạo ra. */
+export function getOwnItemIds(keys: Iterable<string>, userId: string) {
+  const prefix = toUserKey(userId, "");
+  return [...new Set(keys)]
+    .filter((key) => key.startsWith(prefix))
+    .map((key) => key.slice(prefix.length));
+}
+
 export const isTrue = (value: unknown): value is true => value === true;

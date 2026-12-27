@@ -9,7 +9,7 @@ import { EvidenceList } from "@/components/takedown/evidence-list";
 import { TakedownTimeline } from "@/components/takedown/timeline";
 import { getAccountLabel } from "@/lib/admin-forms";
 import { getCaseUrgency } from "@/lib/admin-queue";
-import { formatDate, stripSamplePrefix } from "@/lib/format";
+import { formatDate, formatDateTime, stripSamplePrefix } from "@/lib/format";
 import {
   deletedUserLabel,
   documentStatusLabels,
@@ -26,6 +26,7 @@ import {
 import {
   getAllowedActions,
   getCounterDeadlineOf,
+  isAuthorityCase,
   type TakedownAction,
 } from "@/lib/takedown";
 import type { TakedownParty } from "@/lib/types";
@@ -171,8 +172,16 @@ function CaseActions({
       })}
       {isRemoveLocked && deadline !== null && (
         <Text as="p" display="block" id="remove-lock">
-          Chỉ gỡ hẳn được sau {formatDate(deadline)}, nếu không có phản đối hợp
-          lệ.
+          {item.status === "countered"
+            ? `Phản đối không hợp lệ thì chỉ gỡ hẳn được sau ${formatDate(deadline)}, và phải ghi lý do.`
+            : `Chỉ gỡ hẳn được sau ${formatDate(deadline)}, nếu không có phản đối hợp lệ.`}
+        </Text>
+      )}
+      {isAuthorityCase(item) && (
+        <Text as="p" display="block">
+          Yêu cầu của cơ quan nhà nước phải xử lý trong 24 giờ
+          {item.dueAt !== null && `, chậm nhất ${formatDateTime(item.dueAt)}`}.
+          Hợp lệ thì gỡ hẳn ngay, không chờ phản đối.
         </Text>
       )}
     </section>
@@ -261,6 +270,11 @@ export function CaseDetail({
                 <EvidenceList files={counterNotice.evidence} />
               </>
             )}
+            {item.counterRejection !== null && (
+              <Text as="p" display="block" wordBreak="break-word">
+                Không chấp nhận: {item.counterRejection}
+              </Text>
+            )}
           </section>
         )}
       </div>
@@ -272,15 +286,13 @@ export function CaseDetail({
           </Heading>
           <dl className="fact-list">
             <Fact term="Loại hồ sơ" detail={takedownTrackLabels[item.track]} />
-            {details !== null && (
-              <>
-                <Fact
-                  term="Tư cách"
-                  detail={takedownRequesterTypeLabels[details.requesterType]}
-                />
-                <PartyFacts party={details.requester} />
-              </>
+            {sourceReportId === null && (
+              <Fact
+                term="Tư cách"
+                detail={takedownRequesterTypeLabels[item.requesterType]}
+              />
             )}
+            {details !== null && <PartyFacts party={details.requester} />}
           </dl>
         </section>
         <Uploader documentId={documentId} />

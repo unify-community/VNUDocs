@@ -65,6 +65,9 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
 - Thẻ và gáy sách thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Vệt xám mặc định của trình duyệt đã tắt ở cả trang, nên phần tử bấm được phải có kiểu nhấn riêng.
 - Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
+- Cửa sổ nổi có `maxHeight="var(--card-height)"`: phần dưới bàn phím ảo cuộn được, nút gửi không bị che.
+- Ô nhập khai đúng bàn phím: email, số điện thoại, số, đường dẫn. Mã và nickname tắt tự sửa chữ.
+- Kính bẻ cong không chạy trên màn hình cảm ứng, chỉ còn kính mờ, vì phải vẽ lại mỗi khung hình khi cuộn.
 - Menu cách navbar 8px, thẳng mép phải navbar. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
 - Kệ sách mờ dần ở mép phải khi còn sách phía sau.
 - Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
@@ -157,6 +160,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 - `ConfirmDialog`: nút chính ghi đúng việc sẽ làm, nút kia là giữ nguyên. Nút xóa dùng `variant="destructive"`, nút mở cửa sổ đó dùng `variant="caution"`. Đóng xong thì focus về nút đã mở.
 - Trạng thái tài liệu luôn có chữ: Chờ duyệt, Đã duyệt, Bị từ chối, Tạm ẩn, Đã gỡ.
 - Ô hồ sơ (`profile-fields.tsx`) dùng chung cho `/onboarding` và `/settings`.
+- "Tải dữ liệu của tôi" xuất một tệp JSON, tài khoản bị khóa vẫn dùng được. Nội dung tệp dựng ở `src/lib/account-export.ts`.
 - `/upload` và `/settings` giữ trơn, không hình trang trí. Mèo chỉ hiện sau khi gửi xong.
 - Khu tải lên nhận cả kéo thả và nút chọn tệp. Ảnh sắp được bằng kéo và bằng nút lên, xuống.
 
@@ -180,6 +184,8 @@ Xem đủ bộ tại `/dev/style-guide`.
 - `/takedown`: chưa có API nên biểu mẫu chỉ chạy ở môi trường phát triển, bản production hiện hướng dẫn gửi email (`EmailGuide`). Không bao giờ thu thông tin rồi bỏ đi.
 - Hồ sơ bản quyền được chuyển cho người đăng: câu này đứng ngay trước phần thông tin cá nhân.
 - `TakedownTimeline` là tiến trình dùng chung cho người đăng và quản trị viên. Chấm đặc là đã xong, chấm rỗng là chưa.
+- Hồ sơ của cơ quan nhà nước: hạn 24 giờ, kiểm tra xong là gỡ hẳn, người đăng không phản đối được. Tiến trình và nút đều nói rõ điều này.
+- Phản đối không hợp lệ: chỉ gỡ hẳn được khi đã hết hạn phản đối và phải ghi lý do. Người đăng đọc được lý do đó.
 - `/library/disputes/[id]`: trên điện thoại hạn phản đối nằm trước biểu mẫu.
 - Các hạn (24 giờ, 72 giờ, 10 ngày làm việc) tính ở `src/lib/takedown.ts`. Danh sách ngày lễ `publicHolidays` còn trống, phải bổ sung trước khi chạy thật.
 
@@ -196,8 +202,15 @@ Xem đủ bộ tại `/dev/style-guide`.
 ## Trang xem tài liệu
 
 - Nền gradient lùi lại và đứng yên, chỉ navbar là kính. Cột trái là `DocumentViewer`, cột phải 340px là hai thẻ trắng và nút báo cáo. Từ 67.5rem trở xuống còn một cột, thẻ tải xuống, vote và lưu nằm ngay dưới tiêu đề.
-- `DocumentViewer` lo chuyển trang, thu phóng 50% đến 200% và toàn màn hình. Ở 100% cả trang nằm vừa trong khung, phóng to thì cuộn trong khung. Markdown và code không có số trang. Trình duyệt không hỗ trợ toàn màn hình thì ẩn nút.
-- `SamplePage` là trang vẽ sẵn, luôn có nhãn "Trang mẫu". Khi có tệp thật, thay riêng component này. Kích thước bên trong tính theo `em` để đi theo mức thu phóng.
+- `DocumentViewer` lo chuyển trang, thu phóng 50% đến 200% và toàn màn hình. Ở 100% cả trang nằm vừa trong khung, phóng to thì cuộn trong khung. Markdown và code không có số trang.
+- Nguồn tệp chỉ lấy ở `src/lib/document-file.ts`: khi có API thì thay ở đó. Dữ liệu mẫu dùng ba tệp trong `public/samples`, số trang trên trình xem đọc từ tệp thật.
+- PDF.js và highlight.js chỉ tải khi mở trang xem. Worker, font và wasm nằm trong dự án; nâng `pdfjs-dist` thì chép lại `public/pdfjs`, test sẽ báo nếu quên.
+- Mỗi lần chỉ vẽ trang đang xem và trang kế. Chữ của trang PDF nằm trong một lớp ẩn cho trình đọc màn hình.
+- Phím mũi tên sang trang khi chưa chọn gì hoặc đang ở trong trình xem, không chạy khi đang gõ. Bấm vào số trang để nhập trang cần tới.
+- Điện thoại: vuốt ngang sang trang, chụm hoặc chạm đúp để phóng to, đang phóng to thì kéo để di chuyển. Khung cao tối đa 75svh để còn chỗ cuộn trang web. Khung rất hẹp thì ẩn hai nút thu phóng.
+- Trình duyệt không có toàn màn hình (iPhone) thì trình xem phủ kín trang và khóa cuộn phía sau.
+- Mọi lỗi (mất mạng, không thấy tệp, tệp hỏng, có mật khẩu, không xem được) đều có câu giải thích và lối đi tiếp: thử lại hoặc tải xuống.
+- Màu code lấy từ token `--vnudocs-*`, không dùng theme của highlight.js.
 - Vote và lưu đang bật có nền xanh nhạt và viền mực. Nút lưu đổi cả chữ ("Đã lưu") và hình (dấu trang tô đặc). Tài liệu của chính mình thì nút vote bị tắt, vẫn thấy số, kèm một dòng lý do.
 - `RelatedDocuments`: tối đa 4 thẻ, không có tài liệu nào thì ẩn cả phần.
 
@@ -301,6 +314,12 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 - Trường khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
 - Không đặt logo trường hay logo ĐHQGHN ở navbar và footer.
 - Logo chỉ cho biết người dùng thuộc trường nào. Không đặt logo ở chỗ khiến người xem hiểu là trường bảo trợ trang.
+
+## Ảnh khi chia sẻ liên kết
+
+- `createShareImage` vẽ ảnh 1200 x 630 cho trang chủ, môn học và tài liệu: nền gradient, logo, tên và hình có sẵn. Ảnh tài liệu ghi tên, loại và môn, không ghi người đăng.
+- Màu đọc từ theme qua `getToken`. Hình đưa vào ảnh phải là SVG không dùng hook; chữ trong SVG bị bỏ.
+- Font trong `assets/fonts`, đủ dấu tiếng Việt.
 
 ## Câu chữ
 

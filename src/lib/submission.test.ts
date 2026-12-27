@@ -44,7 +44,9 @@ describe("getSubmissionErrors", () => {
   });
 
   it.each(["exam", "slide"] as const)("bắt buộc bằng chứng với %s", (type) => {
-    expect(getSubmissionErrors({ ...draft, type }, files).evidence).toBeDefined();
+    expect(
+      getSubmissionErrors({ ...draft, type }, files).evidence,
+    ).toBeDefined();
     expect(
       getSubmissionErrors({ ...draft, type }, { ...files, hasEvidence: true }),
     ).toEqual({});

@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal/legal-page";
 import { legalPages } from "@/lib/legal-documents";
+import { createPageMetadata } from "@/lib/site";
 
-const { label, summary } = legalPages.takedown;
+const { href, label, summary } = legalPages.takedown;
 
-export const metadata: Metadata = { title: label, description: summary };
+export const metadata = createPageMetadata({
+  title: label,
+  description: summary,
+  path: href,
+});
 
 export default function TakedownPolicyPage() {
   return <LegalPage id="takedown" />;

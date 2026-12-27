@@ -20,6 +20,7 @@ import {
   searchAll,
 } from "@/lib/data";
 import { parseQuery } from "@/lib/quick-search";
+import { createPageMetadata } from "@/lib/site";
 
 type SearchPageProps = PageProps<"/search">;
 
@@ -31,11 +32,12 @@ export async function generateMetadata({
 }: SearchPageProps): Promise<Metadata> {
   const query = parseQuery((await searchParams).q);
   if (query === "") {
-    return {
+    return createPageMetadata({
       title: ALL_DOCUMENTS,
       description:
         "Đề thi, slide, lab và ghi chú trên VNUDocs, lọc theo loại và kỳ học.",
-    };
+      path: "/search",
+    });
   }
   return {
     title: `Kết quả cho “${query}”`,

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
@@ -12,11 +11,13 @@ import { WalkingCat } from "@/components/new-documents/walking-cat";
 import { PageBanner } from "@/components/site/page-banner";
 import { getDocuments, isSampleData } from "@/lib/data";
 import { groupByApprovedMonth, RECENT_MONTHS } from "@/lib/new-documents";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Tài liệu mới",
   description: "Tài liệu được duyệt trong các tháng gần đây trên VNUDocs.",
-};
+  path: "/new-documents",
+});
 
 export default async function NewDocumentsPage() {
   const months = groupByApprovedMonth(await getDocuments()).slice(

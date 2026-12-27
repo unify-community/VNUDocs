@@ -19,7 +19,11 @@ import {
 } from "@/lib/session/own-documents";
 import type { Course } from "@/lib/types";
 import type { PickedFile } from "./file-picker";
-import { UploadForm, type UploadFormProps } from "./upload-form";
+import {
+  UploadForm,
+  type SubmittedFile,
+  type UploadFormProps,
+} from "./upload-form";
 
 interface UploadPanelProps {
   courses: Course[];
@@ -91,11 +95,11 @@ function UploadFlow({
     if (mergedUrl !== null) return () => URL.revokeObjectURL(mergedUrl);
   }, [mergedUrl]);
 
-  const send = (input: SubmissionInput, merged: Blob | null) => {
-    submitDocument(userId, input, editId ?? undefined);
+  const send = (input: SubmissionInput, file: SubmittedFile | null) => {
+    submitDocument(userId, input, file, editId ?? undefined);
     setSent({
       title: input.title,
-      mergedUrl: merged && URL.createObjectURL(merged),
+      mergedUrl: file?.isMerged ? URL.createObjectURL(file.source) : null,
     });
     window.scrollTo({ top: 0 });
   };

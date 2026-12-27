@@ -59,14 +59,21 @@ const createCourseSource = (
   search: (query) => searchCourses(courses, query).map(toCourseItem),
 });
 
+/** Tệp sẽ gửi, null khi giữ tệp của lần trước. */
+export interface SubmittedFile {
+  source: Blob;
+  fileName: string;
+  /** PDF vừa ghép từ nhiều ảnh. */
+  isMerged: boolean;
+}
+
 export interface UploadFormProps {
   courses: readonly Course[];
   studyTerms: readonly string[];
   initial: Pick<SubmissionDraft, "title" | "type" | "courseSlug" | "studyTerm">;
   /** Tệp của lần gửi trước, null khi là tài liệu mới. */
   previousFile: PickedFile | null;
-  /** `merged` là PDF vừa ghép từ ảnh, null khi gửi tệp có sẵn. */
-  onSubmit: (input: SubmissionInput, merged: Blob | null) => void;
+  onSubmit: (input: SubmissionInput, file: SubmittedFile | null) => void;
 }
 
 export function UploadForm({
@@ -114,18 +121,18 @@ export function UploadForm({
     picked: PickedFile,
   ): Promise<{
     facts: Pick<SubmissionInput, "format" | "sizeBytes" | "pageCount">;
-    merged: Blob | null;
+    submitted: SubmittedFile | null;
   }> => {
     if (picked.kind === "kept") {
       const { format, sizeBytes, pageCount } = picked;
-      return { facts: { format, sizeBytes, pageCount }, merged: null };
+      return { facts: { format, sizeBytes, pageCount }, submitted: null };
     }
     if (picked.kind === "single") {
       const { format, file: single } = picked;
       return {
         // Số trang của PDF có sẵn do máy chủ đếm.
         facts: { format, sizeBytes: single.size, pageCount: null },
-        merged: null,
+        submitted: { source: single, fileName: single.name, isMerged: false },
       };
     }
     const controller = new AbortController();
@@ -147,7 +154,11 @@ export function UploadForm({
         sizeBytes: merged.size,
         pageCount: picked.images.length,
       },
-      merged,
+      submitted: {
+        source: merged,
+        fileName: "anh-da-ghep.pdf",
+        isMerged: true,
+      },
     };
   };
 
@@ -168,11 +179,11 @@ export function UploadForm({
       return;
     }
     try {
-      const { facts, merged } = await prepareFile(file);
+      const { facts, submitted } = await prepareFile(file);
       setIsDirty(false);
       onSubmit(
         { title: title.trim(), type, courseSlug, studyTerm, ...facts },
-        merged,
+        submitted,
       );
     } catch (error) {
       if (mergeRef.current?.signal.aborted) return;

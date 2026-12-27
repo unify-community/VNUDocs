@@ -4,6 +4,7 @@ import {
   getCounterDeadlineOf,
   getRemaining,
   getRestoreDeadline,
+  isAuthorityCase,
   type TakedownRecord,
 } from "./takedown";
 import type { IsoDateTime } from "./types";
@@ -20,7 +21,9 @@ export function getDisputeStatus(
   record: TakedownRecord,
   now: IsoDateTime,
 ): DisputeStatus {
-  const { track, status, dueAt, counteredAt, resolvedAt } = record;
+  const { track, status, dueAt, counteredAt, counterRejection, resolvedAt } =
+    record;
+  const isAuthority = isAuthorityCase(record);
   const closedAt = resolvedAt === null ? "" : formatDateTime(resolvedAt);
   const say = (title: string, detail: string, isUrgent = false) => ({
     title,
@@ -30,6 +33,12 @@ export function getDisputeStatus(
 
   switch (status) {
     case "received":
+      if (isAuthority) {
+        return say(
+          "Đang chờ xử lý",
+          `Yêu cầu này của cơ quan nhà nước, phải xử lý trong 24 giờ${dueAt === null ? "" : `, chậm nhất ${formatDateTime(dueAt)}`}. Yêu cầu hợp lệ thì tài liệu bị gỡ hẳn, không qua bước phản đối.`,
+        );
+      }
       return say(
         "Đang chờ xử lý",
         track === "A"
@@ -41,7 +50,7 @@ export function getDisputeStatus(
         "Đã gửi phản đối",
         counteredAt === null
           ? "Tài liệu được khôi phục trong 72 giờ nếu phản đối hợp lệ."
-          : `Gửi lúc ${formatDateTime(counteredAt)}. Phản đối hợp lệ thì tài liệu được khôi phục trong 72 giờ, chậm nhất ${formatDateTime(getRestoreDeadline(counteredAt))}.`,
+          : `Gửi lúc ${formatDateTime(counteredAt)}. Phản đối hợp lệ thì tài liệu được khôi phục trong 72 giờ, chậm nhất ${formatDateTime(getRestoreDeadline(counteredAt))}. Không hợp lệ thì tài liệu bị gỡ hẳn sau khi hết hạn phản đối, kèm lý do.`,
       );
     case "restored":
       return say(
@@ -51,7 +60,15 @@ export function getDisputeStatus(
     case "removed":
       return say(
         "Đã gỡ hẳn",
-        `Tài liệu bị gỡ lúc ${closedAt} và không khôi phục được. Điểm của tài liệu không còn được tính.`,
+        [
+          `Tài liệu bị gỡ lúc ${closedAt}${isAuthority ? " theo yêu cầu của cơ quan nhà nước" : ""} và không khôi phục được.`,
+          "Điểm của tài liệu không còn được tính.",
+          counterRejection === null
+            ? null
+            : `Phản đối không được chấp nhận: ${counterRejection}`,
+        ]
+          .filter(Boolean)
+          .join(" "),
       );
     case "dismissed":
       return say(
@@ -61,6 +78,12 @@ export function getDisputeStatus(
     case "hidden":
   }
 
+  if (isAuthority) {
+    return say(
+      "Tạm ẩn theo yêu cầu của cơ quan nhà nước",
+      "Loại này không qua bước phản đối. Ban quản trị sẽ gỡ hẳn hoặc khôi phục trong 24 giờ từ lúc nhận yêu cầu.",
+    );
+  }
   if (track === "A") {
     return say(
       "Tạm ẩn khẩn cấp",

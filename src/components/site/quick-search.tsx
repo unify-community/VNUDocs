@@ -87,7 +87,7 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
   const [source] = useState(() => createSearchSource(setHasError));
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => attachVisibleArea(dialogRef.current), []);
+  useEffect(() => attachVisibleArea(), []);
 
   const changeOpen = (nextIsOpen: boolean) => {
     const dialog = dialogRef.current;

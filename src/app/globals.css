@@ -39,6 +39,25 @@ body {
 /* Bỏ ô xám trình duyệt tự vẽ khi chạm. Nút và thẻ có phản hồi riêng. */
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Xoay ngang thì iPhone không tự phóng chữ. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Chạm là bấm ngay, trình duyệt không đợi xem có chạm lần hai hay không. */
+a,
+button,
+label,
+summary,
+select,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Giữ lâu trên nút thì iPhone không mở menu của hệ thống. */
+button,
+[role="button"] {
+  -webkit-touch-callout: none;
 }
 
 /* Không bôi đen, không chép được chữ trên trang. Ô nhập vẫn dùng bình thường. */

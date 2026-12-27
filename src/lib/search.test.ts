@@ -67,8 +67,16 @@ describe("môn tương tự", () => {
 
   it("chỉ lấy môn trùng tên ở trường khác", () => {
     const current = makeCourse({});
-    const sameName = makeCourse({ slug: "hus-a", name: "đại số", school: "HUS" });
-    const otherName = makeCourse({ slug: "hus-b", name: "Giải tích", school: "HUS" });
+    const sameName = makeCourse({
+      slug: "hus-a",
+      name: "đại số",
+      school: "HUS",
+    });
+    const otherName = makeCourse({
+      slug: "hus-b",
+      name: "Giải tích",
+      school: "HUS",
+    });
     const sameSchool = makeCourse({ slug: "uet-b" });
     expect(
       findSimilarCourses(current, [current, sameName, otherName, sameSchool]),

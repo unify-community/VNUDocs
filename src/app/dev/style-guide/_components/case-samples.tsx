@@ -13,12 +13,14 @@ const chips = [
 const record: TakedownRecord = {
   documentId: "tai-lieu-mau",
   track: "B",
+  requesterType: "rights_holder",
   status: "hidden",
   receivedAt: "2027-06-01T09:00:00+07:00",
   dueAt: null,
   hiddenAt: "2027-06-02T09:00:00+07:00",
   counterDeadlineAt: null,
   counteredAt: null,
+  counterRejection: null,
   resolvedAt: null,
 };
 

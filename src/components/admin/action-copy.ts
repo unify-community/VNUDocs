@@ -1,5 +1,9 @@
 import type { ButtonProps } from "@astryxdesign/core/Button";
-import type { TakedownAction, TakedownRecord } from "@/lib/takedown";
+import {
+  isAuthorityCase,
+  type TakedownAction,
+  type TakedownRecord,
+} from "@/lib/takedown";
 
 interface ActionCopy {
   label: string;
@@ -13,8 +17,10 @@ interface ActionCopy {
 /** Chữ trên nút và trong cửa sổ hỏi lại của từng việc với hồ sơ gỡ bỏ. */
 export function getActionCopy(
   action: TakedownAction,
-  { track }: Pick<TakedownRecord, "track">,
+  record: Pick<TakedownRecord, "track" | "requesterType">,
 ): ActionCopy {
+  const { track } = record;
+  const isAuthority = isAuthorityCase(record);
   switch (action) {
     case "hide":
       return {
@@ -24,7 +30,8 @@ export function getActionCopy(
       };
     case "dismiss":
       return {
-        label: track === "A" ? "Bác yêu cầu" : "Bác vì hồ sơ thiếu",
+        label:
+          track === "A" || isAuthority ? "Bác yêu cầu" : "Bác vì hồ sơ thiếu",
         done: "Đã bác yêu cầu",
         confirm: {
           title: "Bác yêu cầu này?",
@@ -48,7 +55,7 @@ export function getActionCopy(
         variant: "destructive",
         confirm: {
           title: "Gỡ hẳn tài liệu?",
-          body: "Tài liệu biến mất với mọi người, điểm của nó bị trừ hết và không khôi phục được. Hồ sơ vẫn được lưu.",
+          body: `${isAuthority ? "Chỉ gỡ khi đã kiểm tra văn bản của cơ quan nhà nước là thật. " : ""}Tài liệu biến mất với mọi người, điểm của nó bị trừ hết và không khôi phục được. Hồ sơ vẫn được lưu.`,
         },
       };
   }

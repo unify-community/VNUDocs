@@ -32,6 +32,7 @@ export function IdentityFields({
             label="Email"
             type="email"
             autoComplete="email"
+            autoCapitalize="none"
             {...getProps("email")}
           />
         </div>
@@ -50,6 +51,9 @@ export function IdentityFields({
             label="Số giấy tờ tùy thân"
             placeholder="CCCD, CMND hoặc hộ chiếu"
             autoComplete="off"
+            autoCapitalize="characters"
+            hasAutoCorrect={false}
+            hasSpellCheck={false}
             {...getProps("idNumber")}
           />
         </div>

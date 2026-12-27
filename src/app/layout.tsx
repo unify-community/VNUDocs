@@ -6,12 +6,18 @@ import "@fontsource/be-vietnam-pro/700.css";
 import "./globals.css";
 import { headingFont } from "./fonts";
 import { Providers } from "./providers";
+import { isSampleData } from "@/lib/data";
+import { siteDescription, siteUrl } from "@/lib/site";
 import { vnudocsTheme } from "@/themes/vnudocs/vnudocs";
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: { default: "VNUDocs", template: "%s | VNUDocs" },
-  description:
-    "Kho tài liệu học tập mở cho mọi người, do sinh viên Đại học Quốc gia Hà Nội (VNU) đóng góp.",
+  description: siteDescription,
+  openGraph: { siteName: "VNUDocs", locale: "vi_VN", type: "website" },
+  twitter: { card: "summary_large_image" },
+  // Dữ liệu mẫu không được lên kết quả tìm kiếm. Trang riêng tư tự khai noindex.
+  robots: isSampleData ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {

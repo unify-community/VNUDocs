@@ -15,8 +15,10 @@ import {
   getUploader,
   isSampleData,
 } from "@/lib/data";
+import { getDocumentFile } from "@/lib/document-file";
 import { stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
+import { createPageMetadata, toDocumentPath } from "@/lib/site";
 
 const RELATED_LIMIT = 4;
 
@@ -34,12 +36,13 @@ export async function generateMetadata({
 }: PageProps<"/documents/[id]">): Promise<Metadata> {
   const document = await getDocumentById((await params).id);
   if (document === null) return { title: "Không tìm thấy trang" };
-  const { title, type, course } = document;
+  const { id, title, type, course } = document;
   const name = stripSamplePrefix(title);
-  return {
+  return createPageMetadata({
     title: `${name}, ${course.name}`,
     description: `${documentTypeLabels[type]} môn ${course.name} (${course.code}): ${name}. Xem và tải xuống không cần đăng nhập.`,
-  };
+    path: toDocumentPath(id),
+  });
 }
 
 export default async function DocumentPage({
@@ -51,7 +54,7 @@ export default async function DocumentPage({
     getUploader(document),
     getRelatedDocuments(document.id, RELATED_LIMIT),
   ]);
-  const { id, title, type, format, pageCount, course } = document;
+  const { id, title, format, pageCount, course } = document;
   // Chỉ gửi xuống trình duyệt phần các component phía client cần.
   const { sizeBytes, uploaderId, upvotes, downvotes } = document;
 
@@ -84,8 +87,8 @@ export default async function DocumentPage({
             }}
           />
           <DocumentViewer
-            document={{ title, type, format, courseName: course.name }}
-            pageCount={pageCount}
+            document={{ id, title, format }}
+            file={getDocumentFile({ id, format })}
           />
           <div className="document-side">
             <DocumentInfo document={document} uploader={uploader} />

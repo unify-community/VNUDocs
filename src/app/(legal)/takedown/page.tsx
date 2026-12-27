@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
@@ -8,12 +7,14 @@ import { EmailGuide } from "@/components/takedown/email-guide";
 import { ProcessCard } from "@/components/takedown/process-card";
 import { TakedownForm } from "@/components/takedown/takedown-form";
 import { getDocuments } from "@/lib/data";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Yêu cầu gỡ bỏ tài liệu",
   description:
     "Gửi yêu cầu gỡ một tài liệu vì bản quyền hoặc vi phạm khẩn cấp. Ai cũng gửi được, không cần đăng nhập.",
-};
+  path: "/takedown",
+});
 
 /** Chưa có API nhận hồ sơ thì không mời người ta điền thông tin cá nhân. */
 const canReceiveRequests = process.env.NODE_ENV === "development";

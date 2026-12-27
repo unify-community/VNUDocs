@@ -12,16 +12,19 @@ import {
   getReceivedDeadline,
   getRemaining,
   getRestoreDeadline,
+  needsRejectionReason,
 } from "./takedown";
 
 const request = {
   track: "B",
+  requesterType: "rights_holder",
   status: "hidden",
   documentId: "tai-lieu",
   receivedAt: "2027-06-13T09:00:00+07:00",
   hiddenAt: "2027-06-15T09:00:00+07:00",
   counterDeadlineAt: null,
   counteredAt: null,
+  counterRejection: null,
   dueAt: "2027-06-16T09:00:00+07:00",
   resolvedAt: null,
 } as const;
@@ -146,7 +149,59 @@ describe("việc được làm", () => {
     expect(actions({})).toEqual(["remove khóa"]);
     expect(actions({}, "2027-06-29T23:59:59+07:00")).toEqual(["remove khóa"]);
     expect(actions({}, after)).toEqual(["remove"]);
-    expect(actions({ status: "countered" })).toEqual(["restore"]);
+  });
+
+  it("cơ quan nhà nước: gỡ hẳn ngay sau khi kiểm tra, kể cả hồ sơ bản quyền", () => {
+    const requesterType = "authority";
+    for (const track of ["A", "B"] as const) {
+      const received = {
+        ...request,
+        track,
+        requesterType,
+        status: "received",
+        hiddenAt: null,
+      } as const;
+      expect(actions(received)).toEqual(["remove", "dismiss"]);
+      expect(applyAction(received, "remove", during)).toMatchObject({
+        status: "removed",
+        resolvedAt: during,
+      });
+      expect(actions({ track, requesterType })).toEqual(["remove", "restore"]);
+      expect(canCounter({ ...request, track, requesterType }, during)).toBe(
+        false,
+      );
+      expect(
+        getCounterDeadlineOf({ ...request, track, requesterType }),
+      ).toBeNull();
+    }
+  });
+
+  it("phản đối không hợp lệ: hết hạn mới gỡ hẳn được và phải ghi lý do", () => {
+    const countered = {
+      ...request,
+      status: "countered",
+      counteredAt: during,
+    } as const;
+    const reason = " Giấy phép đã hết hiệu lực. ";
+    expect(actions({ status: "countered" })).toEqual([
+      "restore",
+      "remove khóa",
+    ]);
+    expect(actions({ status: "countered" }, after)).toEqual([
+      "restore",
+      "remove",
+    ]);
+    expect(applyAction(countered, "remove", during, reason)).toBe(countered);
+    expect(applyAction(countered, "remove", after)).toBe(countered);
+    expect(applyAction(countered, "remove", after, "  ")).toBe(countered);
+    expect(applyAction(countered, "remove", after, reason)).toMatchObject({
+      status: "removed",
+      resolvedAt: after,
+      counterRejection: "Giấy phép đã hết hiệu lực.",
+    });
+    expect(needsRejectionReason(countered, "remove")).toBe(true);
+    expect(needsRejectionReason(countered, "restore")).toBe(false);
+    expect(needsRejectionReason(request, "remove")).toBe(false);
   });
 
   it.each(["restored", "removed", "dismissed"] as const)(

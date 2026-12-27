@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import {
@@ -19,12 +18,14 @@ import {
   getSchoolsWithCourses,
   isSampleData,
 } from "@/lib/data";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Môn học",
   description:
     "Danh sách môn học trên VNUDocs, lọc theo tên, mã môn và năm thường học.",
-};
+  path: "/courses",
+});
 
 export default async function CoursesPage() {
   const [courses, documentCounts, schools] = await Promise.all([

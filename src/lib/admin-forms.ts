@@ -60,6 +60,10 @@ export function getRejectionErrors({ reason, details }: RejectionDraft): {
   };
 }
 
+/** Lỗi của ô lý do bác phản đối, undefined khi hợp lệ. */
+export const getCounterRejectionError = (reason: string) =>
+  getReasonError(reason, "Ghi vì sao phản đối không hợp lệ.");
+
 /** Câu người đăng đọc ở tủ tài liệu. */
 export const formatRejection = ({ reason, details }: RejectionDraft) =>
   `${reason}. ${details.trim()}`;

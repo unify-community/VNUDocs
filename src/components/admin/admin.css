@@ -95,8 +95,8 @@
   /* Nhãn trạng thái luôn có chữ, màu chỉ để nhìn nhanh. */
   .admin-chip {
     justify-self: start;
+    max-width: 100%;
     padding: 0.25rem 0.75rem;
-    white-space: nowrap;
     border-radius: 0.875rem;
     background: var(--color-background-gray);
     font-size: 0.875rem;

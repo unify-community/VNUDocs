@@ -2,7 +2,9 @@ import { formatDate, stripSamplePrefix } from "./format";
 import { documentTypeLabels, reportReasonLabels } from "./labels";
 import {
   getCurrentDeadline,
+  getCounterDeadlineOf,
   getRemaining,
+  isAuthorityCase,
   type TakedownRecord,
 } from "./takedown";
 import type { Document, IsoDateTime, Report } from "./types";
@@ -49,12 +51,20 @@ export function getCaseUrgency(
 
 /** Việc cần làm tiếp của một hồ sơ đang mở. */
 function getCaseTask(record: TakedownRecord, now: IsoDateTime): string {
+  if (isAuthorityCase(record)) {
+    return "Cơ quan nhà nước, cần kiểm tra và gỡ hẳn trong 24 giờ";
+  }
   if (record.status === "received") {
     return record.track === "A"
       ? "Khẩn cấp, cần kiểm tra và ẩn ngay"
       : "Bản quyền, cần kiểm tra hồ sơ và tạm ẩn";
   }
-  if (record.status === "countered") return "Đã có phản đối, cần khôi phục";
+  if (record.status === "countered") {
+    const deadline = getCounterDeadlineOf(record);
+    return deadline !== null && Date.parse(now) > Date.parse(deadline)
+      ? "Đã có phản đối, cần khôi phục hoặc gỡ hẳn kèm lý do"
+      : "Đã có phản đối, hợp lệ thì khôi phục";
+  }
   if (record.track === "A") return "Khẩn cấp, đã ẩn, cần gỡ hẳn hoặc khôi phục";
   return getCaseUrgency(record, now)?.tone === "overdue"
     ? "Hết hạn phản đối, gỡ hẳn được"

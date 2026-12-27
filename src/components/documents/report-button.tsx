@@ -158,9 +158,9 @@ export function ReportButton({ documentId }: { documentId: string }) {
         onOpenChange={setIsOpen}
         purpose="form"
         width={640}
-        maxHeight="var(--report-height)"
+        maxHeight="var(--card-height)"
         padding={6}
-        className="glass glass-dense floating-card report-dialog"
+        className="glass glass-dense floating-card"
       >
         <VStack gap={5}>
           <DialogHeader

@@ -87,6 +87,14 @@ export function getRemaining(
   };
 }
 
+/**
+ * Yêu cầu của cơ quan nhà nước (mục 4.1 của chính sách): gỡ hẳn ngay sau khi
+ * kiểm tra, không tạm ẩn chờ phản đối, kể cả hồ sơ bản quyền.
+ */
+export const isAuthorityCase = ({
+  requesterType,
+}: Pick<TakedownRequest, "requesterType">) => requesterType === "authority";
+
 /** Hạn xử lý ghi lúc nhận. null với việc khẩn cấp: chính sách yêu cầu làm ngay. */
 export function getReceivedDeadline({
   track,
@@ -105,6 +113,7 @@ export interface TakedownRecord extends Pick<
   TakedownRequest,
   | "documentId"
   | "track"
+  | "requesterType"
   | "status"
   | "receivedAt"
   | "hiddenAt"
@@ -115,15 +124,21 @@ export interface TakedownRecord extends Pick<
   dueAt: IsoDateTime | null;
   /** Lúc người đăng gửi phản đối, null khi chưa có. */
   counteredAt: IsoDateTime | null;
+  /** Vì sao phản đối không được chấp nhận, chỉ có khi gỡ hẳn sau phản đối. */
+  counterRejection: string | null;
 }
 
 /** Hạn đã ghi trong hồ sơ được ưu tiên, chưa ghi thì tính từ lúc tạm ẩn. */
 export function getCounterDeadlineOf({
   track,
+  requesterType,
   hiddenAt,
   counterDeadlineAt,
-}: Pick<TakedownRecord, "track" | "hiddenAt" | "counterDeadlineAt">) {
-  if (track !== "B") return null;
+}: Pick<
+  TakedownRecord,
+  "track" | "requesterType" | "hiddenAt" | "counterDeadlineAt"
+>) {
+  if (track !== "B" || isAuthorityCase({ requesterType })) return null;
   if (counterDeadlineAt !== null) return counterDeadlineAt;
   return hiddenAt === null ? null : getCounterDeadline(hiddenAt);
 }
@@ -132,7 +147,9 @@ export function getCounterDeadlineOf({
 export function getCurrentDeadline(record: TakedownRecord): IsoDateTime | null {
   const { status, dueAt, counteredAt } = record;
   if (status === "received") return dueAt;
-  if (status === "hidden") return getCounterDeadlineOf(record);
+  if (status === "hidden") {
+    return isAuthorityCase(record) ? dueAt : getCounterDeadlineOf(record);
+  }
   if (status === "countered" && counteredAt !== null) {
     return getRestoreDeadline(counteredAt);
   }
@@ -161,14 +178,30 @@ export function getAllowedActions(
     action,
     isLocked,
   });
-  if (record.status === "received") return [allow("hide"), allow("dismiss")];
-  if (record.status === "countered") return [allow("restore")];
+  const isAuthority = isAuthorityCase(record);
+  if (record.status === "received") {
+    return [allow(isAuthority ? "remove" : "hide"), allow("dismiss")];
+  }
+  if (record.status === "countered") {
+    return [allow("restore"), allow("remove", isCounterOpen(record, now))];
+  }
   if (record.status !== "hidden") return [];
-  if (record.track === "A") return [allow("remove"), allow("restore")];
+  if (record.track === "A" || isAuthority) {
+    return [allow("remove"), allow("restore")];
+  }
   return [allow("remove", isCounterOpen(record, now))];
 }
 
-/** Người đăng chỉ phản đối được ở luồng B, khi đang tạm ẩn và còn hạn. */
+/** Gỡ hẳn dù đã có phản đối thì phải nói vì sao phản đối không hợp lệ. */
+export const needsRejectionReason = (
+  { status }: Pick<TakedownRecord, "status">,
+  action: TakedownAction,
+) => status === "countered" && action === "remove";
+
+/**
+ * Người đăng chỉ phản đối được ở luồng B, khi đang tạm ẩn và còn hạn. Yêu cầu
+ * của cơ quan nhà nước không có hạn phản đối nên không phản đối được.
+ */
 export const canCounter = (record: TakedownRecord, now: IsoDateTime) =>
   record.track === "B" &&
   record.status === "hidden" &&
@@ -186,13 +219,19 @@ export function applyAction(
   record: TakedownRecord,
   action: TakedownAction,
   now: IsoDateTime,
+  /** Bắt buộc khi gỡ hẳn một hồ sơ đã có phản đối. */
+  reason = "",
 ): TakedownRecord {
   const isAllowed = getAllowedActions(record, now).some(
     (item) => item.action === action && !item.isLocked,
   );
-  if (!isAllowed) return record;
+  const needsReason = needsRejectionReason(record, action);
+  const counterRejection = needsReason ? reason.trim() : null;
+  if (!isAllowed || counterRejection === "") return record;
   const status = statusAfter[action];
-  if (action !== "hide") return { ...record, status, resolvedAt: now };
+  if (action !== "hide") {
+    return { ...record, status, resolvedAt: now, counterRejection };
+  }
   return {
     ...record,
     status,
