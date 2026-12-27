@@ -1,0 +1,6 @@
+<svg width="244" height="64" viewBox="0 0 244 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VNUDocs">
+  <title>VNUDocs</title>
+  <path d="M18 11C18 8.239 20.239 6 23 6H48C51.314 6 54 8.686 54 12V45C54 47.761 51.761 50 49 50V20C49 15.029 44.971 11 40 11H18Z" fill="#0F172A"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M10 20C10 16.686 12.686 14 16 14H40C43.314 14 46 16.686 46 20V52C46 55.314 43.314 58 40 58H16C12.686 58 10 55.314 10 52V20ZM18.3 25.5C17.4 25.5 16.8 26.4 17.2 27.2L25.6 46.5C25.9 47.2 26.6 47.6 27.4 47.6H28.6C29.4 47.6 30.1 47.2 30.4 46.5L38.8 27.2C39.2 26.4 38.6 25.5 37.7 25.5H33.9C33.3 25.5 32.7 25.9 32.5 26.4L28 37.2L23.5 26.4C23.3 25.9 22.7 25.5 22.1 25.5H18.3Z" fill="#0F172A"/>
+  <text x="68" y="45" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="36" font-weight="800" letter-spacing="-1.2" fill="#0F172A">VNUDocs</text>
+</svg>
