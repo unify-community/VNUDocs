@@ -25,7 +25,7 @@ export function BookCover({
 
   if (size === "large") {
     return (
-      <div aria-hidden className={`${className} book-cover-large`}>
+      <div aria-hidden data-poke="" className={`${className} book-cover-large`}>
         {papers}
         <span className="book-face">
           <span className="book-name">{name}</span>
@@ -35,7 +35,7 @@ export function BookCover({
     );
   }
   return (
-    <Link href={`/courses/${slug}`} data-tilt-card className={className}>
+    <Link href={`/courses/${slug}`} className={className}>
       {papers}
       <span className="book-face">
         <span className="book-name">{name}</span>

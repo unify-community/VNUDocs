@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { CatWalk } from "@/components/illustrations/cats";
 import { LoadingCopy } from "@/components/loading-copy";
 import {
   ClotheslineList,
@@ -12,13 +11,10 @@ import {
   TypeFilter,
   TypeFilterControl,
 } from "@/components/new-documents/type-filter";
+import { WalkingCat } from "@/components/new-documents/walking-cat";
 import { PageBanner } from "@/components/site/page-banner";
 import { getDocuments, isSampleData } from "@/lib/data";
-import {
-  COURSES_PER_MONTH,
-  groupByApprovedMonth,
-  RECENT_MONTHS,
-} from "@/lib/new-documents";
+import { groupByApprovedMonth, RECENT_MONTHS } from "@/lib/new-documents";
 
 export const metadata: Metadata = {
   title: "Tài liệu mới",
@@ -32,13 +28,12 @@ export default async function NewDocumentsPage() {
   );
   return (
     <>
-      <PageBanner art={<CatWalk className="walking-cat" />}>
+      <PageBanner art={<WalkingCat />}>
         <Heading level={1} type="display-1" className="banner-title">
           Tài liệu mới
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          {RECENT_MONTHS} tháng gần đây, mỗi tháng tối đa {COURSES_PER_MONTH}{" "}
-          môn vừa có tài liệu mới.
+          Mới duyệt xong, còn đang phơi cho ráo mực.
           {isSampleData && " Dữ liệu mẫu."}
         </Text>
         <Suspense

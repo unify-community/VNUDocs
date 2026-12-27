@@ -5,7 +5,6 @@ import { Text } from "@astryxdesign/core/Text";
 import {
   CoursesBanner,
   LeaderboardBanner,
-  SearchBanner,
 } from "@/components/illustrations/banners";
 import {
   CatPeek,
@@ -13,6 +12,7 @@ import {
   CatSleep,
   CatWalk,
 } from "@/components/illustrations/cats";
+import { SearchBanner } from "@/components/illustrations/search-banner";
 
 const decorations: {
   name: string;

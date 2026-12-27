@@ -10,6 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { RequireAccount } from "@/components/account/require-account";
 import { CatWalk } from "@/components/illustrations/cats";
 import { LoadingCopy } from "@/components/loading-copy";
+import { burstConfetti } from "@/components/motion/confetti";
 import { stripSamplePrefix } from "@/lib/format";
 import {
   submitDocument,
@@ -141,9 +142,7 @@ function EditForm({
           headingLevel={2}
           title="Không sửa được tài liệu này"
           description="Chỉ sửa được tài liệu bị từ chối của chính bạn. Tài liệu đang chờ duyệt thì đợi kết quả trước."
-          actions={
-            <Button size="lg" label="Mở tủ tài liệu" href="/library" />
-          }
+          actions={<Button size="lg" label="Mở tủ tài liệu" href="/library" />}
         />
       </div>
     );
@@ -195,11 +194,16 @@ function SentMessage({
   onRestart: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  // Biểu mẫu vừa biến mất, nên đưa focus tới câu báo kết quả.
-  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    const heading = headingRef.current;
+    if (heading === null) return;
+    // Biểu mẫu vừa biến mất, nên đưa focus tới câu báo kết quả.
+    heading.focus({ preventScroll: true });
+    burstConfetti(heading);
+  }, []);
   return (
     <section className="account-card upload-sent">
-      <CatWalk className="upload-sent-cat" />
+      <CatWalk data-poke="confetti" className="upload-sent-cat" />
       <Heading
         ref={headingRef}
         level={2}

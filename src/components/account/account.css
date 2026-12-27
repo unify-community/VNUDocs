@@ -146,12 +146,45 @@
   /* Thẻ thư viện */
 
   .library-card {
+    position: relative;
     overflow: hidden;
     border-radius: 1.5rem;
     background: var(--vnudocs-violet);
     color: var(--color-on-accent);
     box-shadow: 0 34px 50px -24px
       color-mix(in srgb, var(--vnudocs-shadow-tint) 65%, transparent);
+  }
+
+  /* Thẻ ép nhựa: nghiêng theo chuột và vệt sáng chạy trên mặt thẻ. */
+  .library-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--glare-x, 50%) var(--glare-y, 50%),
+      color-mix(in srgb, var(--color-background-card) 65%, transparent),
+      transparent 45%
+    );
+    opacity: 0;
+    mix-blend-mode: soft-light;
+    pointer-events: none;
+    transition: opacity 260ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .library-card {
+      transition: transform 380ms var(--ease-enter);
+    }
+
+    .library-card:hover {
+      transform: perspective(48rem) rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg));
+      transition-duration: 180ms;
+    }
+
+    .library-card:hover::after {
+      opacity: 1;
+    }
   }
 
   .library-card-head {

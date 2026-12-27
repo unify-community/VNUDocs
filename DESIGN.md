@@ -101,14 +101,14 @@ Xem đủ bộ tại `/dev/style-guide`.
 | Hình | Dùng ở |
 | --- | --- |
 | `CatWalk`, tha giấy | Đầu trang tài liệu mới, màn hình gửi xong |
-| `CatPeek`, ló đầu | Môn chưa có tài liệu, chỗ trống (`EmptyShelf`) |
+| `CatPeek`, ló đầu | Môn chưa có tài liệu, chỗ trống (`EmptyShelf`), sau tủ tài liệu, mép ô kéo tệp |
 | `CatSit`, ngồi | Trang 404, trang lỗi (`MessagePage`) |
 | `CatSleep`, ngủ | Chân trang |
-| `CoursesBanner`, `SearchBanner`, `LeaderboardBanner` | Đầu trang môn học, tìm kiếm, bảng xếp hạng |
+| `CoursesBanner`, `SearchBanner` (`search-banner.tsx`), `LeaderboardBanner` | Đầu trang môn học, tìm kiếm, bảng xếp hạng |
 
-- Hình đầu trang đặt qua `art` của `PageBanner`, nằm góc phải và ẩn dưới 67.5rem. Hình không được che chữ, bộ lọc hay ô tìm kiếm: phần nào vướng thì xuống dòng, không thu hình đè lên.
+- Hình đầu trang đặt qua `art` của `PageBanner`, nằm góc phải và ẩn dưới 67.5rem, trừ mèo ở trang tài liệu mới thì thu nhỏ và đi dưới bộ lọc. Hình không được che chữ, bộ lọc hay ô tìm kiếm: phần nào vướng thì xuống dòng, không thu hình đè lên.
 - Sách trang trí dùng `ShelfBooks`, đổi cỡ bằng `--book-scale`.
-- Chân trang có một kệ nhỏ nằm gọn trong khoảng chuyển màu nên không đẩy nội dung. Chỉ mèo thở nhẹ, đứng yên khi `prefers-reduced-motion`. Kệ này ẩn ở trang chủ, `/login`, `/upload`, `/settings` và trang xem tài liệu.
+- Chân trang có một kệ nhỏ nằm gọn trong khoảng chuyển màu nên không đẩy nội dung. Kệ này ẩn ở trang chủ, `/login`, `/upload`, `/settings` và trang xem tài liệu.
 
 ## Kệ sách và giấy dán
 
@@ -188,8 +188,24 @@ Xem đủ bộ tại `/dev/style-guide`.
 - Chỉ đổi `transform`, `translate`, `rotate`, `scale` và `opacity`. Đường cong vào là `--ease-enter`. Không thêm thư viện.
 - Vào trang: chữ, ô tìm kiếm, laptop, rồi bốn thẻ bung ra. Phần dưới dùng `Reveal`, hiện một lần khi cuộn tới; không có JavaScript thì nội dung vẫn hiện.
 - Chuột trong phần mở đầu (`attach-stage.ts`): thẻ và khối 3D trôi ngược chuột, khối né chuột, laptop nghiêng theo. Chỉ chạy với chuột thật.
-- Trang đọc tài liệu, tìm kiếm, upload và admin không có chuyển động trang trí.
+- Mỗi trang có một trò riêng, không lặp lại kiểu của trang khác (bảng dưới). Mã dùng chung nằm trong `src/components/motion/`, đặt một lần bằng `PagePlay` ở khung trang.
+- Hình `data-poke` bấm hay chạm được: `attach-play.ts` gắn `data-poked` 1,5 giây để CSS chạy, giá trị `confetti` thì tung thêm giấy vụn. Chỉ dùng cho hình `aria-hidden`, không dùng cho việc cần làm thật.
+- Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` cao lên quanh chuột. Hai thứ này chỉ chạy với chuột thật.
+- Chuyển động lặp mãi chỉ có ở hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Chữ và nút không tự chuyển động.
+- Trang đọc tài liệu và admin không có chuyển động trang trí.
 - Mọi chuyển động tắt khi `prefers-reduced-motion`.
+
+| Trang | Trò riêng |
+| --- | --- |
+| Môn học | Rê chuột thì bìa sách mở ra. Bấm chồng sách thì sách xô nhau, mèo tỉnh dậy |
+| Trang môn | Bấm cuốn lớn thì giấy bật lên |
+| Tài liệu mới | Mèo đi theo chuột, không có chuột thì tự đi dạo (`attach-walker.ts`). Giấy đung đưa theo gió của chuột và khi cuộn (`attach-wind.ts`) |
+| Tìm kiếm | Kính lúp rà theo chuột, chữ dưới kính phóng to (`attach-lens.ts`). Hình của dòng đang rê nhấc lên |
+| Bảng xếp hạng | Ba bục trồi lên theo thứ tự ba, hai, một. Bấm cúp thì tung giấy vụn |
+| Tủ tài liệu | Mèo trốn sau tủ, rê hay chạm thì thụt xuống. Thẻ thư viện nghiêng và có vệt sáng |
+| Tải tài liệu lên | Mèo ngóng ở mép ô kéo tệp, thấy tệp thì rướn lên. Gửi xong tung giấy vụn |
+| Đăng nhập, chân trang | Hàng sách nhấp nhô quanh chuột, bấm thì gợn sóng |
+| 404, lỗi | Mèo nhìn theo chuột, bấm thì nghiêng đầu |
 
 ## Hành vi chung
 
@@ -229,7 +245,7 @@ Mức dự phòng, từ đầy đủ đến đơn giản:
 - Vòng focus màu mực, trên nền tối là trắng, dày ít nhất 2px, hiện ngay, không bao giờ bị ẩn.
 - Mỗi vùng dữ liệu có đủ bốn trạng thái: đang tải, trống, lỗi, có dữ liệu. Trạng thái trống nói rõ bước tiếp theo.
 - Bộ lọc ở trang thật được lưu trên URL.
-- Ngoài trang chủ, chuyển động chỉ để báo thay đổi trạng thái, và tôn trọng `prefers-reduced-motion`.
+- Chuyển động của component chỉ để báo thay đổi trạng thái. Chuyển động trang trí theo mục "Chuyển động".
 - `UserAvatar` có bốn cỡ 32, 48, 72, 96. Chưa có trường thì không gắn logo. Không có ảnh hoặc ảnh lỗi thì hiện ký tự trên nền pastel cố định theo id.
 - `DocumentTypeTag` luôn có chữ, lấy từ `src/lib/labels.ts`.
 

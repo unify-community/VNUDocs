@@ -38,6 +38,28 @@
 
   .walking-cat {
     width: 13.125rem;
+    pointer-events: auto;
+  }
+
+  .walking-cat > svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .walking-cat[data-facing="right"] > svg {
+    transform: scaleX(-1);
+  }
+
+  /* Màn hẹp: mèo nhỏ lại, đi gọn trong khoảng trống dưới bộ lọc. */
+  @media (max-width: 67.4375rem) {
+    .banner-art:has(> .walking-cat) {
+      --art-drop: 4rem;
+      display: block;
+    }
+
+    .walking-cat {
+      width: 6rem;
+    }
   }
 
   .months-section {
@@ -191,16 +213,77 @@
     }
   }
 
-  /* Kẹp giữ mép trên nên tờ giấy lắc quanh kẹp rồi thẳng lại. */
-  @keyframes sheet-swing {
+  /* Gió làm giấy lắc nằm trong attach-wind.ts. */
+  @keyframes sheet-hang {
+    from {
+      opacity: 0;
+      translate: 0 -3rem;
+    }
+  }
+
+  @keyframes cat-step {
+    from {
+      transform: rotate(-20deg);
+    }
+    to {
+      transform: rotate(20deg);
+    }
+  }
+
+  @keyframes cat-bob {
+    to {
+      transform: translateY(3px) rotate(2deg);
+    }
+  }
+
+  @keyframes paper-flap {
+    from {
+      transform: rotate(-8deg);
+    }
+    to {
+      transform: rotate(14deg);
+    }
+  }
+
+  @keyframes cat-jump {
     20% {
-      transform: rotate(2.6deg);
+      transform: scale(1.06, 0.88);
     }
-    45% {
-      transform: rotate(-1.8deg);
+    55% {
+      transform: translateY(-2.25rem) rotate(4deg);
     }
-    70% {
-      transform: rotate(0.9deg);
+    85% {
+      transform: scale(1.05, 0.92);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .months .sheet {
+      animation: sheet-hang 620ms var(--ease-enter) calc(var(--i) * 80ms)
+        backwards;
+    }
+
+    .walking-cat {
+      transform-origin: 50% 100%;
+    }
+
+    .walking-cat[data-poked] {
+      animation: cat-jump 720ms ease-in-out;
+    }
+
+    .walking-cat[data-walking] .cat-leg {
+      animation: cat-step 260ms ease-in-out infinite alternate;
+    }
+    .walking-cat[data-walking] .cat-leg:nth-child(even) {
+      animation-direction: alternate-reverse;
+    }
+
+    .walking-cat[data-walking] .cat-head {
+      animation: cat-bob 260ms ease-in-out infinite alternate;
+    }
+
+    .walking-cat[data-walking] .cat-paper {
+      animation: paper-flap 300ms ease-in-out infinite alternate;
     }
   }
 
@@ -211,7 +294,6 @@
 
     .sheet:hover {
       rotate: 0deg;
-      animation: sheet-swing 1100ms ease-in-out;
     }
   }
 }

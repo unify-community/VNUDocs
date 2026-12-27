@@ -24,7 +24,7 @@ export function Footer() {
   return (
     <footer className="site-footer on-dark">
       <div aria-hidden className="footer-shelf">
-        <div className="shelf-row">
+        <div data-wave="" data-poke="" className="shelf-row">
           <CatSleep className="footer-cat" />
           <ShelfBooks books={books} />
         </div>

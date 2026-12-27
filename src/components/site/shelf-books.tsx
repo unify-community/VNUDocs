@@ -10,7 +10,7 @@ export function ShelfBooks({ books }: { books: readonly ShelfBook[] }) {
     <span
       key={index}
       className={`shelf-book book-tone-${tone}`}
-      style={{ "--book-height": height } as CSSProperties}
+      style={{ "--book-height": height, "--i": index } as CSSProperties}
     />
   ));
 }

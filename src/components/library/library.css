@@ -92,6 +92,56 @@
     text-align: center;
   }
 
+  /* Mèo trốn sau tủ, rê chuột hay chạm vào thì thụt xuống. */
+  .folder-cat {
+    position: absolute;
+    right: 1.5rem;
+    bottom: 0;
+    width: 5rem;
+    overflow: hidden;
+  }
+
+  .folder-cat > svg {
+    display: block;
+  }
+
+  @media (max-width: 24rem) {
+    .folder-cat {
+      right: 0.75rem;
+      width: 3.75rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .folder-cat > svg {
+      animation: cat-peek-up 700ms var(--ease-enter) 500ms backwards;
+      transition: translate 260ms var(--ease-enter);
+    }
+
+    .folder-cat[data-poked] > svg {
+      animation: cat-duck 1400ms var(--ease-enter);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .folder-cat:hover > svg {
+      translate: 0 45%;
+    }
+  }
+
+  @keyframes cat-peek-up {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes cat-duck {
+    25%,
+    60% {
+      transform: translateY(100%);
+    }
+  }
+
   .library-side > .library-card {
     text-align: left;
   }

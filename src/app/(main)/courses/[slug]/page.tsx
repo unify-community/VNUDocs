@@ -92,7 +92,7 @@ export default async function CoursePage({
       <div className="course-content">
         {documents.length === 0 ? (
           <section className="course-empty home-container">
-            <div aria-hidden className="course-empty-art">
+            <div aria-hidden data-poke="" className="course-empty-art">
               <CatPeek className="course-empty-cat" />
               <div className="course-empty-book">
                 <span>{course.code}</span>

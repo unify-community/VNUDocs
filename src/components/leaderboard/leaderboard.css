@@ -254,4 +254,40 @@
       grid-column: 3;
     }
   }
+
+  /* Ba bục trồi lên theo thứ tự ba, hai, một rồi người đứng xuống bục. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rank-stage .podium li {
+      --wait: 480ms;
+    }
+    .rank-stage .podium li:nth-child(2) {
+      --wait: 240ms;
+    }
+    .rank-stage .podium li:nth-child(3) {
+      --wait: 0ms;
+    }
+
+    .rank-stage .podium-step {
+      transform-origin: 50% 100%;
+      animation: step-rise 560ms var(--ease-enter) var(--wait) backwards;
+    }
+
+    .rank-stage :is(.podium-avatar, .podium-name, .podium-points) {
+      animation: step-land 520ms var(--ease-spring) calc(var(--wait) + 260ms)
+        backwards;
+    }
+  }
+
+  @keyframes step-rise {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes step-land {
+    from {
+      opacity: 0;
+      transform: translateY(-1.75rem);
+    }
+  }
 }

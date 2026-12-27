@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@astryxdesign/core/Link";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CardTilt } from "@/components/motion/card-tilt";
+import { PagePlay } from "@/components/motion/page-play";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 
@@ -29,7 +29,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {children}
       </VStack>
       <Footer />
-      <CardTilt />
+      <PagePlay />
     </VStack>
   );
 }

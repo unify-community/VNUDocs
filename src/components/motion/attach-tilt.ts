@@ -4,7 +4,7 @@ const CARD = "[data-tilt-card]";
 
 /**
  * Thẻ `data-tilt-card` đang nằm dưới chuột nghiêng theo chuột. Dùng chung một bộ
- * lắng nghe cho mọi thẻ bên trong `root`. CSS đọc --tilt-x, --tilt-y khi
+ * lắng nghe cho mọi thẻ bên trong `root`. CSS đọc --tilt-* và --glare-* khi
  * :hover, nên chuột rời đi là thẻ tự về chỗ cũ.
  */
 export function attachTilt(root: HTMLElement) {
@@ -21,6 +21,8 @@ export function attachTilt(root: HTMLElement) {
     const y = (last.clientY - top) / height - 0.5;
     card.style.setProperty("--tilt-x", `${(-y * 2 * MAX_TILT).toFixed(1)}deg`);
     card.style.setProperty("--tilt-y", `${(x * 2 * MAX_TILT).toFixed(1)}deg`);
+    card.style.setProperty("--glare-x", `${((x + 0.5) * 100).toFixed(0)}%`);
+    card.style.setProperty("--glare-y", `${((y + 0.5) * 100).toFixed(0)}%`);
   };
   const handleMove = (event: PointerEvent) => {
     if (event.pointerType !== "mouse") return;

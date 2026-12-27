@@ -23,6 +23,7 @@ import {
   type DocumentMonth,
 } from "@/lib/new-documents";
 import type { DocumentType } from "@/lib/types";
+import { attachWind } from "./attach-wind";
 import { parseType, writeType } from "./type-filter";
 
 /** Màn rộng treo cả tháng trên một dây, hẹp hơn thì tách thành hai dây 2 tờ. */
@@ -106,6 +107,7 @@ function Month({
                     document={document}
                     style={
                       {
+                        "--i": position,
                         "--drop": getSheetDrop(
                           position,
                           documents.length,
@@ -172,7 +174,7 @@ export function ClotheslineList({ months, type }: ClotheslineListProps) {
     );
   }
   return (
-    <ol className="months">
+    <ol ref={attachWind} className="months">
       {shown.map((month, index) => (
         <li key={month.key}>
           <Month month={month} monthIndex={index} />

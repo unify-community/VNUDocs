@@ -24,7 +24,7 @@ const books: readonly ShelfBook[] = [
 export function LoginShelf() {
   return (
     <div aria-hidden className="login-shelf">
-      <div className="login-books">
+      <div data-wave="" data-poke="" className="login-books">
         <ShelfBooks books={books} />
       </div>
       <div className="login-board" />

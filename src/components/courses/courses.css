@@ -384,9 +384,64 @@
     font-weight: 600;
   }
 
+  /* Trang đầu nằm khuất sau bìa, chỉ thấy khi bìa mở. */
+  .book-cover[href] {
+    isolation: isolate;
+  }
+
+  .book-cover[href] > .book-face {
+    z-index: 1;
+  }
+
+  .book-cover[href]::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0.375rem 0.25rem 0.25rem 0.375rem;
+    border-radius: 0.25rem 0.625rem 0.625rem 0.25rem;
+    background: repeating-linear-gradient(
+      var(--vnudocs-butter-pale) 0 1.25rem,
+      var(--vnudocs-butter-deep) 1.25rem 1.3125rem
+    );
+  }
+
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .pile-book:hover {
       transform: translateX(0.875rem);
+    }
+
+    /* Bìa lật ra quanh gáy như đang mở sách. */
+    .book-cover[href]:hover {
+      z-index: 1;
+      transform: none;
+    }
+
+    .book-face {
+      transform-origin: 0 50%;
+      transition: transform 480ms var(--ease-enter);
+    }
+
+    .book-cover[href]:hover .book-face {
+      transform: perspective(90rem) rotateY(-46deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Bấm vào cuốn lớn ở đầu trang môn thì giấy bật lên. */
+    .book-cover-large[data-poked] .book-paper {
+      animation: paper-pop 620ms var(--ease-enter);
+    }
+    .book-cover-large[data-poked] .book-paper:nth-child(2n) {
+      animation-delay: 70ms;
+    }
+    .book-cover-large[data-poked] .book-paper:nth-child(3n) {
+      animation-delay: 130ms;
+    }
+  }
+
+  @keyframes paper-pop {
+    40% {
+      translate: 0 -2.25rem;
     }
   }
 

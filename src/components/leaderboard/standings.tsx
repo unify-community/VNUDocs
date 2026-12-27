@@ -138,7 +138,12 @@ export function Board({
             {emptyLeaderboardText}
           </Text>
         ) : (
-          <Podium entries={entries} currentUserId={own?.userId} />
+          // Đổi kỳ thì ba bục trồi lên lại.
+          <Podium
+            key={getRankingTermKey(term)}
+            entries={entries}
+            currentUserId={own?.userId}
+          />
         )}
       </div>
       {rows.length > 0 && (

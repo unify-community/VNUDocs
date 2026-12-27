@@ -19,21 +19,12 @@ import {
   getSchoolsWithCourses,
   isSampleData,
 } from "@/lib/data";
-import { schoolLabels } from "@/lib/labels";
-import type { School } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Môn học",
   description:
     "Danh sách môn học trên VNUDocs, lọc theo tên, mã môn và năm thường học.",
 };
-
-function describeSchools([first, ...others]: School[]): string {
-  if (first === undefined) return "";
-  return others.length === 0
-    ? ` của ${schoolLabels[first]}`
-    : ` của ${others.length + 1} trường`;
-}
 
 export default async function CoursesPage() {
   const [courses, documentCounts, schools] = await Promise.all([
@@ -50,8 +41,7 @@ export default async function CoursesPage() {
           Môn học
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          {courses.length} môn{describeSchools(schools)}. Giấy thò ra khỏi sách
-          càng nhiều, môn đó càng nhiều tài liệu.
+          Chọn một cuốn để xem đề thi, slide, bài lab và ghi chú của môn đó.
         </Text>
         <Suspense
           fallback={

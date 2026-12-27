@@ -5,6 +5,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { FieldStatus } from "@astryxdesign/core/FieldStatus";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { CatPeek } from "@/components/illustrations/cats";
 import { formatFileSize } from "@/lib/format";
 import { documentFormatLabels } from "@/lib/labels";
 import type { DocumentFormat } from "@/lib/types";
@@ -117,6 +118,9 @@ export function FilePicker({
         onDrop={drop}
         className="dropzone"
       >
+        <div aria-hidden data-poke="" className="dropzone-cat">
+          <CatPeek />
+        </div>
         <Heading level={3} className="dropzone-title">
           Kéo tệp vào đây
         </Heading>
@@ -173,7 +177,12 @@ export function FilePicker({
       {value?.kind === "single" && (
         <div className="picked-file">
           <div className="min-w-0">
-            <Text as="p" display="block" weight="semibold" wordBreak="break-word">
+            <Text
+              as="p"
+              display="block"
+              weight="semibold"
+              wordBreak="break-word"
+            >
               {value.file.name}
             </Text>
             <Text as="p" display="block" color="secondary">

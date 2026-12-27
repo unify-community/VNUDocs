@@ -9,7 +9,7 @@ import {
   SearchTitle,
   type SearchResultsProps,
 } from "@/components/search/search-results";
-import { SearchBanner } from "@/components/illustrations/banners";
+import { SearchBanner } from "@/components/illustrations/search-banner";
 import { PageBanner } from "@/components/site/page-banner";
 import { SearchForm } from "@/components/site/search-form";
 import {

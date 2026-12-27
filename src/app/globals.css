@@ -6,6 +6,7 @@
 @import "../themes/vnudocs/vnudocs.css";
 @import "@astryxdesign/core/tailwind-theme.css";
 @import "../components/glass/glass.css";
+@import "../components/motion/play.css";
 @import "../components/home/home.css";
 @import "../components/site/site.css";
 @import "../components/courses/courses.css";

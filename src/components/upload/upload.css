@@ -44,11 +44,69 @@
   }
 
   .dropzone {
+    position: relative;
     padding: 1.625rem 1.125rem;
     border: 2px dashed var(--vnudocs-rope);
     border-radius: 1.125rem;
     background: var(--color-background-body);
     text-align: center;
+  }
+
+  /* Mèo ngóng trên mép khung, thấy có tệp kéo tới thì rướn hẳn lên. */
+  .dropzone-cat {
+    position: absolute;
+    right: 1.75rem;
+    bottom: 100%;
+    width: 6.5rem;
+    height: 3.25rem;
+    overflow: hidden;
+  }
+
+  .dropzone-cat > svg {
+    position: absolute;
+    top: 100%;
+    left: 0.75rem;
+    display: block;
+    width: 5rem;
+    transform-origin: 50% 0;
+    translate: 0 -84%;
+  }
+
+  .dropzone[data-over] .dropzone-cat > svg {
+    translate: 0 -120%;
+    scale: 1.2;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dropzone-cat > svg {
+      transition:
+        translate 420ms var(--ease-spring),
+        scale 420ms var(--ease-spring);
+    }
+
+    .dropzone[data-over] .cat-head {
+      animation: cat-nod 380ms ease-in-out infinite alternate;
+    }
+
+    .upload-number {
+      transition:
+        rotate 320ms var(--ease-spring),
+        scale 320ms var(--ease-spring);
+    }
+
+    section:focus-within > .upload-step > .upload-number {
+      rotate: -10deg;
+      scale: 1.12;
+    }
+  }
+
+  @keyframes cat-nod {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(7deg);
+    }
   }
 
   .dropzone[data-over] {
