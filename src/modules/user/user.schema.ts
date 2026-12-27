@@ -23,3 +23,6 @@ export const avatarUploadSchema = z.object({
 export const avatarConfirmSchema = z.object({
   ticket: z.string().min(10).max(2000),
 });
+export const deleteAccountSchema = z.object({
+  documents: z.enum(["delete", "anonymize"]),
+});

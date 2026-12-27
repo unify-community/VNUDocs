@@ -1,6 +1,9 @@
 import { api, Failure } from "@/lib/server/http";
 import { clearExpiredLimits } from "@/lib/server/rate-limit";
-import { pruneAvatarTickets } from "@/modules/user/user.repository";
+import {
+  pruneAvatarTickets,
+  pruneExpiredAuthRecords,
+} from "@/modules/user/user.repository";
 import {
   cleanupUploads,
   cleanupRejected,
@@ -14,6 +17,7 @@ export const GET = api(async (req) => {
 
   await clearExpiredLimits();
   await pruneAvatarTickets();
+  await pruneExpiredAuthRecords();
   const uploads = await cleanupUploads();
   const rejected = await cleanupRejected();
   return Response.json({ ...uploads, ...rejected });

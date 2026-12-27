@@ -15,7 +15,26 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | PUT, DELETE /courses/{slug}/request | Thành viên gửi hoặc hủy yêu cầu tài liệu | 204 |
 | GET /account/requests | Thành viên, limit, offset | 200 mảng {courseSlug,createdAt} |
 | GET /account/bookmarks | Thành viên, limit, offset | 200 mảng {id,title,courseSlug,type,format,savedAt} chỉ gồm bài công khai |
+| GET /account/consent | Có phiên, kể cả đang bị khóa | 200 lịch sử `consent_logs` (limit, offset) |
 | DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
+| GET /account/export | Có phiên, kể cả đang bị khóa | 200 file JSON xuất dữ liệu cá nhân |
+| DELETE /account | `{documents: "delete" \| "anonymize"}` | 204, xóa tài khoản/session/avatar; tài liệu đang tranh chấp bị ẩn & giữ nguyên, `consent_logs` giữ lại với `user_id = NULL` |
+| GET /account/documents | Có phiên, `status?`, `limit`, `offset` | 200 tài liệu do người dùng đăng (kèm `rejectionReason`, `hasFile`, `hasOpenTakedown`, `tags`) |
+| GET /account/disputes | Có phiên | 200 danh sách hồ sơ tranh chấp trên tài liệu của người đăng |
+| GET /account/disputes/{id} | Chủ tài liệu | 200 chi tiết tranh chấp (gồm `evidence` của bên yêu cầu) |
+| POST /account/disputes/{id}/counter | Chủ tài liệu (luồng B, `hidden`, còn hạn 10 ngày LV) | 200 `{id, status: "countered", counterNotice}` |
+| POST /takedown | Công khai (Luồng A hoặc B) | 201 `{id, track, status: "received", receivedAt}` |
+| POST /documents/{id}/resubmit | Chủ bài `rejected` (<= 30 ngày, còn file, không tranh chấp) | 200 `{id, status: "pending"}` |
+| GET /admin/overview | Admin | 200 `{pendingDocuments, publishedDocuments, openReports, openTakedowns, urgentTakedowns, totalUsers}` |
+| GET /admin/takedown | Admin, `status?`, `track?`, `limit`, `offset` | 200 danh sách hồ sơ takedown |
+| PATCH /admin/takedown/{id} | Admin, `{action: "hide"\|"restore"\|"remove"\|"dismiss", resolutionNote?, notified?}` | 200 cập nhật trạng thái hồ sơ và tài liệu tương ứng |
+| GET /admin/users | Admin, `q?`, `school?`, `limit`, `offset` | 200 danh sách người dùng |
+| GET, POST /admin/users/{id}/sanctions | Admin (`warning` \| `temporary` \| `permanent` \| `lifted`) | 200 lịch sử / 201 `{sanction, lock}` |
+| DELETE /admin/users/{id}/avatar | Admin | 204 xóa avatar vi phạm |
+| POST /admin/schools, PATCH /admin/schools/{code} | Admin | 201 / 200 quản lý trường |
+| POST /admin/courses, PATCH /admin/courses/{slug} | Admin | 201 / 200 quản lý môn & `aliases` |
+| GET /admin/requests | Admin, `school?`, `limit`, `offset` | 200 môn thiếu xếp theo `requestCount` |
+| GET /health | Công khai | 200 `{status: "ok", db: "ok"}` (503 nếu lỗi DB) |
 | GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
 | POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
 | POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |

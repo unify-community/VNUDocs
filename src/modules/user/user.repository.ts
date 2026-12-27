@@ -2,7 +2,18 @@ import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
 import { db } from "@/db";
-import { consents, user, avatarUploads } from "@/db/schema";
+import {
+  consents,
+  user,
+  avatarUploads,
+  documents as d,
+  votes,
+  bookmarks,
+  requests,
+  reports,
+  session,
+  verification,
+} from "@/db/schema";
 export function reserveAvatar(
   userId: string,
   token: string,
@@ -18,6 +29,182 @@ export async function pruneAvatarTickets() {
   await db
     .delete(avatarUploads)
     .where(lt(avatarUploads.createdAt, sql`now()-interval '24 hours'`));
+}
+export async function pruneExpiredAuthRecords() {
+  await db
+    .delete(session)
+    .where(lt(session.expiresAt, sql`now()-interval '90 days'`));
+  await db
+    .delete(verification)
+    .where(lt(verification.expiresAt, sql`now()-interval '24 hours'`));
+}
+export function listConsentHistory(id: string, limit: number, offset: number) {
+  return db
+    .select({
+      id: consents.id,
+      documentId: consents.documentId,
+      docType: consents.docType,
+      version: consents.version,
+      purpose: consents.purpose,
+      action: consents.action,
+      createdAt: consents.createdAt,
+    })
+    .from(consents)
+    .where(eq(consents.userId, id))
+    .orderBy(desc(consents.createdAt), desc(consents.id))
+    .limit(limit)
+    .offset(offset);
+}
+export async function exportAccountData(id: string) {
+  const [profile] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      school: user.school,
+      faculty: user.faculty,
+      cohort: user.cohort,
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
+      role: user.role,
+      showOnLeaderboard: user.showOnLeaderboard,
+      lock: user.lock,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .where(eq(user.id, id));
+  const [consentLogs, myDocs, myVotes, myBookmarks, myReqs, myReports] =
+    await Promise.all([
+      db
+        .select({
+          documentId: consents.documentId,
+          docType: consents.docType,
+          version: consents.version,
+          purpose: consents.purpose,
+          action: consents.action,
+          createdAt: consents.createdAt,
+        })
+        .from(consents)
+        .where(eq(consents.userId, id))
+        .orderBy(desc(consents.createdAt)),
+      db
+        .select({
+          id: d.id,
+          title: d.title,
+          courseSlug: d.courseSlug,
+          type: d.type,
+          format: d.format,
+          status: d.status,
+          uploadedAt: d.uploadedAt,
+          approvedAt: d.approvedAt,
+          rejectedAt: d.rejectedAt,
+        })
+        .from(d)
+        .where(eq(d.uploaderId, id))
+        .orderBy(desc(d.uploadedAt)),
+      db
+        .select({
+          documentId: votes.documentId,
+          value: votes.value,
+          votedAt: votes.votedAt,
+        })
+        .from(votes)
+        .where(eq(votes.userId, id)),
+      db
+        .select({
+          documentId: bookmarks.documentId,
+          createdAt: bookmarks.createdAt,
+        })
+        .from(bookmarks)
+        .where(eq(bookmarks.userId, id)),
+      db
+        .select({
+          courseSlug: requests.courseSlug,
+          createdAt: requests.createdAt,
+        })
+        .from(requests)
+        .where(eq(requests.userId, id)),
+      db
+        .select({
+          documentId: reports.documentId,
+          reason: reports.reason,
+          details: reports.details,
+          status: reports.status,
+          createdAt: reports.createdAt,
+        })
+        .from(reports)
+        .where(eq(reports.reporterId, id)),
+    ]);
+  return {
+    exportedAt: new Date().toISOString(),
+    profile,
+    consentLogs,
+    documents: myDocs,
+    votes: myVotes,
+    bookmarks: myBookmarks,
+    documentRequests: myReqs,
+    reports: myReports,
+  };
+}
+export async function deleteAccountData(
+  id: string,
+  mode: "delete" | "anonymize",
+) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ avatarKey: user.avatarKey })
+      .from(user)
+      .where(eq(user.id, id))
+      .for("update");
+    if (!existing) throw new Failure(404, "ACCOUNT");
+    const keysToDelete: string[] = [];
+    if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
+    const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
+    // Always preserve disputed documents, hidden from public view.
+    await tx
+      .update(d)
+      .set({
+        status: "hidden",
+        hiddenAt: sql`coalesce(${d.hiddenAt}, now())`,
+        hiddenReason: sql`coalesce(${d.hiddenReason}, 'Tài khoản người đăng đã xóa khi đang tranh chấp')`,
+        uploaderId: null,
+      })
+      .where(and(eq(d.uploaderId, id), hasOpenTakedown));
+    if (mode === "delete") {
+      const owned = await tx
+        .select({ id: d.id, objectKey: d.objectKey })
+        .from(d)
+        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`))
+        .for("update");
+      for (const r of owned) {
+        if (r.objectKey) keysToDelete.push(r.objectKey);
+      }
+      if (owned.length) {
+        await tx
+          .update(d)
+          .set({
+            status: "removed",
+            objectKey: null,
+            removedAt: new Date(),
+            uploaderId: null,
+          })
+          .where(
+            inArray(
+              d.id,
+              owned.map((r) => r.id),
+            ),
+          );
+      }
+    } else {
+      await tx
+        .update(d)
+        .set({ uploaderId: null })
+        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`));
+    }
+    await tx.delete(user).where(eq(user.id, id));
+    return keysToDelete;
+  });
 }
 
 import type { Onboarding } from "./user.types";
@@ -68,7 +255,7 @@ export async function updateAvatar(
       .from(user)
       .where(eq(user.id, id))
       .for("update");
-    if (!prev) throw new Error("Account no longer exists");
+    if (!prev) throw new Failure(404, "USER");
     await tx
       .update(user)
       .set({ avatarKey, avatarUrl, avatarBytes })
