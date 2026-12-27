@@ -23,8 +23,8 @@ VNUDocs triển khai dưới dạng một ứng dụng Next.js. Các [Route Hand
 | Module | Nghiệp vụ | Route liên quan |
 |---|---|---|
 | auth | Kiểm tra email Google đã xác minh, domain chính xác và phiên Better Auth | /api/auth/* |
-| user | Onboarding, kiểm tra đồng ý theo phiên bản, trạng thái khóa và vai trò | /api/account |
-| document | Cấp URL, xác nhận bản sao, ghi cam kết và dọn upload dở | /api/upload, /api/upload/{id}/confirm, /api/documents/{id}/download, /api/maintenance |
+| user | Onboarding, avatar, kiểm tra đồng ý theo phiên bản, trạng thái khóa và vai trò | /api/account, /api/account/avatar*, /api/users/{id}/avatar |
+| document | Cấp URL, xác nhận bản sao, tính SHA-256, đếm lượt tải, ghi cam kết và dọn upload dở/tệp rejected quá 30 ngày | /api/upload, /api/upload/{id}/confirm, /api/documents/{id}/download, /api/maintenance |
 | search | Môn học, tìm kiếm không dấu, phân trang và hàng chờ của admin | /api/courses, /api/documents |
 | report | Kiểm tra và ghi phản ánh cho bài công khai trong một giao dịch | /api/documents/{id}/reports |
 | moderation | Duyệt, từ chối, xóa mềm và kiểm tra tranh chấp | PATCH và DELETE /api/documents/{id} |
@@ -49,7 +49,7 @@ Tài khoản chưa đồng ý hoặc bị khóa vẫn đọc được nội dung
 1. Dùng Node.js 24 và chạy **npm ci**. Sao chép .env.example thành .env.local. Next.js tự đọc file này. Với CLI bên dưới, dùng Node nạp biến môi trường từ file.
 2. Trỏ DATABASE_URL tới Neon pooled URL và DATABASE_URL_DIRECT tới kết nối trực tiếp cùng database trống, có quyền bật pg_trgm và unaccent. Migration này dành cho database mới. Nếu đã chạy bản Java trên một database khác, cần chuyển dữ liệu riêng.
 3. Đặt BETTER_AUTH_SECRET ngẫu nhiên tối thiểu 32 byte, BETTER_AUTH_URL bằng origin ứng dụng. Điền GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET. Đăng ký callback ở Google theo mẫu http://localhost:3000/api/auth/callback/google. Cấu hình ALLOWED_EMAIL_DOMAINS bằng danh sách domain chính xác, cách nhau bằng dấu phẩy.
-4. Điền các biến R2 trong file mẫu. Bucket riêng cần quyền đọc, ghi, copy và xóa của dịch vụ. CORS cho phép origin FE dùng PUT và GET với Content-Type. Đặt lifecycle xóa tmp/ sau một ngày để dọn cả các lần PUT lại sau khi xác nhận. Vercel Cron gọi /api/maintenance lúc 02:00 UTC mỗi ngày, dọn bộ đếm hết hạn và tối đa 100 bản upload bỏ dở quá một giờ. Đặt CRON_SECRET riêng.
+4. Điền các biến R2 trong file mẫu. Bucket riêng cần quyền đọc, ghi, copy và xóa của dịch vụ. CORS cho phép origin FE dùng PUT và GET với Content-Type. Đặt lifecycle xóa tmp/ sau một ngày để dọn cả các lần PUT lại sau khi xác nhận. Vercel Cron gọi /api/maintenance lúc 02:00 UTC mỗi ngày, dọn bộ đếm hết hạn, tối đa 100 bản upload bỏ dở quá 24 giờ và tệp của tài liệu `rejected` quá 30 ngày. Đặt CRON_SECRET riêng.
 5. Chạy lần lượt
 
 ~~~sh
@@ -64,4 +64,6 @@ Sau lần đăng nhập đầu, quản trị viên DB cấp role admin cho đún
 
 Chạy **npm run typecheck**, **npm run lint**, **npm test**, **npm run build**. Trên Windows có PostgreSQL trong PATH, chạy **./test-local.ps1** từ gốc để có thêm bài test tích hợp với database tạm. Test dùng cookie Better Auth ký bằng khóa thử, pg thay cho kết nối Neon và AWS SDK ký URL bằng thông tin giả. Không có kết nối tới Google hay R2 thật trong bài test.
 
-Đây là backend cho luồng đầu và client helper. Các màn hình đăng nhập, onboarding, upload, duyệt và tìm kiếm thật còn cần nối giao diện. Các tính năng vote, bookmark, yêu cầu môn và hồ sơ gỡ mới có bảng. Chưa triển khai rút đồng ý, xóa tài khoản, trình xem file và các bước vận hành còn lại trong lộ trình.
+Module interaction xử lý vote, bookmark, yêu cầu tài liệu và xếp hạng. Điểm tính trực tiếp từ bài published và phiếu hợp lệ. Tài khoản bị khóa vĩnh viễn không đóng góp phiếu cho đến khi được mở khóa. Module report quản lý hàng đợi báo cáo. Module moderation duyệt, từ chối, ẩn, khôi phục và gỡ bài. Rút đồng ý ghi thêm sự kiện withdrawn trong consent_logs, ẩn avatar công khai và tắt tham gia bảng xếp hạng.
+
+Các API mới chưa được nối vào màn hình FE. Luồng gỡ theo yêu cầu pháp lý, khiếu nại, xóa tài khoản, trình xem file và các bước vận hành còn lại trong lộ trình vẫn cần triển khai riêng.

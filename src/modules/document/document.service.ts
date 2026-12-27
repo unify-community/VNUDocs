@@ -25,11 +25,11 @@ export async function beginUpload(req: Request) {
   const url = await put(id, mime, data.sizeBytes);
 
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
-  await repository.insertUpload(
+  const storageWarning = await repository.insertUpload(
     { ...data, id, extension, format, mime, uploaderId: owner.id },
     names,
   );
-  return { id, url, mime, status: "uploading" };
+  return { id, url, mime, status: "uploading", storageWarning };
 }
 export async function confirm(req: Request, id: string) {
   const owner = await member(req);
@@ -38,9 +38,17 @@ export async function confirm(req: Request, id: string) {
   // Concurrent confirmations never overwrite each other's validated copy.
   const key = "documents/" + id + "/" + crypto.randomUUID();
   try {
-    await copyAndCheck(id, key, doc.sizeBytes, doc.format);
+    const checked = await copyAndCheck(id, key, doc.sizeBytes, doc.format);
 
-    if (!(await repository.confirmUpload(id, owner.id, key, version)))
+    if (
+      !(await repository.confirmUpload(
+        id,
+        owner.id,
+        key,
+        version,
+        checked?.fileHash ?? null,
+      ))
+    )
       throw new Failure(409, "ALREADY_CONFIRMED");
   } catch (err) {
     await remove(key).catch(() => {});
@@ -59,6 +67,7 @@ export async function getDownload(req: Request, id: string) {
     ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
     : null;
   await rate("download", uid ? "user:" + uid : "ip:" + (ip ?? "local"), 60);
+  if (doc.status === "published") await repository.incrementDownload(id);
 
   return {
     url: await download(doc.objectKey, id + "." + doc.extension),
@@ -67,9 +76,39 @@ export async function getDownload(req: Request, id: string) {
 }
 export async function cleanupUploads() {
   const batch = await repository.expiredUploads();
+  let cleaned = 0;
+  let failed = 0;
   for (const { id } of batch) {
-    await remove("tmp/" + id);
-    await repository.deleteExpired(id);
+    try {
+      await remove("tmp/" + id);
+      await repository.deleteExpired(id);
+      cleaned += 1;
+    } catch (err) {
+      failed += 1;
+      console.error(
+        "cleanupUploads error",
+        err instanceof Error ? err.name : "unknown",
+      );
+    }
   }
-  return { cleaned: batch.length };
+  return { cleaned, ...(failed ? { failed } : {}) };
+}
+export async function cleanupRejected() {
+  const batch = await repository.expiredRejected();
+  let rejectedCleaned = 0;
+  let rejectedFailed = 0;
+  for (const { id, objectKey } of batch) {
+    try {
+      if (objectKey) await remove(objectKey);
+      await repository.clearRejectedFiles(id);
+      rejectedCleaned += 1;
+    } catch (err) {
+      rejectedFailed += 1;
+      console.error(
+        "cleanupRejected error",
+        err instanceof Error ? err.name : "unknown",
+      );
+    }
+  }
+  return { rejectedCleaned, ...(rejectedFailed ? { rejectedFailed } : {}) };
 }

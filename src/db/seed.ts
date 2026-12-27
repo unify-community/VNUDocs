@@ -5,11 +5,21 @@ async function seed() {
   await db.transaction(async (tx) => {
     await tx
       .insert(schools)
-      .values(["UET", "HUS", "USSH", "OTHER"].map((code) => ({ code })))
+      .values([
+        { code: "UET", name: "Trường Đại học Công nghệ" },
+        { code: "HUS", name: "Trường Đại học Khoa học Tự nhiên" },
+        { code: "USSH", name: "Trường Đại học Khoa học Xã hội và Nhân văn" },
+        { code: "OTHER", name: "Trường khác thuộc ĐHQGHN" },
+      ])
       .onConflictDoNothing();
     await tx
       .insert(categories)
-      .values(["exam", "slide", "lab", "note"].map((type) => ({ type })))
+      .values([
+        { type: "exam", label: "Đề thi" },
+        { type: "slide", label: "Slide bài giảng" },
+        { type: "lab", label: "Bài tập / Lab" },
+        { type: "note", label: "Ghi chú / Tóm tắt" },
+      ])
       .onConflictDoNothing();
     await tx
       .insert(courses)

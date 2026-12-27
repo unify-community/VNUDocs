@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   S3Client,
   PutObjectCommand,
@@ -22,12 +23,12 @@ function r2() {
     requestChecksumCalculation: "WHEN_REQUIRED",
   }));
 }
-export async function put(id: string, mime: string, size: number) {
+export async function putObject(Key: string, mime: string, size: number) {
   const url = await getSignedUrl(
     r2(),
     new PutObjectCommand({
       Bucket,
-      Key: "tmp/" + id,
+      Key,
       ContentType: mime,
       ContentLength: size,
     }),
@@ -42,6 +43,9 @@ export async function put(id: string, mime: string, size: number) {
   if (!signed?.includes("content-type") || !signed.includes("content-length"))
     throw new Failure(500, "UNSIGNED_HEADERS");
   return url;
+}
+export function put(id: string, mime: string, size: number) {
+  return putObject("tmp/" + id, mime, size);
 }
 export async function remove(Key: string) {
   await r2().send(new DeleteObjectCommand({ Bucket, Key }));
@@ -58,32 +62,44 @@ export function download(Key: string, name: string) {
     { expiresIn: 60 },
   );
 }
-export async function copyAndCheck(
-  id: string,
+export function inlineImage(
   Key: string,
-  size: number,
-  format: string,
+  mime: "image/jpeg" | "image/png" | "image/webp",
 ) {
-  const head = await r2().send(
-    new HeadObjectCommand({ Bucket, Key: "tmp/" + id }),
-  );
-  if (head.ContentLength !== size) throw new Failure(400, "SIZE");
-  await r2().send(
-    new CopyObjectCommand({
+  return getSignedUrl(
+    r2(),
+    new GetObjectCommand({
       Bucket,
       Key,
-      CopySource: Bucket + "/tmp/" + id,
-      CopySourceIfMatch: head.ETag,
+      ResponseContentType: mime,
+      ResponseContentDisposition: "inline",
     }),
+    { expiresIn: 300 },
   );
-  const result = await r2().send(new GetObjectCommand({ Bucket, Key }));
-  if (!result.Body || result.ContentLength !== size)
-    throw new Failure(400, "SIZE");
-  const bytes = await result.Body.transformToByteArray();
-  if (bytes.length !== size) throw new Failure(400, "SIZE");
+}
+function verifyBytes(bytes: Uint8Array, format: string) {
   if (format === "pdf") {
     if (Buffer.from(bytes.subarray(0, 5)).toString() !== "%PDF-")
       throw new Failure(415, "PDF");
+  } else if (format === "png") {
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    if (bytes.length < sig.length || sig.some((b, i) => bytes[i] !== b))
+      throw new Failure(415, "IMAGE");
+  } else if (format === "jpeg") {
+    if (
+      bytes.length < 3 ||
+      bytes[0] !== 0xff ||
+      bytes[1] !== 0xd8 ||
+      bytes[2] !== 0xff
+    )
+      throw new Failure(415, "IMAGE");
+  } else if (format === "webp") {
+    if (
+      bytes.length < 12 ||
+      Buffer.from(bytes.subarray(0, 4)).toString() !== "RIFF" ||
+      Buffer.from(bytes.subarray(8, 12)).toString() !== "WEBP"
+    )
+      throw new Failure(415, "IMAGE");
   } else {
     try {
       if (
@@ -94,4 +110,40 @@ export async function copyAndCheck(
       throw new Failure(415, "UTF8");
     }
   }
+}
+export async function copyObjectAndCheck(
+  sourceKey: string,
+  Key: string,
+  size: number,
+  format: string,
+) {
+  const head = await r2().send(
+    new HeadObjectCommand({ Bucket, Key: sourceKey }),
+  );
+  if (head.ContentLength !== size) throw new Failure(400, "SIZE");
+  await r2().send(
+    new CopyObjectCommand({
+      Bucket,
+      Key,
+      CopySource: Bucket + "/" + sourceKey,
+      CopySourceIfMatch: head.ETag,
+    }),
+  );
+  const result = await r2().send(new GetObjectCommand({ Bucket, Key }));
+  if (!result.Body || result.ContentLength !== size)
+    throw new Failure(400, "SIZE");
+  const bytes = await result.Body.transformToByteArray();
+  if (bytes.length !== size) throw new Failure(400, "SIZE");
+  verifyBytes(bytes, format);
+  return {
+    fileHash: createHash("sha256").update(bytes).digest("hex"),
+  };
+}
+export function copyAndCheck(
+  id: string,
+  Key: string,
+  size: number,
+  format: string,
+) {
+  return copyObjectAndCheck("tmp/" + id, Key, size, format);
 }

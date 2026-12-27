@@ -7,14 +7,34 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | POST /auth/sign-in/social | Gọi signIn() để SDK chuyển đến Google | Quay lại / với cookie |
 | GET /account | Phiên đăng nhập | 200 hồ sơ có ready, trường hồ sơ có thể null trước onboarding |
 | POST /account | Hồ sơ và hai lựa chọn bên dưới | 200 hồ sơ đã cập nhật |
-| GET /courses | Công khai | 200 Course[] |
-| POST /upload | Metadata bên dưới | 201 {id,url,mime,status:"uploading"} |
-| POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 {id,status:"pending"} |
-| GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags |
-| PATCH /documents/{id} | Admin gửi {"status":"published"} hoặc {"status":"rejected","reason":"Trùng bài"} | 200 {id,status} |
+| POST /account/avatar | `{filename, sizeBytes}` (png/jpg/webp, tối đa 5 MiB) | 201 `{url, mime, ticket}` |
+| POST /account/avatar/confirm | `{ticket}` sau khi PUT ảnh lên `url` | 200 `{avatarUrl}` |
+| DELETE /account/avatar | Phiên đăng nhập | 204 rỗng (xóa ảnh trên R2) |
+| GET /users/{id}/avatar | Công khai | 307 redirect tới presigned GET ngắn hạn (hoặc 404) |
+| GET /courses | Công khai | 200 Course[] kèm requestCount |
+| PUT, DELETE /courses/{slug}/request | Thành viên gửi hoặc hủy yêu cầu tài liệu | 204 |
+| GET /account/requests | Thành viên, limit, offset | 200 mảng {courseSlug,createdAt} |
+| GET /account/bookmarks | Thành viên, limit, offset | 200 mảng {id,title,courseSlug,type,format,savedAt} chỉ gồm bài công khai |
+| DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
+| GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
+| POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
+| POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |
+| GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags, downloadCount, upvotes và downvotes |
+| GET /documents/{id} | Công khai, bài published | 200 metadata, lượt tải, phiếu, tags và related (tối đa 6 bài, ưu tiên cùng môn rồi môn trùng tên không dấu ở trường khác) |
+| GET /documents/{id}/interaction | Thành viên | 200 {vote,bookmarked}, vote là 1, -1 hoặc null |
+| PUT, DELETE /documents/{id}/vote | PUT gửi {"value":1} hoặc {"value":-1}, DELETE bỏ phiếu | 204, 403 SELF_VOTE nếu tự vote |
+| PUT, DELETE /documents/{id}/bookmark | Thành viên lưu hoặc bỏ lưu | 204 |
+| PATCH /documents/{id} | Admin duyệt pending với {"status":"published"} hoặc từ chối với {"status":"rejected","reason":"Trùng bài"}. Ẩn published với {"status":"hidden","reason":"Cần xác minh"} | 200 {id,status} |
+| POST /documents/{id}/restore | Admin khôi phục bài đã duyệt đang ẩn, không có tranh chấp mở | 200 {id,status}, giữ nguyên ngày duyệt |
+| GET /admin/reports | Admin, status mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung và kết quả xử lý, không trả danh tính người báo cáo |
+| PATCH /admin/reports/{id} | Admin gửi status (resolved hoặc dismissed) và resolutionNote (1–1000 ký tự) | 200 {id,status,resolvedAt}, 409 nếu không còn mở. Không tự đổi trạng thái tài liệu |
 | GET /documents/{id}/download | Published công khai, pending dành cho admin | 200 {url,expiresIn:60} |
 | POST /documents/{id}/reports | {"reason":"wrong_information","details":"Sai môn"} | 201 {id,status:"open"} |
 | DELETE /documents/{id} | Chủ bài hoặc admin | 204 rỗng |
+
+Các thao tác ghi vote, bookmark và yêu cầu môn dùng chung 60 lượt/phút/tài khoản, gửi báo cáo có 10 lượt/phút/tài khoản. Gửi lại cùng giá trị vote giữ nguyên thời điểm. PUT và DELETE không cần body trừ PUT vote. Thành viên cần hoàn tất onboarding và không bị khóa. Sau khi rút đồng ý, có thể dùng POST /account để đồng ý lại. Phiên đăng nhập vẫn dùng được cho quản lý hồ sơ.
+
+Danh sách cá nhân, báo cáo và bảng xếp hạng mặc định limit 20 (1–100), offset 0 (0–100000). Bảng xếp hạng lấy kỳ hiện tại theo giờ Việt Nam nếu thiếu term, trả 400 nếu kỳ tương lai. Người bằng điểm đồng hạng, thứ hạng tính trước khi phân trang.
 
 ## Onboarding
 
@@ -26,12 +46,14 @@ Hai ô terms và privacy bắt buộc, tách riêng và không tick sẵn. Ô sh
 
 ## Upload
 
+Tài liệu và avatar dùng chung 10 lượt cấp URL mỗi ngày theo giờ Việt Nam và 250 MB mỗi tài khoản. Lượt đã cấp vẫn tính khi bỏ dở. API trả 429 DAILY_UPLOAD_LIMIT hoặc 409 ACCOUNT_STORAGE_LIMIT khi vượt hạn mức. Dung lượng hệ thống tính cả chỗ dành cho bản sao của file đang upload. Từ 7 GB, API trả thêm storageWarning=true và ghi cảnh báo server. Nếu dự kiến vượt 9 GB, trả 507 STORAGE_FULL. Phép tính dựa trên metadata PostgreSQL, không bao gồm object ngoài ứng dụng và không giới hạn hóa đơn Cloudflare.
+
 ~~~json
 {"courseSlug":"uet-cs1058","title":"Ôn tập cây","type":"note","filename":"tree.md","sizeBytes":128,"copyright":true,"tags":["CTDL"],"studyTerm":"HK1","lecturer":"Giảng viên A"}
 ~~~
 
 Dùng courseSlug lấy từ danh mục. type nhận exam, slide, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, các đuôi md, txt, py, java, cpp, c, js, ts phải là UTF-8. Ảnh cần ghép thành PDF trước khi gửi. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
 
-Trong 300 giây, PUT trực tiếp File tới url với Content-Type bằng mime trả về. Trình duyệt tự đặt Content-Length. Sau PUT thành công gọi confirm để server copy, kiểm tra file và ghi consent trong giao dịch cùng trạng thái pending. Admin duyệt trước khi khách tìm thấy. GET /documents mặc định published, offset 0, limit 20 (1–100). q tối đa 100 ký tự, tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Chỉ admin được dùng status=pending.
+Trong 300 giây, PUT trực tiếp File tới url với Content-Type bằng mime trả về. Trình duyệt tự đặt Content-Length. Sau PUT thành công gọi confirm để server copy, kiểm tra file (và tính SHA-256 `file_hash`) rồi ghi consent trong giao dịch cùng trạng thái pending. Admin duyệt trước khi khách tìm thấy. GET /documents mặc định published, offset 0, limit 20 (1–100). q tối đa 100 ký tự, tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Chỉ admin được dùng status=pending. `GET /documents/{id}/download` tăng `downloadCount` cho bài `published`.
 
 Các API nghiệp vụ trả lỗi dạng {"error":"ACCESS_DENIED"}. Mã 400 dữ liệu sai, 401 thiếu phiên, 403 sai origin hoặc thiếu quyền, 404 không khả dụng, 409 xung đột, 415 sai nội dung file, 429 vượt giới hạn, 500 lỗi dịch vụ. Rate limit mỗi phút là 10 lần khởi tạo upload mỗi tài khoản và 60 lượt cấp URL tải mỗi tài khoản hoặc IP khách trên Vercel. Ngoài Vercel khách dùng chung bộ đếm.
