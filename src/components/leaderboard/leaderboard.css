@@ -172,6 +172,51 @@
     }
   }
 
+  /*
+   * Màn hình rộng: năm người đầu lên bục, xếp 4, 2, 1, 3, 5. Hẹp hơn thì hạng 4
+   * và 5 nằm ở hai dòng đầu của danh sách.
+   */
+  .podium-wide li:nth-child(n + 4) {
+    display: none;
+  }
+
+  @media (min-width: 67.51rem) {
+    .rank-stage .podium-wide {
+      max-width: 52rem;
+    }
+
+    .podium-wide li:nth-child(n + 4) {
+      display: block;
+    }
+    .podium-wide li:nth-child(4) {
+      --vnudocs-avatar-fill: var(--vnudocs-lilac);
+      order: 0;
+    }
+    .podium-wide li:nth-child(5) {
+      --vnudocs-avatar-fill: var(--vnudocs-mist);
+      order: 4;
+    }
+
+    .podium-wide li:nth-child(1) .podium-step {
+      height: 9.5rem;
+    }
+    .podium-wide li:nth-child(2) .podium-step {
+      height: 7.75rem;
+    }
+    .podium-wide li:nth-child(3) .podium-step {
+      height: 6.25rem;
+    }
+    .podium-wide li:nth-child(4) .podium-step {
+      height: 5rem;
+    }
+
+    .standings > :nth-child(-n + 2),
+    .standings > :nth-child(3)::before,
+    .standings:not(:has(> :nth-child(3))) {
+      display: none;
+    }
+  }
+
   @media (max-width: 60rem) {
     .standings-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -246,7 +291,7 @@
     }
   }
 
-  /* Ba bục trồi lên theo thứ tự ba, hai, một rồi người đứng xuống bục. */
+  /* Các bục trồi lên từ hạng thấp tới hạng nhất rồi người đứng xuống bục. */
   @media (prefers-reduced-motion: no-preference) {
     .rank-stage .podium li {
       --wait: 480ms;
@@ -254,7 +299,7 @@
     .rank-stage .podium li:nth-child(2) {
       --wait: 240ms;
     }
-    .rank-stage .podium li:nth-child(3) {
+    .rank-stage .podium li:nth-child(n + 3) {
       --wait: 0ms;
     }
 

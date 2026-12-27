@@ -138,8 +138,9 @@ export function Board({
             {emptyLeaderboardText}
           </Text>
         ) : (
-          // Đổi kỳ thì ba bục trồi lên lại.
+          // Đổi kỳ thì các bục trồi lên lại.
           <Podium
+            isWide
             key={getRankingTermKey(term)}
             entries={entries}
             currentUserId={own?.userId}

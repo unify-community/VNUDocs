@@ -99,10 +99,12 @@
     gap: 1rem;
   }
 
-  /* Ô tick vẽ 24px nhưng bấm được trong vùng 44px, cả ô lẫn chữ. */
+  /*
+   * Ô tick vẽ 24px nhưng bấm được trong vùng 44px, cả ô lẫn chữ. Astryx đã
+   * căn input vào giữa ô, nên chỉ đổi kích thước.
+   */
   .setup-consents input[type="checkbox"],
   .setup-optional input[type="checkbox"] {
-    inset: -0.625rem;
     width: 2.75rem;
     height: 2.75rem;
   }
