@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, inArray, or, isNotNull, sql } from "drizzle-orm";
+import { and, eq, gt, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   documents as d,
@@ -49,7 +49,6 @@ export async function confirmUpload(
   key: string,
   version: string,
   fileHash: string | null,
-  permissionEvidenceKey: string | null,
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
@@ -58,7 +57,6 @@ export async function confirmUpload(
         status: "pending",
         objectKey: key,
         fileHash,
-        permissionEvidenceKey,
       })
       .where(ownedUpload(id, ownerId))
       .returning({ id: d.id });
@@ -95,11 +93,7 @@ const expired = and(
 );
 
 export function expiredUploads() {
-  return db
-    .select({ id: d.id, evidenceFormat: d.evidenceFormat })
-    .from(d)
-    .where(expired)
-    .limit(100);
+  return db.select({ id: d.id }).from(d).where(expired).limit(100);
 }
 export function deleteExpired(id: string) {
   return db.delete(d).where(and(eq(d.id, id), expired));
@@ -107,15 +101,12 @@ export function deleteExpired(id: string) {
 const rejectedExpired = and(
   eq(d.status, "rejected"),
   lt(d.rejectedAt, sql`now()-interval '30 days'`),
-  or(isNotNull(d.objectKey), isNotNull(d.permissionEvidenceKey)),
+  isNotNull(d.objectKey),
+  sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
 );
 export function expiredRejected() {
   return db
-    .select({
-      id: d.id,
-      objectKey: d.objectKey,
-      permissionEvidenceKey: d.permissionEvidenceKey,
-    })
+    .select({ id: d.id, objectKey: d.objectKey })
     .from(d)
     .where(rejectedExpired)
     .limit(100);
@@ -123,6 +114,6 @@ export function expiredRejected() {
 export function clearRejectedFiles(id: string) {
   return db
     .update(d)
-    .set({ objectKey: null, permissionEvidenceKey: null })
+    .set({ objectKey: null })
     .where(and(eq(d.id, id), rejectedExpired));
 }

@@ -1,6 +1,6 @@
 # Mô hình dữ liệu
 
-[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **19 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`, `requires_evidence`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
+[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **19 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
 
 ~~~mermaid
 erDiagram

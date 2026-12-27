@@ -20,12 +20,16 @@ export async function updateAvatar(
   avatarKey: string | null,
   avatarUrl: string | null,
 ) {
-  const [prev] = await db
-    .select({ avatarKey: user.avatarKey })
-    .from(user)
-    .where(eq(user.id, id));
-  await db.update(user).set({ avatarKey, avatarUrl }).where(eq(user.id, id));
-  return prev?.avatarKey ?? null;
+  return db.transaction(async (tx) => {
+    const [prev] = await tx
+      .select({ avatarKey: user.avatarKey })
+      .from(user)
+      .where(eq(user.id, id))
+      .for("update");
+    if (!prev) throw new Error("Account no longer exists");
+    await tx.update(user).set({ avatarKey, avatarUrl }).where(eq(user.id, id));
+    return prev.avatarKey;
+  });
 }
 export async function latestConsent(id: string) {
   return db

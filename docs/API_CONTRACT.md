@@ -12,7 +12,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | DELETE /account/avatar | Phiên đăng nhập | 204 rỗng (xóa ảnh trên R2) |
 | GET /users/{id}/avatar | Công khai | 307 redirect tới presigned GET ngắn hạn (hoặc 404) |
 | GET /courses | Công khai | 200 Course[] |
-| POST /upload | Metadata bên dưới | 201 `{id,url,mime,evidenceUrl?,evidenceMime?,status:"uploading"}` |
+| POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
 | POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |
 | GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags và downloadCount |
 | PATCH /documents/{id} | Admin gửi {"status":"published"} hoặc {"status":"rejected","reason":"Trùng bài"} | 200 {id,status} |
@@ -34,8 +34,8 @@ Hai ô terms và privacy bắt buộc, tách riêng và không tick sẵn. Ô sh
 {"courseSlug":"uet-cs1058","title":"Ôn tập cây","type":"note","filename":"tree.md","sizeBytes":128,"copyright":true,"tags":["CTDL"],"studyTerm":"HK1","lecturer":"Giảng viên A"}
 ~~~
 
-Dùng courseSlug lấy từ danh mục. type nhận exam, slide, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, các đuôi md, txt, py, java, cpp, c, js, ts phải là UTF-8. Ảnh cần ghép thành PDF trước khi gửi. Với `slide` và `exam`, bắt buộc gửi thêm `evidence` (`{filename, sizeBytes}`, đuôi `pdf/png/jpg/jpeg/webp`, tối đa 5 MiB) và có thể kèm `permissionNote` (tối đa 500 ký tự). Nếu response có `evidenceUrl`, PUT file bằng chứng lên đó với `Content-Type: evidenceMime` trước khi gọi confirm. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
+Dùng courseSlug lấy từ danh mục. type nhận exam, slide, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, các đuôi md, txt, py, java, cpp, c, js, ts phải là UTF-8. Ảnh cần ghép thành PDF trước khi gửi. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
 
-Trong 300 giây, PUT trực tiếp File tới url với Content-Type bằng mime trả về. Trình duyệt tự đặt Content-Length. Sau PUT thành công gọi confirm để server copy, kiểm tra file (và tính SHA-256 `file_hash`, kiểm tra bằng chứng nếu có) rồi ghi consent trong giao dịch cùng trạng thái pending. Admin duyệt trước khi khách tìm thấy. GET /documents mặc định published, offset 0, limit 20 (1–100). q tối đa 100 ký tự, tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Chỉ admin được dùng status=pending. `GET /documents/{id}/download` tăng `downloadCount` cho bài `published`.
+Trong 300 giây, PUT trực tiếp File tới url với Content-Type bằng mime trả về. Trình duyệt tự đặt Content-Length. Sau PUT thành công gọi confirm để server copy, kiểm tra file (và tính SHA-256 `file_hash`) rồi ghi consent trong giao dịch cùng trạng thái pending. Admin duyệt trước khi khách tìm thấy. GET /documents mặc định published, offset 0, limit 20 (1–100). q tối đa 100 ký tự, tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Chỉ admin được dùng status=pending. `GET /documents/{id}/download` tăng `downloadCount` cho bài `published`.
 
 Các API nghiệp vụ trả lỗi dạng {"error":"ACCESS_DENIED"}. Mã 400 dữ liệu sai, 401 thiếu phiên, 403 sai origin hoặc thiếu quyền, 404 không khả dụng, 409 xung đột, 415 sai nội dung file, 429 vượt giới hạn, 500 lỗi dịch vụ. Rate limit mỗi phút là 10 lần khởi tạo upload mỗi tài khoản và 60 lượt cấp URL tải mỗi tài khoản hoặc IP khách trên Vercel. Ngoài Vercel khách dùng chung bộ đếm.

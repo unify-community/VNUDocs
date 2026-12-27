@@ -15,10 +15,10 @@ async function seed() {
     await tx
       .insert(categories)
       .values([
-        { type: "exam", label: "Đề thi", requiresEvidence: true },
-        { type: "slide", label: "Slide bài giảng", requiresEvidence: true },
-        { type: "lab", label: "Bài tập / Lab", requiresEvidence: false },
-        { type: "note", label: "Ghi chú / Tóm tắt", requiresEvidence: false },
+        { type: "exam", label: "Đề thi" },
+        { type: "slide", label: "Slide bài giảng" },
+        { type: "lab", label: "Bài tập / Lab" },
+        { type: "note", label: "Ghi chú / Tóm tắt" },
       ])
       .onConflictDoNothing();
     await tx

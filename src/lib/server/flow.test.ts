@@ -76,10 +76,13 @@ it.runIf(process.env.VNU_TEST_URL)(
         "utf8",
       ),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0002_drop_permission_evidence.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
-      { type: "note", label: "Ghi chú", requiresEvidence: false },
-      { type: "slide", label: "Slide", requiresEvidence: true },
+      { type: "note", label: "Ghi chú" },
+      { type: "slide", label: "Slide" },
     ]);
     await db.insert(courses).values({
       slug: "test",
@@ -150,41 +153,26 @@ it.runIf(process.env.VNU_TEST_URL)(
       }),
       {},
     );
-    expect(
-      (
-        await upload(
-          req("student", {
-            courseSlug: "test",
-            type: "slide",
-            filename: "slides.pdf",
-            sizeBytes: 100,
-            title: "Slides without evidence",
-            copyright: true,
-          }),
-          {},
-        )
-      ).status,
-    ).toBe(400);
     const slideCreated = await upload(
       req("student", {
         courseSlug: "test",
         type: "slide",
         filename: "slides.pdf",
         sizeBytes: 100,
-        title: "Slides with evidence",
+        title: "Slides without evidence",
         copyright: true,
-        permissionNote: "Giảng viên đồng ý qua email",
-        evidence: { filename: "proof.png", sizeBytes: 50 },
       }),
       {},
     );
     expect(slideCreated.status).toBe(201);
     const slideJson = await slideCreated.json();
-    expect(slideJson.evidenceUrl).toBeTruthy();
+    expect(slideJson).not.toHaveProperty("evidenceUrl");
     expect(
-      (await confirm(req("student", {}), {
-        params: Promise.resolve({ id: slideJson.id }),
-      })).status,
+      (
+        await confirm(req("student", {}), {
+          params: Promise.resolve({ id: slideJson.id }),
+        })
+      ).status,
     ).toBe(200);
     expect(
       (
@@ -208,18 +196,10 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(maintRes.status).toBe(200);
     expect(await maintRes.json()).toMatchObject({ rejectedCleaned: 1 });
     const [clearedSlide] = await db
-      .select({
-        objectKey: documents.objectKey,
-        permissionEvidenceKey: documents.permissionEvidenceKey,
-      })
+      .select({ objectKey: documents.objectKey })
       .from(documents)
-      .where(
-        (await import("drizzle-orm")).eq(documents.id, slideJson.id),
-      );
-    expect(clearedSlide).toEqual({
-      objectKey: null,
-      permissionEvidenceKey: null,
-    });
+      .where((await import("drizzle-orm")).eq(documents.id, slideJson.id));
+    expect(clearedSlide).toEqual({ objectKey: null });
     const avatarInit = await beginAvatar(
       req("student", { filename: "me.png", sizeBytes: 42 }),
       {},
@@ -280,7 +260,6 @@ it.runIf(process.env.VNU_TEST_URL)(
     const visible = await (await search(req(), {})).json();
     expect(visible).toMatchObject([{ id }]);
     expect(visible[0]).not.toHaveProperty("objectKey");
-    expect(visible[0]).not.toHaveProperty("permissionEvidenceKey");
     expect(visible[0]).not.toHaveProperty("fileHash");
     expect(visible[0]).not.toHaveProperty("reviewerId");
     expect(visible[0]).toHaveProperty("downloadCount", 0);

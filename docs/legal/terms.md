@@ -35,7 +35,7 @@
 - Với **mỗi** tài liệu tải lên, người dùng phải xác nhận cam kết rằng:
   - Tài liệu tuân thủ [Quy chuẩn nội dung](/guidelines), không vi phạm quyền sở hữu trí tuệ, không thuộc danh mục đề thi/tài liệu bảo mật.
   - Người đăng có đầy đủ quyền hợp pháp để cấp phép hiển thị và tải xuống theo Mục 3.1.
-  - Đối với **slide bài giảng** hoặc **đề thi các kỳ cũ**, người đăng bắt buộc phải đính kèm bằng chứng cho thấy giảng viên hoặc đơn vị đào tạo đã cho phép chia sẻ công khai trên internet hoặc đã tự công bố công khai tài liệu đó.
+  - Đối với **slide bài giảng** hoặc **đề thi các kỳ cũ**, giảng viên hoặc đơn vị đào tạo phải đã cho phép chia sẻ công khai trên internet hoặc đã tự công bố công khai tài liệu đó.
 - **Người đăng tự chịu hoàn toàn trách nhiệm pháp lý** nếu phát sinh tranh chấp bản quyền hoặc vi phạm quy chế đào tạo liên quan đến tài liệu mình đăng tải.
 
 ### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản

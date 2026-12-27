@@ -121,7 +121,6 @@ export const aliases = pgTable(
 export const categories = pgTable("categories", {
   type: text().primaryKey(),
   label: text().notNull().default(""),
-  requiresEvidence: boolean("requires_evidence").notNull().default(false),
 });
 export const status = pgEnum("document_status", [
   "uploading",
@@ -152,10 +151,6 @@ export const documents = pgTable(
     mime: text().notNull(),
     objectKey: text("object_key").unique(),
     fileHash: text("file_hash"),
-    permissionEvidenceKey: text("permission_evidence_key").unique(),
-    permissionNote: text("permission_note"),
-    evidenceSizeBytes: integer("evidence_size_bytes"),
-    evidenceFormat: text("evidence_format"),
     downloadCount: integer("download_count").notNull().default(0),
     uploadedAt: time("uploaded_at").defaultNow().notNull(),
     status: status().notNull().default("uploading"),

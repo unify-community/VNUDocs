@@ -24,7 +24,7 @@ VNUDocs triển khai dưới dạng một ứng dụng Next.js. Các [Route Hand
 |---|---|---|
 | auth | Kiểm tra email Google đã xác minh, domain chính xác và phiên Better Auth | /api/auth/* |
 | user | Onboarding, avatar, kiểm tra đồng ý theo phiên bản, trạng thái khóa và vai trò | /api/account, /api/account/avatar*, /api/users/{id}/avatar |
-| document | Cấp URL, xác nhận bản sao/bằng chứng, tính SHA-256, đếm lượt tải, ghi cam kết và dọn upload dở/tệp rejected quá 30 ngày | /api/upload, /api/upload/{id}/confirm, /api/documents/{id}/download, /api/maintenance |
+| document | Cấp URL, xác nhận bản sao, tính SHA-256, đếm lượt tải, ghi cam kết và dọn upload dở/tệp rejected quá 30 ngày | /api/upload, /api/upload/{id}/confirm, /api/documents/{id}/download, /api/maintenance |
 | search | Môn học, tìm kiếm không dấu, phân trang và hàng chờ của admin | /api/courses, /api/documents |
 | report | Kiểm tra và ghi phản ánh cho bài công khai trong một giao dịch | /api/documents/{id}/reports |
 | moderation | Duyệt, từ chối, xóa mềm và kiểm tra tranh chấp | PATCH và DELETE /api/documents/{id} |
