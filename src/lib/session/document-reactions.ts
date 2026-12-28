@@ -1,15 +1,19 @@
-import { mockBookmarks } from "@/lib/data/mock/activity";
-import { mockVotes } from "@/lib/data/mock/votes";
 import type { OwnActivity } from "@/lib/account-export";
 import type { Vote } from "@/lib/types";
 import { countVotes, type VoteChoice } from "@/lib/votes";
+import {
+  useAccountBookmark,
+  useAccountReport,
+  useAccountVote,
+} from "./account-reactions";
 import {
   createRecordStore,
   getOwnItemIds,
   isTrue,
   toUserKey,
 } from "./browser-store";
-import { reportSeeds } from "./mock-source";
+import { isMockMode } from "./mock-mode";
+import { bookmarkSeeds, reportSeeds, voteSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 
 // Vote, lưu và báo cáo có sẵn đọc từ mock. Thay đổi mới chỉ nằm trong trình
@@ -27,9 +31,9 @@ const reportStore = createRecordStore("vnudocs:mock-reports", isTrue);
 const toKey = ({ userId, documentId }: Pick<Vote, "userId" | "documentId">) =>
   toUserKey(userId, documentId);
 const mockVoteValues = new Map(
-  mockVotes.map((vote) => [toKey(vote), vote.value]),
+  voteSeeds.map((vote) => [toKey(vote), vote.value]),
 );
-const mockBookmarkKeys = new Set(mockBookmarks.map(toKey));
+const mockBookmarkKeys = new Set(bookmarkSeeds.map(toKey));
 const mockReportKeys = new Set(
   reportSeeds.map(({ reporterId, documentId }) =>
     toUserKey(reporterId, documentId),
@@ -41,8 +45,7 @@ const useDocumentKey = (documentId: string) => {
   return user === null ? null : toUserKey(user.id, documentId);
 };
 
-/** Vote của người đang đăng nhập và tổng số vote đã tính cả lựa chọn đó. */
-export function useVote({
+function useMockVote({
   id,
   upvotes,
   downvotes,
@@ -60,13 +63,16 @@ export function useVote({
     choice,
     ...countVotes({ upvotes, downvotes }, saved, choice),
     /** Bấm lại lựa chọn đang có thì bỏ vote. */
-    toggleVote: (value: 1 | -1) => {
+    toggleVote: async (value: 1 | -1) => {
       if (key !== null) voteStore.setItem(key, choice === value ? 0 : value);
     },
   };
 }
 
-/** Tài liệu người đang đăng nhập đã lưu. */
+/** Vote của người đang đăng nhập và tổng số vote đã tính cả lựa chọn đó. */
+export const useVote = isMockMode ? useMockVote : useAccountVote;
+
+/** Tài liệu người đang đăng nhập đã lưu, ở chế độ mẫu. */
 export function useBookmarks() {
   const { user, isRecreated } = useSession();
   const stored = bookmarkStore.useValue();
@@ -84,16 +90,17 @@ export function useBookmarks() {
   };
 }
 
-export function useBookmark(documentId: string) {
+function useMockBookmark(documentId: string) {
   const { isSaved, setIsSaved } = useBookmarks();
   return {
     isSaved: isSaved(documentId),
-    setIsSaved: (value: boolean) => setIsSaved(documentId, value),
+    setIsSaved: async (value: boolean) => setIsSaved(documentId, value),
   };
 }
 
-/** Mỗi tài khoản báo cáo một lần cho mỗi tài liệu. */
-export function useDocumentReport(documentId: string) {
+export const useBookmark = isMockMode ? useMockBookmark : useAccountBookmark;
+
+function useMockReport(documentId: string) {
   const { isRecreated } = useSession();
   const key = useDocumentKey(documentId);
   const sent = reportStore.useValue();
@@ -101,11 +108,14 @@ export function useDocumentReport(documentId: string) {
     hasReported:
       key !== null &&
       ((!isRecreated && mockReportKeys.has(key)) || sent[key] === true),
-    sendReport: () => {
+    sendReport: async () => {
       if (key !== null) reportStore.setItem(key, true);
     },
   };
 }
+
+/** Mỗi tài khoản báo cáo một lần cho mỗi tài liệu. */
+export const useDocumentReport = isMockMode ? useMockReport : useAccountReport;
 
 /** Mọi vote, tài liệu đã lưu và đã báo cáo của người đang đăng nhập. */
 export function useOwnReactions(): Omit<OwnActivity, "requestedCourseSlugs"> {

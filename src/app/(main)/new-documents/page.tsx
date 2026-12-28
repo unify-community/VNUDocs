@@ -1,17 +1,16 @@
-import { Suspense } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
-import { LoadingCopy } from "@/components/loading-copy";
-import { MonthList, RecentMonths } from "@/components/new-documents/month-list";
-import {
-  TypeFilter,
-  TypeFilterControl,
-} from "@/components/new-documents/type-filter";
+import { MonthList } from "@/components/new-documents/month-list";
+import { TypeFilter } from "@/components/new-documents/type-filter";
 import { WalkingCat } from "@/components/new-documents/walking-cat";
 import { PageBanner } from "@/components/site/page-banner";
-import { getDocuments, isSampleData } from "@/lib/data";
-import { groupByApprovedMonth, RECENT_MONTHS } from "@/lib/new-documents";
+import { getRecentDocuments, isSampleData } from "@/lib/data";
+import { groupByApprovedMonth, parseType } from "@/lib/new-documents";
 import { createPageMetadata } from "@/lib/site";
+import { toParamsReader } from "@/lib/url-filters";
+
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
 
 export const metadata = createPageMetadata({
   title: "Tài liệu mới",
@@ -19,11 +18,11 @@ export const metadata = createPageMetadata({
   path: "/new-documents",
 });
 
-export default async function NewDocumentsPage() {
-  const months = groupByApprovedMonth(await getDocuments()).slice(
-    0,
-    RECENT_MONTHS,
-  );
+export default async function NewDocumentsPage({
+  searchParams,
+}: PageProps<"/new-documents">) {
+  const type = parseType(toParamsReader(await searchParams));
+  const months = groupByApprovedMonth(await getRecentDocuments(type));
   return (
     <>
       <PageBanner art={<WalkingCat />}>
@@ -34,27 +33,11 @@ export default async function NewDocumentsPage() {
           Tài liệu vừa duyệt trong ba tháng gần đây.
           {isSampleData && " Dữ liệu mẫu."}
         </Text>
-        <Suspense
-          fallback={
-            <LoadingCopy>
-              <TypeFilterControl />
-            </LoadingCopy>
-          }
-        >
-          <TypeFilter />
-        </Suspense>
+        <TypeFilter type={type} />
       </PageBanner>
       <div className="months-section">
         <div className="home-container">
-          <Suspense
-            fallback={
-              <LoadingCopy>
-                <MonthList months={months} />
-              </LoadingCopy>
-            }
-          >
-            <RecentMonths months={months} />
-          </Suspense>
+          <MonthList months={months} type={type} />
         </div>
       </div>
     </>

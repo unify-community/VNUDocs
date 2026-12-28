@@ -7,13 +7,17 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { attachCurrentTab } from "@/components/site/attach-current-tab";
+import { ErrorMessage } from "@/components/site/error-message";
 import { useSession } from "@/lib/session/session-provider";
-import { useAdminData } from "./admin-data";
+import { useAdminData } from "./admin-context";
+import { AdminDataProvider } from "./admin-data";
+import type { AdminSource } from "./mock-admin";
 
 function AdminTabs() {
   const pathname = usePathname();
   const listRef = useRef<HTMLUListElement>(null);
-  const { pendingDocuments, openCases, openReports } = useAdminData();
+  const { summary } = useAdminData();
+  const counts = summary.status === "ready" ? summary.value : null;
   useEffect(() => attachCurrentTab(listRef.current), [pathname]);
 
   const tabs = [
@@ -21,12 +25,12 @@ function AdminTabs() {
     {
       href: "/admin/moderation",
       label: "Duyệt bài",
-      count: pendingDocuments.length,
+      count: counts?.documentCount,
     },
     {
       href: "/admin/takedown",
       label: "Gỡ bỏ và báo cáo",
-      count: openCases.length + openReports.length,
+      count: counts === null ? 0 : counts.caseCount + counts.reportCount,
     },
     { href: "/admin/users", label: "Tài khoản" },
     { href: "/admin/courses", label: "Môn học" },
@@ -74,15 +78,25 @@ export function AdminLoading() {
 }
 
 /** Chỉ quản trị viên mở được, người khác thấy trang 404. */
-export function AdminFrame({ children }: { children: ReactNode }) {
-  const { isReady, isAdmin } = useSession();
+export function AdminFrame({
+  source,
+  children,
+}: {
+  /** Dữ liệu mẫu, null khi đọc từ API. */
+  source: AdminSource | null;
+  children: ReactNode;
+}) {
+  const { isReady, isAdmin, hasFailed, retry } = useSession();
+  if (hasFailed) return <ErrorMessage onRetry={retry} />;
   if (!isReady) return <AdminLoading />;
   if (!isAdmin) notFound();
   return (
-    <div className="admin-page">
-      <AdminTabs />
-      {children}
-    </div>
+    <AdminDataProvider source={source}>
+      <div className="admin-page">
+        <AdminTabs />
+        {children}
+      </div>
+    </AdminDataProvider>
   );
 }
 

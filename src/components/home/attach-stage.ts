@@ -2,6 +2,8 @@
 const SMOOTHING = 0.09;
 const LAPTOP_TILT = 6;
 const LAPTOP_REST = 7;
+/** Quãng vệt sáng trên màn hình laptop chạy theo chuột, tính theo phần trăm. */
+const GLARE_SHIFT = 22;
 const REPEL_RADIUS = 240;
 const REPEL_DISTANCE = 44;
 /** Khoảng trống giữa khối 3D và tiêu đề, gồm cả phần cạnh dày của khối. */
@@ -62,6 +64,7 @@ export function attachStage(hero: HTMLElement | null) {
     "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
   );
   const laptop = hero.querySelector<HTMLElement>("[data-tilt]");
+  const glare = hero.querySelector<HTMLElement>("[data-glare]");
   const title = hero.querySelector<HTMLElement>(".hero-title");
   const tilt = { x: 0, y: 0 };
   let layers: Layer[] = [];
@@ -132,6 +135,9 @@ export function attachStage(hero: HTMLElement | null) {
       const rotateX = LAPTOP_REST - tilt.y * LAPTOP_TILT;
       const rotateY = tilt.x * LAPTOP_TILT;
       laptop.style.transform = `perspective(1800px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    }
+    if (glare) {
+      glare.style.translate = `${(tilt.x * GLARE_SHIFT).toFixed(2)}% 0`;
     }
     distanceLeft = Math.max(
       distanceLeft,

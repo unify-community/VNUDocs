@@ -1,3 +1,4 @@
+import { AUTHORIZATION_MAX_LENGTH, getEvidenceError } from "./evidence";
 import type { TakedownRequesterType, TakedownTrack } from "./types";
 
 /** Người gửi tự chọn. Người được ủy quyền vẫn là phía chủ thể quyền. */
@@ -34,6 +35,19 @@ export const emptyIdentity: Identity = {
 };
 
 export const DESCRIPTION_MAX = 2000;
+/** Khớp với giới hạn của máy chủ. */
+const NAME_MAX = 200;
+const ADDRESS_MAX = 500;
+const EMAIL_MAX = 255;
+
+/** Phần định danh để gửi, bỏ khoảng trắng thừa. */
+export const toParty = (identity: Identity): Identity => ({
+  name: identity.name.trim(),
+  email: identity.email.trim(),
+  phone: identity.phone.trim(),
+  idNumber: identity.idNumber.replace(/\s/g, ""),
+  address: identity.address.trim(),
+});
 
 const trimmedLength = (text: string) => [...text.trim()].length;
 
@@ -55,7 +69,13 @@ export function getIdentityErrors({
 }: Identity): Partial<Record<keyof Identity, string>> {
   const errors: Partial<Record<keyof Identity, string>> = {};
   if (name.trim() === "") errors.name = "Ghi họ tên hoặc tên tổ chức.";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  else if (name.trim().length > NAME_MAX) {
+    errors.name = `Viết tối đa ${NAME_MAX} ký tự.`;
+  }
+  if (
+    !/^[\w.+'-]+@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(email.trim()) ||
+    email.trim().length > EMAIL_MAX
+  ) {
     errors.email = "Ghi email đúng dạng, ví dụ ten@example.com.";
   }
   if (!/^\+?\d{9,15}$/.test(phone.replace(/[\s.()-]/g, ""))) {
@@ -65,6 +85,9 @@ export function getIdentityErrors({
     errors.idNumber = "Ghi số CCCD, CMND hoặc hộ chiếu, từ 8 đến 12 ký tự.";
   }
   if (address.trim() === "") errors.address = "Ghi địa chỉ liên hệ.";
+  else if (address.trim().length > ADDRESS_MAX) {
+    errors.address = `Viết tối đa ${ADDRESS_MAX} ký tự.`;
+  }
   return errors;
 }
 
@@ -90,11 +113,17 @@ export function parseDocumentLink(link: string, host: string): string | null {
   }
 }
 
+export const isUuid = (text: string) =>
+  /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(text);
+
 export interface TakedownDraft extends Identity {
   track: TakedownTrack | null;
   link: string;
   description: string;
   role: RequesterRole | null;
+  /** Mỗi dòng một liên kết hoặc một mô tả. */
+  evidence: string;
+  authorization: string;
   isCommitted: boolean;
 }
 
@@ -121,8 +150,6 @@ export function getTakedownErrors(
   context: {
     host: string;
     documentExists: (id: string) => boolean;
-    hasEvidence: boolean;
-    hasAuthorization: boolean;
   },
 ): Partial<Record<TakedownField, string>> {
   const { track, link, description, role, isCommitted } = draft;
@@ -146,9 +173,21 @@ export function getTakedownErrors(
 
   if (role === null) errors.role = "Chọn bạn gửi với tư cách nào.";
   Object.assign(errors, getIdentityErrors(draft));
-  if (!context.hasEvidence) errors.evidence = "Thêm chứng cứ của bạn.";
-  if (role === "representative" && !context.hasAuthorization) {
-    errors.authorization = "Gửi thay người khác thì phải kèm giấy ủy quyền.";
+  const evidenceError = getEvidenceError(
+    draft.evidence,
+    "Thêm chứng cứ của bạn.",
+  );
+  if (evidenceError !== undefined) errors.evidence = evidenceError;
+  const authorizationError =
+    role === "representative"
+      ? getEvidenceError(
+          draft.authorization,
+          "Gửi thay người khác thì phải kèm giấy ủy quyền.",
+          AUTHORIZATION_MAX_LENGTH,
+        )
+      : undefined;
+  if (authorizationError !== undefined) {
+    errors.authorization = authorizationError;
   }
   if (!isCommitted) {
     errors.isCommitted = "Cần xác nhận bạn chịu trách nhiệm về hồ sơ này.";
@@ -158,6 +197,7 @@ export function getTakedownErrors(
 
 export interface CounterDraft extends Identity {
   statement: string;
+  evidence: string;
   isCommitted: boolean;
 }
 
@@ -176,7 +216,6 @@ export type CounterField = (typeof counterFields)[number];
 /** Hồ sơ phản đối theo mục 4.2. */
 export function getCounterErrors(
   draft: CounterDraft,
-  { hasEvidence }: { hasEvidence: boolean },
 ): Partial<Record<CounterField, string>> {
   const errors: Partial<Record<CounterField, string>> =
     getIdentityErrors(draft);
@@ -185,7 +224,11 @@ export function getCounterErrors(
     "Nói rõ vì sao bạn được phép chia sẻ.",
   );
   if (statementError !== undefined) errors.statement = statementError;
-  if (!hasEvidence) errors.evidence = "Thêm chứng cứ bạn được phép chia sẻ.";
+  const evidenceError = getEvidenceError(
+    draft.evidence,
+    "Thêm chứng cứ bạn được phép chia sẻ.",
+  );
+  if (evidenceError !== undefined) errors.evidence = evidenceError;
   if (!draft.isCommitted) {
     errors.isCommitted = "Cần xác nhận bạn chịu trách nhiệm về phản đối này.";
   }

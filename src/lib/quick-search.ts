@@ -11,7 +11,7 @@ export function parseQuery(
   return [...query.trim()].slice(0, MAX_QUERY_LENGTH).join("").trim();
 }
 
-const MAX_RESULTS_PER_GROUP = 5;
+export const MAX_RESULTS_PER_GROUP = 5;
 
 /** Phần dữ liệu GET /api/search trả về cho hộp tìm nhanh. */
 export interface QuickSearchResponse {

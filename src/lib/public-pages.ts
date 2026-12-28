@@ -36,10 +36,10 @@ export interface PublicPage {
   updatedAt: IsoDateTime | null;
 }
 
-/** Mọi trang đưa vào sitemap. Chỉ tài liệu đang công khai được liệt kê. */
+/** Mọi trang đưa vào sitemap. `documents` chỉ gồm tài liệu đang công khai. */
 export function listPublicPages(
   courses: readonly Pick<Course, "slug">[],
-  documents: readonly Pick<Document, "id" | "status" | "approvedAt">[],
+  documents: readonly Pick<Document, "id" | "approvedAt">[],
 ): PublicPage[] {
   return [
     ...fixedPaths.map((path) => ({ path, updatedAt: null })),
@@ -47,11 +47,9 @@ export function listPublicPages(
       path: toCoursePath(slug),
       updatedAt: null,
     })),
-    ...documents
-      .filter(({ status }) => status === "published")
-      .map(({ id, approvedAt }) => ({
-        path: toDocumentPath(id),
-        updatedAt: approvedAt,
-      })),
+    ...documents.map(({ id, approvedAt }) => ({
+      path: toDocumentPath(id),
+      updatedAt: approvedAt,
+    })),
   ];
 }

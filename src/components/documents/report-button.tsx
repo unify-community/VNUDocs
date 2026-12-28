@@ -11,6 +11,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useAccountGate } from "@/components/site/use-account-gate";
 import { toStatus } from "@/components/to-status";
+import { getErrorMessage } from "@/lib/api-error";
 import { reportReasonLabels } from "@/lib/labels";
 import {
   getReportErrors,
@@ -26,7 +27,7 @@ function ReportForm({
   onSend,
   onCancel,
 }: {
-  onSend: (draft: ReportDraft) => void;
+  onSend: (draft: ReportDraft) => Promise<void>;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState<ReportDraft>({
@@ -34,15 +35,30 @@ function ReportForm({
     details: "",
   });
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [problem, setProblem] = useState("");
   const reasonRef = useRef<HTMLDivElement>(null);
   const detailsRef = useRef<HTMLTextAreaElement>(null);
   const errors = getReportErrors(draft);
   const shown = hasSubmitted ? errors : {};
 
+  const send = async () => {
+    setIsSending(true);
+    setProblem("");
+    try {
+      await onSend(draft);
+    } catch (error) {
+      // Nội dung vẫn còn trong biểu mẫu để gửi lại.
+      setProblem(getErrorMessage(error));
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     if (errors.reason === undefined && errors.details === undefined) {
-      onSend(draft);
+      if (!isSending) void send();
       return;
     }
     // Lỗi phải có trên trang trước khi focus tới, để được đọc cùng tên ô.
@@ -92,9 +108,13 @@ function ReportForm({
           onChange={(details) => setDraft({ ...draft, details })}
           status={toStatus(shown.details)}
         />
+        <p role="alert" className="empty:hidden">
+          {problem}
+        </p>
         <HStack gap={2} wrap="wrap" className="dialog-actions">
           <Button
             type="submit"
+            isLoading={isSending}
             variant="primary"
             size="lg"
             label="Gửi báo cáo"
@@ -170,7 +190,6 @@ export function ReportButton({ documentId }: { documentId: string }) {
           {hasReported ? (
             <ReportSent onClose={close} />
           ) : (
-            // Chưa có API, nên nội dung báo cáo không được giữ lại.
             <ReportForm onSend={sendReport} onCancel={close} />
           )}
         </VStack>

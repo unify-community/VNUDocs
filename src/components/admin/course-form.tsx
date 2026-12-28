@@ -28,9 +28,14 @@ const toDraft = (course: Course | null): CourseDraft => ({
 export function CourseForm({
   course,
   courses,
+  canChangeSchool,
+  isPending,
   onSave,
   onCancel,
 }: {
+  /** false khi máy chủ không đổi được trường của môn đã có. */
+  canChangeSchool: boolean;
+  isPending: boolean;
   /** null khi thêm môn mới. */
   course: Course | null;
   courses: readonly Course[];
@@ -98,6 +103,7 @@ export function CourseForm({
             autoComplete="off"
             value={draft.aliases}
             onChange={(aliases) => change({ aliases })}
+            status={toStatus(shown.aliases)}
           />
         </div>
         <div className="course-form-pair">
@@ -121,7 +127,9 @@ export function CourseForm({
               placeholder="Chọn trường"
               size="lg"
               width="100%"
-              options={schoolOptions}
+              options={schoolOptions.filter(({ value }) => value !== "VNU")}
+              isDisabled={course !== null && !canChangeSchool}
+              disabledMessage="Môn đã có thì chưa đổi được trường."
               value={draft.school ?? undefined}
               onChange={(value) =>
                 change({
@@ -134,6 +142,7 @@ export function CourseForm({
         </div>
         <DialogActions
           type="submit"
+          isPending={isPending}
           variant="primary"
           confirmLabel={course === null ? "Thêm môn học" : "Lưu môn học"}
           cancelLabel="Hủy"

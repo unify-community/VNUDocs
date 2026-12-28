@@ -1,9 +1,16 @@
 import { z } from "zod";
-import { member, version } from "@/modules/user/user.service";
+import { member } from "@/modules/user/user.service";
 import { session } from "@/modules/auth/auth.service";
+import { TERMS_VERSION } from "@/lib/legal";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
-import { put, copyAndCheck, download, remove } from "@/lib/server/storage";
+import {
+  put,
+  copyAndCheck,
+  download,
+  inlineFile,
+  remove,
+} from "@/lib/server/storage";
 import { getStoredFormat } from "@/lib/upload-files";
 import * as repository from "./document.repository";
 import { uploadSchema, resubmitSchema } from "./document.schema";
@@ -28,7 +35,7 @@ export async function beginUpload(req: Request) {
 
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
   const storageWarning = await repository.insertUpload(
-    { ...data, id, extension, format, mime, uploaderId: owner.id },
+    { ...data, id, extension, uploaderId: owner.id },
     names,
   );
   return { id, url, mime, status: "uploading", storageWarning };
@@ -45,7 +52,13 @@ export async function confirm(req: Request, id: string) {
     const fileHash = checked?.fileHash ?? null;
 
     if (
-      !(await repository.confirmUpload(id, owner.id, key, version, fileHash))
+      !(await repository.confirmUpload(
+        id,
+        owner.id,
+        key,
+        TERMS_VERSION,
+        fileHash,
+      ))
     )
       throw new Failure(409, "ALREADY_CONFIRMED");
     if (fileHash) {
@@ -57,7 +70,11 @@ export async function confirm(req: Request, id: string) {
   }
   await remove("tmp/" + id).catch(() => {});
 
-  return { id, status: "pending", ...(duplicateWarning ? { duplicateWarning: true } : {}) };
+  return {
+    id,
+    status: "pending",
+    ...(duplicateWarning ? { duplicateWarning: true } : {}),
+  };
 }
 export async function listMyDocuments(req: Request) {
   const actor = await member(req, "profile");
@@ -81,9 +98,11 @@ export async function listMyDocuments(req: Request) {
 }
 export async function resubmit(req: Request, id: string) {
   const actor = await member(req);
-  const { copyright, tags: input, ...data } = resubmitSchema.parse(
-    await req.json(),
-  );
+  const {
+    copyright,
+    tags: input,
+    ...data
+  } = resubmitSchema.parse(await req.json());
   if (!copyright || !(await repository.courseExists(data.courseSlug)))
     throw new Failure(400, "COURSE");
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
@@ -92,20 +111,49 @@ export async function resubmit(req: Request, id: string) {
     actor.id,
     data,
     names,
-    version,
+    TERMS_VERSION,
   );
   if (!updated) throw new Failure(409, "RESUBMIT_CONFLICT");
   return updated;
+}
+/** Khách ngoài Vercel dùng chung một bộ đếm. */
+function toCaller(req: Request, uid: string | null) {
+  if (uid) return "user:" + uid;
+  const ip = process.env.VERCEL
+    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
+    : null;
+  return "ip:" + (ip ?? "local");
+}
+async function isAdmin(req: Request) {
+  try {
+    await member(req, "admin");
+    return true;
+  } catch (err) {
+    if (err instanceof Failure) return false;
+    throw err;
+  }
+}
+/** Đường dẫn để mở trong trình xem, không tính là một lượt tải. */
+export async function getView(req: Request, id: string) {
+  const doc = await repository.findFile(id);
+  if (!doc?.objectKey) throw new Failure(404, "DOCUMENT");
+  const uid = await session(req);
+  const isOwn = uid !== null && uid === doc.uploaderId;
+  if (doc.status !== "published" && !isOwn) {
+    if (doc.status === "pending") await member(req, "admin");
+    // Người ngoài không cần biết bài này đang bị ẩn.
+    else if (doc.status !== "hidden" || !(await isAdmin(req)))
+      throw new Failure(404, "DOCUMENT");
+  }
+  await rate("view", toCaller(req, uid), 120);
+  return { url: await inlineFile(doc.objectKey, doc.mime), expiresIn: 60 };
 }
 export async function getDownload(req: Request, id: string) {
   const doc = await repository.findDownload(id);
   if (!doc?.objectKey) throw new Failure(404, "DOCUMENT");
   if (doc.status === "pending") await member(req, "admin");
   const uid = await session(req);
-  const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
-    : null;
-  await rate("download", uid ? "user:" + uid : "ip:" + (ip ?? "local"), 60);
+  await rate("download", toCaller(req, uid), 60);
   if (doc.status === "published") await repository.incrementDownload(id);
 
   return {

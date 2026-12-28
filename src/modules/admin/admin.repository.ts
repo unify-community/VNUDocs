@@ -1,4 +1,7 @@
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { semesterRows } from "@/db/projections";
+import { insertOfferings } from "@/db/offerings";
+import { schoolCourses, courseDefinitions, courseSemesters } from "@/db/schema";
 import { db } from "@/db";
 import {
   user,
@@ -54,12 +57,13 @@ export function listCourseRequests(
       sql`document_requests.course_slug = ${courses.slug}`,
     )
     .where(school ? eq(courses.school, school) : undefined)
-    .groupBy(courses.slug)
+    .groupBy(courses.slug, courses.name, courses.school, courses.code)
     .orderBy(desc(sql`count(*)`), courses.code)
     .limit(limit)
     .offset(offset);
 }
 
+/** Chỉ người đã thiết lập hồ sơ. Không trả email và tên của tài khoản Google. */
 export function listUsers(
   q: string,
   school: string | undefined,
@@ -70,8 +74,6 @@ export function listUsers(
   return db
     .select({
       id: user.id,
-      email: user.email,
-      name: user.name,
       nickname: user.nickname,
       avatarUrl: user.avatarUrl,
       school: user.school,
@@ -85,14 +87,9 @@ export function listUsers(
     .from(user)
     .where(
       and(
+        isNotNull(user.nickname),
         school ? eq(user.school, school) : undefined,
-        q
-          ? or(
-              sql`${user.email} ilike ${term}`,
-              sql`${user.nickname} ilike ${term}`,
-              sql`${user.name} ilike ${term}`,
-            )
-          : undefined,
+        q ? sql`vnu_fold(${user.nickname}) like vnu_fold(${term})` : undefined,
       ),
     )
     .orderBy(desc(user.createdAt), user.id)
@@ -206,19 +203,11 @@ export function createCourse(input: {
       .from(schools)
       .where(eq(schools.code, input.school));
     if (!school) throw new Failure(400, "SCHOOL");
-    const [created] = await tx
-      .insert(courses)
-      .values({
-        slug: input.slug,
-        code: input.code,
-        name: input.name,
-        school: input.school,
-        credits: input.credits,
-        semesters: input.semesters,
-      })
-      .onConflictDoNothing()
-      .returning();
+    if (input.school === "VNU") throw new Failure(400, "SCHOOL");
+    const [created] = await insertOfferings(tx, [input]);
     if (!created) throw new Failure(409, "COURSE_EXISTS");
+    const rows = semesterRows(input.slug, input.semesters);
+    if (rows.length) await tx.insert(courseSemesters).values(rows);
     const uniqueAliases = [...new Set(input.aliases)];
     if (uniqueAliases.length) {
       await tx
@@ -228,7 +217,11 @@ export function createCourse(input: {
         )
         .onConflictDoNothing();
     }
-    return { ...created, aliases: uniqueAliases };
+    return {
+      ...input,
+      semesters: rows.map((r) => r.semester),
+      aliases: uniqueAliases,
+    };
   });
 }
 
@@ -249,14 +242,45 @@ export function updateCourse(
       .where(eq(courses.slug, slug))
       .for("update");
     if (!existing) throw new Failure(404, "COURSE");
-    const { aliases: nextAliases, ...fields } = input;
+    const { aliases: nextAliases, semesters, ...fields } = input;
+    if (semesters !== undefined) {
+      await tx
+        .delete(courseSemesters)
+        .where(eq(courseSemesters.courseSlug, slug));
+      const rows = semesterRows(slug, semesters);
+      if (rows.length) await tx.insert(courseSemesters).values(rows);
+    }
+    const current = (
+      await tx
+        .select()
+        .from(courseSemesters)
+        .where(eq(courseSemesters.courseSlug, slug))
+        .orderBy(courseSemesters.position)
+    ).map((r) => r.semester);
     let updated = existing;
     if (Object.keys(fields).length) {
-      [updated] = await tx
-        .update(courses)
-        .set(fields)
-        .where(eq(courses.slug, slug))
-        .returning();
+      if (
+        (fields.name !== undefined && fields.name !== existing.name) ||
+        (fields.code !== undefined && fields.code !== existing.code)
+      ) {
+        if (existing.scope !== "SCHOOL_SPECIFIC")
+          throw new Failure(409, "SHARED_COURSE");
+        await tx
+          .update(courseDefinitions)
+          .set({ name: fields.name, code: fields.code })
+          .where(
+            and(
+              eq(courseDefinitions.code, existing.code),
+              eq(courseDefinitions.namespace, "local:" + existing.school),
+            ),
+          );
+      }
+      if (fields.credits !== undefined)
+        await tx
+          .update(schoolCourses)
+          .set({ credits: fields.credits })
+          .where(eq(schoolCourses.slug, slug));
+      [updated] = await tx.select().from(courses).where(eq(courses.slug, slug));
     }
     if (nextAliases !== undefined) {
       await tx.delete(aliases).where(eq(aliases.courseSlug, slug));
@@ -267,9 +291,9 @@ export function updateCourse(
           .values(uniqueAliases.map((alias) => ({ courseSlug: slug, alias })))
           .onConflictDoNothing();
       }
-      return { ...updated, aliases: uniqueAliases };
+      return { ...updated, semesters: current, aliases: uniqueAliases };
     }
-    return updated;
+    return { ...updated, semesters: current };
   });
 }
 

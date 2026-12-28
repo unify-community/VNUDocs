@@ -17,8 +17,7 @@ import {
   MIN_LOCK_DAYS,
   type LockDraft,
 } from "@/lib/admin-forms";
-import { mockNow } from "@/lib/session/takedown-store";
-import type { User } from "@/lib/types";
+import type { IsoDateTime, User } from "@/lib/types";
 
 const levelOptions = [
   { value: "warning", label: "Cảnh cáo, vẫn dùng bình thường" },
@@ -52,10 +51,14 @@ function getSubmitLabel(
 
 export function AccountForm({
   user,
+  now,
+  isPending,
   onSave,
   onCancel,
 }: {
   user: User;
+  now: IsoDateTime;
+  isPending: boolean;
   onSave: (draft: LockDraft) => void;
   onCancel: () => void;
 }) {
@@ -69,7 +72,7 @@ export function AccountForm({
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const errors = getLockErrors(draft);
   const shown = hasSubmitted ? errors : {};
-  const state = getAccountState(user, mockNow);
+  const state = getAccountState(user, now);
   const isLocked = state === "locked";
   const options = [
     ...(state === "normal"
@@ -156,6 +159,7 @@ export function AccountForm({
         )}
         <DialogActions
           type="submit"
+          isPending={isPending}
           variant={
             draft.level === "permanent"
               ? "destructive"

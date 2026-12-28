@@ -38,11 +38,27 @@
 
   [class*="book-tone-"] {
     --book-ink: var(--color-text-primary);
+    --spine-shine: 24%;
+    /* Gáy sách cong: sáng ở bên trái, tối dần về hai mép. */
+    --spine-light: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--book-edge) 70%, transparent),
+      color-mix(
+          in srgb,
+          var(--color-background-card) var(--spine-shine),
+          transparent
+        )
+        20%,
+      transparent 48%,
+      color-mix(in srgb, var(--book-edge) 62%, transparent)
+    );
   }
   .book-tone-plum,
   .book-tone-mulberry,
   .book-tone-violet {
     --book-ink: var(--color-on-accent);
+    /* Chữ trắng trên vệt sáng vẫn đạt 4.5:1. */
+    --spine-shine: 11%;
   }
 
   /* Phần đầu trang danh sách */
@@ -183,6 +199,17 @@
         color-mix(in srgb, var(--color-background-card) 22%, transparent),
       0 22px 32px -18px
         color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent);
+  }
+
+  /* Đường viền dập chìm trên bìa. */
+  .book-face::after {
+    content: "";
+    position: absolute;
+    inset: 0.4375rem 0.4375rem 0.4375rem 1.1875rem;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+    opacity: 0.16;
+    pointer-events: none;
   }
 
   .book-name {

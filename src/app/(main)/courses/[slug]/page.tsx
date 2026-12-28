@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -8,33 +7,32 @@ import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { BookCover } from "@/components/courses/book-cover";
 import { RequestButton } from "@/components/courses/request-button";
-import {
-  DocumentsFolder,
-  DocumentsFolderFallback,
-} from "@/components/documents/documents-folder";
+import { DocumentsFolder } from "@/components/documents/documents-folder";
 import { CatPeek } from "@/components/illustrations/cats";
 import { PageBanner } from "@/components/site/page-banner";
 import { UploadButton } from "@/components/site/upload-button";
 import { getStudyYears } from "@/lib/course-filters";
 import {
   getCourseBySlug,
-  getCourses,
+  getDocumentGroups,
   getDocuments,
   isSampleData,
 } from "@/lib/data";
+import {
+  countDocuments,
+  DOCUMENTS_PER_PAGE,
+  getDocumentFilterOptions,
+  parseDocumentFilters,
+  parsePage,
+} from "@/lib/document-filters";
 import { joinWithOr } from "@/lib/format";
 import { studyYearLabels } from "@/lib/labels";
 import type { Course } from "@/lib/types";
 import { createPageMetadata, toCoursePath } from "@/lib/site";
+import { toParamsReader } from "@/lib/url-filters";
 
-// Slug lạ được dựng xong mới trả về, nên trang 404 có đúng mã 404.
-export const ensureStatic = "navigation";
-// Trang tĩnh hoàn toàn, không cần khung chờ riêng cho params.
+// Dữ liệu đọc xong mới trả về, nên slug lạ có đúng mã 404.
 export const instant = false;
-
-export async function generateStaticParams() {
-  return (await getCourses()).map(({ slug }) => ({ slug }));
-}
 
 export async function generateMetadata({
   params,
@@ -52,16 +50,38 @@ function describeCourse(course: Course): string {
   const years = getStudyYears(course).map((year) =>
     studyYearLabels[year].toLowerCase(),
   );
-  return `${course.code}, ${course.credits} tín chỉ. Thường học ở ${joinWithOr(years)}.`;
+  const scope =
+    course.scope === "VNU_COMMON"
+      ? "Học phần chung ĐHQGHN · "
+      : course.scope === "SHARED"
+        ? "Học phần liên trường · "
+        : "";
+  const detail = scope + `${course.code}, ${course.credits} tín chỉ.`;
+  return years.length === 0
+    ? detail
+    : `${detail} Thường học ở ${joinWithOr(years)}.`;
 }
 
 export default async function CoursePage({
   params,
+  searchParams,
 }: PageProps<"/courses/[slug]">) {
   const course = await getCourseBySlug((await params).slug);
   if (course === null) notFound();
-  const documents = await getDocuments({ courseSlug: course.slug });
-  const folder = { documents, isSample: isSampleData };
+  const courseSlug = course.slug;
+  const reader = toParamsReader(await searchParams);
+  const groups = await getDocumentGroups({ courseSlug });
+  const page = parsePage(reader);
+  const filters = parseDocumentFilters(
+    reader,
+    getDocumentFilterOptions(groups),
+  );
+  const documents = await getDocuments({
+    courseSlug,
+    ...filters,
+    limit: page * DOCUMENTS_PER_PAGE,
+  });
+  const documentCount = countDocuments(groups);
 
   return (
     <>
@@ -69,7 +89,7 @@ export default async function CoursePage({
         <div className="course-head">
           <BookCover
             course={course}
-            documentCount={documents.length}
+            documentCount={documentCount}
             size="large"
           />
           <div className="min-w-0">
@@ -92,7 +112,7 @@ export default async function CoursePage({
         </div>
       </PageBanner>
       <div className="course-content">
-        {documents.length === 0 ? (
+        {documentCount === 0 ? (
           <section className="course-empty home-container">
             <div aria-hidden data-poke="" className="course-empty-art">
               <CatPeek className="course-empty-cat" />
@@ -122,9 +142,13 @@ export default async function CoursePage({
               <VisuallyHidden>
                 <Heading level={2}>Tài liệu của môn</Heading>
               </VisuallyHidden>
-              <Suspense fallback={<DocumentsFolderFallback {...folder} />}>
-                <DocumentsFolder {...folder} />
-              </Suspense>
+              <DocumentsFolder
+                documents={documents}
+                groups={groups}
+                filters={filters}
+                page={page}
+                isSample={isSampleData}
+              />
             </section>
             <section className="request-band home-container">
               <div>

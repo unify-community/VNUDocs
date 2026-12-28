@@ -14,6 +14,7 @@ export type School =
   | "HSB"
   | "IS"
   | "SIS"
+  | "VNU"
   | "OTHER";
 
 /** Học kỳ dự kiến của môn trong chương trình, không phải "Kỳ học" của tài liệu. */
@@ -22,6 +23,7 @@ export type Semester = "HK1" | "HK2" | "HK3" | "HK4";
 export type StudyYear = "1" | "2";
 
 export interface Course {
+  scope?: "VNU_COMMON" | "SHARED" | "SCHOOL_SPECIFIC";
   /** Mã viết thường, dấu chấm đổi thành gạch ngang. Dùng cho /courses/[slug]. */
   slug: string;
   code: string;

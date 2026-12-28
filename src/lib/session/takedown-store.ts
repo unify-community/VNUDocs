@@ -25,11 +25,14 @@ const isTimeOrNull = (value: unknown) => value === null || isTime(value);
 
 /** Bản ghi lưu trước đây chưa có tư cách bên yêu cầu và lý do bác phản đối. */
 type SavedRecord = Omit<TakedownRecord, "requesterType" | "counterRejection"> &
-  Partial<Pick<TakedownRecord, "requesterType" | "counterRejection">>;
+  Partial<Pick<TakedownRecord, "requesterType" | "counterRejection">> & {
+    /** Lúc ghi là đã báo cho các bên. */
+    notifiedAt?: string | null;
+  };
 
 export function isTakedownRecord(value: unknown): value is SavedRecord {
   if (typeof value !== "object" || value === null) return false;
-  const record = value as Record<keyof TakedownRecord, unknown>;
+  const record = value as Record<keyof SavedRecord, unknown>;
   return (
     typeof record.documentId === "string" &&
     isKey(takedownTrackLabels, record.track) &&
@@ -44,6 +47,7 @@ export function isTakedownRecord(value: unknown): value is SavedRecord {
     isTimeOrNull(record.hiddenAt) &&
     isTimeOrNull(record.counterDeadlineAt) &&
     isTimeOrNull(record.counteredAt) &&
+    (record.notifiedAt === undefined || isTimeOrNull(record.notifiedAt)) &&
     isTimeOrNull(record.resolvedAt)
   );
 }
@@ -63,6 +67,7 @@ export interface TakedownCase extends TakedownRecord {
   id: string;
   /** null khi hồ sơ gửi trong trình duyệt này, vì nội dung không được lưu. */
   details: TakedownRequest | null;
+  notifiedAt: string | null;
 }
 
 /** Chỉ lấy đúng các trường được phép lưu. */
@@ -78,7 +83,7 @@ const toRecord = ({
   counteredAt,
   counterRejection = null,
   resolvedAt,
-}: SavedRecord): TakedownRecord => ({
+}: SavedRecord | TakedownRecord): TakedownRecord => ({
   documentId,
   track,
   requesterType,
@@ -109,6 +114,7 @@ export function mergeCases(
       ...toRecord({ requesterType, ...record }),
       id: details.id,
       details,
+      notifiedAt: records[details.id]?.notifiedAt ?? null,
     };
   });
   const added = Object.entries(records)
@@ -117,6 +123,7 @@ export function mergeCases(
       ...toRecord(record),
       id,
       details: null,
+      notifiedAt: record.notifiedAt ?? null,
     }));
   return [...added.toReversed(), ...existing].toSorted(
     (a, b) => Date.parse(b.receivedAt) - Date.parse(a.receivedAt),
@@ -124,18 +131,22 @@ export function mergeCases(
 }
 
 export function performAction(
-  item: TakedownCase,
+  item: TakedownRecord & Pick<TakedownCase, "id" | "notifiedAt">,
   action: TakedownAction,
   reason?: string,
+  isNotified = false,
 ) {
-  takedownStore.setItem(
-    item.id,
-    applyAction(toRecord(item), action, MOCK_NOW, reason),
-  );
+  takedownStore.setItem(item.id, {
+    ...applyAction(toRecord(item), action, MOCK_NOW, reason),
+    notifiedAt: isNotified ? MOCK_NOW : item.notifiedAt,
+  });
 }
 
 export function sendCounter(item: TakedownCase) {
-  takedownStore.setItem(item.id, applyCounter(toRecord(item), MOCK_NOW));
+  takedownStore.setItem(item.id, {
+    ...applyCounter(toRecord(item), MOCK_NOW),
+    notifiedAt: item.notifiedAt,
+  });
 }
 
 const receive = (
@@ -169,7 +180,10 @@ const URGENT_PREFIX = "KC-";
 export const getSourceReportId = (id: string) =>
   id.startsWith(URGENT_PREFIX) ? id.slice(URGENT_PREFIX.length) : null;
 
-export function openUrgentCase({ id, documentId }: Report): string {
+export function openUrgentCase({
+  id,
+  documentId,
+}: Pick<Report, "id" | "documentId">): string {
   const caseId = `${URGENT_PREFIX}${id}`;
   receive(caseId, { documentId, track: "A", requesterType: "other" });
   return caseId;

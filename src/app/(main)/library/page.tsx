@@ -14,12 +14,15 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function LibraryPage() {
+async function SampleLibrary() {
   const [documents, term] = await Promise.all([
     getDocuments(),
     getCurrentRankingTerm(),
   ]);
-  const library = { documents, term, isSample: isSampleData };
+  return <LibraryPanel sample={{ documents, term }} />;
+}
+
+export default function LibraryPage() {
   return (
     <>
       <PageBanner>
@@ -32,8 +35,9 @@ export default async function LibraryPage() {
       </PageBanner>
       <div className="setup-section">
         <div className="home-container">
-          <Suspense fallback={<LibraryPanelFallback {...library} />}>
-            <LibraryPanel {...library} />
+          <Suspense fallback={<LibraryPanelFallback />}>
+            {/* Tài khoản thật đọc mọi thứ ở trình duyệt, theo phiên. */}
+            {isSampleData ? <SampleLibrary /> : <LibraryPanel sample={null} />}
           </Suspense>
         </div>
       </div>

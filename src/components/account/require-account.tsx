@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ErrorMessage } from "@/components/site/error-message";
 import { getPageRedirect } from "@/lib/account-access";
 import { useSession, type Session } from "@/lib/session/session-provider";
 import type { User } from "@/lib/types";
@@ -40,5 +41,6 @@ export function RequireAccount({ fallback, children }: RequireAccountProps) {
     if (redirect !== undefined) router.replace(redirect);
   }, [redirect, router]);
 
+  if (session.hasFailed) return <ErrorMessage onRetry={session.retry} />;
   return canOpen ? children({ user, session }) : fallback;
 }

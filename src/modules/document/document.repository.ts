@@ -1,4 +1,15 @@
-import { and, desc, eq, gt, lt, ne, inArray, isNotNull, sql } from "drizzle-orm";
+import { storedFormat, storedMime } from "@/db/projections";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  lt,
+  ne,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import { reserve } from "@/lib/server/quota";
 import {
@@ -43,7 +54,14 @@ function ownedUpload(id: string, ownerId: string) {
   );
 }
 export async function findUpload(id: string, ownerId: string) {
-  const [doc] = await db.select().from(d).where(ownedUpload(id, ownerId));
+  const [doc] = await db
+    .select({
+      sizeBytes: d.sizeBytes,
+      format: storedFormat,
+      extension: d.extension,
+    })
+    .from(d)
+    .where(ownedUpload(id, ownerId));
   return doc;
 }
 export async function confirmUpload(
@@ -69,7 +87,6 @@ export async function confirmUpload(
       documentId: id,
       docType: "upload_commitment",
       version,
-      purpose: "upload",
       action: "accepted",
     });
 
@@ -81,6 +98,19 @@ export function incrementDownload(id: string) {
     .update(d)
     .set({ downloadCount: sql`${d.downloadCount}+1` })
     .where(and(eq(d.id, id), eq(d.status, "published")));
+}
+/** Bài ở mọi trạng thái, nơi gọi tự kiểm tra quyền xem. */
+export async function findFile(id: string) {
+  const [doc] = await db
+    .select({
+      status: d.status,
+      uploaderId: d.uploaderId,
+      objectKey: d.objectKey,
+      mime: storedMime,
+    })
+    .from(d)
+    .where(eq(d.id, id));
+  return doc;
 }
 export async function findDownload(id: string) {
   const [doc] = await db
@@ -139,7 +169,7 @@ export function myDocuments(
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       status: d.status,
       courseSlug: d.courseSlug,
       lecturer: d.lecturer,
@@ -227,7 +257,6 @@ export async function resubmitDocument(
       documentId: id,
       docType: "upload_commitment",
       version,
-      purpose: "upload",
       action: "accepted",
       createdAt: sql`clock_timestamp()`,
     });

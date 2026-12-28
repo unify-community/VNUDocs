@@ -2,7 +2,11 @@ import { it, expect, vi, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
 import { allowed } from "@/modules/auth/auth.service";
-import { POST as onboard } from "@/app/api/account/route";
+import {
+  PATCH as patchAccount,
+  POST as onboard,
+} from "@/app/api/account/route";
+import { GET as view } from "@/app/api/documents/[id]/view/route";
 import { GET as health } from "@/app/api/health/route";
 import { GET as myDocs } from "@/app/api/account/documents/route";
 import { POST as resubmit } from "@/app/api/documents/[id]/resubmit/route";
@@ -19,6 +23,7 @@ import { GET as myDisputes } from "@/app/api/account/disputes/route";
 import { GET as myDisputeDetail } from "@/app/api/account/disputes/[id]/route";
 import { POST as counterDispute } from "@/app/api/account/disputes/[id]/counter/route";
 import { GET as adminOverview } from "@/app/api/admin/overview/route";
+import { GET as adminQueue } from "@/app/api/admin/documents/route";
 import { GET as adminRequests } from "@/app/api/admin/requests/route";
 import { GET as adminUsers } from "@/app/api/admin/users/route";
 import {
@@ -50,6 +55,7 @@ import {
 import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { GET as maintenance } from "@/app/api/maintenance/route";
+import { insertOfferings } from "@/db/offerings";
 import { db } from "@/db";
 import * as vote from "@/app/api/documents/[id]/vote/route";
 import * as bookmark from "@/app/api/documents/[id]/bookmark/route";
@@ -59,14 +65,7 @@ import { GET as requested } from "@/app/api/account/requests/route";
 import * as demand from "@/app/api/courses/[slug]/request/route";
 import { GET as ranking } from "@/app/api/leaderboard/route";
 import { GET as catalog } from "@/app/api/courses/route";
-import {
-  user,
-  session,
-  courses,
-  schools,
-  categories,
-  documents,
-} from "@/db/schema";
+import { user, session, schools, categories, documents } from "@/db/schema";
 
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
@@ -130,19 +129,28 @@ it.runIf(process.env.VNU_TEST_URL)(
         "utf8",
       ),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0005_bcnf.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0006_shared_courses.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
       { type: "slide", label: "Slide" },
     ]);
-    await db.insert(courses).values({
-      slug: "test",
-      name: "Toán",
-      school: "UET",
-      code: "T",
-      credits: 3,
-      semesters: [],
-    });
+    await db.transaction((tx) =>
+      insertOfferings(tx, [
+        {
+          slug: "test",
+          name: "Toán",
+          school: "UET",
+          code: "T",
+          credits: 3,
+        },
+      ]),
+    );
     const cookies: Record<string, string> = {};
     for (const role of ["student", "admin"] as const) {
       const token = crypto.randomUUID();
@@ -195,6 +203,24 @@ it.runIf(process.env.VNU_TEST_URL)(
         showOnLeaderboard: role === "admin",
       });
     }
+    const consentCount = async () =>
+      (
+        await db.$client.query(
+          "select count(*)::int as c from consent_logs where user_id='student'",
+        )
+      ).rows[0].c;
+    const consentsBefore = await consentCount();
+    const patched = await patchAccount(
+      req("student", { faculty: "Khoa học máy tính", cohort: "K71" }, "PATCH"),
+      {},
+    );
+    expect(await patched.json()).toMatchObject({
+      faculty: "Khoa học máy tính",
+      cohort: "K71",
+      nickname: "student",
+      ready: true,
+    });
+    expect(await consentCount()).toBe(consentsBefore);
     const created = await upload(
       req("student", {
         courseSlug: "test",
@@ -303,6 +329,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await search(req(), {})).json()).toEqual([]);
     expect((await download(req(), ctx)).status).not.toBe(200);
     expect((await detail(req(), ctx)).status).toBe(404);
+    expect((await view(req(), ctx)).status).toBe(401);
+    for (const role of ["student", "admin"])
+      expect((await view(req(role), ctx)).status).toBe(200);
     const put = (role: string, value?: number) =>
       req(role, value === undefined ? undefined : { value }, "PUT");
     expect((await vote.PUT(put("admin", 1), ctx)).status).toBe(404);
@@ -366,6 +395,19 @@ it.runIf(process.env.VNU_TEST_URL)(
       { upvotes: 0, downvotes: 0 },
     ]);
     expect((await vote.PUT(put("admin", 1), ctx)).status).toBe(403);
+    expect((await saved(req("admin"), {})).status).toBe(200);
+    expect((await requested(req("admin"), {})).status).toBe(200);
+    expect(
+      (await patchAccount(req("admin", { cohort: "K72" }, "PATCH"), {})).status,
+    ).toBe(403);
+    expect(
+      (
+        await patchAccount(
+          req("admin", { showOnLeaderboard: false }, "PATCH"),
+          {},
+        )
+      ).status,
+    ).toBe(200);
     await db.$client.query("update users set lock=null where id='admin'");
     expect(await (await search(req(), {})).json()).toMatchObject([
       { upvotes: 0, downvotes: 1 },
@@ -380,6 +422,11 @@ it.runIf(process.env.VNU_TEST_URL)(
       vote: null,
       bookmarked: false,
     });
+    const viewed = await view(req(), ctx);
+    expect(viewed.status).toBe(200);
+    const viewUrl = new URL((await viewed.json()).url).searchParams;
+    expect(viewUrl.get("X-Amz-Expires")).toBe("60");
+    expect(viewUrl.get("response-content-disposition")).toBe("inline");
     expect((await download(req(), ctx)).status).toBe(200);
     const afterDownload = await (await search(req(), {})).json();
     expect(afterDownload[0]).toHaveProperty("downloadCount", 1);
@@ -414,6 +461,9 @@ it.runIf(process.env.VNU_TEST_URL)(
       ).status,
     ).toBe(200);
     expect((await download(req(), ctx)).status).toBe(404);
+    expect((await view(req(), ctx)).status).toBe(404);
+    for (const role of ["student", "admin"])
+      expect((await view(req(role), ctx)).status).toBe(200);
     expect(await board()).toEqual([]);
     expect((await restore(req("student", {}), ctx)).status).toBe(403);
     expect((await restore(req("admin", {}), ctx)).status).toBe(200);
@@ -456,7 +506,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await attempt(1)).status).toBe(507);
     await db.$client.query("delete from avatar_uploads where user_id='other'");
     await db.$client.query(
-      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,format,extension,mime,object_key,status,uploaded_at) select gen_random_uuid(),'Stored','test','note','admin',5000000,'markdown','md','text/plain','stored/'||gen_random_uuid(),'published',now()-interval '2 days' from generate_series(1,49)",
+      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension,object_key,status,uploaded_at) select gen_random_uuid(),'Stored','test','note','admin',5000000,'md','stored/'||gen_random_uuid(),'published',now()-interval '2 days' from generate_series(1,49)",
     );
     expect(await (await attempt(5000000)).json()).toMatchObject({
       error: "ACCOUNT_STORAGE_LIMIT",
@@ -556,9 +606,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       ).status,
     ).toBe(200);
     const ownList = await (await myDocs(req("student"), {})).json();
-    expect(
-      ownList.find((x: { id: string }) => x.id === dupId),
-    ).toMatchObject({
+    expect(ownList.find((x: { id: string }) => x.id === dupId)).toMatchObject({
       status: "rejected",
       rejectionReason: "Fix title",
       hasFile: true,
@@ -614,9 +662,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     const { id: tdId } = await tdRes.json();
     const tdCtx = { params: Promise.resolve({ id: tdId }) };
     expect((await adminTakedowns(req("student"), {})).status).toBe(403);
-    expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject([
-      { id: tdId, status: "received", track: "B" },
-    ]);
+    expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject(
+      [{ id: tdId, status: "received", track: "B" }],
+    );
     const hiddenTd = await actTakedown(
       req("admin", { action: "hide", notified: true }, "PATCH"),
       tdCtx,
@@ -633,12 +681,14 @@ it.runIf(process.env.VNU_TEST_URL)(
       (await remove(req("student", undefined, "DELETE"), dupCtx)).status,
     ).toBe(404);
     expect(await (await myDisputes(req("student"), {})).json()).toMatchObject([
-      { id: tdId, status: "hidden" },
+      { id: tdId, status: "hidden", requesterType: "rights_holder" },
     ]);
     const disputeView = await (
       await myDisputeDetail(req("student"), tdCtx)
     ).json();
     expect(disputeView.evidence).toEqual(["proof-1"]);
+    expect(disputeView.requesterType).toBe("rights_holder");
+    expect(disputeView).not.toHaveProperty("requester");
     const counterRes = await counterDispute(
       req("student", {
         party: {
@@ -659,25 +709,82 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(
       (
         await actTakedown(
-          req("admin", { action: "restore", resolutionNote: "Valid counter" }, "PATCH"),
+          req(
+            "admin",
+            { action: "restore", resolutionNote: "Valid counter" },
+            "PATCH",
+          ),
           tdCtx,
         )
       ).status,
     ).toBe(200);
+    const docStatus = async () =>
+      (
+        await db.$client.query("select status from documents where id=$1", [
+          dupId,
+        ])
+      ).rows[0].status;
+    expect(await docStatus()).toBe("published");
+
+    // Bài chỉ lên lại khi đóng xong hồ sơ cuối cùng, và không bao giờ sau khi gỡ hẳn.
+    const claims: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const claim = await submitTakedown(
+        new Request(origin + "/api/takedown", {
+          method: "POST",
+          headers: { origin, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            track: "A",
+            documentId: dupId,
+            reason: "Emergency leak",
+          }),
+        }),
+        {},
+      );
+      claims.push((await claim.json()).id);
+    }
+    const act = (claimId: string, action: string) =>
+      actTakedown(
+        req("admin", { action, resolutionNote: "Checked" }, "PATCH"),
+        { params: Promise.resolve({ id: claimId }) },
+      );
+    const claimStatus = async (claimId: string) =>
+      (
+        await db.$client.query(
+          "select status from takedown_requests where id=$1",
+          [claimId],
+        )
+      ).rows[0].status;
+    for (const claim of claims)
+      expect((await act(claim, "hide")).status).toBe(200);
+    expect((await act(claims[0], "restore")).status).toBe(200);
+    expect(await claimStatus(claims[0])).toBe("restored");
+    expect(await docStatus()).toBe("hidden");
+    await db.$client.query(
+      "update documents set status='removed' where id=$1",
+      [dupId],
+    );
+    expect((await act(claims[1], "restore")).status).toBe(200);
+    expect((await act(claims[2], "restore")).status).toBe(200);
+    expect(await claimStatus(claims[2])).toBe("restored");
+    expect(await docStatus()).toBe("removed");
+    await db.$client.query(
+      "update documents set status='published', hidden_at=null, hidden_reason=null where id=$1",
+      [dupId],
+    );
 
     // Admin overview, schools, courses, requests, users, sanctions, avatar removal
     expect((await adminOverview(req("student"), {})).status).toBe(403);
     expect(await (await adminOverview(req("admin"), {})).json()).toMatchObject({
       publishedDocuments: 1,
       openTakedowns: 0,
+      queue: { cases: [] },
     });
+    expect((await adminQueue(req("student"), {})).status).toBe(403);
+    expect((await adminQueue(req("admin"), {})).status).toBe(200);
     expect(
-      (
-        await adminAddSchool(
-          req("admin", { code: "HUS", name: "ĐH KHTN" }),
-          {},
-        )
-      ).status,
+      (await adminAddSchool(req("admin", { code: "HUS", name: "ĐH KHTN" }), {}))
+        .status,
     ).toBe(201);
     expect(
       (

@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
+import { TERMS_VERSION } from "@/lib/legal";
+import type { AccountLock } from "@/lib/types";
 import {
   putObject,
   copyObjectAndCheck,
@@ -14,6 +16,7 @@ import {
   findAvatarKey,
   latestConsent,
   saveProfile,
+  updateProfile,
   withdrawPrivacy,
   updateAvatar,
   reserveAvatar,
@@ -21,9 +24,10 @@ import {
   exportAccountData,
   deleteAccountData,
 } from "./user.repository";
-import type { Access } from "./user.types";
+import type { Access, ProfilePatch } from "./user.types";
 import {
   onboardingSchema,
+  profilePatchSchema,
   avatarUploadSchema,
   avatarConfirmSchema,
   deleteAccountSchema,
@@ -83,7 +87,21 @@ function readTicket(ticket: string, userId: string): AvatarTicket {
     throw new Failure(400, "AVATAR_TICKET");
   return parsed;
 }
-export const version = "v1.0";
+function isLocked(lock: AccountLock | null) {
+  if (!lock || lock.level === "warning") return false;
+  return (
+    lock.level === "permanent" ||
+    !lock.unlockAt ||
+    Date.parse(lock.unlockAt) > Date.now()
+  );
+}
+/** Tài khoản bị khóa chỉ được rút tên khỏi bảng xếp hạng. */
+export function canPatchWhileLocked(patch: ProfilePatch) {
+  const changed = Object.entries(patch).filter(
+    ([, value]) => value !== undefined,
+  );
+  return changed.length === 1 && patch.showOnLeaderboard === false;
+}
 export async function member(req: Request, mode: Access = "active") {
   const id = await session(req);
   const u = id ? await findUser(id) : undefined;
@@ -92,16 +110,12 @@ export async function member(req: Request, mode: Access = "active") {
   const ready =
     !!u.school &&
     logs.length === 2 &&
-    logs.every((l) => l.version === version && l.action === "accepted");
-  const locked =
-    u.lock &&
-    u.lock.level !== "warning" &&
-    (u.lock.level === "permanent" ||
-      !u.lock.unlockAt ||
-      Date.parse(u.lock.unlockAt) > Date.now());
+    logs.every((l) => l.version === TERMS_VERSION && l.action === "accepted");
   if (
     mode !== "profile" &&
-    (!ready || locked || (mode === "admin" && u.role !== "admin"))
+    (!ready ||
+      (mode !== "reader" && isLocked(u.lock)) ||
+      (mode === "admin" && u.role !== "admin"))
   )
     throw new Failure(403, "ACCESS_DENIED");
   return {
@@ -120,7 +134,16 @@ export async function member(req: Request, mode: Access = "active") {
 export async function onboard(req: Request) {
   const { id } = await member(req, "profile");
   const input = onboardingSchema.parse(await req.json());
-  await saveProfile(id, input, version);
+  await saveProfile(id, input, TERMS_VERSION);
+  return member(req, "profile");
+}
+/** Sửa hồ sơ đã có, không ghi thêm lần đồng ý nào. */
+export async function patchAccount(req: Request) {
+  const { id, lock } = await member(req, "reader");
+  const patch = profilePatchSchema.parse(await req.json());
+  if (isLocked(lock) && !canPatchWhileLocked(patch))
+    throw new Failure(403, "ACCESS_DENIED");
+  await updateProfile(id, patch);
   return member(req, "profile");
 }
 export async function withdraw(req: Request) {

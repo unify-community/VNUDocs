@@ -15,7 +15,8 @@ import { DialogActions } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
 import { deletedUserLabel } from "@/lib/labels";
 import { matchesNickname } from "@/lib/profile";
-import { deleteAccount } from "@/lib/session/account-deletion";
+import { getErrorMessage } from "@/lib/api-error";
+import { useAccountActions } from "@/lib/session/account-actions";
 import type { DeletionMode } from "@/lib/session/account-setup";
 
 const modeLabels: Record<DeletionMode, string> = {
@@ -30,20 +31,31 @@ function DeleteAccountForm({
   onCancel,
 }: {
   nickname: string;
-  onDelete: (mode: DeletionMode) => void;
+  /** Ném lỗi khi máy chủ chưa xóa được. */
+  onDelete: (mode: DeletionMode) => Promise<void>;
   onCancel: () => void;
 }) {
   const [mode, setMode] = useState<DeletionMode | null>(null);
   const [typed, setTyped] = useState("");
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const modeRef = useRef<HTMLDivElement>(null);
   const nicknameRef = useRef<HTMLInputElement>(null);
   const isMatched = matchesNickname(typed, nickname);
 
-  const handleSubmit = (event: SubmitEvent) => {
+  const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (isDeleting) return;
     if (mode !== null && isMatched) {
-      onDelete(mode);
+      setNotice(null);
+      setIsDeleting(true);
+      try {
+        await onDelete(mode);
+      } catch (error) {
+        setNotice(getErrorMessage(error));
+        setIsDeleting(false);
+      }
       return;
     }
     // Lỗi phải có trên trang trước khi focus tới, để được đọc cùng tên ô.
@@ -53,7 +65,7 @@ function DeleteAccountForm({
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit}>
+    <form noValidate onSubmit={(event) => void handleSubmit(event)}>
       <VStack gap={5}>
         <Text as="p">Thông tin cá nhân của bạn sẽ bị xóa ngay.</Text>
         <RadioList
@@ -105,8 +117,16 @@ function DeleteAccountForm({
               : undefined
           }
         />
+        <div role="alert">
+          {notice !== null && (
+            <Text as="p" display="block" weight="semibold">
+              {notice}
+            </Text>
+          )}
+        </div>
         <DialogActions
           type="submit"
+          isPending={isDeleting}
           variant="destructive"
           confirmLabel="Xóa tài khoản"
           cancelLabel="Giữ lại"
@@ -117,7 +137,8 @@ function DeleteAccountForm({
   );
 }
 
-export function DeleteAccount({ user, session }: AccountPageProps) {
+export function DeleteAccount({ user }: Pick<AccountPageProps, "user">) {
+  const { deleteAccount } = useAccountActions(user);
   const [isOpen, setIsOpen] = useState(false);
   // Mở lại thì bắt đầu từ đầu, không giữ lựa chọn của lần trước.
   const [attempt, setAttempt] = useState(0);
@@ -150,11 +171,10 @@ export function DeleteAccount({ user, session }: AccountPageProps) {
             key={attempt}
             nickname={user.nickname}
             onCancel={() => setIsOpen(false)}
-            onDelete={(mode) => {
-              setIsOpen(false);
-              deleteAccount(user.id, mode);
+            onDelete={async (mode) => {
               // Trang này tự về trang chủ khi không còn ai đăng nhập.
-              session.signOut();
+              await deleteAccount(mode);
+              setIsOpen(false);
               showToast({ body: "Đã xóa tài khoản" });
             }}
           />

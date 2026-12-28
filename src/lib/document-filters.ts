@@ -56,6 +56,44 @@ export interface DocumentFilterOptions {
   schools?: readonly School[];
 }
 
+/** Các tài liệu giống nhau ở mọi thứ lọc được, gộp thành một dòng có số đếm. */
+export interface DocumentGroup {
+  type: DocumentType;
+  studyTerm: string | null;
+  course: { school: School };
+  count: number;
+}
+
+export function toDocumentGroups(
+  documents: readonly Omit<DocumentGroup, "count">[],
+): DocumentGroup[] {
+  const groups = new Map<string, DocumentGroup>();
+  for (const { type, studyTerm, course } of documents) {
+    const key = JSON.stringify([type, studyTerm, course.school]);
+    const { school } = course;
+    const count = (groups.get(key)?.count ?? 0) + 1;
+    groups.set(key, { type, studyTerm, course: { school }, count });
+  }
+  return [...groups.values()];
+}
+
+/** Số tài liệu còn lại sau khi lọc. */
+export const countDocuments = (
+  groups: readonly DocumentGroup[],
+  filters: Partial<DocumentListFilters> = {},
+): number =>
+  filterDocuments(groups, filters).reduce((sum, { count }) => sum + count, 0);
+
+/** Số tài liệu mỗi lần bấm "Xem thêm". */
+export const DOCUMENTS_PER_PAGE = 20;
+export const MAX_PAGE = 50;
+
+/** Trang 3 nghĩa là đang hiện ba lượt đầu. Giá trị lạ thì về lượt đầu tiên. */
+export function parsePage(params: SearchParamsReader): number {
+  const page = params.get("page") ?? "";
+  return /^[1-9]\d?$/.test(page) ? Math.min(Number(page), MAX_PAGE) : 1;
+}
+
 type SortableDocument = Pick<Document, "id" | "approvedAt" | "uploadedAt">;
 
 export function byNewest(a: SortableDocument, b: SortableDocument): number {
@@ -140,6 +178,7 @@ export function toDocumentSearch(
   { type, studyTerm, school, sort }: DocumentListFilters,
   { defaultSort }: DocumentListKind = courseList,
   query = "",
+  page = 1,
 ): string {
   return buildSearch({
     q: query,
@@ -147,6 +186,7 @@ export function toDocumentSearch(
     term: studyTerm,
     school,
     sort: sort === defaultSort ? undefined : sort,
+    page: page > 1 ? String(page) : undefined,
   });
 }
 
@@ -165,3 +205,15 @@ export function filterDocuments<T extends FilterableDocument>(
       (school === undefined || document.course?.school === school),
   );
 }
+
+/** Lựa chọn của trang tìm kiếm. Chỉ có một trường thì không có gì để lọc. */
+export const getSearchOptions = ({
+  groups,
+  schools,
+}: {
+  groups: DocumentGroup[];
+  schools: School[];
+}) => ({
+  ...getDocumentFilterOptions(groups),
+  schools: schools.length > 1 ? schools : [],
+});

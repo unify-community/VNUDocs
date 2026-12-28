@@ -117,9 +117,16 @@ export function buildQueue(
     getTitle,
   }: {
     /** Tài liệu chờ duyệt. */
-    documents: readonly Document[];
+    documents: readonly Pick<
+      Document,
+      "id" | "title" | "type" | "uploadedAt"
+    >[];
     cases: readonly CaseRecord[];
-    reports: readonly Report[];
+    /** Báo cáo đang mở. */
+    reports: readonly Pick<
+      Report,
+      "id" | "documentId" | "reason" | "createdAt"
+    >[];
     getTitle: (documentId: string) => string;
   },
   now: IsoDateTime,
@@ -141,7 +148,6 @@ export function buildQueue(
     return [{ order: toneOrder[urgency.tone], item }];
   });
   const reportItems = reports
-    .filter(({ status }) => status === "open")
     .toSorted((a, b) => byTime(a.createdAt, b.createdAt))
     .map((report) => ({
       order: REPORT_ORDER,

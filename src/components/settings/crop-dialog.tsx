@@ -61,7 +61,8 @@ interface CropDialogProps {
   /** Ảnh đã tải xong, null khi chưa chọn. */
   image: HTMLImageElement | null;
   onClose: () => void;
-  onSave: (avatarUrl: string) => void;
+  /** Trả về câu báo lỗi khi chưa lưu được, ảnh và vị trí cắt vẫn giữ. */
+  onSave: (avatarUrl: string) => Promise<string | undefined>;
 }
 
 /** Nơi dùng đổi `key` theo ảnh, để mỗi ảnh bắt đầu lại từ giữa. */
@@ -72,6 +73,17 @@ export function CropDialog({
   onSave,
 }: CropDialogProps) {
   const [crop, setCrop] = useState(initialCrop);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string>();
+
+  const save = async () => {
+    if (image === null || isSaving) return;
+    setIsSaving(true);
+    setError(undefined);
+    setError(await onSave(drawAvatar(image, crop)));
+    setIsSaving(false);
+  };
+
   return (
     <ConfirmDialog
       isOpen={isOpen}
@@ -80,13 +92,19 @@ export function CropDialog({
       confirmLabel="Lưu ảnh"
       cancelLabel="Hủy"
       variant="primary"
-      onConfirm={() => {
-        if (image !== null) onSave(drawAvatar(image, crop));
-      }}
+      isConfirming={isSaving}
+      onConfirm={() => void save()}
     >
       {image !== null && (
         <CropStage image={image} crop={crop} onChange={setCrop} />
       )}
+      <div role="alert">
+        {error !== undefined && (
+          <Text as="p" display="block" weight="semibold">
+            {error}
+          </Text>
+        )}
+      </div>
     </ConfirmDialog>
   );
 }

@@ -49,7 +49,7 @@ describe("buildQueue", () => {
       {
         documents: [document],
         cases,
-        reports: [report, { ...report, id: "xong", status: "resolved" }],
+        reports: [report],
         getTitle: (id) => id,
       },
       now,

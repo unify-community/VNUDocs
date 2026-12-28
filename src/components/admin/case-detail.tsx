@@ -2,6 +2,7 @@
 
 import { useState, type Ref } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
@@ -18,31 +19,34 @@ import {
   takedownStatusLabels,
   takedownTrackLabels,
 } from "@/lib/labels";
+import { getCaseEmail } from "@/lib/case-email";
 import {
-  getSourceReportId,
-  mockNow,
-  type TakedownCase,
-} from "@/lib/session/takedown-store";
-import {
+  applyAction,
   getAllowedActions,
   getCounterDeadlineOf,
   isAuthorityCase,
   type TakedownAction,
 } from "@/lib/takedown";
-import type { TakedownParty } from "@/lib/types";
+import type { DocumentStatus, TakedownParty } from "@/lib/types";
 import { getActionCopy } from "./action-copy";
-import { useAdminData } from "./admin-data";
+import { useAdminData } from "./admin-context";
+import type { AdminCase } from "./admin-types";
 
 /** Chỉ tài liệu đang công khai mới có trang để mở. */
-export function DocumentLink({ documentId }: { documentId: string }) {
-  const { getDocument } = useAdminData();
-  const document = getDocument(documentId);
-  if (document?.status !== "published") {
+export function DocumentLink({
+  documentId,
+  status,
+}: {
+  documentId: string;
+  /** null khi người đăng đã xóa tài liệu. */
+  status: DocumentStatus | null;
+}) {
+  if (status !== "published") {
     return (
       <Text as="p" display="block" color="secondary">
-        {document === undefined
+        {status === null
           ? "Người đăng đã xóa tài liệu này."
-          : `Tài liệu ở trạng thái “${documentStatusLabels[document.status]}”, không có trang công khai để mở.`}
+          : `Tài liệu ở trạng thái “${documentStatusLabels[status]}”, không có trang công khai để mở.`}
       </Text>
     );
   }
@@ -108,25 +112,21 @@ function PartyFacts({ party }: { party: TakedownParty }) {
   );
 }
 
-function Uploader({ documentId }: { documentId: string }) {
-  const { getDocument, getUser } = useAdminData();
-  const uploader = getUser(getDocument(documentId)?.uploaderId ?? null);
+function Uploader({ uploader }: Pick<AdminCase, "uploader">) {
+  const { now } = useAdminData();
   return (
     <section aria-labelledby="case-uploader" className="admin-card">
       <Heading level={3} id="case-uploader" className="admin-card-title">
         Người đăng
       </Heading>
       <dl className="fact-list">
-        {uploader === undefined ? (
+        {uploader === null ? (
           <Fact term="Nickname" detail={deletedUserLabel} />
         ) : (
           <>
             <Fact term="Nickname" detail={uploader.nickname} />
             <Fact term="Trường" detail={schoolLabels[uploader.school]} />
-            <Fact
-              term="Tài khoản"
-              detail={getAccountLabel(uploader, mockNow)}
-            />
+            <Fact term="Tài khoản" detail={getAccountLabel(uploader, now)} />
           </>
         )}
       </dl>
@@ -134,14 +134,67 @@ function Uploader({ documentId }: { documentId: string }) {
   );
 }
 
+/**
+ * Thư soạn sẵn cho hai bên. Người quản trị tự gửi từ hộp thư của mình, vì
+ * VNUDocs chưa gửi email tự động.
+ */
+function CaseEmails({ item }: { item: AdminCase }) {
+  const { now, origin } = useAdminData();
+  const canHide =
+    item.status === "received" &&
+    getAllowedActions(item, now).some(({ action }) => action === "hide");
+  // Trước khi tạm ẩn thì soạn sẵn thư báo cho đúng việc sắp làm.
+  const record = canHide
+    ? { ...item, ...applyAction(item, "hide", now) }
+    : item;
+  const requesterEmail =
+    typeof item.details === "string" ? null : item.details.requester.email;
+  const emails = [
+    {
+      label: "Soạn thư cho bên yêu cầu",
+      href: getCaseEmail(record, {
+        party: "requester",
+        to: requesterEmail,
+        origin,
+      }),
+    },
+    {
+      label: "Soạn thư cho người đăng",
+      href: getCaseEmail(record, {
+        party: "uploader",
+        to: item.uploader?.email ?? null,
+        origin,
+      }),
+    },
+  ].filter(({ href }) => href !== null);
+  if (emails.length === 0) return null;
+  return (
+    <>
+      <Text as="p" display="block">
+        {item.notifiedAt === null
+          ? "VNUDocs chưa gửi email tự động. Bạn tự gửi thư báo cho các bên."
+          : `Đã ghi là đã báo cho các bên ngày ${formatDate(item.notifiedAt)}.`}
+      </Text>
+      {emails.map(({ label, href }) => (
+        <Button key={label} size="lg" label={label} href={href ?? undefined} />
+      ))}
+    </>
+  );
+}
+
 function CaseActions({
   item,
+  isBusy,
   onAction,
 }: {
-  item: TakedownCase;
-  onAction: (action: TakedownAction) => void;
+  item: AdminCase;
+  isBusy: boolean;
+  onAction: (action: TakedownAction, isNotified: boolean) => void;
 }) {
-  const actions = getAllowedActions(item, mockNow);
+  const { now } = useAdminData();
+  const [isNotified, setIsNotified] = useState(false);
+  const actions = getAllowedActions(item, now);
+  const canHide = actions.some(({ action }) => action === "hide");
   const deadline = getCounterDeadlineOf(item);
   const isRemoveLocked = actions.some(({ isLocked }) => isLocked);
   if (actions.length === 0) {
@@ -150,6 +203,7 @@ function CaseActions({
         <Text as="p" display="block">
           Hồ sơ đã đóng, không còn việc phải làm.
         </Text>
+        <CaseEmails item={item} />
       </section>
     );
   }
@@ -163,10 +217,10 @@ function CaseActions({
             size="lg"
             variant={variant}
             label={label}
-            isDisabled={isLocked}
+            isDisabled={isLocked || isBusy}
             aria-describedby={isLocked ? "remove-lock" : undefined}
             aria-haspopup={confirm === undefined ? undefined : "dialog"}
-            onClick={() => onAction(action)}
+            onClick={() => onAction(action, isNotified)}
           />
         );
       })}
@@ -184,6 +238,17 @@ function CaseActions({
           Hợp lệ thì gỡ hẳn ngay, không chờ phản đối.
         </Text>
       )}
+      <CaseEmails item={item} />
+      {canHide && (
+        <div className="setup-consents">
+          <CheckboxInput
+            label="Đã báo cho các bên"
+            description="Được ghi vào hồ sơ khi bạn tạm ẩn."
+            value={isNotified}
+            onChange={setIsNotified}
+          />
+        </div>
+      )}
     </section>
   );
 }
@@ -191,21 +256,20 @@ function CaseActions({
 export function CaseDetail({
   item,
   headingRef,
+  isBusy,
   onAction,
 }: {
-  item: TakedownCase;
+  item: AdminCase;
+  isBusy: boolean;
   headingRef: Ref<HTMLHeadingElement>;
-  onAction: (action: TakedownAction) => void;
+  onAction: (action: TakedownAction, isNotified: boolean) => void;
 }) {
-  const { getDocumentTitle } = useAdminData();
-  const { details, documentId } = item;
-  const urgency = getCaseUrgency(item, mockNow);
-  const sourceReportId = getSourceReportId(item.id);
+  const { now } = useAdminData();
+  const { isFromReport } = item;
+  const urgency = getCaseUrgency(item, now);
+  /** null khi bản mẫu không lưu nội dung. */
+  const details = typeof item.details === "string" ? null : item.details;
   const counterNotice = details?.counterNotice ?? null;
-  const missingDetails =
-    sourceReportId === null
-      ? "Bản xem thử không lưu nội dung, thông tin cá nhân và chứng cứ của hồ sơ mới gửi."
-      : "Hồ sơ này mở từ một báo cáo vi phạm, nên không có thông tin bên yêu cầu.";
 
   return (
     <div className="case-detail">
@@ -217,7 +281,7 @@ export function CaseDetail({
             tabIndex={-1}
             className="admin-document-title outline-none"
           >
-            {getDocumentTitle(documentId)}
+            {item.title}
           </Heading>
           <p className="case-chips">
             <span className="admin-chip">
@@ -230,11 +294,14 @@ export function CaseDetail({
             )}
           </p>
           <Text as="p" display="block" wordBreak="break-word">
-            {details === null
-              ? missingDetails
-              : stripSamplePrefix(details.reason)}
+            {typeof item.details === "string"
+              ? item.details
+              : stripSamplePrefix(item.details.reason)}
           </Text>
-          <DocumentLink documentId={documentId} />
+          <DocumentLink
+            documentId={item.documentId}
+            status={item.documentStatus}
+          />
         </section>
         <section aria-labelledby="case-timeline" className="admin-card">
           <Heading level={3} id="case-timeline" className="admin-card-title">
@@ -247,7 +314,7 @@ export function CaseDetail({
             <Heading level={3} id="case-evidence" className="admin-card-title">
               Chứng cứ của bên yêu cầu
             </Heading>
-            <EvidenceList files={details.evidence} />
+            <EvidenceList items={details.evidence} />
           </section>
         )}
         {item.counteredAt !== null && (
@@ -267,7 +334,7 @@ export function CaseDetail({
                 <dl className="fact-list">
                   <PartyFacts party={counterNotice.party} />
                 </dl>
-                <EvidenceList files={counterNotice.evidence} />
+                <EvidenceList items={counterNotice.evidence} />
               </>
             )}
             {item.counterRejection !== null && (
@@ -279,14 +346,14 @@ export function CaseDetail({
         )}
       </div>
       <div className="case-side">
-        <CaseActions item={item} onAction={onAction} />
+        <CaseActions item={item} isBusy={isBusy} onAction={onAction} />
         <section aria-labelledby="case-requester" className="admin-card">
           <Heading level={3} id="case-requester" className="admin-card-title">
             Bên yêu cầu
           </Heading>
           <dl className="fact-list">
             <Fact term="Loại hồ sơ" detail={takedownTrackLabels[item.track]} />
-            {sourceReportId === null && (
+            {!isFromReport && (
               <Fact
                 term="Tư cách"
                 detail={takedownRequesterTypeLabels[item.requesterType]}
@@ -295,7 +362,7 @@ export function CaseDetail({
             {details !== null && <PartyFacts party={details.requester} />}
           </dl>
         </section>
-        <Uploader documentId={documentId} />
+        <Uploader uploader={item.uploader} />
       </div>
     </div>
   );

@@ -9,17 +9,19 @@ import { focusField } from "@/components/focus-field";
 import { DialogActions } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
 import {
-  ADMIN_TEXT_MAX,
   formatRejection,
   getRejectionErrors,
+  REJECTION_DETAILS_MAX,
   rejectionReasons,
   type RejectionDraft,
 } from "@/lib/admin-forms";
 
 export function RejectForm({
+  isPending,
   onReject,
   onCancel,
 }: {
+  isPending: boolean;
   onReject: (reason: string) => void;
   onCancel: () => void;
 }) {
@@ -79,7 +81,7 @@ export function RejectForm({
             label="Nói rõ hơn"
             placeholder="Trang nào, cần sửa gì?"
             rows={3}
-            maxLength={ADMIN_TEXT_MAX}
+            maxLength={REJECTION_DETAILS_MAX}
             value={draft.details}
             onChange={(details) => setDraft({ ...draft, details })}
             status={toStatus(shown.details)}
@@ -87,6 +89,7 @@ export function RejectForm({
         </div>
         <DialogActions
           type="submit"
+          isPending={isPending}
           variant="caution"
           confirmLabel="Từ chối"
           cancelLabel="Hủy"

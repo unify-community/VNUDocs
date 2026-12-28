@@ -1,10 +1,32 @@
-import { and, eq, ne, sql, isNotNull } from "drizzle-orm";
+import { and, asc, eq, ne, sql, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
-import { documents as d } from "@/db/schema";
+import { courses, documents as d } from "@/db/schema";
+import {
+  documentViewColumns,
+  uploader,
+} from "@/modules/document/document.view";
 
 import type { Review } from "./moderation.types";
 const clear = sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
 
+/** Bài gửi trước đứng trước. */
+export function pendingQueue(
+  id: string | undefined,
+  limit: number,
+  offset: number,
+) {
+  return db
+    .select(documentViewColumns)
+    .from(d)
+    .innerJoin(courses, eq(courses.slug, d.courseSlug))
+    .leftJoin(uploader, eq(uploader.id, d.uploaderId))
+    .where(
+      and(eq(d.status, "pending"), id === undefined ? undefined : eq(d.id, id)),
+    )
+    .orderBy(asc(d.uploadedAt), d.id)
+    .limit(limit)
+    .offset(offset);
+}
 export async function restoreHidden(id: string) {
   const [doc] = await db
     .update(d)

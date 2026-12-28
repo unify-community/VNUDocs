@@ -1,19 +1,19 @@
 import { use } from "react";
 import type { Contribution, DocumentView, Library } from "@/lib/data";
-import { courses } from "@/lib/data/courses";
 import { MOCK_NOW } from "@/lib/data/mock/now";
-import { dropPickedFile, keepPickedFile } from "@/lib/document-file";
+import { dropPickedFile, keepPickedFile } from "@/lib/picked-files";
 import {
   documentFormatLabels,
   documentStatusLabels,
   documentTypeLabels,
 } from "@/lib/labels";
+import { REJECTED_FILE_DAYS } from "@/lib/own-documents";
 import type { Document, User } from "@/lib/types";
 import type { DeletionMode } from "./account-setup";
 import { createRecordStore, isTrue } from "./browser-store";
 import { addConsentLog } from "./consent-logs";
 import { clearModeration, useDocumentChanges } from "./document-changes";
-import { loadMockLibrary, takedownSeeds } from "./mock-source";
+import { courseSeeds, loadMockLibrary, takedownSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 import {
   mergeCases,
@@ -26,7 +26,9 @@ const isKey = (labels: object, value: unknown) =>
 const isText = (value: unknown) => typeof value === "string";
 const isTextOrNull = (value: unknown) => value === null || isText(value);
 
-const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
+const coursesBySlug = new Map(
+  courseSeeds.map((course) => [course.slug, course]),
+);
 
 function isDocument(value: unknown): value is Document {
   if (typeof value !== "object" || value === null) return false;
@@ -71,9 +73,6 @@ export type SubmissionInput = Pick<
   | "pageCount"
   | "sizeBytes"
 >;
-
-/** Chưa có máy chủ nên chỉ bản phát triển mới gửi thử được. */
-export const canSubmitDocuments = process.env.NODE_ENV === "development";
 
 /**
  * Có `id` là gửi lại tài liệu bị từ chối, không thì là tài liệu mới. `file` là
@@ -142,13 +141,17 @@ function toSubmittedView(document: Document, nickname: string): DocumentView {
   return {
     ...document,
     course,
+    extension: null,
     uploaderNickname: nickname,
     upvotes: 0,
     downvotes: 0,
   };
 }
 
-function toContribution(document: Document, nickname: string): Contribution {
+function toContribution(
+  document: Document,
+  nickname: string,
+): Contribution<DocumentView> {
   return {
     document: toSubmittedView(document, nickname),
     daysUntilDeletion: null,
@@ -170,9 +173,6 @@ export function useSubmittedDocuments(
   );
 }
 
-/** Tệp bị từ chối được giữ 30 ngày. */
-const REJECTED_FILE_DAYS = 30;
-
 /** Mọi hồ sơ gỡ bỏ, gồm hồ sơ mẫu và phần đã đổi trong trình duyệt này. */
 const useCases = () => mergeCases(takedownSeeds, useTakedownRecords());
 
@@ -183,7 +183,7 @@ export const useDeletedDocuments = deletedDocumentStore.useValue;
  * Tài liệu của người đang đăng nhập, mới gửi đứng trước. Phải nằm trong
  * Suspense. Bản đang tải lên dở không hiện ở đây.
  */
-export function useContributions(): Contribution[] {
+export function useContributions(): Contribution<DocumentView>[] {
   const { user, isRecreated } = useSession();
   const submissions = submissionStore.useValue();
   const deleted = useDeletedDocuments();
@@ -191,7 +191,9 @@ export function useContributions(): Contribution[] {
   const cases = useCases();
   if (user === null) return [];
 
-  const update = (contribution: Contribution): Contribution => {
+  const update = (
+    contribution: Contribution<DocumentView>,
+  ): Contribution<DocumentView> => {
     const document = applyChanges(contribution.document);
     const wasRejected = contribution.document.status === "rejected";
     // Yêu cầu không được chấp nhận thì người đăng không cần biết.

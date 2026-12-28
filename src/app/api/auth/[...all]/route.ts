@@ -1,5 +1,5 @@
-import { auth } from "@/modules/auth/auth.service";
+import { handleAuth } from "@/modules/auth/auth.service";
 export function GET(request: Request) {
-  return auth().handler(request);
+  return handleAuth(request);
 }
 export const POST = GET;

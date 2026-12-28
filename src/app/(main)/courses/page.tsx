@@ -27,6 +27,9 @@ export const metadata = createPageMetadata({
   path: "/courses",
 });
 
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
+
 export default async function CoursesPage() {
   const [courses, documentCounts, schools] = await Promise.all([
     getCourses(),

@@ -1,0 +1,259 @@
+import type { Loaded } from "@/components/use-loaded";
+import { isUrgentReason, toLockChange } from "@/lib/admin-forms";
+import { compareCases, isOpenCase } from "@/lib/admin-queue";
+import type { DocumentView, MissingCourse } from "@/lib/data";
+import { stripSamplePrefix } from "@/lib/format";
+import {
+  applyLock,
+  setAccountLock,
+  useLockChanges,
+} from "@/lib/session/account-locks";
+import { saveAvatar, useAvatarChanges } from "@/lib/session/account-setup";
+import {
+  applyCourseChanges,
+  applyReportStatus,
+  saveCourse,
+  setReportStatus,
+  useCourseChanges,
+  useReportStatuses,
+} from "@/lib/session/admin-changes";
+import {
+  approveDocument,
+  rejectDocument,
+  useDocumentChanges,
+} from "@/lib/session/document-changes";
+import {
+  useDeletedDocuments,
+  useSubmittedDocuments,
+} from "@/lib/session/own-documents";
+import {
+  getSourceReportId,
+  mergeCases,
+  mockNow,
+  openUrgentCase,
+  performAction,
+  useTakedownRecords,
+} from "@/lib/session/takedown-store";
+import type { Course, Report, TakedownRequest, User } from "@/lib/types";
+import { useAdminData } from "./admin-context";
+import type {
+  AdminAccounts,
+  AdminCase,
+  AdminCases,
+  AdminCourseList,
+  AdminReport,
+  AdminReports,
+  AdminSummary,
+  PendingDocuments,
+  RequestedCourses,
+} from "./admin-types";
+import type { AdminList } from "./use-linked-list";
+
+/** Dữ liệu mẫu đọc ở server, chưa có phần đã đổi trong trình duyệt này. */
+export interface AdminSource {
+  documents: DocumentView[];
+  reports: Report[];
+  takedowns: TakedownRequest[];
+  users: User[];
+  courses: Course[];
+  missingCourses: MissingCourse[];
+}
+
+const byTime = (a: string, b: string) => Date.parse(a) - Date.parse(b);
+
+/** Dữ liệu mẫu sau mọi việc đã làm trong trình duyệt này. */
+export function useMockAdmin(source: AdminSource) {
+  const applyDocument = useDocumentChanges();
+  const deleted = useDeletedDocuments();
+  const submitted = useSubmittedDocuments(source.users);
+  const records = useTakedownRecords();
+  const statuses = useReportStatuses();
+  const locks = useLockChanges();
+  const avatars = useAvatarChanges();
+  const courseChanges = useCourseChanges();
+
+  const courses = applyCourseChanges(source.courses, courseChanges);
+  const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
+  const submittedIds = new Set(submitted.map(({ id }) => id));
+  const documents = [
+    ...source.documents.filter(({ id }) => !submittedIds.has(id)),
+    ...submitted,
+  ]
+    .filter(({ id }) => deleted[id] === undefined)
+    .map((document) => ({
+      ...applyDocument(document),
+      course: coursesBySlug.get(document.courseSlug) ?? document.course,
+    }));
+  const documentsById = new Map(documents.map((item) => [item.id, item]));
+  const users = source.users.map((user) => {
+    const avatar = avatars[user.id];
+    return {
+      ...applyLock(user, locks),
+      avatarUrl: avatar === undefined ? user.avatarUrl : avatar || null,
+    };
+  });
+  const getUser = (id: string | null | undefined) =>
+    users.find((user) => user.id === id) ?? null;
+  /** Người đăng đã tự xóa thì hồ sơ vẫn còn, nhưng không còn tên. */
+  const getDocumentFacts = (id: string) => {
+    const document = documentsById.get(id);
+    return {
+      title:
+        document === undefined
+          ? "Tài liệu đã bị xóa"
+          : stripSamplePrefix(document.title),
+      documentStatus: document?.status ?? null,
+    };
+  };
+
+  const cases = mergeCases(source.takedowns, records)
+    .map((item): AdminCase => {
+      const isFromReport = getSourceReportId(item.id) !== null;
+      const uploader = getUser(documentsById.get(item.documentId)?.uploaderId);
+      return {
+        ...item,
+        ...getDocumentFacts(item.documentId),
+        uploader: uploader === null ? null : { ...uploader, email: null },
+        isFromReport,
+        details:
+          item.details ??
+          (isFromReport
+            ? "Hồ sơ này mở từ một báo cáo vi phạm, nên không có thông tin bên yêu cầu."
+            : "Bản xem thử không lưu nội dung, thông tin cá nhân và chứng cứ của hồ sơ mới gửi."),
+        notifiedAt: item.notifiedAt ?? null,
+      };
+    })
+    .toSorted((a, b) => compareCases(a, b, mockNow));
+  const openReportsFirst = (a: Report, b: Report) =>
+    Number(b.status === "open") - Number(a.status === "open") ||
+    (a.status === "open" ? byTime(a.createdAt, b.createdAt) : 0);
+  const reports = source.reports
+    .map((report) => applyReportStatus(report, statuses))
+    .toSorted(openReportsFirst)
+    .map((report): AdminReport => ({
+      ...report,
+      ...getDocumentFacts(report.documentId),
+      reporterNickname: getUser(report.reporterId)?.nickname ?? null,
+      openedCaseId:
+        cases.find(({ id }) => getSourceReportId(id) === report.id)?.id ?? null,
+    }));
+
+  return {
+    documents,
+    /** Gửi trước đứng trước. */
+    pendingDocuments: documents
+      .filter(({ status }) => status === "pending")
+      .toSorted((a, b) => byTime(a.uploadedAt, b.uploadedAt)),
+    cases,
+    reports,
+    users,
+    courses,
+    missingCourses: source.missingCourses.map((item) => ({
+      ...item,
+      course: coursesBySlug.get(item.course.slug) ?? item.course,
+    })),
+  };
+}
+export type MockAdmin = ReturnType<typeof useMockAdmin>;
+
+export function toMockSummary({
+  pendingDocuments,
+  cases,
+  reports,
+}: MockAdmin): Loaded<AdminSummary> {
+  const openCases = cases.filter(isOpenCase);
+  const openReports = reports.filter(({ status }) => status === "open");
+  return toReady({
+    documentCount: pendingDocuments.length,
+    reportCount: openReports.length,
+    caseCount: openCases.length,
+    documents: pendingDocuments,
+    reports: openReports,
+    cases: openCases,
+  });
+}
+
+const doNothing = () => undefined;
+const toReady = <T>(value: T): Loaded<T> => ({
+  status: "ready",
+  value,
+  reload: doNothing,
+});
+const toList = <T>(items: readonly T[]): AdminList<T> => ({
+  items,
+  isLoading: false,
+  error: null,
+  hasMore: false,
+  isLoadingMore: false,
+  loadMore: async () => undefined,
+  reload: doNothing,
+  remove: doNothing,
+  refresh: async () => undefined,
+});
+
+function useMock(): MockAdmin {
+  const { mock } = useAdminData();
+  if (mock === null) throw new Error("Thiếu dữ liệu mẫu");
+  return mock;
+}
+
+export const usePendingDocuments = (): PendingDocuments => ({
+  list: toList(useMock().pendingDocuments),
+  approve: async (id) => approveDocument(id),
+  reject: async (id, reason) => rejectDocument(id, reason),
+});
+
+export const useAdminCases = (): AdminCases => ({
+  list: toList(useMock().cases),
+  act: async (item, action, { reason, isNotified }) =>
+    performAction(item, action, reason, isNotified),
+});
+
+export const useAdminReports = (): AdminReports => ({
+  list: toList(useMock().reports),
+  canReopen: true,
+  setStatus: async (id, status) => setReportStatus(id, status),
+  escalate: async (report) => {
+    if (!isUrgentReason(report.reason))
+      throw new Error("Báo cáo không khẩn cấp");
+    const caseId = openUrgentCase(report);
+    setReportStatus(report.id, "resolved");
+    return caseId;
+  },
+});
+
+export const useAccounts = (): AdminAccounts => ({
+  users: toReady(useMock().users),
+  moderate: async (user, { level, ...draft }) => {
+    if (level !== null) {
+      setAccountLock(user.id, toLockChange({ ...draft, level }, mockNow));
+    }
+    if (draft.removesAvatar) saveAvatar(user.id, null);
+  },
+});
+
+export function useCourseList(): AdminCourseList {
+  const { courses, documents } = useMock();
+  const counts: Record<string, number> = {};
+  for (const { status, courseSlug } of documents) {
+    if (status !== "published") continue;
+    counts[courseSlug] = (counts[courseSlug] ?? 0) + 1;
+  }
+  return {
+    courses,
+    counts,
+    canChangeSchool: true,
+    save: async (course) => saveCourse(course),
+  };
+}
+
+export const useRequestedCourses = (): RequestedCourses =>
+  toReady(
+    useMock().missingCourses.map(({ course, ...item }) => ({
+      ...item,
+      slug: course.slug,
+      code: course.code,
+      name: course.name,
+      school: course.school,
+    })),
+  );

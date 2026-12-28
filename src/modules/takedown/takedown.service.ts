@@ -36,10 +36,10 @@ export async function submitTakedown(req: Request) {
 
 export async function adminListTakedowns(req: Request) {
   await member(req, "admin");
-  const { status, track, limit, offset } = takedownListSchema.parse(
+  const { id, status, track, limit, offset } = takedownListSchema.parse(
     Object.fromEntries(new URL(req.url).searchParams),
   );
-  return repo.listTakedowns({ status, track }, limit, offset);
+  return repo.listTakedowns({ id, status, track }, limit, offset);
 }
 
 export async function adminActTakedown(req: Request, id: string) {
@@ -47,7 +47,13 @@ export async function adminActTakedown(req: Request, id: string) {
   const { action, resolutionNote, notified } = takedownActionSchema.parse(
     await req.json(),
   );
-  return repo.applyTakedownAction(id, admin.id, action, resolutionNote, notified);
+  return repo.applyTakedownAction(
+    id,
+    admin.id,
+    action,
+    resolutionNote,
+    notified,
+  );
 }
 
 export async function myDisputes(req: Request) {

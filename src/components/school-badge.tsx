@@ -18,6 +18,7 @@ export const schoolLogos: Record<School, { src: string; className: string }> = {
   HSB: { src: "/schools/hsb.png", className: "size-9/12" },
   IS: { src: "/schools/is.png", className: "size-8/12" },
   SIS: { src: "/schools/sis.png", className: "size-10/12" },
+  VNU: { src: "/schools/vnu.png", className: "size-11/12" },
   OTHER: { src: "/schools/vnu.png", className: "size-11/12" },
 };
 

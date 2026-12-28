@@ -11,9 +11,11 @@ import { ADMIN_TEXT_MAX, getCounterRejectionError } from "@/lib/admin-forms";
 
 /** Lý do bác phản đối, bắt buộc trước khi gỡ hẳn. */
 export function CounterRejectionForm({
+  isPending,
   onReject,
   onCancel,
 }: {
+  isPending: boolean;
   onReject: (reason: string) => void;
   onCancel: () => void;
 }) {
@@ -49,6 +51,7 @@ export function CounterRejectionForm({
         </div>
         <DialogActions
           type="submit"
+          isPending={isPending}
           variant="destructive"
           confirmLabel="Gỡ hẳn"
           cancelLabel="Hủy"

@@ -11,29 +11,29 @@ import {
   reportReasonLabels,
   reportStatusLabels,
 } from "@/lib/labels";
-import { getSourceReportId } from "@/lib/session/takedown-store";
-import type { Report, ReportStatus } from "@/lib/types";
-import { useAdminData } from "./admin-data";
+import type { ReportStatus } from "@/lib/types";
+import type { AdminReport } from "./admin-types";
 import { DocumentLink } from "./case-detail";
 
 export function ReportDetail({
   report,
   headingRef,
+  isBusy,
+  canReopen,
   onStatus,
   onEscalate,
   onOpenCase,
 }: {
-  report: Report;
+  report: AdminReport;
+  isBusy: boolean;
+  canReopen: boolean;
   headingRef: Ref<HTMLHeadingElement>;
   onStatus: (status: ReportStatus) => void;
   onEscalate: () => void;
   onOpenCase: (caseId: string) => void;
 }) {
-  const { cases, getDocumentTitle, getUser } = useAdminData();
+  const { openedCaseId } = report;
   const isOpen = report.status === "open";
-  const openedCase = cases.find(
-    ({ id }) => getSourceReportId(id) === report.id,
-  );
 
   return (
     <div className="case-detail">
@@ -44,7 +44,7 @@ export function ReportDetail({
           tabIndex={-1}
           className="admin-document-title outline-none"
         >
-          {getDocumentTitle(report.documentId)}
+          {report.title}
         </Heading>
         <p className="case-chips">
           <span className="admin-chip">
@@ -58,7 +58,7 @@ export function ReportDetail({
           </div>
           <div>
             <dt>Người báo cáo</dt>
-            <dd>{getUser(report.reporterId)?.nickname ?? deletedUserLabel}</dd>
+            <dd>{report.reporterNickname ?? deletedUserLabel}</dd>
           </div>
           <div>
             <dt>Ngày gửi</dt>
@@ -72,17 +72,21 @@ export function ReportDetail({
           {stripSamplePrefix(report.details) ||
             "Người báo cáo không viết thêm."}
         </Text>
-        <DocumentLink documentId={report.documentId} />
+        <DocumentLink
+          documentId={report.documentId}
+          status={report.documentStatus}
+        />
       </section>
       <section aria-label="Xử lý báo cáo" className="admin-card case-actions">
         {isOpen ? (
           <>
-            {isUrgentReason(report.reason) && openedCase === undefined && (
+            {isUrgentReason(report.reason) && openedCaseId === null && (
               <>
                 <Button
                   size="lg"
                   variant="primary"
                   label="Chuyển thành hồ sơ khẩn cấp"
+                  isLoading={isBusy}
                   onClick={onEscalate}
                 />
                 <Text as="p" display="block">
@@ -93,26 +97,32 @@ export function ReportDetail({
             <Button
               size="lg"
               label="Đánh dấu đã xử lý"
+              isDisabled={isBusy}
               onClick={() => onStatus("resolved")}
             />
             <Button
               size="lg"
               label="Bỏ qua báo cáo"
+              isDisabled={isBusy}
               onClick={() => onStatus("dismissed")}
             />
           </>
-        ) : (
+        ) : canReopen ? (
           <Button
             size="lg"
             label="Mở lại báo cáo"
             onClick={() => onStatus("open")}
           />
+        ) : (
+          <Text as="p" display="block">
+            Báo cáo đã đóng, không còn việc phải làm.
+          </Text>
         )}
-        {openedCase !== undefined && (
+        {openedCaseId !== null && (
           <Button
             size="lg"
             label="Xem hồ sơ khẩn cấp"
-            onClick={() => onOpenCase(openedCase.id)}
+            onClick={() => onOpenCase(openedCaseId)}
           />
         )}
       </section>

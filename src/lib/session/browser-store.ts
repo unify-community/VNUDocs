@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { isMockMode } from "./mock-mode";
 
 export interface BrowserStore<T> {
   get: () => T;
@@ -39,8 +40,8 @@ export function resetMockStores(kept: readonly string[]) {
 }
 
 /**
- * Kho giả lập nằm trong trình duyệt này, dùng tới khi có API. Các tab đang mở
- * cùng đổi theo.
+ * Kho giả lập nằm trong trình duyệt này. Các tab đang mở cùng đổi theo. Ngoài
+ * chế độ mẫu, kho luôn giữ giá trị ban đầu, không đọc và không ghi gì.
  */
 export function createBrowserStore<T>({
   key,
@@ -56,6 +57,7 @@ export function createBrowserStore<T>({
     stored === null ? initial : parse(stored);
 
   const get = () => {
+    if (!isMockMode) return initial;
     if (current === undefined) {
       try {
         current = read(window.localStorage.getItem(key));
@@ -70,6 +72,7 @@ export function createBrowserStore<T>({
   const notify = () => listeners.forEach((listener) => listener());
 
   const set = (value: T) => {
+    if (!isMockMode) return;
     current = value;
     try {
       window.localStorage.setItem(key, serialize(value));

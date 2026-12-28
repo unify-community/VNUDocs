@@ -10,20 +10,18 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentViewer } from "@/components/documents/document-viewer";
 import type { DocumentView } from "@/lib/data";
-import { getDocumentFile } from "@/lib/document-file";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel, documentTypeLabels } from "@/lib/labels";
-import {
-  approveDocument,
-  rejectDocument,
-} from "@/lib/session/document-changes";
 import { APPROVED_DOCUMENT_POINTS } from "@/lib/scoring";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
-import { useAdminData } from "./admin-data";
+import { LoadMore } from "@/components/load-more";
+import { usePendingDocuments } from "./admin-data";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { focusSoon } from "./focus-soon";
+import { ListLoading } from "./list-loading";
 import { RejectForm } from "./reject-form";
+import { useAdminTask } from "./use-admin-task";
 
 const checks = [
   "Đọc được, đúng môn và đúng loại",
@@ -35,9 +33,11 @@ const selectDocument = (id: string | undefined, mode: "push" | "replace") =>
   writeSearch(buildSearch({ document: id }), mode);
 
 function Checklist({
+  isBusy,
   onApprove,
   onReject,
 }: {
+  isBusy: boolean;
   onApprove: () => void;
   onReject: () => void;
 }) {
@@ -68,6 +68,7 @@ function Checklist({
         variant="primary"
         size="lg"
         label={`Duyệt, cộng ${APPROVED_DOCUMENT_POINTS} điểm`}
+        isLoading={isBusy}
         onClick={onApprove}
       />
       <Button
@@ -75,6 +76,7 @@ function Checklist({
         size="lg"
         label="Từ chối"
         aria-haspopup="dialog"
+        isDisabled={isBusy}
         onClick={onReject}
       />
     </section>
@@ -83,8 +85,10 @@ function Checklist({
 
 /** Phải nằm trong Suspense. */
 export function Moderation() {
-  const { pendingDocuments } = useAdminData();
   const selectedId = useSearchParams().get("document");
+  const { list, approve, reject } = usePendingDocuments(selectedId);
+  const pendingDocuments = list.items;
+  const { isBusy, run } = useAdminTask();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dialog = useDialogTarget<DocumentView>();
   const showToast = useToast();
@@ -93,8 +97,18 @@ export function Moderation() {
   const selected =
     pendingDocuments.find(({ id }) => id === selectedId) ?? pendingDocuments[0];
 
-  /** Chuyển sang bài kế, hết phía sau thì về bài đầu. */
-  const finish = (document: DocumentView, message: string) => {
+  /** Xong thì chuyển sang bài kế, hết phía sau thì về bài đầu. */
+  const finish = async (
+    document: DocumentView,
+    message: string,
+    task: () => Promise<void>,
+  ) => {
+    const isDone = await run(task, () => {
+      dialog.close();
+      list.reload();
+    });
+    if (!isDone) return;
+    dialog.close();
     const index = pendingDocuments.findIndex(({ id }) => id === document.id);
     const rest = pendingDocuments.filter(({ id }) => id !== document.id);
     selectDocument((rest[index] ?? rest[0])?.id, "replace");
@@ -106,7 +120,12 @@ export function Moderation() {
   return (
     <>
       <AdminHeader title="Duyệt bài" />
-      {selected === undefined ? (
+      {list.isLoading || list.error !== null ? (
+        <ListLoading
+          error={list.isLoading ? null : list.error}
+          onRetry={list.reload}
+        />
+      ) : selected === undefined ? (
         <div className="admin-card">
           <Heading
             ref={headingRef}
@@ -150,6 +169,7 @@ export function Moderation() {
                 </li>
               ))}
             </ol>
+            <LoadMore list={list} label="Xem thêm bài chờ duyệt" />
           </nav>
           <div className="moderation-document">
             <Heading
@@ -160,11 +180,7 @@ export function Moderation() {
             >
               {stripSamplePrefix(selected.title)}
             </Heading>
-            <DocumentViewer
-              key={selected.id}
-              document={selected}
-              file={getDocumentFile(selected)}
-            />
+            <DocumentViewer key={selected.id} document={selected} />
           </div>
           <div className="moderation-side">
             <section aria-label="Thông tin tài liệu" className="admin-card">
@@ -188,10 +204,10 @@ export function Moderation() {
             </section>
             <Checklist
               key={selected.id}
-              onApprove={() => {
-                approveDocument(selected.id);
-                finish(selected, "Đã duyệt");
-              }}
+              isBusy={isBusy}
+              onApprove={() =>
+                void finish(selected, "Đã duyệt", () => approve(selected.id))
+              }
               onReject={() => dialog.open(selected)}
             />
           </div>
@@ -205,11 +221,11 @@ export function Moderation() {
         <RejectForm
           key={dialog.attempt}
           onCancel={dialog.close}
+          isPending={isBusy}
           onReject={(reason) => {
-            dialog.close();
-            if (dialog.target === null) return;
-            rejectDocument(dialog.target.id, reason);
-            finish(dialog.target, "Đã từ chối");
+            const { target } = dialog;
+            if (target === null) return;
+            void finish(target, "Đã từ chối", () => reject(target.id, reason));
           }}
         />
       </AdminDialog>

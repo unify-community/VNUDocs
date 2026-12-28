@@ -19,21 +19,13 @@ import {
 import { ImageList, type PickedImage } from "./image-list";
 import { readAllFacts, unreadableFile } from "@/components/read-files";
 
-/** Ảnh, một tệp khác, hoặc tệp đã gửi lần trước khi sửa lại. */
+/** Nhiều ảnh, hoặc một tệp khác. */
 export type PickedFile =
   | { kind: "images"; images: readonly PickedImage[] }
-  | { kind: "single"; file: File; format: DocumentFormat }
-  | {
-      kind: "kept";
-      format: DocumentFormat;
-      sizeBytes: number;
-      pageCount: number | null;
-    };
+  | { kind: "single"; file: File; format: DocumentFormat };
 
 interface FilePickerProps {
   value: PickedFile | null;
-  /** Tệp đã gửi lần trước, null khi là tài liệu mới. */
-  previous: PickedFile | null;
   /** Lỗi của biểu mẫu, ví dụ chưa chọn tệp. */
   error: string | undefined;
   isDisabled: boolean;
@@ -51,7 +43,6 @@ function toCurrent(
 
 export function FilePicker({
   value,
-  previous,
   error,
   isDisabled,
   onChange,
@@ -98,7 +89,7 @@ export function FilePicker({
   };
 
   const removeSingle = () => {
-    change(previous);
+    change(null);
     pickRef.current?.focus();
   };
 
@@ -169,9 +160,7 @@ export function FilePicker({
           images={value.images}
           isDisabled={isDisabled}
           onChange={(next) =>
-            change(
-              next.length === 0 ? previous : { kind: "images", images: next },
-            )
+            change(next.length === 0 ? null : { kind: "images", images: next })
           }
           onAdd={() => inputRef.current?.click()}
         />
@@ -194,25 +183,10 @@ export function FilePicker({
           </div>
           <Button
             size="lg"
-            label={previous === null ? "Bỏ tệp này" : "Dùng lại tệp cũ"}
+            label="Bỏ tệp này"
             isDisabled={isDisabled}
             onClick={removeSingle}
           />
-        </div>
-      )}
-      {value?.kind === "kept" && (
-        <div className="picked-file">
-          <div className="min-w-0">
-            <Text as="p" display="block" weight="semibold">
-              Đang giữ tệp đã gửi
-            </Text>
-            <Text as="p" display="block" color="secondary">
-              {documentFormatLabels[value.format]}
-              {value.pageCount !== null && `, ${value.pageCount} trang`},{" "}
-              {formatFileSize(value.sizeBytes)}. Chọn tệp khác ở trên nếu muốn
-              thay.
-            </Text>
-          </div>
         </div>
       )}
     </div>

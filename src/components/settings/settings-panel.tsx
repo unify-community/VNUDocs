@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
@@ -10,7 +10,8 @@ import {
 } from "@/components/account/require-account";
 import { LoadingCopy } from "@/components/loading-copy";
 import { schoolNames } from "@/lib/labels";
-import { saveProfile } from "@/lib/session/account-setup";
+import { useErrorToast } from "@/components/use-error-toast";
+import { useAccountActions } from "@/lib/session/account-actions";
 import type { User } from "@/lib/types";
 import { AvatarEditor } from "./avatar-editor";
 import { ConsentSection } from "./consent-section";
@@ -109,16 +110,16 @@ function SettingsContent({
       <SettingsRow name="data">
         <Text as="p" display="block" className="mb-3.5">
           Có hồ sơ, tài liệu đã góp, vote, tài liệu đã lưu, báo cáo, yêu cầu tài
-          liệu, những lần đồng ý và hồ sơ gỡ bỏ. Tệp của tài liệu không nằm
-          trong đó.
+          liệu và những lần đồng ý{isSample && ", kèm hồ sơ gỡ bỏ"}. Tệp của tài
+          liệu không nằm trong đó.
         </Text>
-        <ExportData user={user} session={session} isSample={isSample} />
+        <ExportData user={user} session={session} />
       </SettingsRow>
       <SettingsRow name="deletion">
         <Text as="p" display="block" className="mb-3.5">
           Bạn chọn xóa hẳn tài liệu đã góp, hoặc giữ lại và bỏ tên bạn khỏi đó.
         </Text>
-        <DeleteAccount user={user} session={session} />
+        <DeleteAccount user={user} />
       </SettingsRow>
     </div>
   );
@@ -155,29 +156,39 @@ function LeaderboardSwitch({
   user: User;
   isLocked: boolean;
 }) {
-  const { nickname, school, faculty, cohort, showOnLeaderboard } = user;
+  const { showOnLeaderboard } = user;
+  const { saveProfile } = useAccountActions(user);
+  const showError = useErrorToast();
+  /** Giá trị vừa bấm, null khi không chờ máy chủ. */
+  const [pending, setPending] = useState<boolean | null>(null);
+  const isShown = pending ?? showOnLeaderboard;
+
+  const change = async (value: boolean) => {
+    if (pending !== null) return;
+    setPending(value);
+    try {
+      await saveProfile({ showOnLeaderboard: value });
+    } catch (error) {
+      showError(error);
+    } finally {
+      setPending(null);
+    }
+  };
+
   return (
     <Switch
       label="Hiện tôi trên bảng xếp hạng"
       description={
-        showOnLeaderboard
+        isShown
           ? "Mọi người thấy nickname, trường và điểm của bạn."
           : "Tên bạn đang được ẩn. Điểm của bạn vẫn giữ và vẫn tăng."
       }
       labelPosition="start"
       labelSpacing="spread"
-      value={showOnLeaderboard}
-      isDisabled={isLocked && !showOnLeaderboard}
+      value={isShown}
+      isDisabled={isLocked && !isShown}
       disabledMessage="Tài khoản bị khóa nên chưa bật lại được."
-      onChange={(checked) =>
-        saveProfile(user.id, {
-          nickname,
-          school,
-          faculty,
-          cohort,
-          showOnLeaderboard: checked,
-        })
-      }
+      onChange={(checked) => void change(checked)}
     />
   );
 }

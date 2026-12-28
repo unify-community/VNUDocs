@@ -100,6 +100,22 @@ const compactCell = { paddingInline: "var(--spacing-2)" };
 // Nền của nút phụ, rãnh chọn: trong suốt nên đặt trên thẻ hay gradient đều hợp.
 const quietFill = "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)";
 
+const mix = (color: string, amount: number) =>
+  `color-mix(in srgb, var(${color}) ${amount}%, transparent)`;
+
+// Nút có khối: sáng dần lên phía trên, một nét sáng ở mép trên và bóng cùng tông
+// màu nút. Bóng đậm và xa hơn khi rê chuột.
+const raised = (tint: string) => ({
+  backgroundImage: `linear-gradient(${mix("--color-on-accent", 20)}, transparent 70%)`,
+  boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 28)}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 24)}, 0 8px 16px -8px ${mix(tint, 60)}`,
+});
+const raisedHover = (tint: string) => ({
+  backgroundImage: `linear-gradient(${mix("--color-on-accent", 26)}, transparent 80%)`,
+  boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 36)}, 0 2px 4px ${mix("--vnudocs-shadow-tint", 20)}, 0 16px 26px -10px ${mix(tint, 70)}`,
+});
+// Nút phụ là miếng kính tím nhạt có viền sáng.
+const glassRing = `inset 0 0 0 1px ${mix("--color-background-card", 60)}`;
+
 /** Ứng dụng chỉ có giao diện sáng. */
 export const colorModes = ["light"];
 
@@ -225,12 +241,12 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-haze": "#f7f6ff",
     // Quầng màu của nền chung. Chữ phụ trên từng màu đạt ít nhất 4.5:1.
     "--vnudocs-aurora-ice": "#eaf3ff",
-    "--vnudocs-aurora-cream": "#fff6ef",
-    "--vnudocs-aurora-sky": "#b4d5ff",
-    "--vnudocs-aurora-iris": "#cdc6ff",
-    "--vnudocs-aurora-rose": "#ffcbe0",
-    "--vnudocs-aurora-peach": "#ffdcc0",
-    "--vnudocs-aurora-mint": "#c2f0e4",
+    "--vnudocs-aurora-cream": "#fdf7fb",
+    "--vnudocs-aurora-sky": "#bcd6ff",
+    "--vnudocs-aurora-iris": "#cfc9ff",
+    "--vnudocs-aurora-rose": "#fbd6e6",
+    "--vnudocs-aurora-peach": "#ffe7dc",
+    "--vnudocs-aurora-lavender": "#dcdaff",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
@@ -296,20 +312,29 @@ export const vnudocsTheme = defineTheme({
       base: { borderRadius: "var(--radius-full)" },
       "variant:secondary": {
         backgroundColor: quietFill,
+        backgroundImage: `linear-gradient(${mix("--color-background-card", 55)}, ${mix("--color-background-card", 10)})`,
+        boxShadow: `${glassRing}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 10)}`,
+        ":hover": {
+          backgroundImage: `linear-gradient(${mix("--color-background-card", 85)}, ${mix("--color-background-card", 40)})`,
+          boxShadow: `${glassRing}, 0 12px 22px -12px ${mix("--vnudocs-shadow-tint", 45)}`,
+        },
       },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {
         backgroundColor: "var(--vnudocs-violet)",
         color: "var(--color-on-accent)",
+        ...raised("--vnudocs-violet"),
         ":hover": {
           backgroundColor:
             "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
+          ...raisedHover("--vnudocs-violet"),
         },
       },
       // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
       "variant:destructive": {
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
+        ...raised("--color-error"),
       },
       // Mở cửa sổ xác nhận của một việc như vậy.
       "variant:caution": {
@@ -318,9 +343,11 @@ export const vnudocsTheme = defineTheme({
       },
       // Lớp phủ hover mặc định là màu đen, không thấy được trên nút đen.
       "variant:primary": {
+        ...raised("--vnudocs-shadow-tint"),
         ":hover": {
           backgroundColor:
-            "color-mix(in srgb, var(--color-accent) 82%, var(--color-on-accent))",
+            "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
+          ...raisedHover("--vnudocs-shadow-tint"),
         },
       },
     },

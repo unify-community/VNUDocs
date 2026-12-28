@@ -9,22 +9,46 @@ import { schoolOptions } from "@/components/school-options";
 import { formatDate } from "@/lib/format";
 import { schools } from "@/lib/labels";
 import type { School } from "@/lib/types";
-import { useAdminData } from "./admin-data";
+import type { RequestedCourse } from "@/lib/admin-api";
+import { useRequestedCourses } from "./admin-data";
 import { AdminHeader } from "./admin-frame";
+import { ListLoading } from "./list-loading";
 
 const ALL = "all";
 
-export function AdminRequests() {
-  const { missingCourses } = useAdminData();
+export function AdminRequests({
+  counts,
+}: {
+  /** Số tài liệu đã đăng theo môn, null ở chế độ mẫu. */
+  counts: Readonly<Record<string, number>> | null;
+}) {
+  const requested = useRequestedCourses(counts);
+  return (
+    <>
+      <AdminHeader title="Môn đang thiếu tài liệu" />
+      {requested.status === "ready" ? (
+        <RequestList courses={requested.value} />
+      ) : (
+        <ListLoading
+          error={requested.status === "failed" ? requested.error : null}
+          onRetry={
+            requested.status === "failed" ? requested.retry : () => undefined
+          }
+        />
+      )}
+    </>
+  );
+}
+
+function RequestList({ courses }: { courses: readonly RequestedCourse[] }) {
   const [school, setSchool] = useState<School | typeof ALL>(ALL);
-  const shown = missingCourses
-    .filter(({ course }) => school === ALL || course.school === school)
+  const shown = courses
+    .filter((course) => school === ALL || course.school === school)
     .toSorted((a, b) => b.requestCount - a.requestCount);
   const highest = shown[0]?.requestCount ?? 1;
 
   return (
     <>
-      <AdminHeader title="Môn đang thiếu tài liệu" />
       <div className="admin-tools">
         <Selector
           label="Trường"
@@ -50,7 +74,7 @@ export function AdminRequests() {
           />
         ) : (
           <ol className="admin-rows">
-            {shown.map(({ course, requestCount, lastRequestedAt }) => (
+            {shown.map(({ requestCount, lastRequestedAt, ...course }) => (
               <li key={course.slug} className="admin-row request-row">
                 <div className="min-w-0">
                   <Text as="p" display="block" weight="semibold">
@@ -69,9 +93,11 @@ export function AdminRequests() {
                   />
                   <span>{requestCount} người</span>
                 </div>
-                <Text color="secondary">
-                  Gần nhất {formatDate(lastRequestedAt)}
-                </Text>
+                {lastRequestedAt !== null && (
+                  <Text color="secondary">
+                    Gần nhất {formatDate(lastRequestedAt)}
+                  </Text>
+                )}
                 <Button
                   size="lg"
                   label="Mở trang môn"

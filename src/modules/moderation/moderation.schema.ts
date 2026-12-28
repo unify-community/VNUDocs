@@ -10,3 +10,9 @@ export const reviewSchema = z.discriminatedUnion("status", [
     reason: z.string().trim().min(1).max(500),
   }),
 ]);
+/** `id` để mở thẳng một bài chưa nằm trong trang đầu. */
+export const pendingSchema = z.object({
+  id: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).max(100000).default(0),
+});

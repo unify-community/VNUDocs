@@ -72,6 +72,8 @@ export function Stage() {
 
   return (
     <div ref={stageRef} className="stage">
+      <span aria-hidden className="stage-rings" />
+      <span aria-hidden className="stage-glow" />
       <Laptop active={active} />
       {typeCards.map(({ type, description, depth }) => (
         <Link

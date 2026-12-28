@@ -6,7 +6,7 @@ import {
   getRankingTerm,
   getRankingTermKey,
 } from "@/lib/scoring";
-import { effectiveVote } from "./interaction.repository";
+import { effectiveVote } from "./vote-count";
 import { page } from "./interaction.service";
 
 export async function leaderboard(req: Request) {

@@ -96,7 +96,10 @@ export function listRankingTerms(
 }
 
 /** Cảnh cáo không phải là khóa. Khóa tạm hết hiệu lực đúng lúc tới ngày mở. */
-export function isUserLocked(user: User, now: IsoDateTime): boolean {
+export function isUserLocked(
+  user: Pick<User, "lock">,
+  now: IsoDateTime,
+): boolean {
   if (user.lock === null || user.lock.level === "warning") return false;
   if (user.lock.level === "permanent" || user.lock.unlockAt === null) {
     return true;

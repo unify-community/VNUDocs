@@ -36,6 +36,27 @@
       "when": 1798381073644,
       "tag": "0004_avatar_uploads_fk_and_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798460755407,
+      "tag": "0005_bcnf",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798463048029,
+      "tag": "0006_shared_courses",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798468416693,
+      "tag": "0007_sync_shared_and_missing_courses",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("./mock-mode", () => ({ isMockMode: true }));
+
 const saved = new Map<string, string>();
 vi.stubGlobal("window", {
   localStorage: {

@@ -12,28 +12,29 @@ import { CatWalk } from "@/components/illustrations/cats";
 import { LoadingCopy } from "@/components/loading-copy";
 import { burstConfetti } from "@/components/motion/confetti";
 import { stripSamplePrefix } from "@/lib/format";
+import { LoadError } from "@/components/load-error";
+import { resubmitDocument } from "@/lib/client-api";
 import {
-  submitDocument,
-  useContributions,
-  type SubmissionInput,
-} from "@/lib/session/own-documents";
+  createDocumentUploader,
+  type UploadOptions,
+} from "@/lib/document-upload";
+import { isMockMode } from "@/lib/session/mock-mode";
+import { submitDocument } from "@/lib/session/own-documents";
 import type { Course } from "@/lib/types";
-import type { PickedFile } from "./file-picker";
-import {
-  UploadForm,
-  type SubmittedFile,
-  type UploadFormProps,
-} from "./upload-form";
+import { UploadForm, type UploadFormProps } from "./upload-form";
+import { useRejectedContribution } from "./use-own-contribution";
 
 interface UploadPanelProps {
-  courses: Course[];
-  studyTerms: string[];
+  courses: readonly Course[];
+  studyTerms: readonly string[];
 }
 
 interface SentDocument {
   title: string;
   /** Địa chỉ tạm của PDF vừa ghép, chỉ mở được ở tab này. */
   mergedUrl: string | null;
+  /** Kho đã có một tệp giống hệt. */
+  isDuplicate: boolean;
 }
 
 const emptyDraft: UploadFormProps["initial"] = {
@@ -49,8 +50,8 @@ export function UploadPanelFallback(props: UploadPanelProps) {
       <UploadForm
         {...props}
         initial={emptyDraft}
-        previousFile={null}
-        onSubmit={() => undefined}
+        keptFile={null}
+        onSubmit={async () => undefined}
       />
     </LoadingCopy>
   );
@@ -90,14 +91,44 @@ function UploadFlow({
 }) {
   const router = useRouter();
   const [sent, setSent] = useState<SentDocument | null>(null);
+  const [upload] = useState(createDocumentUploader);
   const mergedUrl = sent?.mergedUrl ?? null;
   useEffect(() => {
     if (mergedUrl !== null) return () => URL.revokeObjectURL(mergedUrl);
   }, [mergedUrl]);
 
-  const send = (input: SubmissionInput, file: SubmittedFile | null) => {
-    submitDocument(userId, input, file, editId ?? undefined);
+  const send = async (
+    input: Parameters<UploadFormProps["onSubmit"]>[0],
+    file: Parameters<UploadFormProps["onSubmit"]>[1],
+    options: UploadOptions,
+    keptTags: readonly string[] = [],
+  ) => {
+    let isDuplicate = false;
+    if (isMockMode) submitDocument(userId, input, file, editId ?? undefined);
+    else {
+      const { title, type, courseSlug, studyTerm, pageCount } = input;
+      const metadata = {
+        title,
+        type,
+        courseSlug,
+        copyright: true,
+        ...(studyTerm !== null && { studyTerm }),
+        ...(pageCount !== null && { pageCount }),
+      };
+      if (editId !== null) {
+        // Máy chủ thay cả bộ từ khóa, nên phải gửi lại những từ đang có.
+        await resubmitDocument(editId, { ...metadata, tags: [...keptTags] });
+      } else if (file !== null) {
+        ({ isDuplicate } = await upload(
+          file.source,
+          file.fileName,
+          metadata,
+          options,
+        ));
+      }
+    }
     setSent({
+      isDuplicate,
       title: input.title,
       mergedUrl: file?.isMerged ? URL.createObjectURL(file.source) : null,
     });
@@ -117,14 +148,23 @@ function UploadFlow({
   }
 
   const form = { courses, studyTerms, onSubmit: send };
-  if (editId !== null) return <EditForm {...form} documentId={editId} />;
+  if (editId !== null) {
+    return (
+      <EditForm
+        courses={courses}
+        studyTerms={studyTerms}
+        onSubmit={send}
+        documentId={editId}
+      />
+    );
+  }
   // Chỉ nhận slug có thật.
   const course = courses.find(({ slug }) => slug === courseSlug);
   return (
     <UploadForm
       {...form}
       initial={{ ...emptyDraft, courseSlug: course?.slug ?? null }}
-      previousFile={null}
+      keptFile={null}
     />
   );
 }
@@ -132,14 +172,30 @@ function UploadFlow({
 /** Chỉ mở với tài liệu bị từ chối của chính người đang đăng nhập. */
 function EditForm({
   documentId,
+  onSubmit,
   ...form
-}: Pick<UploadFormProps, "courses" | "studyTerms" | "onSubmit"> & {
+}: Pick<UploadFormProps, "courses" | "studyTerms"> & {
   documentId: string;
+  onSubmit: (
+    ...args: [
+      ...Parameters<UploadFormProps["onSubmit"]>,
+      keptTags: readonly string[] | undefined,
+    ]
+  ) => Promise<void>;
 }) {
-  const contribution = useContributions().find(
-    ({ document }) => document.id === documentId,
-  );
-  if (contribution?.document.status !== "rejected") {
+  const loaded = useRejectedContribution(documentId);
+  if (loaded.status === "loading") {
+    return <UploadPanelFallback {...form} />;
+  }
+  if (loaded.status === "failed") {
+    return (
+      <div className="account-card">
+        <LoadError error={loaded.error} onRetry={loaded.retry} />
+      </div>
+    );
+  }
+  const contribution = loaded.value;
+  if (contribution === null) {
     return (
       <div className="account-card">
         <EmptyState
@@ -154,16 +210,18 @@ function EditForm({
 
   const { document, daysUntilDeletion } = contribution;
   const { title, type, courseSlug, studyTerm } = document;
-  // Quá hạn giữ thì tệp cũ đã bị xóa.
-  const isFileKept = daysUntilDeletion === null || daysUntilDeletion > 0;
-  const previousFile: PickedFile | null = isFileKept
-    ? {
-        kind: "kept",
-        format: document.format,
-        sizeBytes: document.sizeBytes,
-        pageCount: document.pageCount,
-      }
-    : null;
+  if (daysUntilDeletion === 0) {
+    return (
+      <div className="account-card">
+        <EmptyState
+          headingLevel={2}
+          title="Tệp cũ đã bị xóa"
+          description="Tệp bị từ chối chỉ được giữ 30 ngày. Bạn gửi thành tài liệu mới nhé."
+          actions={<Button size="lg" label="Gửi tài liệu mới" href="/upload" />}
+        />
+      </div>
+    );
+  }
   return (
     <div className="upload-form">
       {document.rejectionReason !== null && (
@@ -184,7 +242,8 @@ function EditForm({
           courseSlug,
           studyTerm,
         }}
-        previousFile={previousFile}
+        keptFile={document}
+        onSubmit={(...args) => onSubmit(...args, document.tags)}
       />
     </div>
   );
@@ -219,6 +278,12 @@ function SentMessage({
       <Text as="p" display="block" wordBreak="break-word" className="mt-2">
         “{sent.title}” sẽ hiện công khai và có điểm sau khi được duyệt.
       </Text>
+      {sent.isDuplicate && (
+        <Text as="p" display="block" color="secondary" className="mt-2">
+          VNUDocs đã có một tệp giống hệt, nên bài này có thể bị từ chối vì
+          trùng.
+        </Text>
+      )}
       <HStack gap={2} wrap="wrap" hAlign="center" className="mt-6">
         <Button
           variant="primary"

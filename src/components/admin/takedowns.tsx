@@ -10,31 +10,29 @@ import {
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
-import { compareCases, getCaseUrgency } from "@/lib/admin-queue";
+import { LoadMore } from "@/components/load-more";
+import { getCaseUrgency } from "@/lib/admin-queue";
 import { formatDate } from "@/lib/format";
 import {
   reportReasonLabels,
   reportStatusLabels,
   takedownStatusLabels,
 } from "@/lib/labels";
-import { setReportStatus } from "@/lib/session/admin-changes";
-import {
-  mockNow,
-  openUrgentCase,
-  performAction,
-  type TakedownCase,
-} from "@/lib/session/takedown-store";
 import { needsRejectionReason, type TakedownAction } from "@/lib/takedown";
-import type { Report, ReportStatus } from "@/lib/types";
+import type { ReportStatus } from "@/lib/types";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
 import { getActionCopy } from "./action-copy";
-import { useAdminData } from "./admin-data";
+import { useAdminData } from "./admin-context";
+import { useAdminCases, useAdminReports } from "./admin-data";
+import type { AdminCase, AdminReport } from "./admin-types";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { CaseDetail } from "./case-detail";
 import { CounterRejectionForm } from "./counter-rejection-form";
 import { focusSoon } from "./focus-soon";
+import { ListLoading } from "./list-loading";
 import { ReportDetail } from "./report-detail";
+import { useAdminTask } from "./use-admin-task";
 
 const REPORTS_TAB = "reports";
 
@@ -45,53 +43,77 @@ const showReport = (id: string, mode: "push" | "replace") =>
 
 /** Phải nằm trong Suspense. */
 export function Takedowns() {
-  const data = useAdminData();
-  const { openCases, openReports, getDocumentTitle } = data;
+  const { now, summary, reloadSummary } = useAdminData();
   const search = useSearchParams();
+  const { list: caseList, act } = useAdminCases(search.get("case"));
+  const reportData = useAdminReports(search.get("report"));
+  const { isBusy, run } = useAdminTask();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const showToast = useToast();
   const dialog = useDialogTarget<{
-    item: TakedownCase;
+    item: AdminCase;
     action: TakedownAction;
+    isNotified: boolean;
   }>();
   const focusHeading = () => focusSoon(() => headingRef.current);
 
   const isReports = search.get("tab") === REPORTS_TAB;
-  const cases = data.cases.toSorted((a, b) => compareCases(a, b, mockNow));
-  // Báo cáo mới đứng trước, trong đó báo cáo gửi trước đứng đầu.
-  const reports = [
-    ...openReports.toSorted(
-      (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt),
-    ),
-    ...data.reports.filter(({ status }) => status !== "open"),
-  ];
+  const list = isReports ? reportData.list : caseList;
+  const cases = caseList.items;
+  const reports = reportData.list.items;
+  const counts = summary.status === "ready" ? summary.value : null;
+  const toLabel = (name: string, count?: number) =>
+    count === undefined ? name : `${name} ${count}`;
+  /** Tổng số chỉ biết chắc khi đã đọc hết. */
+  const total = `${list.items.length}${list.hasMore ? "+" : ""}`;
   const selectedCase =
     cases.find(({ id }) => id === search.get("case")) ?? cases[0];
   const selectedReport =
     reports.find(({ id }) => id === search.get("report")) ?? reports[0];
 
-  const runAction = (
-    item: TakedownCase,
-    action: TakedownAction,
+  const reloadAll = () => {
+    dialog.close();
+    list.reload();
+    reloadSummary();
+  };
+
+  const runAction = async (
+    {
+      item,
+      action,
+      isNotified,
+    }: { item: AdminCase; action: TakedownAction; isNotified: boolean },
     reason?: string,
   ) => {
-    performAction(item, action, reason);
+    const isDone = await run(
+      () => act(item, action, { reason, isNotified }),
+      reloadAll,
+    );
+    if (!isDone) return;
+    dialog.close();
     // Thứ tự danh sách vừa đổi, nên giữ hồ sơ này trên URL.
     showCase(item.id, "replace");
     showToast({ body: getActionCopy(action, item).done });
     focusHeading();
   };
 
-  const changeReport = (report: Report, status: ReportStatus) => {
-    setReportStatus(report.id, status);
+  const changeReport = async (report: AdminReport, status: ReportStatus) => {
+    const isDone = await run(
+      () => reportData.setStatus(report.id, status),
+      reloadAll,
+    );
+    if (!isDone) return;
     showReport(report.id, "replace");
     showToast({ body: `Báo cáo: ${reportStatusLabels[status].toLowerCase()}` });
     focusHeading();
   };
 
-  const escalate = (report: Report) => {
-    const caseId = openUrgentCase(report);
-    setReportStatus(report.id, "resolved");
+  const escalate = async (report: AdminReport) => {
+    let caseId = "";
+    const isDone = await run(async () => {
+      caseId = await reportData.escalate(report);
+    }, reloadAll);
+    if (!isDone) return;
     showCase(caseId, "push");
     showToast({ body: "Đã mở hồ sơ khẩn cấp" });
     focusHeading();
@@ -101,7 +123,7 @@ export function Takedowns() {
     ? reports.map((report) => ({
         id: report.id,
         isSelected: report.id === selectedReport?.id,
-        title: getDocumentTitle(report.documentId),
+        title: report.title,
         chips: [
           { label: reportStatusLabels[report.status], tone: undefined },
           { label: reportReasonLabels[report.reason], tone: undefined },
@@ -110,11 +132,11 @@ export function Takedowns() {
         show: () => showReport(report.id, "push"),
       }))
     : cases.map((item) => {
-        const urgency = getCaseUrgency(item, mockNow);
+        const urgency = getCaseUrgency(item, now);
         return {
           id: item.id,
           isSelected: item.id === selectedCase?.id,
-          title: getDocumentTitle(item.documentId),
+          title: item.title,
           chips: [
             urgency ?? {
               label: takedownStatusLabels[item.status],
@@ -153,14 +175,19 @@ export function Takedowns() {
       >
         <SegmentedControlItem
           value="cases"
-          label={`Yêu cầu gỡ bỏ ${openCases.length}`}
+          label={toLabel("Yêu cầu gỡ bỏ", counts?.caseCount)}
         />
         <SegmentedControlItem
           value={REPORTS_TAB}
-          label={`Báo cáo ${openReports.length}`}
+          label={toLabel("Báo cáo", counts?.reportCount)}
         />
       </SegmentedControl>
-      {picks.length === 0 ? (
+      {list.isLoading || list.error !== null ? (
+        <ListLoading
+          error={list.isLoading ? null : list.error}
+          onRetry={list.reload}
+        />
+      ) : picks.length === 0 ? (
         <div className="admin-card">
           <EmptyState
             headingLevel={2}
@@ -172,9 +199,10 @@ export function Takedowns() {
         <div className="takedown-admin-grid">
           <nav aria-label={isReports ? "Báo cáo" : "Yêu cầu gỡ bỏ"}>
             <Text as="p" display="block" className="admin-list-note">
-              {isReports
-                ? `${openReports.length} đang mở trong ${reports.length} báo cáo`
-                : `${openCases.length} đang mở trong ${cases.length} hồ sơ`}
+              {counts !== null &&
+                (isReports
+                  ? `${counts.reportCount} đang mở trong ${total} báo cáo`
+                  : `${counts.caseCount} đang mở trong ${total} hồ sơ`)}
             </Text>
             <ol className="admin-picks">
               {picks.map(({ id, isSelected, title, chips, detail, show }) => (
@@ -205,6 +233,10 @@ export function Takedowns() {
                 </li>
               ))}
             </ol>
+            <LoadMore
+              list={list}
+              label={isReports ? "Xem thêm báo cáo" : "Xem thêm hồ sơ"}
+            />
           </nav>
           {isReports
             ? selectedReport !== undefined && (
@@ -212,8 +244,12 @@ export function Takedowns() {
                   key={selectedReport.id}
                   report={selectedReport}
                   headingRef={headingRef}
-                  onStatus={(status) => changeReport(selectedReport, status)}
-                  onEscalate={() => escalate(selectedReport)}
+                  isBusy={isBusy}
+                  canReopen={reportData.canReopen}
+                  onStatus={(status) =>
+                    void changeReport(selectedReport, status)
+                  }
+                  onEscalate={() => void escalate(selectedReport)}
                   onOpenCase={(id) => {
                     showCase(id, "push");
                     focusHeading();
@@ -225,10 +261,12 @@ export function Takedowns() {
                   key={selectedCase.id}
                   item={selectedCase}
                   headingRef={headingRef}
-                  onAction={(action) => {
+                  isBusy={isBusy}
+                  onAction={(action, isNotified) => {
+                    const target = { item: selectedCase, action, isNotified };
                     if (getActionCopy(action, selectedCase).confirm) {
-                      dialog.open({ item: selectedCase, action });
-                    } else runAction(selectedCase, action);
+                      dialog.open(target);
+                    } else void runAction(target);
                   }}
                 />
               )}
@@ -241,12 +279,10 @@ export function Takedowns() {
       >
         <CounterRejectionForm
           key={dialog.attempt}
+          isPending={isBusy}
           onCancel={dialog.close}
           onReject={(reason) => {
-            dialog.close();
-            if (dialog.target !== null) {
-              runAction(dialog.target.item, dialog.target.action, reason);
-            }
+            if (dialog.target !== null) void runAction(dialog.target, reason);
           }}
         />
       </AdminDialog>
@@ -257,11 +293,9 @@ export function Takedowns() {
         confirmLabel={confirm?.label ?? ""}
         cancelLabel="Hủy"
         variant={confirm?.variant}
+        isConfirming={isBusy}
         onConfirm={() => {
-          dialog.close();
-          if (dialog.target !== null) {
-            runAction(dialog.target.item, dialog.target.action);
-          }
+          if (dialog.target !== null) void runAction(dialog.target);
         }}
       >
         <Text as="p">{confirm?.confirm?.body}</Text>

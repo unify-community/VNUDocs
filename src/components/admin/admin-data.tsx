@@ -1,113 +1,88 @@
 "use client";
 
-import { createContext, use, type ReactNode } from "react";
-import { isOpenCase } from "@/lib/admin-queue";
-import type { DocumentView, MissingCourse } from "@/lib/data";
-import { stripSamplePrefix } from "@/lib/format";
-import { applyLock, useLockChanges } from "@/lib/session/account-locks";
-import { useAvatarChanges } from "@/lib/session/account-setup";
-import {
-  applyCourseChanges,
-  applyReportStatus,
-  useCourseChanges,
-  useReportStatuses,
-} from "@/lib/session/admin-changes";
-import { useDocumentChanges } from "@/lib/session/document-changes";
-import {
-  useDeletedDocuments,
-  useSubmittedDocuments,
-} from "@/lib/session/own-documents";
-import { mergeCases, useTakedownRecords } from "@/lib/session/takedown-store";
-import type { Course, Report, TakedownRequest, User } from "@/lib/types";
+import { useState, type ReactNode } from "react";
+import { isMockMode } from "@/lib/session/mock-mode";
+import { mockNow } from "@/lib/session/takedown-store";
+import { AdminContext } from "./admin-context";
+import type {
+  AdminAccounts,
+  AdminCases,
+  AdminCourseList,
+  AdminReports,
+  CourseSource,
+  PendingDocuments,
+  RequestedCourses,
+} from "./admin-types";
+import * as mock from "./mock-admin";
+import * as real from "./real-admin";
 
-/** Dữ liệu đọc ở server, chưa có phần đã đổi trong trình duyệt này. */
-export interface AdminSource {
-  documents: DocumentView[];
-  reports: Report[];
-  takedowns: TakedownRequest[];
-  users: User[];
-  courses: Course[];
-  missingCourses: MissingCourse[];
-  isSample: boolean;
-}
-
-const AdminContext = createContext<AdminSource | null>(null);
-
-export function AdminDataProvider({
-  source,
-  children,
-}: {
-  source: AdminSource;
+interface ProviderProps {
+  /** Dữ liệu mẫu, null khi đọc từ API. */
+  source: mock.AdminSource | null;
   children: ReactNode;
-}) {
-  return <AdminContext value={source}>{children}</AdminContext>;
 }
 
-/** Dữ liệu quản trị sau mọi việc đã làm trong trình duyệt này. */
-export function useAdminData() {
-  const source = use(AdminContext);
-  if (source === null) throw new Error("Thiếu AdminDataProvider");
-  const applyDocument = useDocumentChanges();
-  const deleted = useDeletedDocuments();
-  const submitted = useSubmittedDocuments(source.users);
-  const records = useTakedownRecords();
-  const statuses = useReportStatuses();
-  const locks = useLockChanges();
-  const avatars = useAvatarChanges();
-  const courseChanges = useCourseChanges();
-
-  const courses = applyCourseChanges(source.courses, courseChanges);
-  const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
-  const submittedIds = new Set(submitted.map(({ id }) => id));
-  const documents = [
-    ...source.documents.filter(({ id }) => !submittedIds.has(id)),
-    ...submitted,
-  ]
-    .filter(({ id }) => deleted[id] === undefined)
-    .map((document) => ({
-      ...applyDocument(document),
-      course: coursesBySlug.get(document.courseSlug) ?? document.course,
-    }));
-  const documentsById = new Map(documents.map((item) => [item.id, item]));
-
-  const cases = mergeCases(source.takedowns, records);
-  const reports = source.reports.map((report) =>
-    applyReportStatus(report, statuses),
+function MockProvider({ source, children }: ProviderProps) {
+  if (source === null) throw new Error("Thiếu dữ liệu mẫu");
+  const data = mock.useMockAdmin(source);
+  const [origin] = useState(() => window.location.origin);
+  return (
+    <AdminContext
+      value={{
+        isSample: true,
+        now: mockNow,
+        origin,
+        summary: mock.toMockSummary(data),
+        reloadSummary: () => undefined,
+        mock: data,
+      }}
+    >
+      {children}
+    </AdminContext>
   );
-  const users = source.users.map((user) => {
-    const avatar = avatars[user.id];
-    return {
-      ...applyLock(user, locks),
-      avatarUrl: avatar === undefined ? user.avatarUrl : avatar || null,
-    };
-  });
-  const pendingDocuments = documents
-    .filter(({ status }) => status === "pending")
-    .toSorted((a, b) => Date.parse(a.uploadedAt) - Date.parse(b.uploadedAt));
-
-  return {
-    isSample: source.isSample,
-    documents,
-    /** Gửi trước đứng trước. */
-    pendingDocuments,
-    cases,
-    openCases: cases.filter(isOpenCase),
-    reports,
-    openReports: reports.filter(({ status }) => status === "open"),
-    users,
-    courses,
-    missingCourses: source.missingCourses.map((item) => ({
-      ...item,
-      course: coursesBySlug.get(item.course.slug) ?? item.course,
-    })),
-    getDocument: (id: string) => documentsById.get(id),
-    /** Người đăng đã tự xóa thì hồ sơ vẫn còn, nhưng không còn tên. */
-    getDocumentTitle: (id: string) => {
-      const title = documentsById.get(id)?.title;
-      return title === undefined
-        ? "Tài liệu đã bị xóa"
-        : stripSamplePrefix(title);
-    },
-    getUser: (id: string | null) => users.find((user) => user.id === id),
-  };
 }
+
+function RealProvider({ children }: ProviderProps) {
+  const summary = real.useSummary();
+  const [now] = useState(() => new Date().toISOString());
+  const [origin] = useState(() => window.location.origin);
+  return (
+    <AdminContext
+      value={{
+        isSample: false,
+        now,
+        origin,
+        summary,
+        reloadSummary: () => {
+          if (summary.status === "ready") summary.reload();
+          else if (summary.status === "failed") summary.retry();
+        },
+        mock: null,
+      }}
+    >
+      {children}
+    </AdminContext>
+  );
+}
+
+/** Chỉ dựng khi đã biết người xem là quản trị viên, nên luôn ở trình duyệt. */
+export const AdminDataProvider = isMockMode ? MockProvider : RealProvider;
+
+export const usePendingDocuments: (id: string | null) => PendingDocuments =
+  isMockMode ? mock.usePendingDocuments : real.usePendingDocuments;
+export const useAdminCases: (id: string | null) => AdminCases = isMockMode
+  ? mock.useAdminCases
+  : real.useAdminCases;
+export const useAdminReports: (id: string | null) => AdminReports = isMockMode
+  ? mock.useAdminReports
+  : real.useAdminReports;
+export const useAccounts: () => AdminAccounts = isMockMode
+  ? mock.useAccounts
+  : real.useAccounts;
+export const useCourseList: (source: CourseSource) => AdminCourseList =
+  isMockMode ? mock.useCourseList : real.useCourseList;
+export const useRequestedCourses: (
+  counts: Readonly<Record<string, number>> | null,
+) => RequestedCourses = isMockMode
+  ? mock.useRequestedCourses
+  : real.useRequestedCourses;

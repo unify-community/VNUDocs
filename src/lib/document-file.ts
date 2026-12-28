@@ -1,46 +1,39 @@
-import type { Document, DocumentFormat } from "./types";
+import { getDownloadUrl, getViewUrl } from "./client-api";
+import type { Document } from "./types";
 
 /** Nguồn tệp của một tài liệu: địa chỉ trên máy chủ hoặc tệp đang có trong máy. */
 export interface DocumentFile {
   source: string | Blob;
-  /** Tên tệp gốc, dùng để biết đuôi tệp và ngôn ngữ của code. */
+  /** Dùng để biết đuôi tệp và ngôn ngữ của code. */
   fileName: string;
 }
 
-/** Tài liệu mẫu cùng định dạng dùng chung một tệp. */
-const sampleFiles: Record<DocumentFormat, string> = {
-  pdf: "tai-lieu-mau.pdf",
-  markdown: "tai-lieu-mau.md",
-  code: "tai-lieu-mau.cpp",
-};
-const SAMPLE_ID = /^tai-lieu-mau-\d+$/;
-
-/** Tệp vừa chọn ở /upload. Chỉ nằm trong bộ nhớ của tab, tải lại trang là mất. */
-const pickedFiles = new Map<Document["id"], DocumentFile>();
-
-export function keepPickedFile(
-  id: Document["id"],
-  source: Blob,
-  fileName: string,
-) {
-  pickedFiles.set(id, { source, fileName });
+export interface FileOwner extends Pick<Document, "id" | "format"> {
+  /** Đuôi tệp gốc, null với tài liệu mẫu. */
+  extension: string | null;
 }
 
-export function dropPickedFile(id: Document["id"]) {
-  pickedFiles.delete(id);
-}
+/** Tải xuống được cộng một lượt tải, còn mở xem thì không. */
+export type FileAction = "view" | "download";
 
 /**
  * Nơi duy nhất trả nguồn tệp của tài liệu, cho cả trình xem và nút tải xuống.
- * Khi có API thì trả địa chỉ tệp trên máy chủ ở đây. null khi không có tệp.
+ * Địa chỉ chỉ dùng được 60 giây nên phải gọi ngay lúc cần. null khi không có tệp.
  */
-export function getDocumentFile({
-  id,
-  format,
-}: Pick<Document, "id" | "format">): DocumentFile | null {
-  const picked = pickedFiles.get(id);
-  if (picked !== undefined) return picked;
-  if (!SAMPLE_ID.test(id)) return null;
-  const fileName = sampleFiles[format];
-  return { source: `/samples/${fileName}`, fileName };
+export async function getDocumentFile(
+  document: FileOwner,
+  action: FileAction,
+  signal?: AbortSignal,
+): Promise<DocumentFile | null> {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
+  ) {
+    const { getSampleFile } = await import("./sample-file");
+    return getSampleFile(document);
+  }
+  const { id, extension } = document;
+  const { url } =
+    action === "view" ? await getViewUrl(id, signal) : await getDownloadUrl(id);
+  return { source: url, fileName: extension ? `${id}.${extension}` : id };
 }

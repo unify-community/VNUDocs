@@ -1,7 +1,20 @@
 import { member } from "@/modules/user/user.service";
 import { Failure } from "@/lib/server/http";
-import { decide, markRemoved, restoreHidden } from "./moderation.repository";
-import { reviewSchema } from "./moderation.schema";
+import { withSchool } from "@/modules/document/document.view";
+import {
+  decide,
+  markRemoved,
+  pendingQueue,
+  restoreHidden,
+} from "./moderation.repository";
+import { pendingSchema, reviewSchema } from "./moderation.schema";
+export async function listPending(req: Request) {
+  await member(req, "admin");
+  const { id, limit, offset } = pendingSchema.parse(
+    Object.fromEntries(new URL(req.url).searchParams),
+  );
+  return (await pendingQueue(id, limit, offset)).map(withSchool);
+}
 export async function restore(req: Request, id: string) {
   await member(req, "admin");
   const doc = await restoreHidden(id);

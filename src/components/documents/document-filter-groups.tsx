@@ -1,11 +1,11 @@
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import {
-  filterDocuments,
+  countDocuments,
+  type DocumentGroup,
   type DocumentFilterOptions,
   type DocumentListFilters,
   type DocumentListKind,
 } from "@/lib/document-filters";
-import type { DocumentView } from "@/lib/data";
 import { documentTypeLabels, schoolLabels } from "@/lib/labels";
 
 const ALL = "all";
@@ -13,7 +13,7 @@ const ALL = "all";
 type Choices = Pick<DocumentListFilters, "type" | "studyTerm" | "school">;
 
 interface DocumentFilterGroupsProps {
-  documents: readonly DocumentView[];
+  groups: readonly DocumentGroup[];
   options: DocumentFilterOptions;
   list: DocumentListKind;
   filters: Choices;
@@ -25,7 +25,7 @@ interface DocumentFilterGroupsProps {
  * tính các nhóm còn lại. Nhóm trường chỉ có khi danh sách gồm nhiều trường.
  */
 export function DocumentFilterGroups({
-  documents,
+  groups: counted,
   options: { studyTerms, schools = [] },
   list: { types },
   filters,
@@ -36,7 +36,7 @@ export function DocumentFilterGroups({
     value,
     label,
     choice,
-    count: filterDocuments(documents, { ...filters, ...choice }).length,
+    count: countDocuments(counted, { ...filters, ...choice }),
   });
   const groups = [
     {

@@ -1,6 +1,13 @@
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { evidenceOfCase } from "@/db/projections";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { documents as d, takedowns } from "@/db/schema";
+import {
+  takedownEvidence,
+  courses,
+  documents as d,
+  takedowns,
+} from "@/db/schema";
+import { uploader } from "@/modules/document/document.view";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 import { getCounterDeadline } from "@/lib/takedown";
@@ -21,57 +28,121 @@ export function createTakedown(input: {
       .where(and(eq(d.id, input.documentId), ne(d.status, "removed")))
       .for("share");
     if (!doc) throw new Failure(404, "DOCUMENT");
-    const [created] = await tx
-      .insert(takedowns)
-      .values(input)
-      .returning({
-        id: takedowns.id,
-        track: takedowns.track,
-        status: takedowns.status,
-        receivedAt: takedowns.receivedAt,
-      });
+    const { evidence, ...record } = input;
+    const [created] = await tx.insert(takedowns).values(record).returning({
+      id: takedowns.id,
+      track: takedowns.track,
+      status: takedowns.status,
+      receivedAt: takedowns.receivedAt,
+    });
+    if (evidence.length)
+      await tx
+        .insert(takedownEvidence)
+        .values(
+          evidence.map((item, index) => ({
+            takedownId: created.id,
+            position: index + 1,
+            evidence: item,
+          })),
+        );
     return created;
   });
 }
 
-export function listTakedowns(
-  filters: { status?: string; track?: string },
-  limit: number,
-  offset: number,
-) {
+/** Hạn của việc đang chờ, cùng cách tính với `getCurrentDeadline`. */
+const caseDeadline = sql`case
+  when ${takedowns.resolvedAt} is not null then null
+  when ${takedowns.status} = 'countered' then (${takedowns.counterNotice}->>'submittedAt')::timestamptz + interval '72 hours'
+  when ${takedowns.requesterType} = 'authority' then ${takedowns.receivedAt} + interval '24 hours'
+  when ${takedowns.status} = 'hidden' then coalesce(${takedowns.counterDeadlineAt}, ${takedowns.hiddenAt})
+  when ${takedowns.track} = 'B' then ${takedowns.receivedAt} + interval '72 hours'
+  else ${takedowns.receivedAt}
+end`;
+
+/** Hồ sơ đang mở, gấp hơn đứng trước. Không có thông tin cá nhân của hai bên. */
+export function listOpenCases(limit: number) {
   return db
     .select({
       id: takedowns.id,
       documentId: takedowns.documentId,
-      documentTitle: d.title,
-      documentStatus: d.status,
+      title: d.title,
       track: takedowns.track,
       requesterType: takedowns.requesterType,
-      requester: takedowns.requester,
-      reason: takedowns.reason,
-      evidence: takedowns.evidence,
       status: takedowns.status,
       receivedAt: takedowns.receivedAt,
       hiddenAt: takedowns.hiddenAt,
       counterDeadlineAt: takedowns.counterDeadlineAt,
-      counterNotice: takedowns.counterNotice,
-      handlerId: takedowns.handlerId,
-      notifiedAt: takedowns.notifiedAt,
-      restoredAt: takedowns.restoredAt,
-      resolutionNote: takedowns.resolutionNote,
+      counteredAt: sql<
+        string | null
+      >`${takedowns.counterNotice}->>'submittedAt'`,
       resolvedAt: takedowns.resolvedAt,
     })
     .from(takedowns)
     .innerJoin(d, eq(takedowns.documentId, d.id))
-    .where(
-      and(
-        filters.status ? eq(takedowns.status, filters.status) : undefined,
-        filters.track ? eq(takedowns.track, filters.track) : undefined,
-      ),
-    )
-    .orderBy(desc(takedowns.receivedAt), takedowns.id)
-    .limit(limit)
-    .offset(offset);
+    .where(isNull(takedowns.resolvedAt))
+    .orderBy(caseDeadline, takedowns.id)
+    .limit(limit);
+}
+
+export function listTakedowns(
+  filters: { id?: string; status?: string; track?: string },
+  limit: number,
+  offset: number,
+) {
+  return (
+    db
+      .select({
+        id: takedowns.id,
+        documentId: takedowns.documentId,
+        documentTitle: d.title,
+        documentStatus: d.status,
+        courseCode: courses.code,
+        courseName: courses.name,
+        // Email chỉ để soạn thư báo cho người đăng.
+        uploader: {
+          id: uploader.id,
+          nickname: uploader.nickname,
+          school: uploader.school,
+          role: uploader.role,
+          lock: uploader.lock,
+          email: uploader.email,
+        },
+        track: takedowns.track,
+        requesterType: takedowns.requesterType,
+        requester: takedowns.requester,
+        reason: takedowns.reason,
+        evidence: evidenceOfCase,
+        status: takedowns.status,
+        receivedAt: takedowns.receivedAt,
+        hiddenAt: takedowns.hiddenAt,
+        counterDeadlineAt: takedowns.counterDeadlineAt,
+        counterNotice: takedowns.counterNotice,
+        handlerId: takedowns.handlerId,
+        notifiedAt: takedowns.notifiedAt,
+        restoredAt: takedowns.restoredAt,
+        resolutionNote: takedowns.resolutionNote,
+        resolvedAt: takedowns.resolvedAt,
+      })
+      .from(takedowns)
+      .innerJoin(d, eq(takedowns.documentId, d.id))
+      .innerJoin(courses, eq(courses.slug, d.courseSlug))
+      .leftJoin(uploader, eq(uploader.id, d.uploaderId))
+      .where(
+        and(
+          filters.id ? eq(takedowns.id, filters.id) : undefined,
+          filters.status ? eq(takedowns.status, filters.status) : undefined,
+          filters.track ? eq(takedowns.track, filters.track) : undefined,
+        ),
+      )
+      // Hồ sơ đã đóng không có hạn nên đứng cuối, mới nhận trước.
+      .orderBy(
+        sql`${caseDeadline} asc nulls last`,
+        desc(takedowns.receivedAt),
+        takedowns.id,
+      )
+      .limit(limit)
+      .offset(offset)
+  );
 }
 
 export function applyTakedownAction(
@@ -123,6 +194,12 @@ export function applyTakedownAction(
       return updated;
     }
     if (action === "restore") {
+      // Hai hồ sơ của một bài đóng cùng lúc phải thấy kết quả của nhau.
+      await tx
+        .select({ id: d.id })
+        .from(d)
+        .where(eq(d.id, existing.documentId))
+        .for("update");
       await tx
         .update(d)
         .set({
@@ -133,7 +210,9 @@ export function applyTakedownAction(
         .where(
           and(
             eq(d.id, existing.documentId),
+            eq(d.status, "hidden"),
             sql`${d.approvedAt} is not null`,
+            sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.id<>${id} and t.status in ('received','hidden','countered'))`,
           ),
         );
       const [updated] = await tx
@@ -204,6 +283,7 @@ export function listDisputesForUser(
       documentId: takedowns.documentId,
       documentTitle: d.title,
       track: takedowns.track,
+      requesterType: takedowns.requesterType,
       status: takedowns.status,
       reason: takedowns.reason,
       receivedAt: takedowns.receivedAt,
@@ -226,9 +306,10 @@ export async function findDisputeForUser(id: string, ownerId: string) {
       documentId: takedowns.documentId,
       documentTitle: d.title,
       track: takedowns.track,
+      requesterType: takedowns.requesterType,
       status: takedowns.status,
       reason: takedowns.reason,
-      evidence: takedowns.evidence,
+      evidence: evidenceOfCase,
       receivedAt: takedowns.receivedAt,
       hiddenAt: takedowns.hiddenAt,
       counterDeadlineAt: takedowns.counterDeadlineAt,

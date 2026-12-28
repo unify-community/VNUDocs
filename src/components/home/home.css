@@ -5,6 +5,7 @@
 @layer components {
   :root {
     --ease-enter: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }
 
   .home-container {
@@ -29,12 +30,12 @@
   /* Nút dẫn sang trang đầy đủ, một kiểu cho mọi phần của trang chủ. */
   .more-link {
     border-radius: var(--radius-full);
-    background: color-mix(
-      in srgb,
-      var(--color-background-card) 62%,
-      transparent
-    );
+    background: var(--surface);
     box-shadow: var(--surface-shadow);
+  }
+
+  .more-link:hover {
+    box-shadow: var(--surface-shadow-raised);
   }
 
   .on-dark .more-link {
@@ -111,9 +112,77 @@
     margin-inline: auto;
   }
 
+  /* Khoảng sáng sau tiêu đề, để chữ nổi khỏi nền màu. */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 38rem;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-background-card) 78%, transparent),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .hero-word {
+    display: inline-block;
+  }
+
+  .hero-mark {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  /* Nét bút nằm sau chữ, chân chữ g và p đè lên nét. */
+  .hero-stroke {
+    position: absolute;
+    inset: auto -0.08em -0.02em;
+    z-index: -1;
+    width: calc(100% + 0.16em);
+    height: 0.3em;
+    overflow: visible;
+  }
+
+  .hero-stroke path {
+    stroke-dasharray: 1;
+  }
+
   .hero-search {
     display: flex;
     justify-content: center;
+  }
+
+  /* Quầng màu quanh ô tìm kiếm, sáng hẳn lên khi đang gõ. */
+  .hero-search form {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-search form::before {
+    content: "";
+    position: absolute;
+    inset: -0.25rem;
+    z-index: -1;
+    border-radius: var(--radius-full);
+    background: linear-gradient(
+      90deg,
+      var(--vnudocs-sky-bright),
+      var(--vnudocs-iris),
+      var(--vnudocs-violet),
+      var(--vnudocs-coral)
+    );
+    filter: blur(1.125rem);
+    opacity: 0.4;
+    transition: opacity 320ms ease;
+  }
+
+  .hero-search form:focus-within::before {
+    opacity: 0.85;
   }
 
   .hero-lead {
@@ -151,27 +220,45 @@
     opacity: 1;
   }
 
+  .hero-tiles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Khối 3D: ánh sáng từ góc trái trên, cạnh dày ở đáy và bóng đổ xa. */
   .tile {
     position: absolute;
     display: flex;
     align-items: center;
     justify-content: center;
+    transform: rotate(var(--tile-turn));
+    background:
+      radial-gradient(
+        circle at 26% 14%,
+        color-mix(in srgb, var(--color-background-card) 55%, transparent),
+        transparent 58%
+      ),
+      var(--tile-fill);
+    box-shadow:
+      inset 0 2px 2px
+        color-mix(in srgb, var(--color-background-card) 70%, transparent),
+      inset 0 -0.5rem 0.75rem -0.375rem var(--tile-edge),
+      0 0.25rem 0 -1px var(--tile-edge),
+      0 1.75rem 2.25rem -1rem
+        color-mix(in srgb, var(--tile-shade) 48%, transparent);
   }
 
   .tile-integral {
+    --tile-turn: -10deg;
+    --tile-fill: var(--color-background-card);
+    --tile-edge: var(--vnudocs-coral-mid);
+    --tile-shade: var(--vnudocs-shadow-warm);
     top: 8.5rem;
     left: min(7%, calc(50% - var(--title-half) - var(--tile-gap) - 6.5rem));
     width: 6.5rem;
     height: 6.5rem;
     border-radius: 1.75rem;
-    transform: rotate(-10deg);
-    background: var(--color-background-card);
-    box-shadow:
-      inset 0 1px 1px
-        color-mix(in srgb, var(--color-background-card) 75%, transparent),
-      inset 0 -6px 12px -6px var(--vnudocs-coral-mid),
-      0 26px 34px -16px
-        color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent);
   }
 
   .tile-integral svg {
@@ -179,19 +266,15 @@
   }
 
   .tile-plain {
+    --tile-turn: 14deg;
+    --tile-fill: var(--vnudocs-butter);
+    --tile-edge: var(--vnudocs-butter-deep);
+    --tile-shade: var(--vnudocs-shadow-warm);
     top: 20rem;
     left: 15%;
     width: 3.75rem;
     height: 3.75rem;
     border-radius: 1.25rem;
-    transform: rotate(14deg);
-    background: var(--vnudocs-butter);
-    box-shadow:
-      inset 0 1px 1px
-        color-mix(in srgb, var(--color-background-card) 75%, transparent),
-      inset 0 -6px 12px -6px var(--vnudocs-butter-deep),
-      0 26px 34px -16px
-        color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent);
   }
 
   .tile-plain svg {
@@ -199,19 +282,15 @@
   }
 
   .tile-tree {
+    --tile-turn: 9deg;
+    --tile-fill: var(--vnudocs-plum);
+    --tile-edge: var(--vnudocs-plum-dark);
+    --tile-shade: var(--vnudocs-shadow-tint);
     top: 7.5rem;
     right: min(7%, calc(50% - var(--title-half) - var(--tile-gap) - 6.875rem));
     width: 6.875rem;
     height: 6.875rem;
     border-radius: 1.875rem;
-    transform: rotate(9deg);
-    background: var(--vnudocs-plum);
-    box-shadow:
-      inset 0 1px 1px
-        color-mix(in srgb, var(--color-background-card) 75%, transparent),
-      inset 0 -6px 12px -6px var(--vnudocs-plum-dark),
-      0 26px 34px -16px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
   }
 
   .tile-tree svg {
@@ -219,19 +298,15 @@
   }
 
   .tile-code {
+    --tile-turn: -11deg;
+    --tile-fill: var(--vnudocs-sky);
+    --tile-edge: var(--vnudocs-sky-deep);
+    --tile-shade: var(--vnudocs-shadow-tint);
     top: 19.5rem;
     right: 15%;
     width: 4.125rem;
     height: 4.125rem;
     border-radius: 1.25rem;
-    transform: rotate(-11deg);
-    background: var(--vnudocs-sky);
-    box-shadow:
-      inset 0 1px 1px
-        color-mix(in srgb, var(--color-background-card) 75%, transparent),
-      inset 0 -6px 12px -6px var(--vnudocs-sky-deep),
-      0 26px 34px -16px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
   }
 
   .tile-code svg {
@@ -243,6 +318,53 @@
     max-width: 72rem;
     height: 31.5rem;
     margin: clamp(2.5rem, 4vw, 3.5rem) auto 0;
+  }
+
+  /* Quầng màu và vòng sáng tỏa ra từ sau laptop. */
+  .stage-glow,
+  .stage-rings {
+    position: absolute;
+    left: 50%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .stage-glow {
+    top: -3rem;
+    width: 58rem;
+    height: 34rem;
+    margin-left: -29rem;
+    background:
+      radial-gradient(
+        closest-side at 34% 46%,
+        color-mix(in srgb, var(--vnudocs-iris) 80%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        closest-side at 68% 52%,
+        color-mix(in srgb, var(--vnudocs-coral) 70%, transparent),
+        transparent
+      );
+  }
+
+  .stage-rings {
+    top: -17rem;
+    width: 68rem;
+    height: 68rem;
+    margin-left: -34rem;
+    border-radius: 50%;
+    background: repeating-radial-gradient(
+      closest-side,
+      transparent 0 calc(5.6rem - 1px),
+      color-mix(in srgb, var(--color-background-card) 90%, transparent) 5.6rem,
+      transparent calc(5.6rem + 1px)
+    );
+    mask-image: radial-gradient(
+      closest-side,
+      transparent 30%,
+      black 48%,
+      transparent
+    );
   }
 
   /* Laptop */
@@ -267,6 +389,7 @@
   }
 
   .laptop-screen {
+    position: relative;
     overflow: hidden;
     border-radius: 0.875rem;
     background: var(--vnudocs-haze);
@@ -280,6 +403,20 @@
     background: var(--color-background-card);
     font-size: 0.9375rem;
     font-weight: 600;
+  }
+
+  /* Vệt sáng xéo trên mặt kính, chạy theo chuột (attach-stage.ts). */
+  .laptop-glare {
+    position: absolute;
+    inset: 0 -30%;
+    background: linear-gradient(
+      112deg,
+      transparent 52%,
+      color-mix(in srgb, var(--color-background-card) 24%, transparent) 60%,
+      color-mix(in srgb, var(--color-background-card) 7%, transparent) 70%,
+      transparent 70.2%
+    );
+    pointer-events: none;
   }
 
   .laptop-files,
@@ -377,9 +514,12 @@
     margin-inline: -2.25rem;
     border-radius: 0.25rem 0.25rem 1.375rem 1.375rem;
     background: linear-gradient(
-      var(--vnudocs-metal-light),
+      var(--color-background-card),
+      var(--vnudocs-metal-light) 14%,
       var(--vnudocs-metal-dark)
     );
+    box-shadow: 0 1.5rem 2.5rem -0.75rem
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
   }
 
   .laptop-scene {
@@ -405,6 +545,8 @@
     top: 1rem;
     left: 0.5rem;
     width: 14.75rem;
+    --spread: -2.5rem;
+    --spread-turn: -7deg;
     transform: rotate(-3deg);
   }
 
@@ -413,6 +555,8 @@
     left: 2.75rem;
     z-index: 3;
     width: 14.25rem;
+    --spread: -4rem;
+    --spread-turn: 7deg;
     transform: rotate(2.5deg);
   }
 
@@ -420,6 +564,8 @@
     top: 0;
     right: 0.5rem;
     width: 14.75rem;
+    --spread: 2.5rem;
+    --spread-turn: 7deg;
     transform: rotate(3deg);
   }
 
@@ -428,6 +574,8 @@
     right: 2.5rem;
     z-index: 3;
     width: 14.25rem;
+    --spread: 4rem;
+    --spread-turn: -7deg;
     transform: rotate(-2.5deg);
   }
 
@@ -529,12 +677,13 @@
     gap: 0.5rem;
     padding: 1.125rem 0.375rem 0.875rem;
     border-radius: 7px 7px 2px 2px;
-    background: var(--book-fill);
+    background: var(--spine-light), var(--book-fill);
     color: var(--book-ink);
     box-shadow:
-      inset 7px 0 0
-        color-mix(in srgb, var(--color-background-card) 22%, transparent),
-      inset -6px 0 0 color-mix(in srgb, var(--color-accent) 14%, transparent);
+      inset 0 1px 0
+        color-mix(in srgb, var(--color-background-card) 45%, transparent),
+      0 6px 10px -6px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
     font-family: var(--font-family-heading);
     font-size: 1.125rem;
     font-weight: 700;
@@ -1238,10 +1387,6 @@
    * theo kiểu của mình. Chỉ có với chuột thật.
    */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :root {
-      --ease-pop: cubic-bezier(0.2, 0.9, 0.3, 1.3);
-    }
-
     .type-card-face,
     .spine,
     .notice,
@@ -1394,8 +1539,11 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    /* Vào trang: chữ trước, laptop, rồi bốn thẻ bung ra từ sau laptop. */
-    .hero-title,
+    /*
+     * Vào trang: từng chữ của tiêu đề, ô tìm kiếm, laptop mở nắp rồi sáng màn
+     * hình, cuối cùng bốn thẻ bung ra từ sau laptop.
+     */
+    .hero-word,
     .hero-lead,
     .hero-search,
     .laptop,
@@ -1404,27 +1552,69 @@
       animation: rise 800ms var(--ease-enter) backwards;
     }
 
+    .hero-word {
+      animation-name: word-in;
+      animation-delay: calc(var(--i) * 45ms);
+    }
+    .hero-stroke path {
+      animation: stroke-in 700ms var(--ease-glide) 750ms backwards;
+    }
     .hero-lead {
-      animation-delay: 80ms;
+      animation-delay: 260ms;
     }
     .hero-search {
-      animation-delay: 160ms;
+      animation-delay: 340ms;
     }
+    .hero-search form::before {
+      animation: halo-breathe 4.5s ease-in-out 1.2s infinite alternate;
+    }
+    .hero-search form:focus-within::before {
+      animation: none;
+    }
+
     .laptop {
-      animation-delay: 220ms;
-      animation-duration: 1000ms;
+      animation-delay: 300ms;
+    }
+    .laptop-lid {
+      transform-origin: 50% 100%;
+      animation: lid-open 1150ms var(--ease-glide) 300ms backwards;
+    }
+    .laptop-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--vnudocs-screen);
+      opacity: 0;
+      animation: screen-wake 600ms ease-out 1100ms backwards;
+      pointer-events: none;
+    }
+    .stage-glow {
+      animation:
+        glow-in 1400ms var(--ease-enter) 800ms backwards,
+        glow-breathe 7s ease-in-out 2.2s infinite alternate;
+    }
+    .stage-rings {
+      animation: glow-in 1600ms var(--ease-enter) 900ms backwards;
     }
 
     .tile {
-      animation-name: pop;
-      animation-delay: 350ms;
+      animation:
+        pop 700ms var(--ease-pop) 500ms backwards,
+        tile-float 6s ease-in-out infinite alternate;
+    }
+    .tile-plain,
+    .tile-code {
+      animation-delay:
+        640ms,
+        -3s;
+      animation-duration: 700ms, 7.5s;
     }
 
     .type-card-face {
       --from-x: 9rem;
       --from-y: 2rem;
       animation-name: fan-out;
-      animation-delay: 480ms;
+      animation-delay: 850ms;
       animation-duration: 900ms;
     }
     .type-card-slide .type-card-face,
@@ -1434,7 +1624,7 @@
     .type-card-note .type-card-face,
     .type-card-lab .type-card-face {
       --from-y: -4rem;
-      animation-delay: 560ms;
+      animation-delay: 950ms;
     }
 
     /* Lắc thẻ bọc, không lắc svg: svg buộc trình duyệt tính lại kiểu mỗi khung hình. */
@@ -1480,6 +1670,94 @@
     }
   }
 
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      filter: blur(0.5rem);
+      translate: 0 0.6em;
+    }
+  }
+
+  @keyframes stroke-in {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes halo-breathe {
+    to {
+      opacity: 0.62;
+    }
+  }
+
+  @keyframes lid-open {
+    from {
+      transform: perspective(1400px) rotateX(-86deg);
+    }
+  }
+
+  @keyframes screen-wake {
+    from {
+      opacity: 1;
+    }
+  }
+
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+      scale: 0.7;
+    }
+  }
+
+  @keyframes glow-breathe {
+    to {
+      transform: scale(1.08);
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes tile-float {
+    from {
+      transform: translateY(0.375rem) rotate(var(--tile-turn));
+    }
+    to {
+      transform: translateY(-0.5rem) rotate(calc(var(--tile-turn) * 0.6));
+    }
+  }
+
+  /* Cuộn xuống thì thẻ tỏa ra hai bên và khối 3D bay lên nhanh hơn trang. */
+  @supports (animation-timeline: scroll()) {
+    @media (min-width: 67.5625rem) and (prefers-reduced-motion: no-preference) {
+      .type-card {
+        animation: card-spread linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+
+      .hero-tiles {
+        animation: tiles-leave linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 70vh;
+      }
+    }
+  }
+
+  @keyframes card-spread {
+    to {
+      transform: translateX(var(--spread)) rotate(var(--spread-turn));
+    }
+  }
+
+  @keyframes tiles-leave {
+    to {
+      transform: translateY(-7rem);
+    }
+  }
+
   @keyframes pop {
     from {
       opacity: 0;
@@ -1518,7 +1796,8 @@
 
   /* 1080px ở cỡ chữ mặc định. Dùng rem để đổi bố cục sớm hơn khi chữ to. */
   @media (max-width: 67.5rem) {
-    .hero-tiles {
+    .hero-tiles,
+    .stage-rings {
       display: none;
     }
 
@@ -1602,6 +1881,12 @@
 
     .hero-lead {
       margin-block: 1rem 1.5rem;
+    }
+
+    .stage-glow {
+      width: 34rem;
+      height: 26rem;
+      margin-left: -17rem;
     }
 
     .stage {

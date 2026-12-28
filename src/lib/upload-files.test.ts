@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   checkFiles,
-  getEvidenceError,
   getFileKind,
   MAX_FILE_BYTES,
   MAX_IMAGES,
@@ -111,14 +110,6 @@ describe("checkFiles", () => {
     expect(checkFiles([file("a.pdf", jpgHead)], null).error).toContain(
       "không khớp",
     );
-  });
-});
-
-describe("chứng cứ", () => {
-  it("nhận ảnh và PDF, không nhận tệp chữ", () => {
-    expect(getEvidenceError(jpg)).toBeUndefined();
-    expect(getEvidenceError(pdf)).toBeUndefined();
-    expect(getEvidenceError(file("a.md", text("cho phép")))).toBeDefined();
   });
 });
 

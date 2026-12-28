@@ -1,6 +1,8 @@
 import { byNewest } from "./document-filters";
+import { documentTypeLabels } from "./labels";
 import { toVietnamDate } from "./scoring";
-import type { Document } from "./types";
+import type { Document, DocumentType } from "./types";
+import type { SearchParamsReader } from "./url-filters";
 
 type DatedDocument = Pick<
   Document,
@@ -11,6 +13,12 @@ type DatedDocument = Pick<
 export const RECENT_MONTHS = 3;
 /** Mỗi tháng vừa một hàng thẻ trên màn hình rộng. */
 export const COURSES_PER_MONTH = 4;
+
+const types = Object.keys(documentTypeLabels) as DocumentType[];
+
+/** Giá trị lạ trên URL coi như không lọc. */
+export const parseType = (params: SearchParamsReader) =>
+  types.find((type) => type === params.get("type"));
 
 export interface DocumentMonth<T> {
   /** Dạng 2027-05, dùng làm khóa. */

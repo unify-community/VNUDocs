@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Duyệt bài" };
 /** Khung chỉ hiện nội dung khi đã biết người xem là quản trị viên. */
 export const instant = false;
 
-export default function AdminPage() {
-  assertAdminArea();
+export default async function AdminPage() {
+  await assertAdminArea();
   return (
     <Suspense>
       <Moderation />

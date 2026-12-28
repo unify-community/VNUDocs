@@ -4,7 +4,7 @@ import { getNicknameError } from "@/lib/profile";
 const field = z.string().trim().min(1).max(100);
 
 export const onboardingSchema = z.object({
-  school: z.enum(schools),
+  school: z.enum(schools).exclude(["VNU"]),
   // Cùng quy tắc với biểu mẫu hồ sơ.
   nickname: z
     .string()
@@ -17,6 +17,18 @@ export const onboardingSchema = z.object({
   privacy: z.literal(true),
   showOnLeaderboard: z.boolean().optional(),
 });
+/** Sửa hồ sơ: gửi trường nào thì đổi trường đó. */
+export const profilePatchSchema = onboardingSchema
+  .pick({
+    school: true,
+    faculty: true,
+    cohort: true,
+    nickname: true,
+    showOnLeaderboard: true,
+  })
+  .partial()
+  .strict()
+  .refine((patch) => Object.values(patch).some((value) => value !== undefined));
 export const avatarUploadSchema = z.object({
   filename: z
     .string()

@@ -29,6 +29,7 @@ export const schools = [
   "HSB",
   "IS",
   "SIS",
+  "VNU",
   "OTHER",
 ] as const satisfies readonly School[];
 
@@ -48,6 +49,7 @@ export const schoolLabels: Record<School, string> = {
   HSB: "HSB",
   IS: "IS",
   SIS: "SIS",
+  VNU: "Tài liệu chung ĐHQGHN",
   OTHER: otherSchool,
 };
 
@@ -65,6 +67,7 @@ export const schoolNames: Record<School, string> = {
   HSB: "Trường Quản trị và Kinh doanh",
   IS: "Trường Quốc tế",
   SIS: "Trường Các khoa học liên ngành và Nghệ thuật",
+  VNU: "Tài liệu chung ĐHQGHN",
   OTHER: otherSchool,
 };
 

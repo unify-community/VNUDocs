@@ -1,3 +1,8 @@
+import {
+  courseFamily,
+  storedFormat,
+  semestersOfCourse,
+} from "@/db/projections";
 import { and, eq, desc, sql, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -9,10 +14,7 @@ import {
   documentTags,
 } from "@/db/schema";
 import type { SearchQuery } from "./search.types";
-import {
-  voteCount,
-  effectiveVote,
-} from "@/modules/interaction/interaction.repository";
+import { voteCount, effectiveVote } from "@/modules/interaction/vote-count";
 
 export async function publishedDetail(id: string) {
   const [item] = await db
@@ -20,7 +22,7 @@ export async function publishedDetail(id: string) {
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       courseSlug: d.courseSlug,
       uploaderId: d.uploaderId,
       lecturer: d.lecturer,
@@ -37,10 +39,10 @@ export async function publishedDetail(id: string) {
       >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
       related: sql`array_to_json(array(
       select json_build_object('id',other.id,'title',other.title,'type',other.type,
-        'format',other.format,'courseSlug',other.course_slug,'school',c.school)
-      from documents other join courses c on c.slug=other.course_slug
+        'format',(select f.format from file_extensions f where f.extension=other.extension),'courseSlug',other.course_slug,'school',c.school)
+      from documents other join course_listing c on c.slug=other.course_slug
       where other.status='published' and other.id<>${d.id}
-      and (c.slug=${courses.slug} or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
+      and (c.slug=${courses.slug} or (c.code=${courses.code} and c.scope=${courses.scope} and c.scope<>'SCHOOL_SPECIFIC') or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
       order by (c.slug=${courses.slug}) desc,other.approved_at desc,other.id limit 6
     ))`,
     })
@@ -52,18 +54,26 @@ export async function publishedDetail(id: string) {
 export function listCourses() {
   return db
     .select({
+      scope: courses.scope,
       slug: courses.slug,
       code: courses.code,
       name: courses.name,
       school: courses.school,
       credits: courses.credits,
-      semesters: courses.semesters,
+      semesters: semestersOfCourse,
       requestCount: sql<number>`(select count(*)::int from document_requests where course_slug=${courses.slug})`,
       aliases: sql`coalesce(array_agg(${aliases.alias}) filter(where ${aliases.alias} is not null),'{}')`,
     })
     .from(courses)
     .leftJoin(aliases, eq(courses.slug, aliases.courseSlug))
-    .groupBy(courses.slug)
+    .groupBy(
+      courses.slug,
+      courses.code,
+      courses.school,
+      courses.name,
+      courses.credits,
+      courses.scope,
+    )
     .orderBy(courses.code);
 }
 export function findDocuments({
@@ -94,9 +104,9 @@ export function findDocuments({
   const tagTotals = db
     .select({
       documentId: documentTags.documentId,
-      tags: sql<string[]>`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as(
-        "tags",
-      ),
+      tags: sql<
+        string[]
+      >`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as("tags"),
     })
     .from(documentTags)
     .groupBy(documentTags.documentId)
@@ -107,7 +117,7 @@ export function findDocuments({
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       status: d.status,
       courseSlug: d.courseSlug,
       uploaderId: d.uploaderId,
@@ -131,7 +141,7 @@ export function findDocuments({
     .where(
       and(
         eq(d.status, status),
-        courseSlug ? eq(d.courseSlug, courseSlug) : undefined,
+        courseSlug ? courseFamily(courseSlug) : undefined,
         q
           ? or(
               sql`vnu_fold(${d.title}) like vnu_fold(${term})`,

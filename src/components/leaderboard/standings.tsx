@@ -201,7 +201,7 @@ export function Standings({
   term: RankingTerm;
 }) {
   const { status, user } = useSession();
-  const own = useOwnStanding(term);
+  const own = useOwnStanding(term, entries);
   const isHidden = status === "active" && user?.showOnLeaderboard === false;
   // Hồ sơ vừa sửa trong Cài đặt phải hiện ngay ở dòng của chính người đó.
   const shownEntries = entries.map((entry) =>

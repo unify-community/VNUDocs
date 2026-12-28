@@ -14,12 +14,12 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { Typeahead, type SearchSource } from "@astryxdesign/core/Typeahead";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
-import { documentTypeLabels } from "@/lib/labels";
+import { formatFileSize } from "@/lib/format";
+import { documentFormatLabels, documentTypeLabels } from "@/lib/labels";
 import { searchCourses } from "@/lib/search";
-import {
-  canSubmitDocuments,
-  type SubmissionInput,
-} from "@/lib/session/own-documents";
+import { getErrorMessage } from "@/lib/api-error";
+import type { UploadOptions, UploadProgress } from "@/lib/document-upload";
+import type { SubmissionInput } from "@/lib/session/own-documents";
 import {
   getSubmissionErrors,
   submissionFields,
@@ -54,7 +54,7 @@ const createCourseSource = (
   search: (query) => searchCourses(courses, query).map(toCourseItem),
 });
 
-/** Tệp sẽ gửi, null khi giữ tệp của lần trước. */
+/** Tệp sẽ gửi, null khi gửi lại vì máy chủ giữ nguyên tệp cũ. */
 export interface SubmittedFile {
   source: Blob;
   fileName: string;
@@ -62,20 +62,30 @@ export interface SubmittedFile {
   isMerged: boolean;
 }
 
+export type KeptFile = Pick<
+  SubmissionInput,
+  "format" | "sizeBytes" | "pageCount"
+>;
+
 export interface UploadFormProps {
   courses: readonly Course[];
   studyTerms: readonly string[];
   initial: Pick<SubmissionDraft, "title" | "type" | "courseSlug" | "studyTerm">;
   /** Tệp của lần gửi trước, null khi là tài liệu mới. */
-  previousFile: PickedFile | null;
-  onSubmit: (input: SubmissionInput, file: SubmittedFile | null) => void;
+  keptFile: KeptFile | null;
+  /** Ném lỗi thì biểu mẫu giữ nguyên tệp và nội dung để gửi lại. */
+  onSubmit: (
+    input: SubmissionInput,
+    file: SubmittedFile | null,
+    options: UploadOptions,
+  ) => Promise<void>;
 }
 
 export function UploadForm({
   courses,
   studyTerms,
   initial,
-  previousFile,
+  keptFile,
   onSubmit,
 }: UploadFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -84,7 +94,7 @@ export function UploadForm({
     hasRights: false,
     followsRules: false,
   });
-  const [file, setFile] = useState(previousFile);
+  const [file, setFile] = useState<PickedFile | null>(null);
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -93,13 +103,20 @@ export function UploadForm({
   const [isDirty, setIsDirty] = useState(false);
   const guard = useLeaveGuard(isDirty);
   const [courseSource] = useState(() => createCourseSource(courses));
-  const mergeRef = useRef<AbortController>(null);
-  useEffect(() => () => mergeRef.current?.abort(), []);
+  /** null khi chưa gửi. */
+  const [progress, setProgress] = useState<UploadProgress | null>(null);
+  const sendRef = useRef<AbortController>(null);
+  useEffect(() => () => sendRef.current?.abort(), []);
+  /** Ghép ảnh tốn thời gian, nên gửi lại thì dùng PDF vừa ghép. */
+  const mergedRef = useRef<{ images: unknown; pdf: Blob }>(null);
 
   const isMerging = mergedCount !== null;
+  const isBusy = isMerging || progress !== null;
   const imageCount = file?.kind === "images" ? file.images.length : 0;
   const course = courses.find(({ slug }) => slug === draft.courseSlug);
-  const errors = getSubmissionErrors(draft, { hasFile: file !== null });
+  const errors = getSubmissionErrors(draft, {
+    hasFile: keptFile !== null || file !== null,
+  });
   const getError = (name: SubmissionField) =>
     hasSubmitted ? errors[name] : undefined;
 
@@ -110,14 +127,11 @@ export function UploadForm({
 
   const prepareFile = async (
     picked: PickedFile,
+    signal: AbortSignal,
   ): Promise<{
     facts: Pick<SubmissionInput, "format" | "sizeBytes" | "pageCount">;
-    submitted: SubmittedFile | null;
+    submitted: SubmittedFile;
   }> => {
-    if (picked.kind === "kept") {
-      const { format, sizeBytes, pageCount } = picked;
-      return { facts: { format, sizeBytes, pageCount }, submitted: null };
-    }
     if (picked.kind === "single") {
       const { format, file: single } = picked;
       return {
@@ -126,14 +140,19 @@ export function UploadForm({
         submitted: { source: single, fileName: single.name, isMerged: false },
       };
     }
-    const controller = new AbortController();
-    mergeRef.current = controller;
-    setMergedCount(0);
-    const merged = await mergeImages(
-      picked.images.map((image) => image.file),
-      setMergedCount,
-      controller.signal,
-    );
+    let merged =
+      mergedRef.current?.images === picked.images
+        ? mergedRef.current.pdf
+        : null;
+    if (merged === null) {
+      setMergedCount(0);
+      merged = await mergeImages(
+        picked.images.map((image) => image.file),
+        setMergedCount,
+        signal,
+      ).finally(() => setMergedCount(null));
+      mergedRef.current = { images: picked.images, pdf: merged };
+    }
     if (merged.size > MAX_FILE_BYTES) {
       throw new ImageError(
         `PDF ghép từ ảnh nặng hơn ${MAX_FILE_LABEL}. Bớt ảnh hoặc giảm dung lượng ảnh rồi gửi lại.`,
@@ -154,7 +173,7 @@ export function UploadForm({
   };
 
   const submit = async () => {
-    if (isMerging) return;
+    if (isBusy) return;
     setNotice(undefined);
     const firstError = submissionFields.find(
       (name) => errors[name] !== undefined,
@@ -164,28 +183,51 @@ export function UploadForm({
       return;
     }
     const { title, type, courseSlug, studyTerm } = draft;
-    if (file === null || type === null || courseSlug === null) return;
-    if (!canSubmitDocuments) {
-      setNotice("Tải tài liệu lên sẽ mở khi VNUDocs ra mắt.");
-      return;
-    }
+    if (type === null || courseSlug === null) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    sendRef.current = controller;
+    let facts, submitted;
     try {
-      const { facts, submitted } = await prepareFile(file);
-      setIsDirty(false);
-      onSubmit(
-        { title: title.trim(), type, courseSlug, studyTerm, ...facts },
-        submitted,
-      );
+      if (keptFile !== null) facts = keptFile;
+      else if (file !== null) {
+        ({ facts, submitted } = await prepareFile(file, signal));
+      } else return;
     } catch (error) {
-      if (mergeRef.current?.signal.aborted) return;
+      if (signal.aborted) return;
       if (!(error instanceof ImageError)) console.error(error);
       setNotice(
         error instanceof ImageError
           ? error.message
           : "Chưa ghép được ảnh thành PDF. Ảnh của bạn vẫn còn đây, bấm Gửi duyệt để thử lại.",
       );
+      return;
+    }
+    setProgress({ step: "checking" });
+    try {
+      const { format, sizeBytes, pageCount } = facts;
+      await onSubmit(
+        {
+          title: title.trim(),
+          type,
+          courseSlug,
+          studyTerm,
+          format,
+          sizeBytes,
+          pageCount,
+        },
+        submitted ?? null,
+        { signal, onProgress: setProgress },
+      );
+      setIsDirty(false);
+    } catch (error) {
+      setNotice(
+        signal.aborted
+          ? "Đã hủy. Tệp và phần bạn nhập vẫn còn đây."
+          : getErrorMessage(error),
+      );
     } finally {
-      setMergedCount(null);
+      setProgress(null);
     }
   };
 
@@ -201,19 +243,22 @@ export function UploadForm({
     >
       <section className="account-card">
         <StepHeading id="upload-file" number={1}>
-          Chọn tệp
+          {keptFile === null ? "Chọn tệp" : "Tệp đã gửi"}
         </StepHeading>
         <div data-field="file">
-          <FilePicker
-            value={file}
-            previous={previousFile}
-            error={getError("file")}
-            isDisabled={isMerging}
-            onChange={(next) => {
-              setIsDirty(true);
-              setFile(next);
-            }}
-          />
+          {keptFile === null ? (
+            <FilePicker
+              value={file}
+              error={getError("file")}
+              isDisabled={isBusy}
+              onChange={(next) => {
+                setIsDirty(true);
+                setFile(next);
+              }}
+            />
+          ) : (
+            <KeptFileNote file={keptFile} />
+          )}
         </div>
       </section>
 
@@ -338,6 +383,7 @@ export function UploadForm({
             />
           </div>
         )}
+        {progress !== null && <SendProgress progress={progress} />}
         <div role="alert">
           {notice !== undefined && (
             <Banner status="warning" title={notice} className="mt-5" />
@@ -348,9 +394,20 @@ export function UploadForm({
           variant="primary"
           size="lg"
           label="Gửi duyệt"
-          isLoading={isMerging}
+          isLoading={isBusy}
           className="mt-5 h-13.5 px-7.5 text-lg"
         />
+        {(isMerging || progress?.step === "sending") && (
+          <Button
+            size="lg"
+            label="Hủy gửi"
+            onClick={() => {
+              setNotice("Đã hủy. Tệp và phần bạn nhập vẫn còn đây.");
+              sendRef.current?.abort();
+            }}
+            className="mt-5 ml-2 h-13.5 px-5"
+          />
+        )}
       </section>
 
       <ConfirmDialog
@@ -364,6 +421,44 @@ export function UploadForm({
         <Text as="p">Tệp đã chọn và phần bạn vừa nhập sẽ mất.</Text>
       </ConfirmDialog>
     </form>
+  );
+}
+
+const toPercent = (value: number) => `${Math.round(value * 100)}%`;
+
+function SendProgress({ progress }: { progress: UploadProgress }) {
+  const isSending = progress.step === "sending";
+  return (
+    <div className="mt-5">
+      <ProgressBar
+        label={isSending ? "Đang tải tệp lên" : "Đang kiểm tra tệp"}
+        value={isSending ? progress.fraction : 1}
+        max={1}
+        isIndeterminate={!isSending}
+        hasValueLabel
+        formatValueLabel={toPercent}
+      />
+    </div>
+  );
+}
+
+/** Gửi lại thì máy chủ dùng đúng tệp cũ, không nhận tệp mới. */
+function KeptFileNote({ file }: { file: KeptFile }) {
+  return (
+    <div className="picked-file">
+      <div className="min-w-0">
+        <Text as="p" display="block" weight="semibold">
+          Đang giữ tệp đã gửi
+        </Text>
+        <Text as="p" display="block" color="secondary">
+          {documentFormatLabels[file.format]}
+          {file.pageCount !== null && `, ${file.pageCount} trang`},{" "}
+          {formatFileSize(file.sizeBytes)}. Bạn sửa được phần mô tả. Muốn đổi
+          tệp thì gửi thành tài liệu mới.
+        </Text>
+      </div>
+      <Button size="lg" label="Gửi tài liệu mới" href="/upload" />
+    </div>
   );
 }
 

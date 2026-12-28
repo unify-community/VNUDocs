@@ -14,14 +14,19 @@ export async function submitReport(req: Request, id: string) {
 }
 export async function listReports(req: Request) {
   await member(req, "admin");
-  const { status, limit, offset } = z
+  const { id, status, limit, offset } = z
     .object({
-      status: z.enum(["open", "resolved", "dismissed"]).default("open"),
+      id: z.uuid().optional(),
+      status: z.enum(["open", "resolved", "dismissed", "all"]).default("open"),
       limit: z.coerce.number().int().min(1).max(100).default(20),
       offset: z.coerce.number().int().min(0).max(100000).default(0),
     })
     .parse(Object.fromEntries(new URL(req.url).searchParams));
-  return reportQueue(status, limit, offset);
+  return reportQueue(
+    { id, status: status === "all" ? undefined : status },
+    limit,
+    offset,
+  );
 }
 export async function resolveReport(req: Request, id: string) {
   const actor = await member(req, "admin");

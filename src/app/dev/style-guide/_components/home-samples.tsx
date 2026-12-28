@@ -8,7 +8,7 @@ import { Podium } from "@/components/leaderboard/podium";
 import { Notice } from "@/components/home/notice-board";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { SoftGradient } from "@/components/soft-gradient";
-import { getCourses, getDocuments } from "@/lib/data";
+import { getCourses, getDocuments } from "@/lib/data/sample";
 import type { IllustrationName } from "@/lib/document-illustration";
 import type { LeaderboardEntry } from "@/lib/scoring";
 

@@ -3,6 +3,7 @@
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { useAccountGate } from "@/components/site/use-account-gate";
+import { useProblemToast } from "@/components/site/use-problem-toast";
 import { useDocumentRequest } from "@/lib/session/document-requests";
 
 interface RequestButtonProps extends Pick<ButtonProps, "variant"> {
@@ -17,6 +18,12 @@ export function RequestButton({ courseSlug, variant }: RequestButtonProps) {
       "Yêu cầu phải gắn với tài khoản email VNU, mỗi tài khoản gửi một lần cho mỗi môn. Xem và tải xuống không cần đăng nhập.",
   });
   const { hasRequested, sendRequest } = useDocumentRequest(courseSlug);
+  const reportProblem = useProblemToast();
+  const send = () => {
+    sendRequest().catch((error: unknown) =>
+      reportProblem(error, `request-${courseSlug}`),
+    );
+  };
   const label = "Yêu cầu tài liệu";
   const shared = { variant, size: "lg", className: "h-13 px-6.5" } as const;
 
@@ -42,7 +49,7 @@ export function RequestButton({ courseSlug, variant }: RequestButtonProps) {
         {...shared}
         label={hasRequested ? "Đã gửi yêu cầu" : label}
         isDisabled={hasRequested}
-        onClick={sendRequest}
+        onClick={send}
       />
       <VisuallyHidden>
         <span role="status">{hasRequested && "Đã gửi yêu cầu"}</span>

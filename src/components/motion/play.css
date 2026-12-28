@@ -5,6 +5,7 @@
 @layer components {
   :root {
     --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.5);
+    --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
   }
 
   [data-poke] {
@@ -27,7 +28,7 @@
     opacity: 0;
   }
 
-  svg:has(.cat-zzz) {
+  svg:has(.cat-zzz, .cat-tail) {
     overflow: visible;
   }
 
@@ -89,6 +90,18 @@
     .cat-tail {
       transform-origin: 0 100%;
       animation: cat-wag 1.9s ease-in-out infinite alternate;
+    }
+
+    /* Đuôi cuộn quanh người chỉ khẽ nhúc nhích quanh gốc đuôi. */
+    .cat-tail-curled {
+      transform-origin: 100% 0;
+      animation: cat-tail-curl 2.6s ease-in-out infinite alternate;
+    }
+
+    .cat-body {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: cat-doze 2.8s ease-in-out infinite alternate;
     }
 
     .cat-head {
@@ -301,6 +314,18 @@
     100% {
       opacity: 0;
       transform: translate(-16px, -30px) scale(1.15) rotate(-10deg);
+    }
+  }
+
+  @keyframes cat-tail-curl {
+    to {
+      transform: rotate(-3deg);
+    }
+  }
+
+  @keyframes cat-doze {
+    to {
+      transform: scale(1.01, 1.035);
     }
   }
 

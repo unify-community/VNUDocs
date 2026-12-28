@@ -49,6 +49,15 @@ export function hasStudentId(nickname: string): boolean {
   return /(?<!\d)\d{8}(?!\d)/.test(nickname);
 }
 
+/** Khớp với giới hạn của máy chủ. */
+const STUDY_MAX = 100;
+
+function getStudyError(value: string, missing: string): string | undefined {
+  const { length } = value.trim();
+  if (length === 0) return missing;
+  if (length > STUDY_MAX) return `Viết tối đa ${STUDY_MAX} ký tự.`;
+}
+
 export function getProfileErrors({
   school,
   faculty,
@@ -57,8 +66,8 @@ export function getProfileErrors({
 }: ProfileDraft): SetupErrors<SetupField> {
   return {
     school: school === null ? "Chọn trường của bạn." : undefined,
-    faculty: faculty.trim() === "" ? "Ghi khoa của bạn." : undefined,
-    cohort: cohort.trim() === "" ? "Ghi khóa của bạn, ví dụ K68." : undefined,
+    faculty: getStudyError(faculty, "Ghi khoa của bạn."),
+    cohort: getStudyError(cohort, "Ghi khóa của bạn, ví dụ K68."),
     nickname: getNicknameError(nickname),
   };
 }

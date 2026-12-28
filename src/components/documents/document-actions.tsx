@@ -8,6 +8,7 @@ import {
   useAccountGate,
   type AccountGate,
 } from "@/components/site/use-account-gate";
+import { useProblemToast } from "@/components/site/use-problem-toast";
 import type { DocumentView } from "@/lib/data";
 import { formatFileSize } from "@/lib/format";
 import { documentFormatLabels } from "@/lib/labels";
@@ -21,6 +22,7 @@ type ActionsDocument = Pick<
   | "id"
   | "title"
   | "format"
+  | "extension"
   | "pageCount"
   | "sizeBytes"
   | "uploaderId"
@@ -48,6 +50,13 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
     reason:
       "Mỗi tài khoản email VNU vote một lần cho mỗi tài liệu. Xem và tải xuống không cần đăng nhập.",
   });
+  const reportProblem = useProblemToast();
+  const vote = (value: 1 | -1) =>
+    gate.guard(() => {
+      toggleVote(value).catch((error: unknown) =>
+        reportProblem(error, `vote-${document.id}`),
+      );
+    });
   const reasonId = useId();
   const isOwn = user !== null && user.id === document.uploaderId;
   const shared = {
@@ -63,7 +72,7 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
         {...shared}
         label={`Upvote, đang có ${upvotes}`}
         isPressed={choice === 1}
-        onPressedChange={() => gate.guard(() => toggleVote(1))}
+        onPressedChange={() => vote(1)}
         icon={<Icon icon="arrowUp" size="md" />}
       >
         {upvotes}
@@ -72,7 +81,7 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
         {...shared}
         label={`Downvote, đang có ${downvotes}`}
         isPressed={choice === -1}
-        onPressedChange={() => gate.guard(() => toggleVote(-1))}
+        onPressedChange={() => vote(-1)}
         icon={<Icon icon="arrowDown" size="md" />}
       >
         {downvotes}
@@ -100,13 +109,19 @@ function SaveButton({ documentId }: { documentId: string }) {
     reason:
       "Tài liệu đã lưu nằm trong tủ tài liệu của bạn. Xem và tải xuống không cần đăng nhập.",
   });
+  const reportProblem = useProblemToast();
+  const toggle = () => {
+    setIsSaved(!isSaved).catch((error: unknown) =>
+      reportProblem(error, `save-${documentId}`),
+    );
+  };
   const label = isSaved ? "Đã lưu" : "Lưu";
   return (
     <>
       <ToggleButton
         label={label}
         isPressed={isSaved}
-        onPressedChange={() => gate.guard(() => setIsSaved(!isSaved))}
+        onPressedChange={() => gate.guard(toggle)}
         icon={<Icon icon={BookmarkIcon} size="md" />}
         pressedIcon={<Icon icon={BookmarkFilledIcon} size="md" />}
         className="action-pill action-save"

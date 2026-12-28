@@ -16,21 +16,21 @@ import {
   canModerateUser,
   getAccountLabel,
   getAccountState,
-  toLockChange,
   type LockDraft,
 } from "@/lib/admin-forms";
 import { stripSamplePrefix } from "@/lib/format";
 import { schoolLabels } from "@/lib/labels";
 import { normalizeText } from "@/lib/search";
-import { setAccountLock } from "@/lib/session/account-locks";
-import { saveAvatar } from "@/lib/session/account-setup";
 import { useSession } from "@/lib/session/session-provider";
-import { mockNow } from "@/lib/session/takedown-store";
 import type { User } from "@/lib/types";
+import type { AdminAccounts } from "./admin-types";
 import { AccountForm } from "./account-form";
-import { useAdminData } from "./admin-data";
+import { useAdminData } from "./admin-context";
+import { useAccounts } from "./admin-data";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
+import { ListLoading } from "./list-loading";
+import { useAdminTask } from "./use-admin-task";
 
 const filters = [
   { value: "all", label: "Tất cả" },
@@ -47,7 +47,38 @@ const stateTones = {
 } as const;
 
 export function AdminUsers() {
-  const { users } = useAdminData();
+  const { users, moderate } = useAccounts();
+  if (users.status === "ready") {
+    return (
+      <UserList
+        users={users.value}
+        moderate={moderate}
+        onReload={users.reload}
+      />
+    );
+  }
+  return (
+    <>
+      <AdminHeader title="Tài khoản" />
+      <ListLoading
+        error={users.status === "failed" ? users.error : null}
+        onRetry={users.status === "failed" ? users.retry : () => undefined}
+      />
+    </>
+  );
+}
+
+function UserList({
+  users,
+  moderate,
+  onReload,
+}: {
+  users: readonly User[];
+  moderate: AdminAccounts["moderate"];
+  onReload: () => void;
+}) {
+  const { now } = useAdminData();
+  const { isBusy, run } = useAdminTask();
   const adminId = useSession().user?.id ?? "";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -56,7 +87,7 @@ export function AdminUsers() {
 
   const rows = users.map((user) => ({
     user,
-    state: getAccountState(user, mockNow),
+    state: getAccountState(user, now),
   }));
   const count = (value: Filter) =>
     value === "all"
@@ -71,13 +102,16 @@ export function AdminUsers() {
     )
     .toSorted((a, b) => stateOrder[a.state] - stateOrder[b.state]);
 
-  const save = (user: User, draft: LockDraft) => {
+  const save = async (user: User, draft: LockDraft) => {
+    const isDone = await run(
+      () => moderate(user, draft),
+      () => {
+        dialog.close();
+        onReload();
+      },
+    );
+    if (!isDone) return;
     dialog.close();
-    const { level } = draft;
-    if (level !== null) {
-      setAccountLock(user.id, toLockChange({ ...draft, level }, mockNow));
-    }
-    if (draft.removesAvatar) saveAvatar(user.id, null);
     showToast({ body: `Đã xử lý tài khoản ${user.nickname}` });
   };
 
@@ -163,7 +197,7 @@ export function AdminUsers() {
                 <div className="user-facts">
                   <Text color="secondary">{schoolLabels[user.school]}</Text>
                   <span data-tone={stateTones[state]} className="admin-chip">
-                    {getAccountLabel(user, mockNow)}
+                    {getAccountLabel(user, now)}
                   </span>
                 </div>
                 {canModerateUser(user, adminId) && (
@@ -189,9 +223,11 @@ export function AdminUsers() {
           <AccountForm
             key={dialog.attempt}
             user={dialog.target}
+            now={now}
+            isPending={isBusy}
             onCancel={dialog.close}
             onSave={(draft) => {
-              if (dialog.target !== null) save(dialog.target, draft);
+              if (dialog.target !== null) void save(dialog.target, draft);
             }}
           />
         )}
