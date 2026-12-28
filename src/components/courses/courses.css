@@ -201,15 +201,74 @@
         color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent);
   }
 
-  /* Đường viền dập chìm trên bìa. */
+  /*
+   * Họa tiết in chìm ở nửa dưới bìa, mỗi môn cố định một kiểu: vòng đồng tâm,
+   * mặt trời, sọc chéo, đồi. Chỉ dùng màu cạnh của chính cuốn sách.
+   */
+  [class*="book-motif-"] {
+    --motif-ink: color-mix(in srgb, var(--book-edge) 42%, transparent);
+  }
+
+  .book-face {
+    isolation: isolate;
+    overflow: hidden;
+  }
+
   .book-face::after {
     content: "";
     position: absolute;
-    inset: 0.4375rem 0.4375rem 0.4375rem 1.1875rem;
-    border: 1px solid currentColor;
-    border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
-    opacity: 0.16;
+    inset: 34% 0 0 1.0625rem;
+    z-index: -1;
+    background: var(--motif);
     pointer-events: none;
+  }
+
+  .book-motif-0 {
+    --motif: repeating-radial-gradient(
+      circle at 100% 100%,
+      var(--motif-ink) 0 0.6875rem,
+      transparent calc(0.6875rem + 1px) 1.375rem
+    );
+  }
+  .book-motif-0 .book-face::after {
+    mask-image: radial-gradient(
+      circle at 100% 100%,
+      #000 7.5rem,
+      transparent calc(7.5rem + 1px)
+    );
+  }
+  .book-motif-1 {
+    --motif:
+      linear-gradient(var(--motif-ink), var(--motif-ink)) 0 100% / 100% 24%
+        no-repeat,
+      radial-gradient(
+        circle at 72% 44%,
+        var(--motif-ink) 2.75rem,
+        transparent calc(2.75rem + 1px)
+      );
+  }
+  .book-motif-2 {
+    --motif: repeating-linear-gradient(
+      135deg,
+      var(--motif-ink) 0 0.625rem,
+      transparent calc(0.625rem + 1px) 1.375rem
+    );
+  }
+  .book-motif-2 .book-face::after {
+    clip-path: polygon(100% 8%, 100% 100%, 0 100%);
+  }
+  .book-motif-3 {
+    --motif:
+      radial-gradient(
+        circle at 12% 118%,
+        var(--motif-ink) 5rem,
+        transparent calc(5rem + 1px)
+      ),
+      radial-gradient(
+        circle at 92% 112%,
+        var(--motif-ink) 6rem,
+        transparent calc(6rem + 1px)
+      );
   }
 
   .book-name {
@@ -227,6 +286,7 @@
   }
 
   .book-code {
+    margin-top: 0.5rem;
     font-size: 0.9375rem;
   }
 
@@ -282,6 +342,9 @@
   }
 
   .pile-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.875rem;
     white-space: nowrap;
   }

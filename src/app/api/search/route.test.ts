@@ -20,6 +20,7 @@ describe("GET /api/search", () => {
       expect(Object.keys(document).toSorted()).toEqual([
         "courseCode",
         "id",
+        "school",
         "title",
         "type",
       ]);

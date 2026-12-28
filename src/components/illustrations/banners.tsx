@@ -1,5 +1,6 @@
 import { useId, type SVGProps } from "react";
 import { SleepingCat } from "./cats";
+import { poke, pokeConfetti } from "@/components/motion/play-props";
 
 type IllustrationProps = SVGProps<SVGSVGElement>;
 
@@ -11,67 +12,77 @@ interface StackBookProps {
   edge: string;
 }
 
-/** Sách nằm quay gáy ra ngoài: gáy cong, hai cặp vạch và nhãn tên. */
+/** Sách bìa vải nằm quay gáy ra ngoài: hai đường chỉ nhũ và một nhãn giấy. */
 function SpineBook({ x, y, width, fill, edge }: StackBookProps) {
   const right = x + width;
   return (
     <g className="stack-book">
-      <rect x={x} y={y} width={width} height="34" rx="9" fill={fill} />
+      <rect x={x} y={y} width={width} height="34" rx="6" fill={fill} />
       <path
-        d={`M${x + 1} ${y + 22}H${right - 1}V${y + 25}Q${right - 1} ${y + 34} ${right - 9} ${y + 34}H${x + 9}Q${x + 1} ${y + 34} ${x + 1} ${y + 25}Z`}
+        d={`M${x} ${y + 24}H${right}V${y + 28}Q${right} ${y + 34} ${right - 6} ${y + 34}H${x + 6}Q${x} ${y + 34} ${x} ${y + 28}Z`}
         fill={edge}
+        opacity="0.5"
+      />
+      <path
+        d={`M${x + 6} ${y}H${right - 6}Q${right} ${y} ${right} ${y + 6}Q${right} ${y + 3} ${right - 6} ${y + 3}H${x + 6}Q${x} ${y + 3} ${x} ${y + 6}Q${x} ${y} ${x + 6} ${y}Z`}
+        fill="var(--color-background-card)"
         opacity="0.45"
       />
       <path
-        d={`M${x + 10} ${y + 6}H${right - 10}`}
-        stroke="var(--color-background-card)"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.35"
-      />
-      <path
-        d={`M${x + 24} ${y}V${y + 34}M${x + 31} ${y}V${y + 34}M${right - 24} ${y}V${y + 34}M${right - 31} ${y}V${y + 34}`}
-        stroke={edge}
-        strokeWidth="3"
+        d={`M${x + 18} ${y}V${y + 34}M${x + 22} ${y}V${y + 34}M${right - 18} ${y}V${y + 34}M${right - 22} ${y}V${y + 34}`}
+        stroke="var(--vnudocs-butter-pale)"
+        strokeWidth="1.4"
+        opacity="0.8"
       />
       <rect
-        x={x + width / 2 - 34}
-        y={y + 12}
-        width="68"
-        height="10"
-        rx="5"
-        fill="var(--color-background-card)"
-        opacity="0.75"
+        x={x + 40}
+        y={y + 8}
+        width="74"
+        height="18"
+        rx="2.5"
+        fill="var(--vnudocs-butter-pale)"
+      />
+      <path
+        d={`M${x + 48} ${y + 14}H${x + 96}M${x + 48} ${y + 20}H${x + 80}`}
+        stroke={edge}
+        strokeWidth="2.2"
+        strokeLinecap="round"
       />
     </g>
   );
 }
 
-/** Sách nằm quay ruột ra ngoài: bìa ôm lấy xếp giấy, có dây đánh dấu. */
+/** Sách nằm quay ruột ra ngoài: hai tấm bìa kẹp xếp giấy, có dây đánh dấu. */
 function PagesBook({ x, y, width, fill, edge }: StackBookProps) {
-  const right = x + width - 3;
+  const right = x + width;
   return (
     <g className="stack-book">
       <path
-        d={`M${x + 12} ${y + 4}H${right - 6}Q${right - 12} ${y + 17} ${right - 6} ${y + 30}H${x + 12}Z`}
+        d={`M${x + 8} ${y + 4}H${right - 7}Q${right - 11} ${y + 17} ${right - 7} ${y + 30}H${x + 8}Z`}
         fill="var(--vnudocs-haze)"
       />
       <path
-        d={`M${x + 22} ${y + 12}H${right - 9}M${x + 22} ${y + 17}H${right - 10}M${x + 22} ${y + 22}H${right - 9}`}
-        stroke="var(--vnudocs-lilac)"
-        strokeWidth="1.5"
+        d={`M${x + 8} ${y + 4}H${right - 7}L${right - 8.5} ${y + 9}H${x + 8}Z`}
+        fill={edge}
+        opacity="0.4"
       />
       <path
-        d={`M${right} ${y}a3 3 0 0 1 0 6H${x + 21}C${x + 12} ${y + 6} ${x + 12} ${y + 28} ${x + 21} ${y + 28}H${right}a3 3 0 0 1 0 6H${x + 17}C${x - 4} ${y + 34} ${x - 4} ${y} ${x + 17} ${y}Z`}
+        d={[11, 15, 19, 23, 27]
+          .map((line) => `M${x + 10} ${y + line}H${right - 10}`)
+          .join("")}
+        stroke="var(--vnudocs-mist-deep)"
+      />
+      <path
+        d={`M${right - 3} ${y}a2.5 2.5 0 0 1 0 5H${x + 11}V${y + 29}H${right - 3}a2.5 2.5 0 0 1 0 5H${x + 8}Q${x} ${y + 34} ${x} ${y + 26}V${y + 8}Q${x} ${y} ${x + 8} ${y}Z`}
         fill={fill}
       />
       <path
-        d={`M${x + 21} ${y + 28}H${right}a3 3 0 0 1 0 6H${x + 17}C${x + 8} ${y + 34} ${x + 3} ${y + 28} ${x + 2} ${y + 21}C${x + 6} ${y + 27} ${x + 13} ${y + 30} ${x + 21} ${y + 28}Z`}
+        d={`M${x} ${y + 20}H${x + 11}V${y + 29}H${right - 3}a2.5 2.5 0 0 1 0 5H${x + 8}Q${x} ${y + 34} ${x} ${y + 26}Z`}
         fill={edge}
-        opacity="0.6"
+        opacity="0.45"
       />
       <path
-        d={`M${right - 46} ${y + 14}V${y + 43}L${right - 41} ${y + 39}L${right - 36} ${y + 43}V${y + 14}Z`}
+        d={`M${right - 44} ${y + 16}V${y + 44}L${right - 40} ${y + 40.5}L${right - 36} ${y + 44}V${y + 16}Z`}
         fill="var(--vnudocs-coral-deep)"
       />
     </g>
@@ -81,7 +92,7 @@ function PagesBook({ x, y, width, fill, edge }: StackBookProps) {
 /** Môn học. */
 export function CoursesBanner(props: IllustrationProps) {
   return (
-    <svg viewBox="0 0 330 210" aria-hidden data-poke="" {...props}>
+    <svg viewBox="0 0 330 210" aria-hidden {...poke} {...props}>
       <SpineBook
         x={20}
         y={176}
@@ -112,7 +123,7 @@ export function CoursesBanner(props: IllustrationProps) {
 export function LeaderboardBanner(props: IllustrationProps) {
   const id = useId();
   return (
-    <svg viewBox="0 0 260 190" aria-hidden data-poke="confetti" {...props}>
+    <svg viewBox="0 0 260 190" aria-hidden {...pokeConfetti} {...props}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="1" y2="0.35">
           <stop offset="0" stopColor="var(--vnudocs-butter-pale)" />

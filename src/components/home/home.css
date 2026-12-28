@@ -69,15 +69,12 @@
   }
 
   .hero a,
-  .notice,
-  .spine {
+  .notice {
     outline-offset: 3px;
   }
 
   .hero a:focus-visible,
-  .notice:focus-visible,
-  .spine:focus-visible,
-  .shelf-scroll:focus-visible {
+  .notice:focus-visible {
     outline: 3px solid var(--focus-outline-color);
   }
 
@@ -615,138 +612,6 @@
     font-size: 0.9375rem;
   }
 
-  /* Kệ sách */
-
-  .shelf-frame {
-    position: relative;
-  }
-
-  .shelf-section {
-    padding: clamp(2rem, 4vw, 4rem) var(--gutter-right) clamp(2.5rem, 5vw, 5rem)
-      var(--gutter-left);
-  }
-
-  .shelf-scroll {
-    margin-top: 0.75rem;
-    padding-top: 2rem;
-    /* Khóa trục dọc để vuốt lên xuống trên kệ vẫn cuộn trang. */
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    /* Chừa chỗ cho bóng của mặt kệ. */
-    padding-bottom: 1.25rem;
-  }
-
-  .shelf {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: end;
-    min-width: max-content;
-  }
-
-  .shelf-books {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.3125rem;
-    padding-inline: 1rem;
-  }
-
-  .shelf-plant {
-    width: 6.625rem;
-    height: 9.75rem;
-    margin-inline: 0.375rem;
-  }
-
-  .shelf-board {
-    grid-column: 1 / -1;
-    height: 1.375rem;
-    border-radius: 0.375rem;
-    background: linear-gradient(
-      var(--vnudocs-shelf-light),
-      var(--vnudocs-shelf-dark)
-    );
-    box-shadow: 0 22px 30px -14px
-      color-mix(in srgb, var(--vnudocs-shadow-tint) 50%, transparent);
-  }
-
-  .spine {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 1.125rem 0.375rem 0.875rem;
-    border-radius: 7px 7px 2px 2px;
-    background: var(--spine-light), var(--book-fill);
-    color: var(--book-ink);
-    box-shadow:
-      inset 0 1px 0
-        color-mix(in srgb, var(--color-background-card) 45%, transparent),
-      0 6px 10px -6px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
-    font-family: var(--font-family-heading);
-    font-size: 1.125rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  .spine > span {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    min-height: 0;
-    writing-mode: vertical-rl;
-  }
-
-  /* Vạch trang trí ở chân gáy. */
-  .spine::after {
-    content: "";
-    width: 1.625rem;
-    height: 0.3125rem;
-    border-radius: 3px;
-    background: currentColor;
-    opacity: 0.55;
-  }
-
-  .spine-narrow {
-    width: 3.5rem;
-  }
-
-  .spine-wide {
-    width: 4.75rem;
-  }
-
-  .spine-h0 {
-    height: 17.25rem;
-  }
-  .spine-h1 {
-    height: 17.625rem;
-  }
-  .spine-h2 {
-    height: 18rem;
-  }
-  .spine-h3 {
-    height: 18.375rem;
-  }
-  .spine-h4 {
-    height: 18.75rem;
-  }
-  .spine-h5 {
-    height: 19.125rem;
-  }
-  .spine-h6 {
-    height: 19.5rem;
-  }
-  .spine-h7 {
-    height: 19.875rem;
-  }
-  .spine-h8 {
-    height: 20.25rem;
-  }
-  .spine-h9 {
-    height: 20.625rem;
-  }
-
   /* Bảng tin */
 
   .notice-section {
@@ -857,31 +722,9 @@
 
   /* Bảng xếp hạng */
 
-  /*
-   * Trời tối dần: từ trong suốt, để lộ nền chung, sang tím đậm rồi màu mực của footer. Cả
-   * dải nằm trong một nền duy nhất, nên không có chỗ nối hai màu.
-   */
-  .contributors,
-  .site-footer {
-    --dusk-height: clamp(10rem, 18vw, 16rem);
-    --dusk:
-      transparent, var(--vnudocs-lilac) calc(var(--dusk-height) * 0.3),
-      var(--vnudocs-violet-soft) calc(var(--dusk-height) * 0.62),
-      var(--vnudocs-plum) calc(var(--dusk-height) * 0.86);
-  }
-
   .contributors {
-    --fade-height: var(--dusk-height);
-    position: relative;
-    isolation: isolate;
-    padding: calc(var(--dusk-height) + 0.5rem) var(--gutter-right)
-      clamp(4rem, 7vw, 6rem) var(--gutter-left);
-    background: linear-gradient(
-      in oklab,
-      var(--dusk),
-      var(--vnudocs-plum) calc(100% - 12rem),
-      var(--color-accent)
-    );
+    padding: clamp(2rem, 4vw, 4rem) var(--gutter-right) clamp(2.5rem, 5vw, 5rem)
+      var(--gutter-left);
   }
 
   .contributors-grid {
@@ -900,12 +743,15 @@
     overflow: hidden;
     padding: 2rem 1.5rem 0.75rem;
     border-radius: 1.75rem;
-    background: linear-gradient(
-      color-mix(in srgb, var(--color-on-accent) 18%, transparent),
-      color-mix(in srgb, var(--color-on-accent) 7%, transparent)
-    );
-    box-shadow: inset 0 0 0 1px
-      color-mix(in srgb, var(--color-on-accent) 16%, transparent);
+    box-shadow: var(--night-shadow);
+  }
+
+  /* Thẻ trời tối đứng riêng trên nền sáng. */
+  .board,
+  .rank-board,
+  .login-frame {
+    --night-shadow: 0 2.5rem 4rem -2rem
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 62%, transparent);
   }
 
   /*
@@ -985,15 +831,15 @@
     top: 4.75rem;
     left: 50%;
     z-index: -1;
-    width: 26rem;
-    height: 26rem;
-    margin: -13rem;
+    width: 30rem;
+    height: 30rem;
+    margin: -15rem;
     background: repeating-conic-gradient(
-      color-mix(in srgb, var(--vnudocs-butter) 34%, transparent) 0 7deg,
-      transparent 11deg 26deg,
-      color-mix(in srgb, var(--vnudocs-butter) 34%, transparent) 30deg
+      color-mix(in srgb, var(--vnudocs-butter-pale) 22%, transparent) 0 3deg,
+      transparent 9deg 21deg,
+      color-mix(in srgb, var(--vnudocs-butter-pale) 22%, transparent) 30deg
     );
-    mask-image: radial-gradient(closest-side, #000 25%, transparent);
+    mask-image: radial-gradient(closest-side, #000 18%, transparent);
     pointer-events: none;
   }
 
@@ -1010,16 +856,12 @@
     left: var(--x);
     width: var(--size, 0.875rem);
     aspect-ratio: 1;
-    background: var(--vnudocs-butter);
-    clip-path: polygon(
-      50% 0,
-      60% 40%,
-      100% 50%,
-      60% 60%,
-      50% 100%,
-      40% 60%,
-      0 50%,
-      40% 40%
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      var(--color-on-accent) 18%,
+      color-mix(in srgb, var(--vnudocs-butter) 55%, transparent) 24%,
+      transparent 68%
     );
   }
 
@@ -1057,18 +899,22 @@
     --y: 26%;
   }
 
+  /* Vòng sáng cùng màu với bục, có một khe hở quanh ảnh. */
   .podium-avatar {
     position: relative;
     display: flex;
     width: fit-content;
-    margin: 4px auto 0.625rem;
+    margin: 6px auto 0.75rem;
     border-radius: var(--radius-full);
-    box-shadow: 0 0 0 4px var(--color-background-card);
+    box-shadow:
+      0 0 0 3px var(--vnudocs-plum),
+      0 0 0 6px var(--vnudocs-avatar-fill),
+      0 0.75rem 1.75rem -0.25rem
+        color-mix(in srgb, var(--vnudocs-avatar-fill) 45%, transparent);
   }
 
   .podium li:nth-child(1) .podium-avatar {
     zoom: 1.15;
-    box-shadow: 0 0 0 4px var(--vnudocs-butter);
   }
 
   .podium-crown {
@@ -1098,30 +944,45 @@
 
   .podium-points {
     display: block;
+    width: fit-content;
+    margin: 0.25rem auto 0;
+    padding: 0.0625rem 0.75rem;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-on-accent) 15%, transparent);
     font-family: var(--font-family-heading);
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.5;
+    white-space: nowrap;
   }
 
   .podium li:nth-child(1) .podium-points {
-    font-size: 1.5rem;
+    background: var(--vnudocs-butter);
+    color: var(--color-on-light);
+    font-size: 1.25rem;
   }
 
+  /* Bục như khối kính màu: mép trên sáng, chân tan vào nền của bảng. */
   .podium-step {
     position: relative;
     overflow: hidden;
     display: block;
     height: var(--step);
-    margin-top: 0.625rem;
+    margin-top: 0.75rem;
     padding-top: 1rem;
-    border-radius: 0.875rem 0.875rem 0 0;
-    background: linear-gradient(
-      var(--vnudocs-avatar-fill),
-      color-mix(in srgb, var(--vnudocs-avatar-fill) 72%, var(--vnudocs-plum))
-    );
-    box-shadow: inset 0 0.5rem 0
-      color-mix(in srgb, var(--color-background-card) 40%, transparent);
+    border-radius: 1.125rem 1.125rem 0 0;
+    background:
+      linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--color-background-card) 26%, transparent),
+        transparent 45%
+      ),
+      linear-gradient(
+        var(--vnudocs-avatar-fill) 3.5rem,
+        color-mix(in srgb, var(--vnudocs-avatar-fill) 30%, transparent)
+      );
+    box-shadow: inset 0 0.1875rem 0
+      color-mix(in srgb, var(--color-background-card) 65%, transparent);
     color: var(--color-on-light);
   }
 
@@ -1316,20 +1177,10 @@
 
   /* Footer */
 
+  /* Cùng nền sáng với cả trang, chỉ ngăn bằng tấm ván của kệ sách. */
   .site-footer {
-    padding: calc(var(--dusk-height) + 1rem) var(--gutter-right)
-      calc(env(safe-area-inset-bottom, 0px) + 3rem) var(--gutter-left);
-    background: linear-gradient(
-      in oklab,
-      var(--dusk),
-      var(--color-accent) var(--dusk-height)
-    );
-  }
-
-  /* Bảng xếp hạng đã tối dần xuống màu mực. */
-  main:has(> .contributors:last-child) + .site-footer {
-    padding-top: 1rem;
-    background: var(--color-accent);
+    padding: 2.5rem var(--gutter-right)
+      calc(env(safe-area-inset-bottom, 0px) + 2.5rem) var(--gutter-left);
   }
 
   .site-footer-row {
@@ -1388,14 +1239,12 @@
    */
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .type-card-face,
-    .spine,
     .notice,
     .book-cover[href],
     .book-paper,
     .pile-book,
     .related-card,
-    .sheet,
-    .podium-avatar {
+    .sheet {
       transition:
         transform 380ms var(--ease-pop),
         translate 380ms var(--ease-pop),
@@ -1454,33 +1303,19 @@
       translate: 0 calc((var(--sheet) + 1) * -0.1875rem);
     }
 
-    /* Rút một cuốn thì hai cuốn bên cạnh ngả ra. */
-    .spine {
-      transform-origin: bottom;
+    /* Chỉ to lên tại chỗ, không xoay, không trượt. */
+    .podium-avatar {
+      transform-origin: 50% 100%;
+      transition: scale 280ms var(--ease-pop);
     }
-    .spine:hover {
-      transform: translateY(-1rem);
+    .podium li:hover .podium-avatar,
+    .standing:hover > .astryx-avatar,
+    .runners li:hover > .astryx-avatar {
+      scale: 1.14;
     }
-    .spine:hover::before {
-      content: "";
-      position: absolute;
-      inset: 100% 0 -1.125rem;
-    }
-    li:has(+ li > .spine:hover) > .spine {
-      transform: rotate(-1.5deg);
-    }
-    li:has(> .spine:hover) + li > .spine {
-      transform: rotate(1.5deg);
-    }
-
-    .podium li:hover .podium-step::after {
-      transform: translateX(100%);
-      transition: transform 800ms ease-out;
-    }
-
-    .podium li:hover .podium-avatar {
-      translate: 0 -0.375rem;
-      rotate: -6deg;
+    .standing > .astryx-avatar,
+    .runners li > .astryx-avatar {
+      transition: scale 280ms var(--ease-pop);
     }
   }
 
@@ -1490,7 +1325,6 @@
    */
   @media (hover: none), (pointer: coarse) {
     .type-card,
-    .spine,
     .notice,
     .book-cover[href],
     .pile-book,
@@ -1500,7 +1334,6 @@
     }
 
     .type-card-face,
-    .spine,
     .notice,
     .book-cover[href],
     .pile-book,
@@ -1510,13 +1343,7 @@
         opacity 160ms var(--ease-enter);
     }
 
-    /* Sách đứng trên kệ nên thu về phía chân. */
-    .spine {
-      transform-origin: bottom;
-    }
-
     .type-card:active .type-card-face,
-    .spine:active,
     .notice:active,
     .book-cover[href]:active,
     .pile-book:active,
@@ -1529,7 +1356,6 @@
 
   @media (prefers-reduced-motion: reduce) {
     .type-card:active .type-card-face,
-    .spine:active,
     .notice:active,
     .book-cover[href]:active,
     .pile-book:active,
@@ -1656,10 +1482,6 @@
     }
     .reveal[data-reveal="shown"] .notice:nth-child(3) {
       animation-delay: 180ms;
-    }
-
-    .reveal[data-reveal="shown"] .shelf-books li {
-      animation: rise 600ms var(--ease-enter) calc(var(--i) * 40ms) backwards;
     }
   }
 
@@ -1801,11 +1623,6 @@
       display: none;
     }
 
-    /* Mép phải mờ dần khi còn sách, hết sách thì rõ lại. */
-    .shelf-frame[data-more] > .shelf-scroll {
-      mask-image: linear-gradient(to left, transparent, black 4rem);
-    }
-
     .notice-grid {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -1920,8 +1737,7 @@
       padding: 0.625rem;
     }
 
-    .laptop-thumbs,
-    .shelf-plant {
+    .laptop-thumbs {
       display: none;
     }
 
@@ -1957,21 +1773,6 @@
     .type-card-text {
       font-size: 0.875rem;
       line-height: 1.4;
-    }
-
-    /* Kệ chạy sát mép màn hình để thấy còn sách phía sau. */
-    .shelf-frame {
-      margin-inline: calc(-1 * var(--gutter-left))
-        calc(-1 * var(--gutter-right));
-    }
-
-    .shelf-scroll {
-      padding-inline: var(--gutter-left) var(--gutter-right);
-      scrollbar-width: none;
-    }
-
-    .shelf-books {
-      padding-inline: 0.5rem;
     }
 
     /* Không để rơi một chữ lẻ xuống dòng cuối của tiêu đề. */

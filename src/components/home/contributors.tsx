@@ -50,8 +50,7 @@ export function Contributors({
 }) {
   const runnersUp = entries.slice(3);
   return (
-    <section className="contributors on-dark">
-      <SoftGradient layout="dusk" fade="both" />
+    <section className="contributors">
       <div className="home-container">
         <Reveal className="home-header">
           <div>
@@ -74,7 +73,8 @@ export function Contributors({
         </Reveal>
 
         <Reveal className="contributors-grid">
-          <div className="board">
+          <div className="board on-dark">
+            <SoftGradient layout="dusk" />
             {entries.length === 0 ? (
               <Text as="p" display="block" type="large">
                 {emptyLeaderboardText}

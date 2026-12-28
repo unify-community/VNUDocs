@@ -1,5 +1,6 @@
 import type { SearchResults } from "./data";
-import type { DocumentType } from "./types";
+import { getCourseSchool, mergeCommonCourses } from "./course-filters";
+import type { DocumentType, School } from "./types";
 
 export const MAX_QUERY_LENGTH = 100;
 
@@ -15,12 +16,13 @@ export const MAX_RESULTS_PER_GROUP = 5;
 
 /** Phần dữ liệu GET /api/search trả về cho hộp tìm nhanh. */
 export interface QuickSearchResponse {
-  courses: { slug: string; code: string; name: string }[];
+  courses: { slug: string; code: string; name: string; school: School }[];
   documents: {
     id: string;
     title: string;
     type: DocumentType;
     courseCode: string;
+    school: School;
   }[];
 }
 
@@ -29,9 +31,14 @@ export function toQuickSearchResponse({
   documents,
 }: SearchResults): QuickSearchResponse {
   return {
-    courses: courses
+    courses: mergeCommonCourses(courses)
       .slice(0, MAX_RESULTS_PER_GROUP)
-      .map(({ slug, code, name }) => ({ slug, code, name })),
+      .map((course) => ({
+        slug: course.slug,
+        code: course.code,
+        name: course.name,
+        school: getCourseSchool(course),
+      })),
     documents: documents
       .slice(0, MAX_RESULTS_PER_GROUP)
       .map(({ id, title, type, course }) => ({
@@ -39,6 +46,7 @@ export function toQuickSearchResponse({
         title,
         type,
         courseCode: course.code,
+        school: course.school,
       })),
   };
 }

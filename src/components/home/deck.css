@@ -1,0 +1,207 @@
+/* Trang chủ: dãy bìa sách lướt ngang và nét vẽ tay ở phần mở đầu. */
+@layer components {
+  .deck-section {
+    padding: clamp(2rem, 4vw, 4rem) 0 clamp(2.5rem, 5vw, 5rem);
+  }
+
+  .deck-section > .home-container {
+    padding-inline: var(--gutter-left) var(--gutter-right);
+    max-width: calc(72rem + var(--gutter-left) + var(--gutter-right));
+  }
+
+  .deck {
+    --book-width: 12rem;
+    /* Sách tan dần ở hai mép màn hình thay vì bị cắt ngang. */
+    mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
+  }
+
+  .deck-row {
+    display: flex;
+    gap: 0;
+    padding: 4.5rem calc(50% - var(--book-width) / 2) 3.5rem;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .deck-row > li {
+    position: relative;
+    flex: none;
+    width: var(--book-width);
+    padding-inline: 0.5rem;
+    scroll-snap-align: center;
+  }
+
+  .deck-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .deck-row {
+      scroll-behavior: smooth;
+    }
+
+    @supports (animation-timeline: view(inline)) {
+      .deck-row > li {
+        animation: deck-turn linear both;
+        animation-timeline: view(inline);
+      }
+    }
+  }
+
+  /* 0% là sách ở mép phải, 50% là chính giữa, 100% là mép trái. */
+  @keyframes deck-turn {
+    0% {
+      z-index: 0;
+      transform: perspective(60rem) translateX(-7rem) rotateY(-46deg)
+        scale(0.84);
+    }
+    41% {
+      z-index: 8;
+      transform: perspective(60rem) translateX(0.5rem) rotateY(-30deg)
+        scale(0.94);
+    }
+    50% {
+      z-index: 10;
+      transform: perspective(60rem) translateX(0) rotateY(0deg) scale(1.2);
+    }
+    59% {
+      z-index: 8;
+      transform: perspective(60rem) translateX(-0.5rem) rotateY(30deg)
+        scale(0.94);
+    }
+    100% {
+      z-index: 0;
+      transform: perspective(60rem) translateX(7rem) rotateY(46deg) scale(0.84);
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .deck {
+      mask-image: none;
+    }
+
+    .deck-row {
+      padding-block: 3.25rem 2.75rem;
+    }
+  }
+
+  /* Nét vẽ tay quanh tiêu đề */
+
+  .hero-doodles {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .hero-doodles > span {
+    position: absolute;
+    opacity: 0.75;
+  }
+
+  .hero-doodles svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .doodle-plane {
+    top: 7.25rem;
+    left: calc(50% - 25rem);
+    width: 9rem;
+  }
+
+  .doodle-wave {
+    top: 25.5rem;
+    left: max(2%, calc(50% - 43rem));
+    width: 7rem;
+    rotate: -8deg;
+  }
+
+  .doodle-atom {
+    top: 7rem;
+    right: calc(50% - 22rem);
+    width: 5.5rem;
+    rotate: 12deg;
+  }
+
+  .doodle-molecule {
+    top: 24.5rem;
+    right: max(2%, calc(50% - 43rem));
+    width: 6.75rem;
+    rotate: 10deg;
+  }
+
+  /* Mèo vịn mép trên laptop, nhìn theo chuột. */
+  .stage-cat {
+    position: absolute;
+    top: -3.15rem;
+    left: calc(50% + 6.5rem);
+    z-index: 3;
+    width: 6.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .stage-cat {
+      animation: cat-pop-up 700ms var(--ease-pop) 1500ms backwards;
+    }
+
+    .hero-doodles path:not([stroke-dasharray]),
+    .hero-doodles ellipse {
+      stroke-dasharray: 340;
+      animation: doodle-draw 1600ms var(--ease-enter) 700ms backwards;
+    }
+
+    .hero-doodles :is(circle, [stroke-dasharray]) {
+      animation: doodle-fade 600ms ease 1700ms backwards;
+    }
+  }
+
+  @keyframes cat-pop-up {
+    from {
+      clip-path: inset(0 0 100%);
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes doodle-draw {
+    from {
+      stroke-dashoffset: 340;
+    }
+  }
+
+  @keyframes doodle-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 67.5rem) {
+    .hero-doodles {
+      display: none;
+    }
+
+    /* Chừa chỗ để tai mèo không chạm ô tìm kiếm. */
+    .stage {
+      margin-top: 4.25rem;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .stage {
+      margin-top: 3.25rem;
+    }
+
+    .stage-cat {
+      top: -2.55rem;
+      left: auto;
+      right: 8%;
+      width: 5rem;
+    }
+  }
+}

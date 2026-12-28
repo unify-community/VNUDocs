@@ -23,6 +23,7 @@ import { submitDocument } from "@/lib/session/own-documents";
 import type { Course } from "@/lib/types";
 import { UploadForm, type UploadFormProps } from "./upload-form";
 import { useRejectedContribution } from "./use-own-contribution";
+import { pokeConfetti } from "@/components/motion/play-props";
 
 interface UploadPanelProps {
   courses: readonly Course[];
@@ -266,7 +267,7 @@ function SentMessage({
   }, []);
   return (
     <section className="account-card upload-sent">
-      <CatWalk data-poke="confetti" className="upload-sent-cat" />
+      <CatWalk {...pokeConfetti} className="upload-sent-cat" />
       <Heading
         ref={headingRef}
         level={2}

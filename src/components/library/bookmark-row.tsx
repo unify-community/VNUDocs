@@ -5,6 +5,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
+import { SchoolTag } from "@/components/school-tag";
 import type { DocumentView } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
 
@@ -41,7 +42,13 @@ export function BookmarkRow({
               {name}
             </Link>
           </Heading>
-          <Text as="p" display="block" color="secondary">
+          <Text
+            as="p"
+            display="block"
+            color="secondary"
+            className="tagged-line"
+          >
+            <SchoolTag school={document.course.school} />
             {document.course.name}
           </Text>
         </div>

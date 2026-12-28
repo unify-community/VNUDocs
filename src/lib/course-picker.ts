@@ -16,12 +16,14 @@ function createRandom(seed: number): () => number {
   };
 }
 
-/** Rút ngẫu nhiên các môn, tránh để hai gáy sách cạnh nhau trùng màu. */
-export function pickCourses(
-  courses: readonly ShelfCourse[],
+export const createSeed = () => Math.floor(Math.random() * 2 ** 32);
+
+/** Rút ngẫu nhiên các môn, tránh để hai cuốn cạnh nhau trùng màu. */
+export function pickCourses<T extends ShelfCourse>(
+  courses: readonly T[],
   count: number,
   seed: number,
-): ShelfCourse[] {
+): T[] {
   const random = createRandom(seed);
   const pool = courses
     .map((course) => ({ course, order: random() }))

@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 import { CatSleep } from "@/components/illustrations/cats";
 import { Logo } from "./logo";
 import { ShelfBooks, type ShelfBook } from "./shelf-books";
+import { poke } from "@/components/motion/play-props";
 
 const legalLinks = [
   { label: "Điều khoản sử dụng", href: "/terms" },
@@ -22,9 +23,9 @@ const books: readonly ShelfBook[] = [
 
 export function Footer() {
   return (
-    <footer className="site-footer on-dark">
+    <footer className="site-footer">
       <div aria-hidden className="footer-shelf">
-        <div data-wave="" data-poke="" className="shelf-row">
+        <div data-wave="" {...poke} className="shelf-row">
           <CatSleep className="footer-cat" />
           <ShelfBooks books={books} />
         </div>
@@ -33,7 +34,7 @@ export function Footer() {
       <div className="home-container site-footer-row">
         <div>
           <p className="site-footer-brand">
-            <Logo variant="dark" className="h-8" />
+            <Logo className="h-8" />
             VNUDocs
           </p>
           <Text as="p" display="block" className="max-w-lg">

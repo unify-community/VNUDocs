@@ -30,6 +30,7 @@ import { studyYearLabels } from "@/lib/labels";
 import type { Course } from "@/lib/types";
 import { createPageMetadata, toCoursePath } from "@/lib/site";
 import { toParamsReader } from "@/lib/url-filters";
+import { poke } from "@/components/motion/play-props";
 
 // Dữ liệu đọc xong mới trả về, nên slug lạ có đúng mã 404.
 export const instant = false;
@@ -114,7 +115,7 @@ export default async function CoursePage({
       <div className="course-content">
         {documentCount === 0 ? (
           <section className="course-empty home-container">
-            <div aria-hidden data-poke="" className="course-empty-art">
+            <div aria-hidden {...poke} className="course-empty-art">
               <CatPeek className="course-empty-cat" />
               <div className="course-empty-book">
                 <span>{course.code}</span>

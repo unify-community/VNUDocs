@@ -14,7 +14,11 @@ import { DocumentSelectors } from "@/components/documents/document-selectors";
 import { FilterSheet } from "@/components/documents/filter-sheet";
 import { MoreDocuments } from "@/components/documents/more-documents";
 import { useDocumentList } from "@/components/documents/use-document-list";
-import { toCourseSearch } from "@/lib/course-filters";
+import {
+  isTaughtAt,
+  mergeCommonCourses,
+  toCourseSearch,
+} from "@/lib/course-filters";
 import type { DocumentView } from "@/lib/data";
 import {
   countDocuments,
@@ -44,7 +48,11 @@ export interface SearchResultsProps {
 }
 
 const filterBySchool = (courses: Course[], school?: School) =>
-  courses.filter((course) => school === undefined || course.school === school);
+  mergeCommonCourses(
+    courses.filter(
+      (course) => school === undefined || isTaughtAt(course, school),
+    ),
+  );
 
 function MatchedCourses({
   query,

@@ -15,15 +15,15 @@ import { PageBanner } from "@/components/site/page-banner";
 import {
   getCourses,
   getPublishedDocumentCounts,
-  getSchoolsWithCourses,
   isSampleData,
 } from "@/lib/data";
+import { getSchoolShelves, mergeCommonCourses } from "@/lib/course-filters";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata = createPageMetadata({
   title: "Môn học",
   description:
-    "Danh sách môn học trên VNUDocs, lọc theo tên, mã môn và năm thường học.",
+    "Danh sách môn học trên VNUDocs, lọc theo trường, tên, mã môn và năm thường học.",
   path: "/courses",
 });
 
@@ -31,11 +31,13 @@ export const metadata = createPageMetadata({
 export const instant = false;
 
 export default async function CoursesPage() {
-  const [courses, documentCounts, schools] = await Promise.all([
+  const [courses, documentCounts] = await Promise.all([
     getCourses(),
     getPublishedDocumentCounts(),
-    getSchoolsWithCourses(),
   ]);
+  const shelves = getSchoolShelves(courses);
+  const schools = shelves.map(({ school }) => school);
+  const search = { shelves, courseCount: mergeCommonCourses(courses).length };
   const list = { courses, documentCounts, isSample: isSampleData };
 
   return (
@@ -50,11 +52,11 @@ export default async function CoursesPage() {
         <Suspense
           fallback={
             <LoadingCopy>
-              <CourseSearchForm schools={schools} filters={{}} />
+              <CourseSearchForm {...search} filters={{}} />
             </LoadingCopy>
           }
         >
-          <CourseSearch schools={schools} />
+          <CourseSearch {...search} />
         </Suspense>
       </PageBanner>
       <Suspense

@@ -12,57 +12,173 @@
     border-top: 1px solid var(--color-background-gray);
   }
 
-  /* Đăng nhập: thẻ ở giữa, hàng sách đứng ở đáy dải màu. */
+  /* Đăng nhập: góc thư viện bên trái, thẻ đăng nhập bên phải, chung một khung. */
 
-  .page-banner:has(> .login-shelf) {
-    --shelf-room: 17.5rem;
-    min-height: max(100svh, 53.75rem);
-    padding-bottom: var(--shelf-room);
+  .page-banner:has(.login-frame) {
+    padding-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .login-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    max-width: 66rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 2rem;
+    background: var(--color-background-card);
+    box-shadow: var(--night-shadow);
   }
 
   .login-card {
-    max-width: 28.75rem;
-    margin-inline: auto;
-    padding: clamp(1.5rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2.5rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.25rem);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
     text-align: center;
   }
 
-  .login-shelf {
-    position: absolute;
-    inset: auto 0 0;
-    overflow-x: clip;
+  .google-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-background-card);
   }
 
-  .login-books {
+  .login-card button > :has(> .google-mark) {
+    width: auto;
+    height: auto;
+  }
+
+  .login-scene {
+    position: relative;
+    isolation: isolate;
     display: flex;
-    align-items: flex-end;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 36rem;
+    padding: clamp(1.75rem, 3.4vw, 2.75rem) clamp(1.5rem, 3vw, 2.5rem) 0;
+  }
+
+  .login-slogan {
+    max-width: 9em;
+    font-family: var(--font-family-heading);
+    font-size: clamp(2rem, 3.2vw, 2.625rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .login-pitch ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .login-pitch li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+
+  .login-pitch li > :first-child {
+    flex: none;
+    margin-top: 0.1875rem;
+  }
+
+  /* Trăng ngoài cửa sổ vòm, đứng sau hàng sách. */
+  .login-window {
+    position: absolute;
+    right: 2.25rem;
+    bottom: 7.5rem;
+    z-index: -1;
+    width: 9.5rem;
+    height: 13rem;
+    overflow: hidden;
+    border: 0.375rem solid
+      color-mix(in srgb, var(--color-on-accent) 20%, transparent);
+    border-radius: 5rem 5rem 0.75rem 0.75rem;
+    background:
+      linear-gradient(
+          color-mix(in srgb, var(--color-on-accent) 20%, transparent),
+          color-mix(in srgb, var(--color-on-accent) 20%, transparent)
+        )
+        50% 0 / 0.25rem 100% no-repeat,
+      linear-gradient(var(--vnudocs-screen), var(--vnudocs-violet-soft));
+  }
+
+  .login-moon {
+    position: absolute;
+    top: 2.25rem;
+    left: 1.375rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--vnudocs-butter-pale);
+    box-shadow: 0 0 2.5rem 0.5rem
+      color-mix(in srgb, var(--vnudocs-butter) 55%, transparent);
+  }
+
+  .login-shelf {
+    margin-inline: calc(-1 * clamp(1.5rem, 3vw, 2.5rem));
+  }
+
+  .login-shelf .shelf-row {
     justify-content: center;
-    gap: 0.25rem;
-    padding-inline: 3vw;
+    padding-inline: 1rem;
   }
 
-  .login-books .shelf-book {
-    flex: 1 1 0;
-    min-width: 2.875rem;
-    border-radius: 0.5rem 0.5rem 0 0;
+  .login-shelf .shelf-board {
+    border-radius: 0;
+    box-shadow: none;
   }
 
-  .login-board {
-    height: 1.125rem;
-    background: linear-gradient(
-      var(--vnudocs-shelf-light),
-      var(--vnudocs-shelf-dark)
-    );
+  .login-cat {
+    flex: none;
+    width: 7.25rem;
+    margin: 0 0.375rem -0.25rem;
   }
 
-  /* Chân trang tối dần từ chính màu mép kệ, nên không lộ đường viền. */
-  main:has(.login-shelf) + .site-footer {
-    background: linear-gradient(
-      in oklab,
-      var(--vnudocs-shelf-dark),
-      var(--vnudocs-plum) calc(var(--dusk-height) * 0.6),
-      var(--color-accent) var(--dusk-height)
-    );
+  .login-plant {
+    flex: none;
+    width: 4rem;
+    margin-left: 0.5rem;
+  }
+
+  @media (max-width: 53.75rem) {
+    .login-frame {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 30rem;
+    }
+
+    .login-scene {
+      min-height: 0;
+      padding-top: 1.25rem;
+    }
+
+    .login-pitch,
+    .login-window {
+      display: none;
+    }
+
+    .login-shelf {
+      --book-scale: 0.72;
+    }
+
+    .login-cat {
+      width: 5.5rem;
+    }
+
+    .login-plant {
+      width: 3rem;
+    }
   }
 
   /* Thiết lập lần đầu */

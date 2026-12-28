@@ -237,7 +237,7 @@
     }
 
     .podium-avatar[data-poked] {
-      animation: avatar-hop 800ms ease-in-out;
+      animation: avatar-hop 460ms ease-in-out;
     }
 
     /* Vừa vote hay lưu thì biểu tượng nảy một cái. */
@@ -256,14 +256,8 @@
   }
 
   @keyframes avatar-hop {
-    20% {
-      transform: scale(1.1, 0.88);
-    }
-    50% {
-      transform: translateY(-1.25rem) rotate(8deg);
-    }
-    80% {
-      transform: scale(1.06, 0.94);
+    40% {
+      transform: scale(1.18);
     }
   }
 

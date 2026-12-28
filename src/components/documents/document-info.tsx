@@ -4,7 +4,7 @@ import { DocumentTypeTag } from "@/components/document-type-tag";
 import { UserAvatar } from "@/components/user-avatar";
 import type { DocumentView, PublicProfile } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { deletedUserLabel, schoolLabels } from "@/lib/labels";
+import { deletedUserLabel, schoolCodes, schoolLabels } from "@/lib/labels";
 
 function getFacts({
   course,
@@ -13,6 +13,7 @@ function getFacts({
 }: DocumentView): [term: string, detail: string][] {
   const facts: [string, string | null][] = [
     ["Môn học", course.code],
+    ["Trường", schoolCodes[course.school]],
     ["Kỳ học", studyTerm ?? "Chưa ghi"],
     ["Ngày duyệt", approvedAt && formatDate(approvedAt)],
   ];

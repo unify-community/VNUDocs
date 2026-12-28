@@ -154,18 +154,6 @@
    * Nền tan hẳn trước mép 2px, không phủ một lớp màu lên trên: ở tỉ lệ hiển thị
    * 125% hay 150%, lớp chuyển động bị làm tròn lệch 1px và lộ thành vạch sáng.
    */
-  .soft-gradient[data-fade="both"] {
-    --melt:
-      transparent 2px, rgb(0 0 0 / 6%) calc(var(--fade-height) * 0.15),
-      rgb(0 0 0 / 22%) calc(var(--fade-height) * 0.3),
-      rgb(0 0 0 / 50%) calc(var(--fade-height) * 0.5),
-      rgb(0 0 0 / 78%) calc(var(--fade-height) * 0.7),
-      rgb(0 0 0 / 94%) calc(var(--fade-height) * 0.85), #000 var(--fade-height);
-    mask-image:
-      linear-gradient(to top, var(--melt)), linear-gradient(var(--melt));
-    mask-composite: intersect;
-  }
-
   .glow {
     position: absolute;
   }

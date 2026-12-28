@@ -400,16 +400,15 @@
     margin-inline: calc(1rem * var(--book-scale, 1));
   }
 
-  /* Kệ nhỏ nằm trong khoảng chuyển màu nên không đẩy nội dung chân trang. */
-  .site-footer {
-    position: relative;
+  /* Mặt kệ trải hết bề ngang nội dung, sách và mèo dồn về bên phải. */
+  .footer-shelf {
+    max-width: 72rem;
+    margin: 0 auto 2.25rem;
   }
 
-  .footer-shelf {
-    position: absolute;
-    top: calc(var(--dusk-height) * 0.64);
-    right: calc(var(--gutter-right) + 2rem);
-    translate: 0 -100%;
+  .footer-shelf .shelf-row {
+    justify-content: flex-end;
+    padding-inline: 1.5rem;
   }
 
   .footer-shelf .shelf-board {
@@ -423,10 +422,10 @@
     transform-origin: 50% 100%;
   }
 
-  /* Trang chủ đã có mèo và kệ sách, chân trang ở đó lại không có nền sáng. */
+  /* Trang đã có hình riêng, hoặc cần yên tĩnh, thì chỉ còn mặt kệ. */
   main:has(
       > .contributors:last-child,
-      .login-shelf,
+      .login-scene,
       .upload-grid,
       .settings-page,
       .document-page,
@@ -436,7 +435,8 @@
       .admin-page
     )
     + .site-footer
-    .footer-shelf {
+    .footer-shelf
+    > .shelf-row {
     display: none;
   }
 
@@ -456,10 +456,6 @@
     .footer-shelf,
     .message-shelf {
       --book-scale: 0.6;
-    }
-
-    .footer-shelf {
-      right: var(--gutter-right);
     }
   }
 

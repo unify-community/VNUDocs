@@ -27,6 +27,7 @@ import { MOCK_NOW } from "./mock/now";
 import { mockTakedownRequests } from "./mock/takedowns";
 import { mockUsers } from "./mock/users";
 import { mockVotes } from "./mock/votes";
+import { schools } from "../labels";
 import { courses } from "./courses";
 
 const unpublished = mockDocuments.filter(
@@ -98,12 +99,17 @@ describe("getPublishedDocumentCounts", () => {
 
 describe("tra cứu", () => {
   it("chỉ hiện trường đã có môn học", async () => {
-    expect(await getSchoolsWithCourses()).toEqual(["UET"]);
+    expect(await getSchoolsWithCourses()).toEqual(
+      schools.filter((school) => school !== "OTHER"),
+    );
   });
 
   it("lọc môn theo năm và từ khóa", async () => {
     expect(await getCourses({ year: "1" })).toHaveLength(20);
-    expect(await getCourses({ school: "HUS" })).toEqual([]);
+    const husCourses = await getCourses({ school: "HUS" });
+    expect(new Set(husCourses.map(({ school }) => school))).toEqual(
+      new Set(["HUS"]),
+    );
     expect((await getCourses({ query: "ctdl" }))[0]?.code).toBe("UET.CS1058");
     expect((await getCourseBySlug("uet-cs1058"))?.code).toBe("UET.CS1058");
     expect(await getCourseBySlug("khong-co")).toBeNull();

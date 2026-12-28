@@ -4,6 +4,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { CatSit } from "@/components/illustrations/cats";
 import { ShelfBooks, type ShelfBook } from "./shelf-books";
+import { poke } from "@/components/motion/play-props";
 
 const leftBooks: readonly ShelfBook[] = [
   ["violet", 9.375],
@@ -34,7 +35,7 @@ export function MessagePage({
       hAlign="center"
       className="mx-auto w-full max-w-3xl px-4 pt-32 pb-16 text-center md:px-8 md:pt-40"
     >
-      <div aria-hidden data-poke="" className="message-shelf">
+      <div aria-hidden {...poke} className="message-shelf">
         <div className="shelf-row">
           <ShelfBooks books={leftBooks} />
           <CatSit className="message-cat" />

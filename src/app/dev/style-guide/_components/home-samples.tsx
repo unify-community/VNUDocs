@@ -3,7 +3,7 @@ import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { Bookshelf } from "@/components/home/bookshelf";
+import { CourseDeck } from "@/components/home/course-deck";
 import { Podium } from "@/components/leaderboard/podium";
 import { Notice } from "@/components/home/notice-board";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
@@ -71,7 +71,10 @@ export async function HomeSamples() {
           </Card>
         ))}
       </Grid>
-      <Bookshelf courses={courses.map(({ slug, name }) => ({ slug, name }))} />
+      <CourseDeck
+        courses={courses.map((course) => ({ ...course, documentCount: 0 }))}
+        totalCount={courses.length}
+      />
       <VStack className="notice-grid">
         {documents.map((document) => (
           <Notice key={document.id} document={document} />

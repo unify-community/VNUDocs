@@ -2,6 +2,7 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
 import type { LeaderboardEntry } from "@/lib/scoring";
+import { poke, pokeConfetti } from "@/components/motion/play-props";
 
 export const PODIUM_SIZE = 3;
 /** Màn hình rộng đủ chỗ cho năm bục, xem `.podium-wide`. */
@@ -61,7 +62,7 @@ export function Podium({
               {entry.rank === 1 && <span aria-hidden className="podium-rays" />}
               <span
                 className="podium-avatar"
-                data-poke={entry.rank === 1 ? "confetti" : ""}
+                {...(entry.rank === 1 ? pokeConfetti : poke)}
               >
                 {entry.rank === 1 && <Crown />}
                 <UserAvatar {...entry} size={72} tone="inherit" isDecorative />
