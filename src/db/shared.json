@@ -1,0 +1,147 @@
+[
+  {
+    "code": "PHI1006",
+    "name": "Triết học Mác – Lênin",
+    "scope": "VNU_COMMON",
+    "credits": 3,
+    "schools": [
+      "HSB",
+      "HUS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "UL",
+      "ULIS",
+      "UMP",
+      "USSH"
+    ]
+  },
+  {
+    "code": "PEC1008",
+    "name": "Kinh tế chính trị Mác – Lênin",
+    "scope": "VNU_COMMON",
+    "credits": 2,
+    "schools": [
+      "HSB",
+      "HUS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "UL",
+      "ULIS",
+      "UMP",
+      "USSH"
+    ]
+  },
+  {
+    "code": "PHI1002",
+    "name": "Chủ nghĩa xã hội khoa học",
+    "scope": "VNU_COMMON",
+    "credits": 2,
+    "schools": [
+      "HSB",
+      "HUS",
+      "IS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "UL",
+      "ULIS",
+      "UMP",
+      "USSH",
+      "VJU"
+    ]
+  },
+  {
+    "code": "HIS1001",
+    "name": "Lịch sử Đảng Cộng sản Việt Nam",
+    "scope": "VNU_COMMON",
+    "credits": 2,
+    "schools": [
+      "HSB",
+      "HUS",
+      "IS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "UL",
+      "ULIS",
+      "UMP",
+      "USSH",
+      "VJU"
+    ]
+  },
+  {
+    "code": "POL1001",
+    "name": "Tư tưởng Hồ Chí Minh",
+    "scope": "VNU_COMMON",
+    "credits": 2,
+    "schools": [
+      "HSB",
+      "HUS",
+      "IS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "UL",
+      "ULIS",
+      "UMP",
+      "USSH",
+      "VJU"
+    ]
+  },
+  {
+    "code": "VNU1001",
+    "name": "Nhập môn công nghệ số và ứng dụng trí tuệ nhân tạo",
+    "scope": "VNU_COMMON",
+    "credits": 3,
+    "schools": [
+      "UEB",
+      "UET",
+      "UL",
+      "ULIS",
+      "USSH",
+      "VJU"
+    ]
+  },
+  {
+    "code": "FLF1107",
+    "name": "Tiếng Anh B1",
+    "scope": "SHARED",
+    "credits": 5,
+    "schools": [
+      "HSB",
+      "HUS",
+      "SIS",
+      "UEB",
+      "UET",
+      "UL",
+      "UMP",
+      "USSH",
+      "VJU"
+    ]
+  },
+  {
+    "code": "THL1057",
+    "name": "Nhà nước và pháp luật đại cương",
+    "scope": "SHARED",
+    "credits": 2,
+    "schools": [
+      "HSB",
+      "HUS",
+      "SIS",
+      "UEB",
+      "UED",
+      "UET",
+      "ULIS",
+      "UMP",
+      "USSH",
+      "VJU"
+    ]
+  }
+]

@@ -127,7 +127,7 @@ export function CourseForm({
               placeholder="Chọn trường"
               size="lg"
               width="100%"
-              options={schoolOptions}
+              options={schoolOptions.filter(({ value }) => value !== "VNU")}
               isDisabled={course !== null && !canChangeSchool}
               disabledMessage="Môn đã có thì chưa đổi được trường."
               value={draft.school ?? undefined}

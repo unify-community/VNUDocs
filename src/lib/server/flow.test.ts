@@ -2,7 +2,10 @@ import { it, expect, vi, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
 import { allowed } from "@/modules/auth/auth.service";
-import { PATCH as patchAccount, POST as onboard } from "@/app/api/account/route";
+import {
+  PATCH as patchAccount,
+  POST as onboard,
+} from "@/app/api/account/route";
 import { GET as view } from "@/app/api/documents/[id]/view/route";
 import { GET as health } from "@/app/api/health/route";
 import { GET as myDocs } from "@/app/api/account/documents/route";
@@ -52,6 +55,7 @@ import {
 import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { GET as maintenance } from "@/app/api/maintenance/route";
+import { insertOfferings } from "@/db/offerings";
 import { db } from "@/db";
 import * as vote from "@/app/api/documents/[id]/vote/route";
 import * as bookmark from "@/app/api/documents/[id]/bookmark/route";
@@ -61,14 +65,7 @@ import { GET as requested } from "@/app/api/account/requests/route";
 import * as demand from "@/app/api/courses/[slug]/request/route";
 import { GET as ranking } from "@/app/api/leaderboard/route";
 import { GET as catalog } from "@/app/api/courses/route";
-import {
-  user,
-  session,
-  courses,
-  schools,
-  categories,
-  documents,
-} from "@/db/schema";
+import { user, session, schools, categories, documents } from "@/db/schema";
 
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
@@ -132,19 +129,28 @@ it.runIf(process.env.VNU_TEST_URL)(
         "utf8",
       ),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0005_bcnf.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0006_shared_courses.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
       { type: "slide", label: "Slide" },
     ]);
-    await db.insert(courses).values({
-      slug: "test",
-      name: "Toán",
-      school: "UET",
-      code: "T",
-      credits: 3,
-      semesters: [],
-    });
+    await db.transaction((tx) =>
+      insertOfferings(tx, [
+        {
+          slug: "test",
+          name: "Toán",
+          school: "UET",
+          code: "T",
+          credits: 3,
+        },
+      ]),
+    );
     const cookies: Record<string, string> = {};
     for (const role of ["student", "admin"] as const) {
       const token = crypto.randomUUID();
@@ -500,7 +506,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await attempt(1)).status).toBe(507);
     await db.$client.query("delete from avatar_uploads where user_id='other'");
     await db.$client.query(
-      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,format,extension,mime,object_key,status,uploaded_at) select gen_random_uuid(),'Stored','test','note','admin',5000000,'markdown','md','text/plain','stored/'||gen_random_uuid(),'published',now()-interval '2 days' from generate_series(1,49)",
+      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension,object_key,status,uploaded_at) select gen_random_uuid(),'Stored','test','note','admin',5000000,'md','stored/'||gen_random_uuid(),'published',now()-interval '2 days' from generate_series(1,49)",
     );
     expect(await (await attempt(5000000)).json()).toMatchObject({
       error: "ACCOUNT_STORAGE_LIMIT",
@@ -600,9 +606,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       ).status,
     ).toBe(200);
     const ownList = await (await myDocs(req("student"), {})).json();
-    expect(
-      ownList.find((x: { id: string }) => x.id === dupId),
-    ).toMatchObject({
+    expect(ownList.find((x: { id: string }) => x.id === dupId)).toMatchObject({
       status: "rejected",
       rejectionReason: "Fix title",
       hasFile: true,
@@ -658,9 +662,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     const { id: tdId } = await tdRes.json();
     const tdCtx = { params: Promise.resolve({ id: tdId }) };
     expect((await adminTakedowns(req("student"), {})).status).toBe(403);
-    expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject([
-      { id: tdId, status: "received", track: "B" },
-    ]);
+    expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject(
+      [{ id: tdId, status: "received", track: "B" }],
+    );
     const hiddenTd = await actTakedown(
       req("admin", { action: "hide", notified: true }, "PATCH"),
       tdCtx,
@@ -705,7 +709,11 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(
       (
         await actTakedown(
-          req("admin", { action: "restore", resolutionNote: "Valid counter" }, "PATCH"),
+          req(
+            "admin",
+            { action: "restore", resolutionNote: "Valid counter" },
+            "PATCH",
+          ),
           tdCtx,
         )
       ).status,
@@ -752,9 +760,10 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await act(claims[0], "restore")).status).toBe(200);
     expect(await claimStatus(claims[0])).toBe("restored");
     expect(await docStatus()).toBe("hidden");
-    await db.$client.query("update documents set status='removed' where id=$1", [
-      dupId,
-    ]);
+    await db.$client.query(
+      "update documents set status='removed' where id=$1",
+      [dupId],
+    );
     expect((await act(claims[1], "restore")).status).toBe(200);
     expect((await act(claims[2], "restore")).status).toBe(200);
     expect(await claimStatus(claims[2])).toBe("restored");
@@ -774,12 +783,8 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await adminQueue(req("student"), {})).status).toBe(403);
     expect((await adminQueue(req("admin"), {})).status).toBe(200);
     expect(
-      (
-        await adminAddSchool(
-          req("admin", { code: "HUS", name: "ĐH KHTN" }),
-          {},
-        )
-      ).status,
+      (await adminAddSchool(req("admin", { code: "HUS", name: "ĐH KHTN" }), {}))
+        .status,
     ).toBe(201);
     expect(
       (

@@ -16,7 +16,7 @@ vi.stubEnv("BETTER_AUTH_URL", origin);
 vi.stubEnv("BETTER_AUTH_SECRET", crypto.randomUUID());
 vi.stubEnv("GOOGLE_CLIENT_ID", "test");
 vi.stubEnv("GOOGLE_CLIENT_SECRET", "test");
-vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "vnu.edu.vn");
+vi.stubEnv("ALLOWED_EMAIL_DOMAINS", undefined);
 const { GET, POST } = await import("@/app/api/auth/[...all]/route");
 
 const encode = (value: object) =>
@@ -81,20 +81,26 @@ beforeEach(() => {
 });
 
 describe("quay về từ Google", () => {
-  it("email VNU thì tạo tài khoản, không giữ ảnh Google", async () => {
-    stubGoogle("an@vnu.edu.vn");
-    const response = await signInWithGoogle();
-    expect(response.status).toBe(302);
-    expect(locationOf(response).pathname).toBe("/onboarding");
-    expect(response.headers.getSetCookie().join()).toContain("session_token");
-    expect(store.user).toHaveLength(1);
-    expect(store.user[0]?.image ?? null).toBeNull();
-  });
+  it.each(["vnu.edu.vn", "hus.edu.vn", "sv.ussh.edu.vn", "st.vju.ac.vn"])(
+    "email %s thì tạo tài khoản, không giữ ảnh Google",
+    async (domain) => {
+      stubGoogle("an@" + domain);
+      const response = await signInWithGoogle();
+      expect(response.status).toBe(302);
+      expect(locationOf(response).pathname).toBe("/onboarding");
+      expect(response.headers.getSetCookie().join()).toContain("session_token");
+      expect(store.user).toHaveLength(1);
+      expect(store.user[0]?.image ?? null).toBeNull();
+    },
+  );
 
   it.each([
     ["ngoài VNU", "an@gmail.com", true],
     ["giống VNU", "an@evilvnu.edu.vn", true],
     ["VNU chưa xác minh", "an@vnu.edu.vn", false],
+    ["HUS chưa xác minh", "an@hus.edu.vn", false],
+    ["USSH sai miền", "an@ussh.edu.vn", true],
+    ["VJU sai miền", "an@st.vju.ac.vn.example.org", true],
   ])("email %s thì về trang đăng nhập", async (_, email, verified) => {
     stubGoogle(email, verified);
     const response = await signInWithGoogle();

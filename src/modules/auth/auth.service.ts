@@ -5,7 +5,10 @@ import { identitySchema } from "./auth.schema";
 import type { VerifiedIdentity } from "./auth.types";
 
 function matchesDomain({ email }: VerifiedIdentity) {
-  const domains = (process.env.ALLOWED_EMAIL_DOMAINS ?? "vnu.edu.vn")
+  const domains = (
+    process.env.ALLOWED_EMAIL_DOMAINS ??
+    "vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn"
+  )
     .toLowerCase()
     .split(",")
     .map((s) => s.trim());

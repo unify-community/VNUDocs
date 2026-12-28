@@ -30,6 +30,8 @@ const messages: Record<string, string> = {
   COURSE: "Không tìm thấy môn học này. Chọn lại môn rồi thử lại.",
   SCHOOL: "Không tìm thấy trường này. Chọn lại trường rồi thử lại.",
   SCHOOL_EXISTS: "Mã trường đã có. Nhập mã khác nhé.",
+  SHARED_COURSE:
+    "Không thể đổi mã hoặc tên học phần chung từ một trường riêng lẻ.",
   COURSE_EXISTS: "Môn này đã có. Tìm môn đó để sửa nhé.",
   USER: `Không tìm thấy người dùng này. ${reload}`,
   ACCOUNT: `Không tìm thấy tài khoản này. ${reload}`,

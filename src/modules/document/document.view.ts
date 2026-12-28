@@ -1,3 +1,4 @@
+import { storedFormat, semestersOfCourse } from "@/db/projections";
 import { sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { courses, documents as d, user } from "@/db/schema";
@@ -12,7 +13,7 @@ export const documentColumns = {
   id: d.id,
   title: d.title,
   type: d.type,
-  format: d.format,
+  format: storedFormat,
   extension: d.extension,
   courseSlug: d.courseSlug,
   uploaderId: d.uploaderId,
@@ -33,12 +34,13 @@ export const documentViewColumns = {
   rejectedAt: d.rejectedAt,
   rejectionReason: d.rejectionReason,
   course: {
+    scope: courses.scope,
     slug: courses.slug,
     code: courses.code,
     name: courses.name,
     school: courses.school,
     credits: courses.credits,
-    semesters: courses.semesters,
+    semesters: semestersOfCourse,
     aliases: sql<
       string[]
     >`array(select a.alias from course_aliases a where a.course_slug=${courses.slug} order by a.alias)`,

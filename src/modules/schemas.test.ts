@@ -26,9 +26,18 @@ const accepts = (
 ) => schema.safeParse(value).success;
 
 describe("đầu vào của máy chủ khớp với biểu mẫu", () => {
-  it.each(schools)("hồ sơ nhận trường %s", (school) => {
-    expect(accepts(onboardingSchema, { ...profile, school })).toBe(true);
+  it("VNU là nguồn tài liệu chung, không phải trường của người dùng", () => {
+    expect(accepts(onboardingSchema, { ...profile, school: "VNU" })).toBe(
+      false,
+    );
   });
+
+  it.each(schools.filter((s) => s !== "VNU"))(
+    "hồ sơ nhận trường %s",
+    (school) => {
+      expect(accepts(onboardingSchema, { ...profile, school })).toBe(true);
+    },
+  );
 
   it("hồ sơ chặn trường lạ và nickname sai quy tắc", () => {
     expect(accepts(onboardingSchema, { ...profile, school: "ABC" })).toBe(
