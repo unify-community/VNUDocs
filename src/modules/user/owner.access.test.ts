@@ -47,7 +47,9 @@ vi.mock("@/db", () => {
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });
     // Môn học thì có, còn lại coi như máy chủ không tìm thấy gì.
-    return { rows: sql.includes('from "courses"') ? [["uet-cs1058"]] : [] };
+    return {
+      rows: sql.includes('from "course_listing"') ? [["uet-cs1058"]] : [],
+    };
   });
   return {
     db: Object.assign(db, {

@@ -1,4 +1,8 @@
-import { storedFormat, semestersOfCourse } from "@/db/projections";
+import {
+  courseFamily,
+  storedFormat,
+  semestersOfCourse,
+} from "@/db/projections";
 import { and, eq, desc, sql, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -36,9 +40,9 @@ export async function publishedDetail(id: string) {
       related: sql`array_to_json(array(
       select json_build_object('id',other.id,'title',other.title,'type',other.type,
         'format',(select f.format from file_extensions f where f.extension=other.extension),'courseSlug',other.course_slug,'school',c.school)
-      from documents other join courses c on c.slug=other.course_slug
+      from documents other join course_listing c on c.slug=other.course_slug
       where other.status='published' and other.id<>${d.id}
-      and (c.slug=${courses.slug} or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
+      and (c.slug=${courses.slug} or (c.code=${courses.code} and c.scope=${courses.scope} and c.scope<>'SCHOOL_SPECIFIC') or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
       order by (c.slug=${courses.slug}) desc,other.approved_at desc,other.id limit 6
     ))`,
     })
@@ -50,6 +54,7 @@ export async function publishedDetail(id: string) {
 export function listCourses() {
   return db
     .select({
+      scope: courses.scope,
       slug: courses.slug,
       code: courses.code,
       name: courses.name,
@@ -61,7 +66,14 @@ export function listCourses() {
     })
     .from(courses)
     .leftJoin(aliases, eq(courses.slug, aliases.courseSlug))
-    .groupBy(courses.slug)
+    .groupBy(
+      courses.slug,
+      courses.code,
+      courses.school,
+      courses.name,
+      courses.credits,
+      courses.scope,
+    )
     .orderBy(courses.code);
 }
 export function findDocuments({
@@ -129,7 +141,7 @@ export function findDocuments({
     .where(
       and(
         eq(d.status, status),
-        courseSlug ? eq(d.courseSlug, courseSlug) : undefined,
+        courseSlug ? courseFamily(courseSlug) : undefined,
         q
           ? or(
               sql`vnu_fold(${d.title}) like vnu_fold(${term})`,

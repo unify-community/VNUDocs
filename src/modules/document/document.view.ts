@@ -34,6 +34,7 @@ export const documentViewColumns = {
   rejectedAt: d.rejectedAt,
   rejectionReason: d.rejectionReason,
   course: {
+    scope: courses.scope,
     slug: courses.slug,
     code: courses.code,
     name: courses.name,

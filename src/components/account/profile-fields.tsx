@@ -38,7 +38,7 @@ export function SchoolField({
       size="lg"
       width="100%"
       presentation="adaptive"
-      options={schoolOptions}
+      options={schoolOptions.filter(({ value }) => value !== "VNU")}
       value={draft.school ?? undefined}
       onChange={(value) =>
         onChange({

@@ -4,7 +4,7 @@ import { getNicknameError } from "@/lib/profile";
 const field = z.string().trim().min(1).max(100);
 
 export const onboardingSchema = z.object({
-  school: z.enum(schools),
+  school: z.enum(schools).exclude(["VNU"]),
   // Cùng quy tắc với biểu mẫu hồ sơ.
   nickname: z
     .string()

@@ -43,6 +43,13 @@
       "when": 1798460755407,
       "tag": "0005_bcnf",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798463048029,
+      "tag": "0006_shared_courses",
+      "breakpoints": true
     }
   ]
 }

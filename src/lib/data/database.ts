@@ -15,6 +15,7 @@ import {
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { db } from "@/db";
+import { courseFamily } from "@/db/projections";
 import { courses as c, documents as d, user } from "@/db/schema";
 import {
   documentColumns,
@@ -77,6 +78,7 @@ const getNow = () => new Date().toISOString();
 type CourseRow = Awaited<ReturnType<typeof listCourses>>[number];
 
 const toCourse = (row: CourseRow): Course => ({
+  scope: row.scope,
   slug: row.slug,
   code: row.code,
   name: row.name,
@@ -114,10 +116,18 @@ async function readDocumentCounts(): Promise<Record<string, number>> {
   "use cache";
   cacheLife(SHORT);
   const rows = await db
-    .select({ slug: d.courseSlug, count: sql<number>`count(*)::int` })
+    .select({
+      slug: sql<string>`member.slug`,
+      count: sql<number>`count(*)::int`,
+    })
     .from(d)
+    .innerJoin(sql`courses origin`, sql`origin.slug=documents.course_slug`)
+    .innerJoin(
+      sql`courses member`,
+      sql`member.code=origin.code and member.namespace=origin.namespace`,
+    )
     .where(isPublished)
-    .groupBy(d.courseSlug);
+    .groupBy(sql`member.slug`);
   return Object.fromEntries(rows.map(({ slug, count }) => [slug, count]));
 }
 
@@ -210,7 +220,7 @@ async function readDocuments({
       and(
         isPublished,
         match?.where,
-        courseSlug === undefined ? undefined : eq(d.courseSlug, courseSlug),
+        courseSlug === undefined ? undefined : courseFamily(courseSlug),
         type && eq(d.type, type),
         studyTerm === undefined ? undefined : eq(d.studyTerm, studyTerm),
         school && isSchool(school),
@@ -248,7 +258,7 @@ async function readDocumentGroups({
       and(
         isPublished,
         match?.where,
-        courseSlug === undefined ? undefined : eq(d.courseSlug, courseSlug),
+        courseSlug === undefined ? undefined : courseFamily(courseSlug),
       ),
     )
     .groupBy(d.type, d.studyTerm, c.school);
@@ -379,7 +389,7 @@ async function readRelated(id: string, limit: number): Promise<DocumentView[]> {
           isPublished,
           ne(d.id, id),
           or(
-            isSameCourse,
+            courseFamily(slug),
             and(
               ne(c.school, school),
               sql`vnu_fold(${c.name}) = vnu_fold(${name})`,

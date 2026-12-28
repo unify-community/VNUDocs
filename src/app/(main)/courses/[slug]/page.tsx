@@ -50,7 +50,13 @@ function describeCourse(course: Course): string {
   const years = getStudyYears(course).map((year) =>
     studyYearLabels[year].toLowerCase(),
   );
-  const detail = `${course.code}, ${course.credits} tín chỉ.`;
+  const scope =
+    course.scope === "VNU_COMMON"
+      ? "Học phần chung ĐHQGHN · "
+      : course.scope === "SHARED"
+        ? "Học phần liên trường · "
+        : "";
+  const detail = scope + `${course.code}, ${course.credits} tín chỉ.`;
   return years.length === 0
     ? detail
     : `${detail} Thường học ở ${joinWithOr(years)}.`;

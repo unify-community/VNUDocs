@@ -10,7 +10,7 @@
 ### 1.1. Điểm khác biệt cốt lõi
 - **Chuẩn hóa theo VNU:** Phân loại tài liệu theo **Trường thành viên / Khoa trực thuộc**, **Mã học phần** (VD: `UET.CS1058`, `UET.MAT1050`, `PHI1006`), **Giảng viên**, và **Kỳ học/Khóa**.
 - **Tìm kiếm theo ngôn ngữ sinh viên:** Hỗ trợ tìm không dấu, gõ tắt tên môn quen thuộc (VD: `CTDL`, `MMT`, `HDH`, `Triết`, `GT1`) thông qua bảng `course_aliases`.
-- **Mở để đọc, xác thực để đóng góp:** Bất kỳ ai cũng tìm, xem và tải được tài liệu `published` của mọi trường mà không cần đăng nhập; chỉ các tính năng cần tài khoản mới yêu cầu email VNU (xem mục 1.4). Sinh viên chính quy toàn ĐHQGHN (UET, HUS, USSH, UEB, ULIS, UMP, VJU, UL, UEd, HSB...) hiện dùng thống nhất đuôi **`@vnu.edu.vn`** trên nền tảng Google Workspace. Tuy nhiên hệ thống vẫn lưu danh sách domain hợp lệ trong biến môi trường (`ALLOWED_EMAIL_DOMAINS="vnu.edu.vn"`) để dễ mở rộng cho các chương trình liên kết/đặc thù (hoặc tên miền phụ như `@sv.ussh.edu.vn` nếu có). Chỉ email đã xác minh thuộc danh sách mới được đăng nhập và dùng các tính năng cần tài khoản. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
+- **Mở để đọc, xác thực để đóng góp:** Bất kỳ ai cũng tìm, xem và tải được tài liệu `published` của mọi trường mà không cần đăng nhập; chỉ các tính năng cần tài khoản mới yêu cầu email VNU (xem mục 1.4). Cấu hình mặc định là `ALLOWED_EMAIL_DOMAINS="vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn"`. Chỉ email đã xác minh thuộc danh sách mới được đăng nhập và dùng các tính năng cần tài khoản. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
 
 ### 1.2. Định dạng tài liệu hỗ trợ (MVP)
 - **PDF** (tài liệu ôn tập, đề cương, đề thi được phép công bố, slide đã xuất PDF được phép chia sẻ) — xem trực tiếp bằng `PDF.js`.

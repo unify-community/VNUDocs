@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   pgTable,
+  pgView,
   text,
   boolean,
   integer,
@@ -111,29 +112,56 @@ export const verification = pgTable(
   },
   (t) => [index().on(t.identifier)],
 );
-export const courses = pgTable(
+// The legacy SQL table "courses" holds school offerings. Its slug remains
+// the stable target of document, semester, alias and request foreign keys.
+export const courseDefinitions = pgTable(
+  "course_definitions",
+  {
+    code: text().notNull(),
+    namespace: text().notNull(),
+    name: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.code, t.namespace] })],
+);
+
+export const schoolCourses = pgTable(
   "courses",
   {
     slug: text().primaryKey(),
     code: text().notNull(),
-    name: text().notNull(),
+    namespace: text().notNull(),
     school: text()
       .notNull()
       .references(() => schools.code),
     credits: integer().notNull(),
   },
-  (t) => [unique().on(t.school, t.code)],
+  (t) => [
+    unique().on(t.school, t.code),
+    foreignKey({
+      columns: [t.code, t.namespace],
+      foreignColumns: [courseDefinitions.code, courseDefinitions.namespace],
+    }).onUpdate("cascade"),
+  ],
 );
+
+export const courses = pgView("course_listing", {
+  slug: text().notNull(),
+  code: text().notNull(),
+  name: text().notNull(),
+  school: text().notNull(),
+  credits: integer().notNull(),
+  scope: text().$type<"VNU_COMMON" | "SHARED" | "SCHOOL_SPECIFIC">().notNull(),
+}).existing();
 const course = () =>
   text("course_slug")
     .notNull()
-    .references(() => courses.slug);
+    .references(() => schoolCourses.slug);
 export const courseSemesters = pgTable(
   "course_semesters",
   {
     courseSlug: text("course_slug")
       .notNull()
-      .references(() => courses.slug, { onDelete: "cascade" }),
+      .references(() => schoolCourses.slug, { onDelete: "cascade" }),
     position: integer().notNull(),
     semester: text().notNull(),
   },

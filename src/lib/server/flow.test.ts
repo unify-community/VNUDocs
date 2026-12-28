@@ -55,6 +55,7 @@ import {
 import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { GET as maintenance } from "@/app/api/maintenance/route";
+import { insertOfferings } from "@/db/offerings";
 import { db } from "@/db";
 import * as vote from "@/app/api/documents/[id]/vote/route";
 import * as bookmark from "@/app/api/documents/[id]/bookmark/route";
@@ -64,14 +65,7 @@ import { GET as requested } from "@/app/api/account/requests/route";
 import * as demand from "@/app/api/courses/[slug]/request/route";
 import { GET as ranking } from "@/app/api/leaderboard/route";
 import { GET as catalog } from "@/app/api/courses/route";
-import {
-  user,
-  session,
-  courses,
-  schools,
-  categories,
-  documents,
-} from "@/db/schema";
+import { user, session, schools, categories, documents } from "@/db/schema";
 
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
@@ -138,18 +132,25 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0005_bcnf.sql", "utf8"),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0006_shared_courses.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
       { type: "slide", label: "Slide" },
     ]);
-    await db.insert(courses).values({
-      slug: "test",
-      name: "Toán",
-      school: "UET",
-      code: "T",
-      credits: 3,
-    });
+    await db.transaction((tx) =>
+      insertOfferings(tx, [
+        {
+          slug: "test",
+          name: "Toán",
+          school: "UET",
+          code: "T",
+          credits: 3,
+        },
+      ]),
+    );
     const cookies: Record<string, string> = {};
     for (const role of ["student", "admin"] as const) {
       const token = crypto.randomUUID();

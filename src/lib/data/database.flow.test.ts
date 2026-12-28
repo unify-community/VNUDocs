@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
+import { insertOfferings } from "@/db/offerings";
 import { db } from "@/db";
 import {
   aliases,
   categories,
   courseSemesters,
-  courses,
   documents,
   schools,
   user,
@@ -51,6 +51,47 @@ it.runIf(process.env.VNU_TEST_URL)(
     const folder = path.join(process.cwd(), "src", "db", "migrations");
     const files = readdirSync(folder).filter((name) => name.endsWith(".sql"));
     for (const file of files.toSorted()) {
+      if (file === "0006_shared_courses.sql") {
+        const client = await db.$client.connect();
+        try {
+          await client.query("begin");
+          await client.query(`
+            insert into schools(code) values ('UET'),('HUS'),('MOI');
+            insert into courses(slug,school,code,name,credits) values
+            ('old','UET','PHI1006','Triết học Mác - Lênin',3),
+            ('hus','HUS','PHI1006','Triết học Mác – Lênin',4),
+            ('different','MOI','PHI1006','Khác',2);
+            insert into course_semesters values ('old',1,'HK2');
+          `);
+          await client.query(readFileSync(path.join(folder, file), "utf8"));
+          const { rows } = await client.query(
+            "select slug,scope,credits from course_listing order by slug",
+          );
+          expect(rows).toEqual([
+            { slug: "different", scope: "SCHOOL_SPECIFIC", credits: 2 },
+            { slug: "hus", scope: "VNU_COMMON", credits: 4 },
+            { slug: "old", scope: "VNU_COMMON", credits: 3 },
+            { slug: "vnu-phi1006", scope: "VNU_COMMON", credits: 3 },
+          ]);
+          expect(
+            (
+              await client.query(
+                "select semester from course_semesters where course_slug='old'",
+              )
+            ).rows,
+          ).toEqual([{ semester: "HK2" }]);
+          expect(
+            (
+              await client.query(
+                "select alias from course_aliases where course_slug='old'",
+              )
+            ).rows,
+          ).toEqual([{ alias: "Triết học Mác - Lênin" }]);
+        } finally {
+          await client.query("rollback");
+          client.release();
+        }
+      }
       if (file === "0005_bcnf.sql") {
         const client = await db.$client.connect();
         try {
@@ -112,32 +153,32 @@ it.runIf(process.env.VNU_TEST_URL)(
       { type: "note", label: "Ghi chú" },
     ]);
     const course = { credits: 3 };
-    await db.insert(courses).values([
-      {
-        ...course,
-        slug: "uet-db",
-        code: "DB",
-        name: "Cơ sở dữ liệu",
-        school: "UET",
-      },
-      {
-        ...course,
-        slug: "hus-db",
-        code: "HDB",
-        name: "Cơ sở dữ liệu",
-        school: "HUS",
-      },
-      { ...course, slug: "moi-toan", code: "T", name: "Toán", school: "MOI" },
-    ]);
-    await db
-      .insert(courseSemesters)
-      .values(
-        ["uet-db", "hus-db", "moi-toan"].map((courseSlug) => ({
-          courseSlug,
-          semester: "HK1",
-          position: 1,
-        })),
-      );
+    await db.transaction((tx) =>
+      insertOfferings(tx, [
+        {
+          ...course,
+          slug: "uet-db",
+          code: "DB",
+          name: "Cơ sở dữ liệu",
+          school: "UET",
+        },
+        {
+          ...course,
+          slug: "hus-db",
+          code: "HDB",
+          name: "Cơ sở dữ liệu",
+          school: "HUS",
+        },
+        { ...course, slug: "moi-toan", code: "T", name: "Toán", school: "MOI" },
+      ]),
+    );
+    await db.insert(courseSemesters).values(
+      ["uet-db", "hus-db", "moi-toan"].map((courseSlug) => ({
+        courseSlug,
+        semester: "HK1",
+        position: 1,
+      })),
+    );
     await db.insert(aliases).values({ courseSlug: "uet-db", alias: "CSDL" });
     const account = { emailVerified: true, school: "UET" };
     await db.insert(user).values([
@@ -252,6 +293,49 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(terms.length).toBeGreaterThan(1);
     const [first] = await data.getLeaderboard();
     expect(first).toMatchObject({ rank: 1, userId: "an", school: "UET" });
+
+    const common = {
+      name: "Triết học Mác – Lênin",
+      code: "PHI1006",
+      credits: 3,
+    };
+    await db.transaction((tx) =>
+      insertOfferings(
+        tx,
+        [
+          { ...common, school: "UET", slug: "phi1006" },
+          { ...common, school: "HUS", slug: "hus-phi1006", credits: 4 },
+          { ...common, school: "MOI", slug: "local-phi1006", name: "Khác" },
+        ],
+        true,
+      ),
+    );
+    await db
+      .insert(documents)
+      .values(
+        ["phi1006", "hus-phi1006", "local-phi1006"].map((courseSlug, i) =>
+          toDocument(500 + i, { courseSlug }),
+        ),
+      );
+    expect(await data.getCourseBySlug("hus-phi1006")).toMatchObject({
+      scope: "VNU_COMMON",
+      credits: 4,
+    });
+    expect(getIds(await data.getDocuments({ courseSlug: "phi1006" }))).toEqual([
+      toId(500),
+      toId(501),
+    ]);
+    expect(
+      getIds(await data.getDocuments({ courseSlug: "phi1006", school: "HUS" })),
+    ).toEqual([toId(501)]);
+    expect(await data.getPublishedDocumentCounts()).toMatchObject({
+      phi1006: 2,
+      "hus-phi1006": 2,
+      "local-phi1006": 1,
+    });
+    expect(
+      await data.getDocumentGroups({ courseSlug: "phi1006" }),
+    ).toHaveLength(2);
   },
   60_000,
 );
