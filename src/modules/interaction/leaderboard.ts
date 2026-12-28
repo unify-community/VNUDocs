@@ -1,7 +1,11 @@
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { getRankingTerm, getRankingTermKey } from "@/lib/scoring";
+import {
+  APPROVED_DOCUMENT_POINTS,
+  getRankingTerm,
+  getRankingTermKey,
+} from "@/lib/scoring";
 import { effectiveVote } from "./interaction.repository";
 import { page } from "./interaction.service";
 
@@ -23,19 +27,19 @@ export async function leaderboard(req: Request) {
     end = boundary(half * 6);
   const result = await db.execute(sql`
 with contributions as (
-select uploader_id,10 as points from documents
+select uploader_id,${APPROVED_DOCUMENT_POINTS}::int as points,approved_at as at from documents
 where status='published' and approved_at>=${start} and approved_at<${end}
 union all
-select documents.uploader_id,votes.value from votes
+select documents.uploader_id,votes.value,votes.voted_at from votes
 join documents on documents.id=votes.document_id
 join users on users.id=votes.user_id
 where documents.status='published' and votes.voted_at>=${start} and votes.voted_at<${end}
 and ${effectiveVote}
 ), totals as (
-select uploader_id,sum(points)::int as points from contributions
+select uploader_id,sum(points)::int as points,max(at) as reached_at from contributions
 group by uploader_id having sum(points)>0
 )
-select (rank() over(order by points desc))::int as rank,users.id as "userId",
+select (row_number() over(order by points desc,reached_at,users.nickname,users.id))::int as rank,users.id as "userId",
 users.nickname,users.avatar_url as "avatarUrl",users.school,points
 from totals join users on users.id=totals.uploader_id
 where users.show_on_leaderboard and users.nickname is not null and users.school is not null
@@ -44,7 +48,7 @@ or (users.lock->>'level'='temporary'
 and case when (users.lock->>'unlockAt') ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})$'
 then (users.lock->>'unlockAt')::timestamptz<=now()
 else false end))
-order by points desc,users.nickname,users.id limit ${limit} offset ${offset}
+order by rank limit ${limit} offset ${offset}
 `);
   return { term, entries: result.rows };
 }

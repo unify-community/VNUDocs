@@ -309,7 +309,7 @@
 
   .course-title {
     margin-top: 0.25rem;
-    font-size: clamp(1.875rem, 3.4vw, 2.75rem);
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
     text-wrap: balance;
   }
 

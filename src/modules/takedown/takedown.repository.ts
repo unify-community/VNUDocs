@@ -3,17 +3,8 @@ import { db } from "@/db";
 import { documents as d, takedowns } from "@/db/schema";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
-
-export function addBusinessDays(start: Date, days: number) {
-  const result = new Date(start.getTime());
-  let remaining = days;
-  while (remaining > 0) {
-    result.setUTCDate(result.getUTCDate() + 1);
-    const dow = result.getUTCDay();
-    if (dow !== 0 && dow !== 6) remaining -= 1;
-  }
-  return result;
-}
+import { getCounterDeadline } from "@/lib/takedown";
+import { assertActionAllowed, assertCounterOpen } from "./takedown.rules";
 
 export function createTakedown(input: {
   documentId: string;
@@ -98,11 +89,12 @@ export function applyTakedownAction(
       .for("update");
     if (!existing) throw new Failure(404, "TAKEDOWN");
     const now = new Date();
+    assertActionAllowed(existing, action, resolutionNote, now);
     if (action === "hide") {
-      if (existing.status !== "received")
-        throw new Failure(409, "TAKEDOWN_CONFLICT");
       const counterDeadlineAt =
-        existing.track === "B" ? addBusinessDays(now, 10) : null;
+        existing.track === "B"
+          ? new Date(getCounterDeadline(now.toISOString()))
+          : null;
       await tx
         .update(d)
         .set({
@@ -131,8 +123,6 @@ export function applyTakedownAction(
       return updated;
     }
     if (action === "restore") {
-      if (!["hidden", "countered"].includes(existing.status))
-        throw new Failure(409, "TAKEDOWN_CONFLICT");
       await tx
         .update(d)
         .set({
@@ -165,8 +155,6 @@ export function applyTakedownAction(
       return updated;
     }
     if (action === "remove") {
-      if (!["received", "hidden", "countered"].includes(existing.status))
-        throw new Failure(409, "TAKEDOWN_CONFLICT");
       await tx
         .update(d)
         .set({ status: "removed", removedAt: now, removedBy: handlerId })
@@ -187,8 +175,6 @@ export function applyTakedownAction(
         });
       return updated;
     }
-    if (existing.status !== "received")
-      throw new Failure(409, "TAKEDOWN_CONFLICT");
     const [updated] = await tx
       .update(takedowns)
       .set({
@@ -263,25 +249,13 @@ export async function submitCounterNotice(
 ) {
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({
-        id: takedowns.id,
-        track: takedowns.track,
-        status: takedowns.status,
-        deadline: takedowns.counterDeadlineAt,
-        uploaderId: d.uploaderId,
-      })
+      .select({ takedown: takedowns })
       .from(takedowns)
       .innerJoin(d, eq(takedowns.documentId, d.id))
       .where(and(eq(takedowns.id, id), eq(d.uploaderId, ownerId)))
       .for("update");
     if (!row) throw new Failure(404, "DISPUTE");
-    if (
-      row.track !== "B" ||
-      row.status !== "hidden" ||
-      !row.deadline ||
-      row.deadline.getTime() < Date.now()
-    )
-      throw new Failure(409, "COUNTER_CLOSED");
+    assertCounterOpen(row.takedown, new Date());
     const [updated] = await tx
       .update(takedowns)
       .set({ status: "countered", counterNotice: notice })

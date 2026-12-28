@@ -28,6 +28,7 @@ Các màu còn lại có tên `--vnudocs-*` trong file theme. Chúng dành cho h
 - Chữ trên nền pastel là mực. Chữ trắng chỉ đặt trên `plum`, `plum-light`, `mulberry`, `violet` và nền mực.
 - Vùng nền tối đặt lớp `on-dark` để chữ, liên kết và vòng focus đổi sang trắng. Thẻ sáng nằm trong đó đặt lớp `on-light`.
 - Chữ đạt ít nhất 4.5:1; viền ô nhập và vòng focus ít nhất 3:1.
+- Chữ trắng nằm trên hiệu ứng sáng (tia sáng sau bục hạng nhất) phải có một lớp bóng tím mờ phía sau. Chữ phụ nằm thẳng trên gradient, không có thẻ, thì pha đậm hơn `--color-text-secondary` như trang cài đặt.
 - Không dùng màu làm dấu hiệu duy nhất: nhãn, lỗi và trạng thái luôn có chữ.
 - Trang và component chỉ dùng token, không viết mã màu. SVG cũng vậy: `fill="var(--vnudocs-sky)"`.
 
@@ -191,6 +192,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 
 ## Khu quản trị
 
+- Lề trái, lề phải thẳng với chân trang và các trang khác (nội dung rộng nhất 72rem). Khung chờ giữ sẵn một màn để chân trang không nhảy.
 - Giữ trơn: thẻ trắng, không hình, không nghiêng, không chuyển động trang trí.
 - `AdminTabs` là thanh thẻ chung, ghi số việc đang chờ. Trên điện thoại thanh cuộn ngang và tự đưa mục đang mở vào tầm nhìn.
 - `admin-chip` nói trạng thái bằng chữ, màu chỉ nhấn thêm: đỏ là quá hạn, san hô là gấp, vàng là sắp tới hạn, xám là chờ.
@@ -311,7 +313,11 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 
 - Luôn dùng `SchoolBadge`, file gốc nằm trong `public/schools/`.
 - Không vẽ lại, đổi màu, bóp méo hay cắt logo. Logo nằm trọn trong vòng tròn trắng viền mảnh.
-- Trường khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
+- Không sửa file trong `public/schools/`: không ghi đè, nén, cắt, đổi cỡ, đổi tên, đổi định dạng hay tạo lại. Không vẽ logo bằng SVG hay CSS, không dùng filter, blend, opacity. Chỉ đổi kích thước hiển thị, giữ tỉ lệ bằng `object-contain`, qua `next/image` với `sizes` đúng cỡ.
+- Nền vòng tròn luôn trắng vì vài logo có phần trong suốt. Logo có góc phải thu nhỏ để không chạm vòng tròn.
+- 13 lựa chọn, theo thứ tự trong `schools` ở `src/lib/labels.ts`: UET, HUS, USSH, ULIS, UEB, UEd, VJU, UMP, UL, HSB, IS, SIS, rồi "Đơn vị khác thuộc VNU" luôn đứng cuối. `schoolLabels` là nhãn ngắn, `schoolNames` là tên đầy đủ, chữ thay thế của logo dùng tên đầy đủ.
+- Ô chọn trường dùng `schoolOptions`: logo, nhãn ngắn và tên đầy đủ.
+- Đơn vị khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
 - Không đặt logo trường hay logo ĐHQGHN ở navbar và footer.
 - Logo chỉ cho biết người dùng thuộc trường nào. Không đặt logo ở chỗ khiến người xem hiểu là trường bảo trợ trang.
 

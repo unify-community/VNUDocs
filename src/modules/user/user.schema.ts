@@ -1,9 +1,16 @@
 import { z } from "zod";
+import { schools } from "@/lib/labels";
+import { getNicknameError } from "@/lib/profile";
 const field = z.string().trim().min(1).max(100);
 
 export const onboardingSchema = z.object({
-  school: z.enum(["UET", "HUS", "USSH", "OTHER"]),
-  nickname: field,
+  school: z.enum(schools),
+  // Cùng quy tắc với biểu mẫu hồ sơ.
+  nickname: z
+    .string()
+    .trim()
+    .normalize("NFC")
+    .refine((value) => getNicknameError(value) === undefined),
   faculty: field,
   cohort: field,
   terms: z.literal(true),

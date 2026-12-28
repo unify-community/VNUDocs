@@ -160,6 +160,7 @@
   .dispute-status[data-urgent] .takedown-heading {
     color: inherit;
     font-size: 2rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .case-timeline {

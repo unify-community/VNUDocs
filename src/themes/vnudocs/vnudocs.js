@@ -608,6 +608,12 @@ export const vnudocsTheme = {
     "file-input": {
       "mode:dropzone": {
         "--color-text-secondary": "light-dark(#474747, #c6c6c6)"
+      },
+      "base": {
+        ":focus-within": {
+          "outline": "2px solid var(--focus-outline-color)",
+          "outlineOffset": "1px"
+        }
       }
     },
     "citation": {

@@ -5,6 +5,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { focusField } from "@/components/focus-field";
+import { schoolOptions } from "@/components/school-options";
 import { DialogActions } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
 import {
@@ -13,10 +14,8 @@ import {
   toCourse,
   type CourseDraft,
 } from "@/lib/admin-forms";
-import { schoolLabels } from "@/lib/labels";
-import type { Course, School } from "@/lib/types";
-
-const schools = Object.keys(schoolLabels) as School[];
+import { schools } from "@/lib/labels";
+import type { Course } from "@/lib/types";
 
 const toDraft = (course: Course | null): CourseDraft => ({
   code: course?.code ?? "",
@@ -122,10 +121,7 @@ export function CourseForm({
               placeholder="Chọn trường"
               size="lg"
               width="100%"
-              options={schools.map((value) => ({
-                value,
-                label: schoolLabels[value],
-              }))}
+              options={schoolOptions}
               value={draft.school ?? undefined}
               onChange={(value) =>
                 change({

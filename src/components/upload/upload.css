@@ -72,6 +72,19 @@
     translate: 0 -84%;
   }
 
+  /* Hẹp quá thì mèo né sang mép, rồi ẩn hẳn, để không che chữ "Chọn tệp". */
+  @media (max-width: 22rem) {
+    .dropzone-cat {
+      right: 0;
+    }
+  }
+
+  @media (max-width: 19.9rem) {
+    .dropzone-cat {
+      display: none;
+    }
+  }
+
   .dropzone[data-over] .dropzone-cat > svg {
     translate: 0 -120%;
     scale: 1.2;

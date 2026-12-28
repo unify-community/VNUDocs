@@ -214,7 +214,7 @@ export function TakedownForm({
         <TextInput
           aria-required
           label="Đường dẫn tài liệu"
-          placeholder="Dán liên kết của tài liệu trên VNUDocs"
+          placeholder="Dán đường dẫn tài liệu"
           size="lg"
           value={draft.link}
           onChange={(link) => change({ link })}

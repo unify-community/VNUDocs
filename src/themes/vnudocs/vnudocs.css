@@ -666,6 +666,11 @@
     --color-text-secondary: light-dark(#474747, #c6c6c6);
   }
 
+  .astryx-file-input:focus-within {
+    outline: 2px solid var(--focus-outline-color);
+    outline-offset: 1px;
+  }
+
   .astryx-citation[data-variant="number"] {
     --color-text-secondary: light-dark(#474747, #c6c6c6);
   }

@@ -9,7 +9,7 @@ import {
   type AccountPageProps,
 } from "@/components/account/require-account";
 import { LoadingCopy } from "@/components/loading-copy";
-import { schoolLabels } from "@/lib/labels";
+import { schoolNames } from "@/lib/labels";
 import { saveProfile } from "@/lib/session/account-setup";
 import type { User } from "@/lib/types";
 import { AvatarEditor } from "./avatar-editor";
@@ -33,7 +33,7 @@ const sections = {
   },
   data: {
     title: "Dữ liệu của tôi",
-    description: "Tải về một tệp JSON, mở được bằng mọi phần mềm đọc chữ.",
+    description: "Tải xuống một tệp JSON, mở được bằng mọi phần mềm đọc chữ.",
   },
   deletion: {
     title: "Xóa tài khoản",
@@ -127,7 +127,7 @@ function SettingsContent({
 function LockedProfile({ user }: { user: User }) {
   const facts = [
     ["Nickname", user.nickname],
-    ["Trường", schoolLabels[user.school]],
+    ["Trường", schoolNames[user.school]],
     ["Khóa", user.cohort],
     ["Khoa", user.faculty],
   ];

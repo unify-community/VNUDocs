@@ -1,7 +1,7 @@
 /* Trang kết quả tìm kiếm. Kích thước theo bản vẽ docs/design/search.html. */
 @layer components {
   .search-title {
-    font-size: clamp(1.875rem, 3.4vw, 3rem);
+    font-size: clamp(2rem, 3.4vw, 3rem);
     overflow-wrap: anywhere;
     text-wrap: balance;
     /* Cắt sau 2 dòng: đủ cao để không xén dấu chồng và không lộ dấu dòng 3. */

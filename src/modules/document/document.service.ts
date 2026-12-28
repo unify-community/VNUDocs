@@ -4,6 +4,7 @@ import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
 import { put, copyAndCheck, download, remove } from "@/lib/server/storage";
+import { getStoredFormat } from "@/lib/upload-files";
 import * as repository from "./document.repository";
 import { uploadSchema, resubmitSchema } from "./document.schema";
 export async function beginUpload(req: Request) {
@@ -19,8 +20,8 @@ export async function beginUpload(req: Request) {
   if (!copyright || !(await repository.courseExists(data.courseSlug)))
     throw new Failure(400, "COURSE");
   const extension = filename.split(".").pop()!.toLowerCase();
-  const format =
-    extension === "pdf" ? "pdf" : extension === "md" ? "markdown" : "code";
+  const format = getStoredFormat(filename);
+  if (format === null) throw new Failure(400, "FILE_TYPE");
   const mime = format === "pdf" ? "application/pdf" : "text/plain";
   const id = crypto.randomUUID();
   const url = await put(id, mime, data.sizeBytes);

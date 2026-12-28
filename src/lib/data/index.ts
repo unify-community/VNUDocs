@@ -19,6 +19,7 @@ import {
   type LeaderboardEntry,
   type RankingTerm,
 } from "../scoring";
+import { schools } from "../labels";
 import { findSimilarCourses } from "../search";
 import { listStudyTerms } from "../study-terms";
 import type {
@@ -134,7 +135,8 @@ function getOpenDisputeId(documentId: string): string | null {
 // Hàm công khai: khách cũng gọi được, chỉ trả tài liệu published.
 
 export async function getSchoolsWithCourses(): Promise<School[]> {
-  return [...new Set(courses.map((course) => course.school))];
+  const available = new Set(courses.map(({ school }) => school));
+  return schools.filter((school) => available.has(school));
 }
 
 export async function getCourses(

@@ -109,7 +109,7 @@ function NoDocuments({ hasCourses }: { hasCourses: boolean }) {
       actions={
         <Button
           size="lg"
-          label="Xem danh sách môn học"
+          label="Xem các môn học"
           href="/courses"
           className="px-5"
         />

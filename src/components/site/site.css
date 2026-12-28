@@ -437,6 +437,17 @@
     .nav-upload {
       display: none;
     }
+
+    main .astryx-button {
+      height: auto;
+      min-height: 2.75rem;
+      padding-block: 0.25rem;
+      text-align: center;
+    }
+
+    main .astryx-button span {
+      white-space: normal;
+    }
   }
 
   /* Phóng chữ 200% trên điện thoại thì nhãn nút xuống dòng, không bị cắt. */
