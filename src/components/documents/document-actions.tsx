@@ -1,9 +1,11 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type MouseEvent } from "react";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Text } from "@astryxdesign/core/Text";
 import { ToggleButton } from "@astryxdesign/core/ToggleButton";
+import { burst } from "@/components/motion/burst";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import {
   useAccountGate,
   type AccountGate,
@@ -51,8 +53,9 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
       "Mỗi tài khoản email VNU vote một lần cho mỗi tài liệu. Xem và tải xuống không cần đăng nhập.",
   });
   const reportProblem = useProblemToast();
-  const vote = (value: 1 | -1) =>
+  const vote = (value: 1 | -1, { currentTarget }: MouseEvent) =>
     gate.guard(() => {
+      if (choice !== value) burst(currentTarget, value === 1 ? "up" : "down");
       toggleVote(value).catch((error: unknown) =>
         reportProblem(error, `vote-${document.id}`),
       );
@@ -62,7 +65,6 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
   const shared = {
     isDisabled: isOwn,
     "aria-describedby": isOwn ? reasonId : undefined,
-    className: "action-pill",
     ...popupProps(gate),
   };
 
@@ -70,21 +72,23 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
     <>
       <ToggleButton
         {...shared}
+        className="action-pill action-up"
         label={`Upvote, đang có ${upvotes}`}
         isPressed={choice === 1}
-        onPressedChange={() => vote(1)}
+        onPressedChange={(_, event) => vote(1, event)}
         icon={<Icon icon="arrowUp" size="md" />}
       >
-        {upvotes}
+        <RollingNumber value={upvotes} />
       </ToggleButton>
       <ToggleButton
         {...shared}
+        className="action-pill action-down"
         label={`Downvote, đang có ${downvotes}`}
         isPressed={choice === -1}
-        onPressedChange={() => vote(-1)}
+        onPressedChange={(_, event) => vote(-1, event)}
         icon={<Icon icon="arrowDown" size="md" />}
       >
-        {downvotes}
+        <RollingNumber value={downvotes} />
       </ToggleButton>
       {isOwn && (
         <Text
@@ -110,7 +114,8 @@ function SaveButton({ documentId }: { documentId: string }) {
       "Tài liệu đã lưu nằm trong tủ tài liệu của bạn. Xem và tải xuống không cần đăng nhập.",
   });
   const reportProblem = useProblemToast();
-  const toggle = () => {
+  const toggle = ({ currentTarget }: MouseEvent) => {
+    if (!isSaved) burst(currentTarget, "save");
     setIsSaved(!isSaved).catch((error: unknown) =>
       reportProblem(error, `save-${documentId}`),
     );
@@ -121,7 +126,7 @@ function SaveButton({ documentId }: { documentId: string }) {
       <ToggleButton
         label={label}
         isPressed={isSaved}
-        onPressedChange={() => gate.guard(toggle)}
+        onPressedChange={(_, event) => gate.guard(() => toggle(event))}
         icon={<Icon icon={BookmarkIcon} size="md" />}
         pressedIcon={<Icon icon={BookmarkFilledIcon} size="md" />}
         className="action-pill action-save"

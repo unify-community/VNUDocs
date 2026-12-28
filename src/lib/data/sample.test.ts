@@ -104,8 +104,7 @@ describe("tra cứu", () => {
     );
   });
 
-  it("lọc môn theo năm và từ khóa", async () => {
-    expect(await getCourses({ year: "1" })).toHaveLength(20);
+  it("lọc môn theo trường và từ khóa", async () => {
     const husCourses = await getCourses({ school: "HUS" });
     expect(new Set(husCourses.map(({ school }) => school))).toEqual(
       new Set(["HUS"]),

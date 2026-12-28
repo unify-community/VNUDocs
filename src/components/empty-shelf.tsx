@@ -7,15 +7,17 @@ import { poke } from "@/components/motion/play-props";
 export function EmptyShelf({
   title,
   description,
+  headingLevel = 2,
   children,
 }: {
   title: string;
   description: string;
+  headingLevel?: 2 | 3;
   children: ReactNode;
 }) {
   return (
     <EmptyState
-      headingLevel={2}
+      headingLevel={headingLevel}
       icon={<CatPeek {...poke} className="empty-cat" />}
       title={title}
       description={description}

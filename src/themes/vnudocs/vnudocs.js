@@ -327,6 +327,7 @@ export const vnudocsTheme = {
     "--vnudocs-leaf-dark": "#2f7356",
     "--vnudocs-shelf-light": "#a29bdc",
     "--vnudocs-shelf-dark": "#776cb9",
+    "--vnudocs-metal-bright": "#f3f2fb",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
     "--vnudocs-rope": "#8d87d8",
@@ -390,6 +391,7 @@ export const vnudocsTheme = {
     "--vnudocs-leaf-dark": "vnudocs",
     "--vnudocs-shelf-light": "vnudocs",
     "--vnudocs-shelf-dark": "vnudocs",
+    "--vnudocs-metal-bright": "vnudocs",
     "--vnudocs-metal-light": "vnudocs",
     "--vnudocs-metal-dark": "vnudocs",
     "--vnudocs-rope": "vnudocs",
@@ -626,7 +628,7 @@ export const vnudocsTheme = {
         "backgroundColor": "var(--color-error)",
         "color": "var(--color-on-error)",
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--color-error) 60%, transparent)"
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-blood), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--color-error) 55%, transparent)"
       },
       "base": {
         "borderRadius": "var(--radius-full)"
@@ -634,35 +636,22 @@ export const vnudocsTheme = {
       "variant:secondary": {
         "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)",
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent))",
-        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 10%, transparent)",
-        ":hover": {
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 85%, transparent), color-mix(in srgb, var(--color-background-card) 40%, transparent))",
-          "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 12px 22px -12px color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent)"
-        }
+        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-lilac), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent)"
       },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
         "color": "var(--color-on-accent)",
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-violet) 60%, transparent)",
-        ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
-          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent)"
-        }
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-plum), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-violet) 55%, transparent)"
       },
       "variant:caution": {
         "backgroundColor": "var(--vnudocs-blush)",
-        "color": "var(--vnudocs-blood)"
+        "color": "var(--vnudocs-blood)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-blush-deep), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-warm) 55%, transparent)"
       },
       "variant:primary": {
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-shadow-tint) 60%, transparent)",
-        ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
-          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-shadow-tint) 70%, transparent)"
-        }
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-violet), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent)"
       }
     },
     "badge": {

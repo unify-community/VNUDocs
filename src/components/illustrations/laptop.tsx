@@ -1,6 +1,7 @@
 import type { DocumentType } from "@/lib/types";
 import { BinaryTree } from "./binary-tree";
 import { DocumentIllustration } from "./document-illustration";
+import { LaptopDeck } from "./laptop-deck";
 
 const pages: {
   type: DocumentType;
@@ -44,6 +45,7 @@ export function Laptop({ active }: { active: DocumentType }) {
       data-tilt
     >
       <div className="laptop-lid">
+        <span className="laptop-camera" />
         <div className="laptop-screen">
           <div className="laptop-bar">
             <span className="laptop-files">
@@ -91,7 +93,7 @@ export function Laptop({ active }: { active: DocumentType }) {
           <span className="laptop-glare" data-glare />
         </div>
       </div>
-      <div className="laptop-base" />
+      <LaptopDeck />
     </div>
   );
 }

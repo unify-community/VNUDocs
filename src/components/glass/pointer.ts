@@ -1,7 +1,6 @@
 /** Đọc vị trí trước, trả về hàm ghi, để các phần tử không làm nhau tính lại bố cục. */
 type Follower = (x: number, y: number) => () => void;
 
-const MAX_SHIFT = 25;
 const followers = new Map<HTMLElement, Follower>();
 let media: MediaQueryList | undefined;
 let frame = 0;
@@ -52,20 +51,6 @@ function follow(element: HTMLElement, follower: Follower) {
 const isOnScreen = ({ top, bottom }: DOMRect) =>
   bottom > 0 && top < window.innerHeight;
 const skip = () => undefined;
-
-/** Ref callback: dời nền theo chuột, tối đa 25px mỗi hướng. */
-export function attachDrift(element: HTMLElement | null) {
-  if (element === null) return;
-  return follow(element, (x, y) => {
-    if (!isOnScreen(element.getBoundingClientRect())) return skip;
-    const shiftX = (x / window.innerWidth - 0.5) * 2 * MAX_SHIFT;
-    const shiftY = (y / window.innerHeight - 0.5) * 2 * MAX_SHIFT;
-    return () => {
-      element.style.setProperty("--drift-x", `${shiftX.toFixed(1)}px`);
-      element.style.setProperty("--drift-y", `${shiftY.toFixed(1)}px`);
-    };
-  });
-}
 
 /** Ref callback: cho biết vị trí chuột so với góc trên trái của thẻ kính. */
 export function attachLight(element: HTMLElement | null) {

@@ -36,6 +36,17 @@
     font-size: 0.9375rem;
   }
 
+  /* Tải xong thì dấu tích trồi lên trong nút. */
+  .download-done {
+    display: inline-flex;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .download-done {
+      animation: rise 420ms var(--ease-spring);
+    }
+  }
+
   .document-votes {
     display: flex;
     gap: 1rem;

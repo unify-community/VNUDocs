@@ -4,7 +4,8 @@ import { burstConfetti } from "./confetti";
 const GAZE_X = 3.4;
 const GAZE_Y = 1.6;
 const WAVE_RADIUS = 210;
-const WAVE_STRETCH = 0.2;
+/** Cuốn ngay dưới chuột được kéo lên bao nhiêu rem, bằng phần chân sách khuất sau kệ. */
+const WAVE_LIFT = 0.7;
 const POKE_MS = 1500;
 
 const isOnScreen = ({ top, bottom, width }: DOMRect) =>
@@ -35,7 +36,7 @@ function lookAt(root: HTMLElement, x: number, y: number) {
   }
 }
 
-/** Sách trong `data-wave` cao lên quanh chỗ chuột, như một làn sóng. */
+/** Sách trong `data-wave` được kéo khỏi kệ quanh chỗ chuột, như một làn sóng. */
 function raiseWave(root: HTMLElement, x: number, y: number) {
   for (const row of root.querySelectorAll<HTMLElement>("[data-wave]")) {
     const box = row.getBoundingClientRect();
@@ -53,7 +54,9 @@ function raiseWave(root: HTMLElement, x: number, y: number) {
       const near = isNear ? Math.max(0, 1 - distance / WAVE_RADIUS) : 0;
       const eased = near * near * (3 - 2 * near);
       book.style.transform =
-        eased === 0 ? "" : `scaleY(${(1 + eased * WAVE_STRETCH).toFixed(3)})`;
+        eased === 0
+          ? ""
+          : `translateY(calc(${(-eased * WAVE_LIFT).toFixed(3)}rem * var(--book-scale, 1)))`;
     });
   }
 }

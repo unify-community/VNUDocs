@@ -27,6 +27,30 @@ export const scoringRules = [
   { reason: "Mỗi downvote", points: "−1" },
 ] as const;
 
+/** Kỳ đầu tiên có thưởng. Bảng của các kỳ trước không ghi thưởng. */
+const FIRST_REWARD_TERM: RankingTerm = { year: 2026, half: 2 };
+
+/** Tiền thưởng mỗi kỳ (hai quý), theo thứ tự hạng 1, 2, 3. Đơn vị: đồng. */
+const rewards = [100_000, 50_000, 10_000] as const;
+
+export interface RankingReward {
+  rank: number;
+  amount: string;
+}
+
+/** Phần thưởng của một kỳ, đã viết sẵn để hiện; rỗng nếu kỳ đó chưa có thưởng. */
+export function getRankingRewards(term: RankingTerm): RankingReward[] {
+  const isBefore =
+    term.year < FIRST_REWARD_TERM.year ||
+    (term.year === FIRST_REWARD_TERM.year &&
+      term.half < FIRST_REWARD_TERM.half);
+  if (isBefore) return [];
+  return rewards.map((amount, index) => ({
+    rank: index + 1,
+    amount: `${amount.toLocaleString("vi-VN")}đ`,
+  }));
+}
+
 // Việt Nam dùng UTC+7 quanh năm, không có giờ mùa hè.
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 

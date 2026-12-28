@@ -98,6 +98,16 @@ describe("PATCH /api/account", () => {
     });
   });
 
+  it("đổi trường hay khoa thì khoa phải thuộc trường đó", async () => {
+    signInAs({});
+    const status = async (body: object) =>
+      (await PATCH(send("PATCH", body), {})).status;
+    expect(await status({ faculty: "Khoa Công nghệ thông tin" })).toBe(200);
+    expect(await status({ faculty: "Khoa Vật lý" })).toBe(400);
+    expect(await status({ school: "HUS" })).toBe(400);
+    expect(await status({ school: "HUS", faculty: "Khoa Vật lý" })).toBe(200);
+  });
+
   it("thân rỗng hoặc trường lạ là dữ liệu sai", async () => {
     signInAs({});
     for (const body of [{}, { role: "admin" }, { school: "ABC" }]) {
@@ -111,7 +121,7 @@ it("POST ghi đúng phiên bản điều khoản đang dùng", async () => {
   const body = {
     school: "UET",
     nickname: "an.k70",
-    faculty: "CNTT",
+    faculty: "Khoa Công nghệ thông tin",
     cohort: "K70",
     terms: true,
     privacy: true,

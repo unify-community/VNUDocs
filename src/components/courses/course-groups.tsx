@@ -14,7 +14,7 @@ import {
   type CourseFilters,
 } from "@/lib/course-filters";
 import { useShowMore } from "@/components/show-more";
-import { schoolLabels, studyYearLabels } from "@/lib/labels";
+import { schoolLabels } from "@/lib/labels";
 import type { Course, School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { BookCover } from "./book-cover";
@@ -31,11 +31,10 @@ interface CourseGroupsProps {
   isSample: boolean;
 }
 
-/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" ở năm 2. */
-function describeFilters({ query = "", year, school }: CourseFilters) {
+/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" của UET. */
+function describeFilters({ query = "", school }: CourseFilters) {
   return [
     query.trim() !== "" && `khớp "${query.trim()}"`,
-    year && `ở ${studyYearLabels[year].toLowerCase()}`,
     school &&
       (school === "VNU"
         ? "trong nhóm môn chung"
