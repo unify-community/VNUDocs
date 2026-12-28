@@ -1,6 +1,6 @@
 # Mô hình dữ liệu
 
-[Schema Drizzle](../src/db/schema.ts) và [migration PostgreSQL](../src/db/migrations/0000_vnudocs.sql) là nguồn định nghĩa 18 bảng. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE. Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags.
+[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **19 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
 
 ~~~mermaid
 erDiagram
@@ -8,18 +8,23 @@ erDiagram
     schools o|--o{ users : school
     users ||--o{ accounts : user_id
     users ||--o{ sessions : user_id
+    users o|--o{ user_sanctions : user_id
+    users o|--o{ user_sanctions : actor_id
     courses ||--o{ course_aliases : course_slug
     courses ||--o{ documents : course_slug
     categories ||--o{ documents : type
     users o|--o{ documents : uploader_id
     users o|--o{ documents : reviewer_id
+    users o|--o{ documents : removed_by
     documents ||--o{ document_tags : document_id
     tags ||--o{ document_tags : tag
     documents ||--o{ reports : document_id
     users o|--o{ reports : reporter_id
+    users o|--o{ reports : resolved_by
     users o|--o{ consent_logs : user_id
     documents o|--o{ consent_logs : document_id
     documents ||--o{ takedown_requests : document_id
+    users o|--o{ takedown_requests : handler_id
     users ||--o{ document_requests : user_id
     courses ||--o{ document_requests : course_slug
     users ||--o{ votes : user_id

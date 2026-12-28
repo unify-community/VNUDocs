@@ -4,7 +4,6 @@ import { isUserLocked } from "./scoring";
 import type {
   AccountLock,
   Course,
-  DocumentType,
   IsoDateTime,
   LockLevel,
   ReportReason,
@@ -13,10 +12,6 @@ import type {
 } from "./types";
 
 export const ADMIN_TEXT_MAX = 500;
-
-/** Slide và đề thi phải có bằng chứng được phép thì mới duyệt được. */
-export const needsEvidenceCheck = (type: DocumentType) =>
-  type === "slide" || type === "exam";
 
 /** Báo cáo thuộc luồng A của Chính sách gỡ bỏ. */
 const urgentReasons: readonly ReportReason[] = [
@@ -40,7 +35,7 @@ function getReasonError(text: string, missing: string): string | undefined {
 
 export const rejectionReasons = [
   "Mờ, thiếu trang hoặc không đọc được",
-  "Thiếu bằng chứng được phép",
+  "Chưa được phép chia sẻ công khai",
   "Sai môn hoặc sai loại",
   "Nội dung không được phép đăng",
 ] as const;

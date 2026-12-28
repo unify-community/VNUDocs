@@ -24,6 +24,10 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
         return Response.json({ error: err.message }, { status: err.status });
       if (err instanceof z.ZodError || err instanceof SyntaxError)
         return Response.json({ error: "INVALID_INPUT" }, { status: 400 });
+      if (process.env.SENTRY_DSN) {
+        const { captureException } = await import("@sentry/nextjs");
+        captureException(err);
+      }
       console.error("API error", err instanceof Error ? err.name : "unknown");
       return Response.json({ error: "INTERNAL" }, { status: 500 });
     }

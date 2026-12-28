@@ -8,6 +8,34 @@
       "when": 1798301431234,
       "tag": "0000_vnudocs",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798342308528,
+      "tag": "0001_backend_audit_and_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798342524683,
+      "tag": "0002_drop_permission_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798360553232,
+      "tag": "0003_storage_quota",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798381073644,
+      "tag": "0004_avatar_uploads_fk_and_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -9,9 +9,6 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { useToast } from "@astryxdesign/core/Toast";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentViewer } from "@/components/documents/document-viewer";
-import { focusField } from "@/components/focus-field";
-import { toStatus } from "@/components/to-status";
-import { needsEvidenceCheck } from "@/lib/admin-forms";
 import type { DocumentView } from "@/lib/data";
 import { getDocumentFile } from "@/lib/document-file";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
@@ -28,10 +25,8 @@ import { AdminHeader } from "./admin-frame";
 import { focusSoon } from "./focus-soon";
 import { RejectForm } from "./reject-form";
 
-const EVIDENCE = "Bằng chứng cho phép công khai rõ ràng";
 const checks = [
   "Đọc được, đúng môn và đúng loại",
-  EVIDENCE,
   "Không có đề bảo mật, sách bản quyền",
   "Không lộ thông tin cá nhân",
 ];
@@ -40,73 +35,40 @@ const selectDocument = (id: string | undefined, mode: "push" | "replace") =>
   writeSearch(buildSearch({ document: id }), mode);
 
 function Checklist({
-  document,
   onApprove,
   onReject,
 }: {
-  document: DocumentView;
   onApprove: () => void;
   onReject: () => void;
 }) {
-  const cardRef = useRef<HTMLElement>(null);
   const [checked, setChecked] = useState<readonly string[]>([]);
-  const [hasTried, setHasTried] = useState(false);
-  const isMissing =
-    needsEvidenceCheck(document.type) && !checked.includes(EVIDENCE);
-
-  const approve = () => {
-    if (isMissing) {
-      focusField(cardRef.current, "evidence", () => setHasTried(true));
-      return;
-    }
-    onApprove();
-  };
 
   return (
-    <section
-      ref={cardRef}
-      aria-labelledby="admin-checks"
-      className="admin-card admin-checks"
-    >
+    <section aria-labelledby="admin-checks" className="admin-card admin-checks">
       <Heading level={3} id="admin-checks" className="admin-card-title">
         Trước khi duyệt
       </Heading>
       <div className="setup-consents">
-        {checks.map((label) => {
-          const isEvidence = label === EVIDENCE;
-          return (
-            <div key={label} data-field={isEvidence ? "evidence" : undefined}>
-              <CheckboxInput
-                aria-required={isEvidence && needsEvidenceCheck(document.type)}
-                label={label}
-                description={
-                  isEvidence && needsEvidenceCheck(document.type)
-                    ? `Bắt buộc với ${documentTypeLabels[document.type].toLowerCase()}.`
-                    : undefined
-                }
-                value={checked.includes(label)}
-                onChange={(isChecked) =>
-                  setChecked(
-                    isChecked
-                      ? [...checked, label]
-                      : checked.filter((item) => item !== label),
-                  )
-                }
-                status={toStatus(
-                  isEvidence && hasTried && isMissing
-                    ? "Tick xác nhận bằng chứng thì mới duyệt được."
-                    : undefined,
-                )}
-              />
-            </div>
-          );
-        })}
+        {checks.map((label) => (
+          <CheckboxInput
+            key={label}
+            label={label}
+            value={checked.includes(label)}
+            onChange={(isChecked) =>
+              setChecked(
+                isChecked
+                  ? [...checked, label]
+                  : checked.filter((item) => item !== label),
+              )
+            }
+          />
+        ))}
       </div>
       <Button
         variant="primary"
         size="lg"
         label={`Duyệt, cộng ${APPROVED_DOCUMENT_POINTS} điểm`}
-        onClick={approve}
+        onClick={onApprove}
       />
       <Button
         variant="caution"
@@ -216,7 +178,6 @@ export function Moderation() {
                   ["Kỳ học", selected.studyTerm ?? "Chưa ghi"],
                   ["Người đăng", selected.uploaderNickname ?? deletedUserLabel],
                   ["Ngày gửi", formatDate(selected.uploadedAt)],
-                  ["Bằng chứng được phép", "Chưa có dữ liệu bằng chứng"],
                 ].map(([term, detail]) => (
                   <div key={term}>
                     <dt>{term}</dt>
@@ -227,7 +188,6 @@ export function Moderation() {
             </section>
             <Checklist
               key={selected.id}
-              document={selected}
               onApprove={() => {
                 approveDocument(selected.id);
                 finish(selected, "Đã duyệt");

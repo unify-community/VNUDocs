@@ -1,12 +1,267 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { reserve } from "@/lib/server/quota";
+import { Failure } from "@/lib/server/http";
 import { db } from "@/db";
-import { consents, user } from "@/db/schema";
+import {
+  consents,
+  user,
+  avatarUploads,
+  documents as d,
+  votes,
+  bookmarks,
+  requests,
+  reports,
+  session,
+  verification,
+} from "@/db/schema";
+export function reserveAvatar(
+  userId: string,
+  token: string,
+  sizeBytes: number,
+) {
+  return db.transaction(async (tx) => {
+    const warning = await reserve(tx, userId, sizeBytes);
+    await tx.insert(avatarUploads).values({ userId, token, sizeBytes });
+    return warning;
+  });
+}
+export async function pruneAvatarTickets() {
+  await db
+    .delete(avatarUploads)
+    .where(lt(avatarUploads.createdAt, sql`now()-interval '24 hours'`));
+}
+export async function pruneExpiredAuthRecords() {
+  await db
+    .delete(session)
+    .where(lt(session.expiresAt, sql`now()-interval '90 days'`));
+  await db
+    .delete(verification)
+    .where(lt(verification.expiresAt, sql`now()-interval '24 hours'`));
+}
+export function listConsentHistory(id: string, limit: number, offset: number) {
+  return db
+    .select({
+      id: consents.id,
+      documentId: consents.documentId,
+      docType: consents.docType,
+      version: consents.version,
+      purpose: consents.purpose,
+      action: consents.action,
+      createdAt: consents.createdAt,
+    })
+    .from(consents)
+    .where(eq(consents.userId, id))
+    .orderBy(desc(consents.createdAt), desc(consents.id))
+    .limit(limit)
+    .offset(offset);
+}
+export async function exportAccountData(id: string) {
+  const [profile] = await db
+    .select({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      emailVerified: user.emailVerified,
+      school: user.school,
+      faculty: user.faculty,
+      cohort: user.cohort,
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
+      role: user.role,
+      showOnLeaderboard: user.showOnLeaderboard,
+      lock: user.lock,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .where(eq(user.id, id));
+  const [consentLogs, myDocs, myVotes, myBookmarks, myReqs, myReports] =
+    await Promise.all([
+      db
+        .select({
+          documentId: consents.documentId,
+          docType: consents.docType,
+          version: consents.version,
+          purpose: consents.purpose,
+          action: consents.action,
+          createdAt: consents.createdAt,
+        })
+        .from(consents)
+        .where(eq(consents.userId, id))
+        .orderBy(desc(consents.createdAt)),
+      db
+        .select({
+          id: d.id,
+          title: d.title,
+          courseSlug: d.courseSlug,
+          type: d.type,
+          format: d.format,
+          status: d.status,
+          uploadedAt: d.uploadedAt,
+          approvedAt: d.approvedAt,
+          rejectedAt: d.rejectedAt,
+        })
+        .from(d)
+        .where(eq(d.uploaderId, id))
+        .orderBy(desc(d.uploadedAt)),
+      db
+        .select({
+          documentId: votes.documentId,
+          value: votes.value,
+          votedAt: votes.votedAt,
+        })
+        .from(votes)
+        .where(eq(votes.userId, id)),
+      db
+        .select({
+          documentId: bookmarks.documentId,
+          createdAt: bookmarks.createdAt,
+        })
+        .from(bookmarks)
+        .where(eq(bookmarks.userId, id)),
+      db
+        .select({
+          courseSlug: requests.courseSlug,
+          createdAt: requests.createdAt,
+        })
+        .from(requests)
+        .where(eq(requests.userId, id)),
+      db
+        .select({
+          documentId: reports.documentId,
+          reason: reports.reason,
+          details: reports.details,
+          status: reports.status,
+          createdAt: reports.createdAt,
+        })
+        .from(reports)
+        .where(eq(reports.reporterId, id)),
+    ]);
+  return {
+    exportedAt: new Date().toISOString(),
+    profile,
+    consentLogs,
+    documents: myDocs,
+    votes: myVotes,
+    bookmarks: myBookmarks,
+    documentRequests: myReqs,
+    reports: myReports,
+  };
+}
+export async function deleteAccountData(
+  id: string,
+  mode: "delete" | "anonymize",
+) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select({ avatarKey: user.avatarKey })
+      .from(user)
+      .where(eq(user.id, id))
+      .for("update");
+    if (!existing) throw new Failure(404, "ACCOUNT");
+    const keysToDelete: string[] = [];
+    if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
+    const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
+    // Always preserve disputed documents, hidden from public view.
+    await tx
+      .update(d)
+      .set({
+        status: "hidden",
+        hiddenAt: sql`coalesce(${d.hiddenAt}, now())`,
+        hiddenReason: sql`coalesce(${d.hiddenReason}, 'Tài khoản người đăng đã xóa khi đang tranh chấp')`,
+        uploaderId: null,
+      })
+      .where(and(eq(d.uploaderId, id), hasOpenTakedown));
+    if (mode === "delete") {
+      const owned = await tx
+        .select({ id: d.id, objectKey: d.objectKey })
+        .from(d)
+        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`))
+        .for("update");
+      for (const r of owned) {
+        if (r.objectKey) keysToDelete.push(r.objectKey);
+      }
+      if (owned.length) {
+        await tx
+          .update(d)
+          .set({
+            status: "removed",
+            objectKey: null,
+            removedAt: new Date(),
+            uploaderId: null,
+          })
+          .where(
+            inArray(
+              d.id,
+              owned.map((r) => r.id),
+            ),
+          );
+      }
+    } else {
+      await tx
+        .update(d)
+        .set({ uploaderId: null })
+        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`));
+    }
+    await tx.delete(user).where(eq(user.id, id));
+    return keysToDelete;
+  });
+}
 
 import type { Onboarding } from "./user.types";
 export async function findUser(id: string) {
   const [u] = await db.select().from(user).where(eq(user.id, id));
 
   return u;
+}
+export async function findAvatarKey(id: string) {
+  const [u] = await db
+    .select({ avatarKey: user.avatarKey })
+    .from(user)
+    .where(
+      and(
+        eq(user.id, id),
+        sql`(select action from consent_logs
+      where user_id=${user.id} and doc_type='privacy'
+      order by created_at desc limit 1)='accepted'`,
+      ),
+    );
+  return u?.avatarKey ?? null;
+}
+export async function updateAvatar(
+  id: string,
+  avatarKey: string | null,
+  avatarUrl: string | null,
+  token?: string,
+) {
+  return db.transaction(async (tx) => {
+    let avatarBytes = 0;
+    if (avatarKey) {
+      const [ticket] = await tx
+        .update(avatarUploads)
+        .set({ confirmed: true })
+        .where(
+          and(
+            eq(avatarUploads.token, token!),
+            eq(avatarUploads.userId, id),
+            eq(avatarUploads.confirmed, false),
+          ),
+        )
+        .returning();
+      if (!ticket) throw new Failure(409, "AVATAR_TICKET_USED");
+      avatarBytes = ticket.sizeBytes;
+    }
+    const [prev] = await tx
+      .select({ avatarKey: user.avatarKey })
+      .from(user)
+      .where(eq(user.id, id))
+      .for("update");
+    if (!prev) throw new Failure(404, "USER");
+    await tx
+      .update(user)
+      .set({ avatarKey, avatarUrl, avatarBytes })
+      .where(eq(user.id, id));
+    return prev.avatarKey;
+  });
 }
 export async function latestConsent(id: string) {
   return db
@@ -19,6 +274,33 @@ export async function latestConsent(id: string) {
       ),
     )
     .orderBy(consents.docType, desc(consents.createdAt));
+}
+export async function withdrawPrivacy(id: string) {
+  await db.transaction(async (tx) => {
+    // Serialize against profile updates and preserve the original consent evidence.
+    await tx
+      .update(user)
+      .set({ showOnLeaderboard: false })
+      .where(eq(user.id, id));
+    const [prev] = await tx
+      .select()
+      .from(consents)
+      .where(and(eq(consents.userId, id), eq(consents.docType, "privacy")))
+      .orderBy(desc(consents.createdAt))
+      .limit(1);
+    if (prev?.action === "accepted") {
+      await tx
+        .insert(consents)
+        .values({
+          userId: id,
+          docType: "privacy",
+          purpose: prev.purpose,
+          version: prev.version,
+          action: "withdrawn",
+          createdAt: sql`clock_timestamp()`,
+        });
+    }
+  });
 }
 export async function saveProfile(
   id: string,
@@ -43,6 +325,7 @@ export async function saveProfile(
         version,
         purpose: docType === "terms" ? "account" : "personal data",
         action: "accepted",
+        createdAt: sql`clock_timestamp()`,
       })),
     );
   });

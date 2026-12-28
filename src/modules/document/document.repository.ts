@@ -1,5 +1,6 @@
-import { and, eq, gt, lt, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gt, lt, ne, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { reserve } from "@/lib/server/quota";
 import {
   documents as d,
   courses,
@@ -15,10 +16,11 @@ export async function courseExists(slug: string) {
   return !!course;
 }
 export async function insertUpload(
-  data: typeof d.$inferInsert & { id: string },
+  data: typeof d.$inferInsert & { id: string; uploaderId: string },
   names: string[],
 ) {
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
+    const warning = await reserve(tx, data.uploaderId, data.sizeBytes);
     await tx.insert(d).values(data);
     if (names.length) {
       await tx
@@ -29,6 +31,7 @@ export async function insertUpload(
         .insert(documentTags)
         .values(names.map((tag) => ({ tag, documentId: data.id })));
     }
+    return warning;
   });
 }
 function ownedUpload(id: string, ownerId: string) {
@@ -48,11 +51,16 @@ export async function confirmUpload(
   ownerId: string,
   key: string,
   version: string,
+  fileHash: string | null,
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
       .update(d)
-      .set({ status: "pending", objectKey: key })
+      .set({
+        status: "pending",
+        objectKey: key,
+        fileHash,
+      })
       .where(ownedUpload(id, ownerId))
       .returning({ id: d.id });
     if (!updated) return false;
@@ -68,6 +76,12 @@ export async function confirmUpload(
     return true;
   });
 }
+export function incrementDownload(id: string) {
+  return db
+    .update(d)
+    .set({ downloadCount: sql`${d.downloadCount}+1` })
+    .where(and(eq(d.id, id), eq(d.status, "published")));
+}
 export async function findDownload(id: string) {
   const [doc] = await db
     .select()
@@ -78,7 +92,7 @@ export async function findDownload(id: string) {
 }
 const expired = and(
   eq(d.status, "uploading"),
-  lt(d.uploadedAt, sql`now()-interval '1 hour'`),
+  lt(d.uploadedAt, sql`now()-interval '24 hours'`),
 );
 
 export function expiredUploads() {
@@ -86,4 +100,143 @@ export function expiredUploads() {
 }
 export function deleteExpired(id: string) {
   return db.delete(d).where(and(eq(d.id, id), expired));
+}
+const rejectedExpired = and(
+  eq(d.status, "rejected"),
+  lt(d.rejectedAt, sql`now()-interval '30 days'`),
+  isNotNull(d.objectKey),
+  sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+);
+export function expiredRejected() {
+  return db
+    .select({ id: d.id, objectKey: d.objectKey })
+    .from(d)
+    .where(rejectedExpired)
+    .limit(100);
+}
+export async function findDuplicateHash(id: string, fileHash: string) {
+  const [dup] = await db
+    .select({ id: d.id, status: d.status })
+    .from(d)
+    .where(
+      and(
+        eq(d.fileHash, fileHash),
+        ne(d.id, id),
+        inArray(d.status, ["published", "pending", "hidden", "removed"]),
+      ),
+    )
+    .limit(1);
+  return dup ?? null;
+}
+export function myDocuments(
+  ownerId: string,
+  status: string | undefined,
+  limit: number,
+  offset: number,
+) {
+  return db
+    .select({
+      id: d.id,
+      title: d.title,
+      type: d.type,
+      format: d.format,
+      status: d.status,
+      courseSlug: d.courseSlug,
+      lecturer: d.lecturer,
+      studyTerm: d.studyTerm,
+      pageCount: d.pageCount,
+      sizeBytes: d.sizeBytes,
+      downloadCount: d.downloadCount,
+      uploadedAt: d.uploadedAt,
+      approvedAt: d.approvedAt,
+      rejectedAt: d.rejectedAt,
+      rejectionReason: d.rejectionReason,
+      hiddenAt: d.hiddenAt,
+      hiddenReason: d.hiddenReason,
+      hasFile: sql<boolean>`${d.objectKey} is not null`,
+      hasOpenTakedown: sql<boolean>`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+      tags: sql<
+        string[]
+      >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
+    })
+    .from(d)
+    .where(
+      and(
+        eq(d.uploaderId, ownerId),
+        status
+          ? eq(d.status, status as typeof d.$inferSelect.status)
+          : undefined,
+      ),
+    )
+    .orderBy(desc(d.uploadedAt), d.id)
+    .limit(limit)
+    .offset(offset);
+}
+export async function resubmitDocument(
+  id: string,
+  ownerId: string,
+  data: {
+    title: string;
+    courseSlug: string;
+    type: "note" | "slide" | "exam" | "lab";
+    lecturer?: string | null;
+    studyTerm?: string | null;
+    pageCount?: number | null;
+  },
+  names: string[],
+  version: string,
+) {
+  return db.transaction(async (tx) => {
+    const [updated] = await tx
+      .update(d)
+      .set({
+        title: data.title,
+        courseSlug: data.courseSlug,
+        type: data.type,
+        lecturer: data.lecturer ?? null,
+        studyTerm: data.studyTerm ?? null,
+        pageCount: data.pageCount ?? null,
+        status: "pending",
+        rejectedAt: null,
+        rejectionReason: null,
+      })
+      .where(
+        and(
+          eq(d.id, id),
+          eq(d.uploaderId, ownerId),
+          eq(d.status, "rejected"),
+          isNotNull(d.objectKey),
+          gt(d.rejectedAt, sql`now()-interval '30 days'`),
+          sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+        ),
+      )
+      .returning({ id: d.id, status: d.status });
+    if (!updated) return null;
+    await tx.delete(documentTags).where(eq(documentTags.documentId, id));
+    if (names.length) {
+      await tx
+        .insert(tags)
+        .values(names.map((name) => ({ name })))
+        .onConflictDoNothing();
+      await tx
+        .insert(documentTags)
+        .values(names.map((tag) => ({ tag, documentId: id })));
+    }
+    await tx.insert(consents).values({
+      userId: ownerId,
+      documentId: id,
+      docType: "upload_commitment",
+      version,
+      purpose: "upload",
+      action: "accepted",
+      createdAt: sql`clock_timestamp()`,
+    });
+    return updated;
+  });
+}
+export function clearRejectedFiles(id: string) {
+  return db
+    .update(d)
+    .set({ objectKey: null })
+    .where(and(eq(d.id, id), rejectedExpired));
 }

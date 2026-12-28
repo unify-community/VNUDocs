@@ -1,8 +1,88 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
-import { findUser, latestConsent, saveProfile } from "./user.repository";
+import { rate } from "@/lib/server/rate-limit";
+import {
+  putObject,
+  copyObjectAndCheck,
+  inlineImage,
+  remove,
+} from "@/lib/server/storage";
+import { z } from "zod";
+import {
+  findUser,
+  findAvatarKey,
+  latestConsent,
+  saveProfile,
+  withdrawPrivacy,
+  updateAvatar,
+  reserveAvatar,
+  listConsentHistory,
+  exportAccountData,
+  deleteAccountData,
+} from "./user.repository";
 import type { Access } from "./user.types";
-import { onboardingSchema } from "./user.schema";
+import {
+  onboardingSchema,
+  avatarUploadSchema,
+  avatarConfirmSchema,
+  deleteAccountSchema,
+} from "./user.schema";
+type AvatarTicket = {
+  userId: string;
+  token: string;
+  format: "png" | "jpeg" | "webp";
+  mime: "image/png" | "image/jpeg" | "image/webp";
+  ext: "png" | "jpg" | "webp";
+  sizeBytes: number;
+  exp: number;
+};
+function avatarMeta(filename: string) {
+  const ext = filename.split(".").pop()!.toLowerCase();
+  if (ext === "png")
+    return {
+      format: "png" as const,
+      mime: "image/png" as const,
+      ext: "png" as const,
+    };
+  if (ext === "webp")
+    return {
+      format: "webp" as const,
+      mime: "image/webp" as const,
+      ext: "webp" as const,
+    };
+  return {
+    format: "jpeg" as const,
+    mime: "image/jpeg" as const,
+    ext: "jpg" as const,
+  };
+}
+function signTicket(payload: AvatarTicket) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const sig = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
+    .update("avatar:" + body)
+    .digest("base64url");
+  return body + "." + sig;
+}
+function readTicket(ticket: string, userId: string): AvatarTicket {
+  const [body, sig] = ticket.split(".");
+  if (!body || !sig) throw new Failure(400, "AVATAR_TICKET");
+  const expected = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
+    .update("avatar:" + body)
+    .digest();
+  const actual = Buffer.from(sig, "base64url");
+  if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
+    throw new Failure(400, "AVATAR_TICKET");
+  let parsed: AvatarTicket;
+  try {
+    parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  } catch {
+    throw new Failure(400, "AVATAR_TICKET");
+  }
+  if (parsed.userId !== userId || parsed.exp < Date.now())
+    throw new Failure(400, "AVATAR_TICKET");
+  return parsed;
+}
 export const version = "v1.0";
 export async function member(req: Request, mode: Access = "active") {
   const id = await session(req);
@@ -42,4 +122,91 @@ export async function onboard(req: Request) {
   const input = onboardingSchema.parse(await req.json());
   await saveProfile(id, input, version);
   return member(req, "profile");
+}
+export async function withdraw(req: Request) {
+  const { id } = await member(req, "profile");
+  await withdrawPrivacy(id);
+}
+export async function consentHistory(req: Request) {
+  const { id } = await member(req, "profile");
+  const { limit, offset } = z
+    .object({
+      limit: z.coerce.number().int().min(1).max(100).default(20),
+      offset: z.coerce.number().int().min(0).max(100000).default(0),
+    })
+    .parse(Object.fromEntries(new URL(req.url).searchParams));
+  return listConsentHistory(id, limit, offset);
+}
+export async function exportAccount(req: Request) {
+  const { id } = await member(req, "profile");
+  return exportAccountData(id);
+}
+export async function deleteAccount(req: Request) {
+  const { id } = await member(req, "profile");
+  const { documents } = deleteAccountSchema.parse(await req.json());
+  const keys = await deleteAccountData(id, documents);
+  for (const key of keys) {
+    await remove(key).catch(() => {});
+  }
+}
+export async function beginAvatarUpload(req: Request) {
+  const actor = await member(req);
+  const input = avatarUploadSchema.parse(await req.json());
+  await rate("avatar", actor.id, 10);
+  const token = crypto.randomUUID();
+  const meta = avatarMeta(input.filename);
+  const sourceKey = "tmp/avatar/" + actor.id + "/" + token;
+  const url = await putObject(sourceKey, meta.mime, input.sizeBytes);
+  const storageWarning = await reserveAvatar(actor.id, token, input.sizeBytes);
+  const ticket = signTicket({
+    userId: actor.id,
+    token,
+    ...meta,
+    sizeBytes: input.sizeBytes,
+    exp: Date.now() + 15 * 60 * 1000,
+  });
+  return { url, mime: meta.mime, ticket, storageWarning };
+}
+export async function confirmAvatarUpload(req: Request) {
+  const actor = await member(req);
+  const { ticket } = avatarConfirmSchema.parse(await req.json());
+  const data = readTicket(ticket, actor.id);
+  const sourceKey = "tmp/avatar/" + actor.id + "/" + data.token;
+  const targetKey =
+    "avatars/" + actor.id + "/" + crypto.randomUUID() + "." + data.ext;
+  try {
+    await copyObjectAndCheck(sourceKey, targetKey, data.sizeBytes, data.format);
+    const avatarUrl =
+      "/api/users/" +
+      encodeURIComponent(actor.id) +
+      "/avatar?v=" +
+      data.token.slice(0, 8);
+    const prevKey = await updateAvatar(
+      actor.id,
+      targetKey,
+      avatarUrl,
+      data.token,
+    );
+    if (prevKey) await remove(prevKey).catch(() => {});
+    await remove(sourceKey).catch(() => {});
+    return { avatarUrl };
+  } catch (err) {
+    await remove(targetKey).catch(() => {});
+    throw err;
+  }
+}
+export async function deleteAvatar(req: Request) {
+  const actor = await member(req, "profile");
+  const prevKey = await updateAvatar(actor.id, null, null);
+  if (prevKey) await remove(prevKey).catch(() => {});
+}
+export async function getAvatarUrl(userId: string) {
+  const key = await findAvatarKey(userId);
+  if (!key) throw new Failure(404, "AVATAR");
+  const mime = key.endsWith(".png")
+    ? "image/png"
+    : key.endsWith(".webp")
+      ? "image/webp"
+      : "image/jpeg";
+  return inlineImage(key, mime);
 }

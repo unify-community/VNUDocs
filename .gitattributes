@@ -1,0 +1,2 @@
+# Chép nguyên từ gói pdfjs-dist, không đổi kiểu xuống dòng.
+public/pdfjs/** -text

@@ -1,4 +1,4 @@
-import type { DocumentFormat, DocumentType } from "./types";
+import type { DocumentFormat } from "./types";
 
 const MEGABYTE = 1024 ** 2;
 
@@ -176,9 +176,8 @@ export function checkFiles(
   return { kind };
 }
 
-/** Bằng chứng được phép chia sẻ: đúng một ảnh hoặc một tệp PDF. */
-export const wrongEvidenceType =
-  "Bằng chứng phải là ảnh JPG, PNG hoặc tệp PDF.";
+/** Chứng cứ của hồ sơ gỡ bỏ: đúng một ảnh hoặc một tệp PDF. */
+export const wrongEvidenceType = "Chứng cứ phải là ảnh JPG, PNG hoặc tệp PDF.";
 
 export function getEvidenceError(file: FileFacts): string | undefined {
   const sizeError = getSizeError(file);
@@ -188,10 +187,6 @@ export function getEvidenceError(file: FileFacts): string | undefined {
     return wrongEvidenceType;
   }
 }
-
-/** Slide và đề thi phải kèm bằng chứng, theo mục 3.2 của Điều khoản sử dụng. */
-export const needsEvidence = (type: DocumentType | null) =>
-  type === "slide" || type === "exam";
 
 /** Đổi chỗ một mục, trả về mảng cũ khi vị trí mới nằm ngoài mảng. */
 export function moveItem<T>(

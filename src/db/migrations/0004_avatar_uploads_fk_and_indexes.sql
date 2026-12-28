@@ -1,0 +1,4 @@
+ALTER TABLE "avatar_uploads" ADD CONSTRAINT "avatar_uploads_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "avatar_uploads_user_id_index" ON "avatar_uploads" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "documents_object_key_not_null_idx" ON "documents" USING btree ("uploader_id") WHERE "documents"."object_key" is not null;--> statement-breakpoint
+CREATE INDEX "documents_uploading_at_idx" ON "documents" USING btree ("uploaded_at") WHERE "documents"."status" = 'uploading';

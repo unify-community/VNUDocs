@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { captureException } from "@sentry/nextjs";
 import { ErrorMessage } from "@/components/site/error-message";
 import { SiteShell } from "@/components/site/site-shell";
 
@@ -12,6 +13,7 @@ export default function ErrorPage({
   retry: () => void;
 }) {
   useEffect(() => {
+    captureException(error);
     console.error(error);
   }, [error]);
 

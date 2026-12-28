@@ -8,7 +8,6 @@ import {
   getLockErrors,
   getRejectionErrors,
   isUrgentReason,
-  needsEvidenceCheck,
   toCourse,
   toLockChange,
   type CourseDraft,
@@ -37,13 +36,6 @@ describe("từ chối tài liệu", () => {
       formatRejection({ reason: "Sai môn", details: " Trang 2 mờ. " }),
     ).toBe("Sai môn. Trang 2 mờ.");
   });
-});
-
-it("slide và đề thi cần xác nhận bằng chứng", () => {
-  expect(needsEvidenceCheck("slide")).toBe(true);
-  expect(needsEvidenceCheck("exam")).toBe(true);
-  expect(needsEvidenceCheck("note")).toBe(false);
-  expect(needsEvidenceCheck("lab")).toBe(false);
 });
 
 it("chỉ ba lý do báo cáo mở được hồ sơ khẩn cấp", () => {

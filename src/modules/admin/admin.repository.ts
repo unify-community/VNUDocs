@@ -1,0 +1,273 @@
+import { and, desc, eq, or, sql } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  user,
+  userSanctions,
+  schools,
+  courses,
+  aliases,
+  documents as d,
+  reports,
+  takedowns,
+} from "@/db/schema";
+import type { AccountLock } from "@/lib/types";
+import { Failure } from "@/lib/server/http";
+
+export async function getOverviewCounts() {
+  const {
+    rows: [row],
+  } = await db.execute(sql`
+    select
+      (select count(*)::int from documents where status = 'pending') as "pendingDocuments",
+      (select count(*)::int from documents where status = 'published') as "publishedDocuments",
+      (select count(*)::int from reports where status = 'open') as "openReports",
+      (select count(*)::int from takedown_requests where status in ('received','hidden','countered')) as "openTakedowns",
+      (select count(*)::int from takedown_requests
+        where status = 'received'
+        and (
+          (requester_type = 'authority' and received_at <= now() - interval '18 hours')
+          or (track = 'A')
+          or (received_at <= now() - interval '48 hours')
+        )
+      ) as "urgentTakedowns",
+      (select count(*)::int from users) as "totalUsers"
+  `);
+  return row;
+}
+
+export function listCourseRequests(
+  school: string | undefined,
+  limit: number,
+  offset: number,
+) {
+  return db
+    .select({
+      slug: courses.slug,
+      code: courses.code,
+      name: courses.name,
+      school: courses.school,
+      requestCount: sql<number>`count(*)::int`,
+    })
+    .from(courses)
+    .innerJoin(
+      sql`document_requests`,
+      sql`document_requests.course_slug = ${courses.slug}`,
+    )
+    .where(school ? eq(courses.school, school) : undefined)
+    .groupBy(courses.slug)
+    .orderBy(desc(sql`count(*)`), courses.code)
+    .limit(limit)
+    .offset(offset);
+}
+
+export function listUsers(
+  q: string,
+  school: string | undefined,
+  limit: number,
+  offset: number,
+) {
+  const term = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+  return db
+    .select({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
+      school: user.school,
+      faculty: user.faculty,
+      cohort: user.cohort,
+      role: user.role,
+      showOnLeaderboard: user.showOnLeaderboard,
+      lock: user.lock,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .where(
+      and(
+        school ? eq(user.school, school) : undefined,
+        q
+          ? or(
+              sql`${user.email} ilike ${term}`,
+              sql`${user.nickname} ilike ${term}`,
+              sql`${user.name} ilike ${term}`,
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(desc(user.createdAt), user.id)
+    .limit(limit)
+    .offset(offset);
+}
+
+export function listUserSanctions(userId: string) {
+  return db
+    .select({
+      id: userSanctions.id,
+      actorId: userSanctions.actorId,
+      level: userSanctions.level,
+      reason: userSanctions.reason,
+      unlockAt: userSanctions.unlockAt,
+      appealNote: userSanctions.appealNote,
+      appealStatus: userSanctions.appealStatus,
+      createdAt: userSanctions.createdAt,
+    })
+    .from(userSanctions)
+    .where(eq(userSanctions.userId, userId))
+    .orderBy(desc(userSanctions.createdAt), desc(userSanctions.id));
+}
+
+export function applySanction(
+  userId: string,
+  actorId: string,
+  input: {
+    level: "warning" | "temporary" | "permanent" | "lifted";
+    reason: string;
+    unlockAt?: Date | null;
+    appealNote?: string;
+    appealStatus?: string;
+  },
+) {
+  return db.transaction(async (tx) => {
+    const [target] = await tx
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.id, userId))
+      .for("update");
+    if (!target) throw new Failure(404, "USER");
+    const nextLock: AccountLock | null =
+      input.level === "lifted"
+        ? null
+        : {
+            level: input.level,
+            reason: input.reason,
+            unlockAt:
+              input.level === "temporary" && input.unlockAt
+                ? input.unlockAt.toISOString()
+                : null,
+          };
+    await tx.update(user).set({ lock: nextLock }).where(eq(user.id, userId));
+    const [sanction] = await tx
+      .insert(userSanctions)
+      .values({
+        userId,
+        actorId,
+        level: input.level,
+        reason: input.reason,
+        unlockAt: input.unlockAt ?? null,
+        appealNote: input.appealNote ?? null,
+        appealStatus: input.appealStatus ?? null,
+      })
+      .returning({
+        id: userSanctions.id,
+        level: userSanctions.level,
+        unlockAt: userSanctions.unlockAt,
+        createdAt: userSanctions.createdAt,
+      });
+    return { sanction, lock: nextLock };
+  });
+}
+
+export async function createSchool(code: string, name: string) {
+  const [created] = await db
+    .insert(schools)
+    .values({ code, name })
+    .onConflictDoNothing()
+    .returning();
+  if (!created) throw new Failure(409, "SCHOOL_EXISTS");
+  return created;
+}
+
+export async function updateSchool(code: string, name: string) {
+  const [updated] = await db
+    .update(schools)
+    .set({ name })
+    .where(eq(schools.code, code))
+    .returning();
+  if (!updated) throw new Failure(404, "SCHOOL");
+  return updated;
+}
+
+export function createCourse(input: {
+  slug: string;
+  code: string;
+  name: string;
+  school: string;
+  credits: number;
+  semesters: string[];
+  aliases: string[];
+}) {
+  return db.transaction(async (tx) => {
+    const [school] = await tx
+      .select({ code: schools.code })
+      .from(schools)
+      .where(eq(schools.code, input.school));
+    if (!school) throw new Failure(400, "SCHOOL");
+    const [created] = await tx
+      .insert(courses)
+      .values({
+        slug: input.slug,
+        code: input.code,
+        name: input.name,
+        school: input.school,
+        credits: input.credits,
+        semesters: input.semesters,
+      })
+      .onConflictDoNothing()
+      .returning();
+    if (!created) throw new Failure(409, "COURSE_EXISTS");
+    const uniqueAliases = [...new Set(input.aliases)];
+    if (uniqueAliases.length) {
+      await tx
+        .insert(aliases)
+        .values(
+          uniqueAliases.map((alias) => ({ courseSlug: input.slug, alias })),
+        )
+        .onConflictDoNothing();
+    }
+    return { ...created, aliases: uniqueAliases };
+  });
+}
+
+export function updateCourse(
+  slug: string,
+  input: {
+    code?: string;
+    name?: string;
+    credits?: number;
+    semesters?: string[];
+    aliases?: string[];
+  },
+) {
+  return db.transaction(async (tx) => {
+    const [existing] = await tx
+      .select()
+      .from(courses)
+      .where(eq(courses.slug, slug))
+      .for("update");
+    if (!existing) throw new Failure(404, "COURSE");
+    const { aliases: nextAliases, ...fields } = input;
+    let updated = existing;
+    if (Object.keys(fields).length) {
+      [updated] = await tx
+        .update(courses)
+        .set(fields)
+        .where(eq(courses.slug, slug))
+        .returning();
+    }
+    if (nextAliases !== undefined) {
+      await tx.delete(aliases).where(eq(aliases.courseSlug, slug));
+      const uniqueAliases = [...new Set(nextAliases)];
+      if (uniqueAliases.length) {
+        await tx
+          .insert(aliases)
+          .values(uniqueAliases.map((alias) => ({ courseSlug: slug, alias })))
+          .onConflictDoNothing();
+      }
+      return { ...updated, aliases: uniqueAliases };
+    }
+    return updated;
+  });
+}
+
+export { d, reports, takedowns };

@@ -27,12 +27,7 @@ import {
   type SubmissionField,
 } from "@/lib/submission";
 import type { Course, DocumentType } from "@/lib/types";
-import {
-  MAX_FILE_BYTES,
-  MAX_FILE_LABEL,
-  needsEvidence,
-} from "@/lib/upload-files";
-import { EvidenceInput } from "@/components/evidence-input";
+import { MAX_FILE_BYTES, MAX_FILE_LABEL } from "@/lib/upload-files";
 import { focusField } from "@/components/focus-field";
 import { useLeaveGuard } from "@/components/use-leave-guard";
 import { FilePicker, type PickedFile } from "./file-picker";
@@ -90,7 +85,6 @@ export function UploadForm({
     followsRules: false,
   });
   const [file, setFile] = useState(previousFile);
-  const [evidence, setEvidence] = useState<File | null>(null);
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -105,10 +99,7 @@ export function UploadForm({
   const isMerging = mergedCount !== null;
   const imageCount = file?.kind === "images" ? file.images.length : 0;
   const course = courses.find(({ slug }) => slug === draft.courseSlug);
-  const errors = getSubmissionErrors(draft, {
-    hasFile: file !== null,
-    hasEvidence: evidence !== null,
-  });
+  const errors = getSubmissionErrors(draft, { hasFile: file !== null });
   const getError = (name: SubmissionField) =>
     hasSubmitted ? errors[name] : undefined;
 
@@ -304,24 +295,9 @@ export function UploadForm({
           Quyền chia sẻ
         </StepHeading>
         <Text as="p" display="block">
-          Slide và đề thi cần thêm bằng chứng giảng viên hoặc trường đã cho phép
-          chia sẻ công khai. Ghi chú bạn tự viết thì không cần.
+          Slide và đề thi chỉ đăng được khi giảng viên hoặc trường đã cho phép
+          chia sẻ công khai. Ghi chú bạn tự viết thì không cần xin phép.
         </Text>
-        {needsEvidence(draft.type) && (
-          <div data-field="evidence" className="mt-5">
-            <EvidenceInput
-              isRequired
-              label="Bằng chứng được phép chia sẻ"
-              description="Ảnh hoặc PDF, ví dụ ảnh chụp email đồng ý. Chỉ ban quản trị xem được."
-              value={evidence}
-              onChange={(file) => {
-                setIsDirty(true);
-                setEvidence(file);
-              }}
-              error={getError("evidence")}
-            />
-          </div>
-        )}
         <div className="setup-consents mt-5">
           <div data-field="hasRights">
             <CheckboxInput

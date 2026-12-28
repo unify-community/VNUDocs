@@ -1,6 +1,13 @@
 import { api, Failure } from "@/lib/server/http";
 import { clearExpiredLimits } from "@/lib/server/rate-limit";
-import { cleanupUploads } from "@/modules/document/document.service";
+import {
+  pruneAvatarTickets,
+  pruneExpiredAuthRecords,
+} from "@/modules/user/user.repository";
+import {
+  cleanupUploads,
+  cleanupRejected,
+} from "@/modules/document/document.service";
 export const GET = api(async (req) => {
   if (
     !process.env.CRON_SECRET ||
@@ -9,5 +16,9 @@ export const GET = api(async (req) => {
     throw new Failure(401, "UNAUTHORIZED");
 
   await clearExpiredLimits();
-  return Response.json(await cleanupUploads());
+  await pruneAvatarTickets();
+  await pruneExpiredAuthRecords();
+  const uploads = await cleanupUploads();
+  const rejected = await cleanupRejected();
+  return Response.json({ ...uploads, ...rejected });
 });

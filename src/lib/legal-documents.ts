@@ -30,7 +30,7 @@ export const legalPages = {
     label: "Quy tắc cộng đồng",
     file: "guidelines.md",
     summary:
-      "Đăng bài bạn tự viết, hoặc tài liệu đã được phép chia sẻ công khai. Slide và đề thi phải kèm bằng chứng. Không đăng đề bảo mật hay thông tin của người khác.",
+      "Đăng bài bạn tự viết, hoặc tài liệu đã được phép chia sẻ công khai. Slide và đề thi cần giảng viên hoặc trường cho phép. Không đăng đề bảo mật hay thông tin của người khác.",
   },
   takedown: {
     href: "/takedown-policy",

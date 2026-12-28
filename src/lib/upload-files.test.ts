@@ -6,7 +6,6 @@ import {
   MAX_FILE_BYTES,
   MAX_IMAGES,
   moveItem,
-  needsEvidence,
   type FileFacts,
 } from "./upload-files";
 
@@ -115,12 +114,7 @@ describe("checkFiles", () => {
   });
 });
 
-describe("bằng chứng", () => {
-  it("chỉ bắt buộc với slide và đề thi", () => {
-    expect((["exam", "slide"] as const).every(needsEvidence)).toBe(true);
-    expect(([null, "lab", "note"] as const).some(needsEvidence)).toBe(false);
-  });
-
+describe("chứng cứ", () => {
   it("nhận ảnh và PDF, không nhận tệp chữ", () => {
     expect(getEvidenceError(jpg)).toBeUndefined();
     expect(getEvidenceError(pdf)).toBeUndefined();
