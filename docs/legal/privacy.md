@@ -18,8 +18,8 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 
 | Thông tin | Chi tiết |
 | :--- | :--- |
-| **Người vận hành** | `[Họ tên cá nhân vận hành]` (Sinh viên ĐHQGHN) |
-| **Tư cách vận hành** | Cá nhân vận hành độc lập, phi thương mại |
+| **Người vận hành** | Tổ chức **Unify** |
+| **Tư cách vận hành** | Tổ chức vận hành độc lập, phi thương mại |
 | **Email liên hệ về dữ liệu cá nhân** | `Sovereignos.contact@gmail.com` |
 | **Địa chỉ liên hệ** | `[Địa chỉ liên hệ]` |
 

@@ -1,19 +1,24 @@
 /**
  * Ghi phần màn hình không bị bàn phím ảo che vào --visible-top và
- * --visible-height. Cần JavaScript vì trên iOS bàn phím không làm đổi dvh.
+ * --visible-height của mọi cửa sổ nổi, kể cả cửa sổ đang đóng. Cần JavaScript
+ * vì trên iOS bàn phím không làm đổi dvh.
  */
-export function attachVisibleArea(element: HTMLElement | null) {
+export function attachVisibleArea() {
   const viewport = window.visualViewport;
-  if (element === null || !viewport) return;
+  if (!viewport) return;
 
   const update = () => {
     // Đang phóng to bằng hai ngón thì kích thước này không nói về bàn phím.
     if (viewport.scale > 1.01) return;
-    element.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
-    element.style.setProperty("--visible-height", `${viewport.height}px`);
+    for (const card of document.querySelectorAll<HTMLElement>(
+      "dialog.floating-card",
+    )) {
+      card.style.setProperty("--visible-top", `${viewport.offsetTop}px`);
+      card.style.setProperty("--visible-height", `${viewport.height}px`);
+    }
   };
 
-  update();
+  // Chưa có bàn phím thì CSS dùng dvh, không cần ghi gì lúc mở trang.
   viewport.addEventListener("resize", update);
   viewport.addEventListener("scroll", update);
   return () => {

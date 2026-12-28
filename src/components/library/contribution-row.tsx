@@ -49,7 +49,8 @@ export function ContributionRow({
           <p data-status={status} className="library-note">
             {rejectionReason !== null && (
               <>
-                <strong>Lý do:</strong> {stripSamplePrefix(rejectionReason)}{" "}
+                <strong>Lý do:</strong>{" "}
+                {stripSamplePrefix(rejectionReason)}{" "}
               </>
             )}
             {getFileNote(daysUntilDeletion)}
@@ -57,7 +58,7 @@ export function ContributionRow({
         )}
         {isDisputed && (
           <p className="library-note">
-            Có người yêu cầu gỡ vì bản quyền. Chưa xóa được khi đang tranh chấp.
+            Có người yêu cầu gỡ tài liệu này. Chưa xóa được khi hồ sơ còn mở.
           </p>
         )}
         {status === "removed" && (
@@ -81,7 +82,7 @@ export function ContributionRow({
           <Button
             size="lg"
             label="Xem hồ sơ"
-            aria-label={`Xem hồ sơ tranh chấp của ${name}`}
+            aria-label={`Xem hồ sơ của ${name}`}
             href={`/library/disputes/${encodeURIComponent(disputeId)}`}
           />
         )}

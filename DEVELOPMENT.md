@@ -38,13 +38,13 @@
 - Khách bấm **"Tải tài liệu lên"**: hiện hộp thoại mời đăng nhập để nhận điểm đóng góp, có nút **"Đăng nhập bằng email VNU"** và **"Để sau"**. Bấm "Để sau" thì đóng hộp thoại, không cho gửi file.
 
 ### 1.5. Điểm đóng góp & Bảng xếp hạng
-- Tài liệu chuyển sang `published`: **+10**. Bộ nhiều ảnh ghép lại tính là 1 tài liệu.
+- Tài liệu chuyển sang `published`: **+5**. Bộ nhiều ảnh ghép lại tính là 1 tài liệu.
 - Mỗi upvote đang có hiệu lực: **+1**. Mỗi downvote đang có hiệu lực: **-1**. Không được tự vote tài liệu của mình.
 - **Vote của tài khoản bị khóa vĩnh viễn không được tính**, cả trong điểm lẫn số vote hiển thị trên tài liệu. Vote của tài khoản khóa tạm hoặc bị cảnh cáo vẫn được tính. Vote không bị xóa, nên được tính lại nếu khiếu nại thành công và tài khoản được mở khóa.
 - Tổng điểm của một người trong một kỳ thấp nhất là **0**.
 - Tài liệu `hidden` tạm ngừng tính điểm; tài liệu `removed` hoặc bị người đăng xóa thì mất toàn bộ điểm của tài liệu đó.
 - **Kỳ xếp hạng:** mỗi năm có 2 kỳ, theo giờ Việt Nam: **"Nửa đầu năm"** từ 01/01 đến hết 30/06 và **"Nửa cuối năm"** từ 01/07 đến hết 31/12. Kỳ xếp hạng khác với "Kỳ học" gắn trên tài liệu.
-- **Mốc tính điểm:** +10 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, nếu đổi vote thì lấy ngày đổi.
+- **Mốc tính điểm:** +5 tính vào kỳ chứa ngày duyệt; +1/-1 tính vào kỳ chứa ngày vote, nếu đổi vote thì lấy ngày đổi.
 - Bảng xếp hạng công khai, mặc định mở kỳ hiện tại, chọn xem được các kỳ trước. **Không lọc theo trường**, thứ hạng luôn tính trên toàn bảng. Các cột: **thứ hạng, nickname (kèm avatar có logo trường ở góc), trường, điểm**.
 - **Chỉ hiện người đã chọn tham gia:** ô "Hiện tôi trên bảng xếp hạng" ở onboarding không bắt buộc và không tick sẵn; đổi được trong `/settings`. Tài khoản đang bị khóa không hiện trên bảng.
 

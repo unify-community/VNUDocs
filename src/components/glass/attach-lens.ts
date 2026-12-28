@@ -71,6 +71,8 @@ function createFilter(id: string) {
  */
 export function attachLens(element: HTMLElement | null) {
   if (element === null || !canRefract(navigator as BrowserIdentity)) return;
+  // Phần bẻ cong vẽ lại mỗi khung hình khi cuộn, quá nặng với chip điện thoại.
+  if (window.matchMedia("(pointer: coarse)").matches) return;
 
   const id = `glass-lens-${(nextId += 1)}`;
   const { svg, filter, map } = createFilter(id);

@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { siteDescription } from "@/lib/site";
 import { vnudocsTheme } from "@/themes/vnudocs/vnudocs";
 
 export default function manifest(): MetadataRoute.Manifest {
@@ -6,8 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "VNUDocs",
     short_name: "VNUDocs",
-    description:
-      "Kho tài liệu học tập mở cho mọi người, do sinh viên Đại học Quốc gia Hà Nội (VNU) đóng góp.",
+    description: siteDescription,
     lang: "vi",
     start_url: "/",
     display: "standalone",

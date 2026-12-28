@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { Link } from "@astryxdesign/core/Link";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CardTilt } from "@/components/motion/card-tilt";
+import { SoftGradient } from "@/components/soft-gradient";
+import { PagePlay } from "@/components/motion/page-play";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 
@@ -11,6 +12,9 @@ const CONTENT_ID = "noi-dung";
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <VStack className="min-h-dvh">
+      <div className="site-backdrop">
+        <SoftGradient layout="aurora" />
+      </div>
       {/* Thẻ a thường, vì Link của Next cuộn tới đích mà không chuyển focus. */}
       <Link
         as="a"
@@ -29,7 +33,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         {children}
       </VStack>
       <Footer />
-      <CardTilt />
+      <PagePlay />
     </VStack>
   );
 }

@@ -34,7 +34,7 @@ export function MessagePage({
       hAlign="center"
       className="mx-auto w-full max-w-3xl px-4 pt-32 pb-16 text-center md:px-8 md:pt-40"
     >
-      <div aria-hidden className="message-shelf">
+      <div aria-hidden data-poke="" className="message-shelf">
         <div className="shelf-row">
           <ShelfBooks books={leftBooks} />
           <CatSit className="message-cat" />

@@ -38,6 +38,7 @@ export function ConfirmDialog({
       }}
       purpose="form"
       width={520}
+      maxHeight="var(--card-height)"
       padding={6}
       className="glass glass-dense floating-card"
     >
@@ -63,10 +64,7 @@ export function DialogActions({
   variant,
   onCancel,
   ...confirm
-}: Pick<
-  ConfirmDialogProps,
-  "confirmLabel" | "cancelLabel" | "variant"
-> & {
+}: Pick<ConfirmDialogProps, "confirmLabel" | "cancelLabel" | "variant"> & {
   onCancel: () => void;
 } & (
     | { onConfirm: () => void; type?: undefined }

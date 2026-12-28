@@ -1,5 +1,4 @@
 import type { DocumentType } from "./types";
-import { needsEvidence } from "./upload-files";
 
 export const TITLE_MAX = 120;
 
@@ -21,7 +20,6 @@ export const submissionFields = [
   "title",
   "type",
   "course",
-  "evidence",
   "hasRights",
   "followsRules",
 ] as const;
@@ -29,7 +27,7 @@ export type SubmissionField = (typeof submissionFields)[number];
 
 export function getSubmissionErrors(
   { title, type, courseSlug, hasRights, followsRules }: SubmissionDraft,
-  { hasFile, hasEvidence }: { hasFile: boolean; hasEvidence: boolean },
+  { hasFile }: { hasFile: boolean },
 ): Partial<Record<SubmissionField, string>> {
   const errors: Partial<Record<SubmissionField, string>> = {};
   const length = [...title.trim()].length;
@@ -41,10 +39,6 @@ export function getSubmissionErrors(
   if (type === null) errors.type = "Chọn loại tài liệu.";
   if (courseSlug === null) {
     errors.course = "Chọn một môn trong danh sách gợi ý.";
-  }
-  if (needsEvidence(type) && !hasEvidence) {
-    errors.evidence =
-      "Thêm ảnh hoặc PDF cho thấy giảng viên hay trường đã cho phép chia sẻ công khai.";
   }
   if (!hasRights) {
     errors.hasRights = "Cần xác nhận bạn có quyền chia sẻ tài liệu này.";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDate,
+  formatDateTime,
   formatFileSize,
   joinWithOr,
   stripSamplePrefix,
@@ -10,6 +11,10 @@ describe("format", () => {
   it("ngày theo giờ Việt Nam", () => {
     expect(formatDate("2026-06-04T10:30:00+07:00")).toBe("04/06/2026");
     expect(formatDate("2026-06-03T18:00:00Z")).toBe("04/06/2026");
+  });
+
+  it("ngày giờ theo giờ Việt Nam", () => {
+    expect(formatDateTime("2026-06-03T18:05:00Z")).toBe("04/06/2026, 01:05");
   });
 
   it("dung lượng tệp theo KB rồi MB", () => {

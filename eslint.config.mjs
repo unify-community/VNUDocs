@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Chép nguyên từ gói pdfjs-dist:
+    "public/pdfjs/**",
     // File do "npm run theme:build" sinh ra:
     "src/themes/**/*.d.ts",
     "src/themes/vnudocs/vnudocs.js",

@@ -22,12 +22,7 @@ export interface Course {
 export type DocumentType = "exam" | "slide" | "lab" | "note";
 export type DocumentFormat = "pdf" | "markdown" | "code";
 export type DocumentStatus =
-  | "uploading"
-  | "pending"
-  | "published"
-  | "rejected"
-  | "hidden"
-  | "removed";
+  "uploading" | "pending" | "published" | "rejected" | "hidden" | "removed";
 
 export interface Document {
   id: string;
@@ -42,6 +37,8 @@ export interface Document {
   studyTerm: string | null;
   /** null với định dạng không chia trang. */
   pageCount: number | null;
+  /** Ảnh chụp trang đầu. Chưa có thì `DocumentCover` vẽ tạm một trang. */
+  previewUrl?: string | null;
   sizeBytes: number;
   uploadedAt: IsoDateTime;
   approvedAt: IsoDateTime | null;
@@ -118,12 +115,7 @@ export interface DocumentRequest {
 export type TakedownTrack = "A" | "B";
 export type TakedownRequesterType = "authority" | "rights_holder" | "other";
 export type TakedownStatus =
-  | "received"
-  | "hidden"
-  | "countered"
-  | "restored"
-  | "removed"
-  | "dismissed";
+  "received" | "hidden" | "countered" | "restored" | "removed" | "dismissed";
 
 /** Bên yêu cầu hoặc bên phản đối. Luồng A chỉ cần đường dẫn và mô tả. */
 export interface TakedownParty {

@@ -8,7 +8,9 @@ describe("màu nền avatar", () => {
   });
 
   it("dùng đủ các màu", () => {
-    const tones = Array.from({ length: 30 }, (_, i) => getAvatarTone(`user-${i}`));
+    const tones = Array.from({ length: 30 }, (_, i) =>
+      getAvatarTone(`user-${i}`),
+    );
     expect(new Set(tones).size).toBe(avatarTones.length);
   });
 });

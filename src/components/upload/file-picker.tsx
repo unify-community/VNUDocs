@@ -5,10 +5,12 @@ import { Button } from "@astryxdesign/core/Button";
 import { FieldStatus } from "@astryxdesign/core/FieldStatus";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
+import { CatPeek } from "@/components/illustrations/cats";
 import { formatFileSize } from "@/lib/format";
 import { documentFormatLabels } from "@/lib/labels";
 import type { DocumentFormat } from "@/lib/types";
 import {
+  MAX_FILE_LABEL,
   checkFiles,
   documentAccept,
   imageAccept,
@@ -117,11 +119,15 @@ export function FilePicker({
         onDrop={drop}
         className="dropzone"
       >
+        <div aria-hidden data-poke="" className="dropzone-cat">
+          <CatPeek />
+        </div>
         <Heading level={3} className="dropzone-title">
           Kéo tệp vào đây
         </Heading>
         <Text as="p" display="block" id={hintId}>
-          PDF, Markdown, code, hoặc nhiều ảnh JPG, PNG. Mỗi tệp tối đa 50 MB.
+          PDF, Markdown, code, hoặc nhiều ảnh JPG, PNG. Mỗi tệp tối đa{" "}
+          {MAX_FILE_LABEL}.
         </Text>
         <input
           ref={inputRef}
@@ -173,7 +179,12 @@ export function FilePicker({
       {value?.kind === "single" && (
         <div className="picked-file">
           <div className="min-w-0">
-            <Text as="p" display="block" weight="semibold" wordBreak="break-word">
+            <Text
+              as="p"
+              display="block"
+              weight="semibold"
+              wordBreak="break-word"
+            >
               {value.file.name}
             </Text>
             <Text as="p" display="block" color="secondary">

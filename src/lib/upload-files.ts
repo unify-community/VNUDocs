@@ -1,8 +1,10 @@
-import type { DocumentFormat, DocumentType } from "./types";
+import type { DocumentFormat } from "./types";
 
 const MEGABYTE = 1024 ** 2;
 
-export const MAX_FILE_BYTES = 50 * MEGABYTE;
+/** Cùng giới hạn với máy chủ, tính cả PDF ghép từ ảnh. */
+export const MAX_FILE_BYTES = 25 * MEGABYTE;
+export const MAX_FILE_LABEL = `${MAX_FILE_BYTES / MEGABYTE} MB`;
 export const MAX_IMAGES = 40;
 /** Số byte đầu cần đọc để nhận ra loại tệp. */
 export const HEAD_BYTES = 1024;
@@ -121,8 +123,7 @@ export function getFileKind({ name, head }: FileFacts): FileKind | null {
 }
 
 export type FileCheck =
-  | { kind: FileKind; error?: undefined }
-  | { kind?: undefined; error: string };
+  { kind: FileKind; error?: undefined } | { kind?: undefined; error: string };
 
 const isKnownExtension = (name: string) =>
   documentAccept.split(",").includes(`.${getExtension(name)}`);
@@ -130,7 +131,7 @@ const isKnownExtension = (name: string) =>
 function getSizeError({ name, size }: FileFacts): string | undefined {
   if (size === 0) return `“${name}” không có nội dung. Chọn tệp khác.`;
   if (size > MAX_FILE_BYTES) {
-    return `“${name}” nặng hơn ${MAX_FILE_BYTES / MEGABYTE} MB. Giảm dung lượng rồi chọn lại.`;
+    return `“${name}” nặng hơn ${MAX_FILE_LABEL}. Giảm dung lượng rồi chọn lại.`;
   }
 }
 
@@ -175,19 +176,17 @@ export function checkFiles(
   return { kind };
 }
 
-/** Bằng chứng được phép chia sẻ: đúng một ảnh hoặc một tệp PDF. */
+/** Chứng cứ của hồ sơ gỡ bỏ: đúng một ảnh hoặc một tệp PDF. */
+export const wrongEvidenceType = "Chứng cứ phải là ảnh JPG, PNG hoặc tệp PDF.";
+
 export function getEvidenceError(file: FileFacts): string | undefined {
   const sizeError = getSizeError(file);
   if (sizeError !== undefined) return sizeError;
   const kind = getFileKind(file);
   if (kind !== "image" && kind !== "pdf") {
-    return "Bằng chứng phải là ảnh JPG, PNG hoặc tệp PDF.";
+    return wrongEvidenceType;
   }
 }
-
-/** Slide và đề thi phải kèm bằng chứng, theo mục 3.2 của Điều khoản sử dụng. */
-export const needsEvidence = (type: DocumentType | null) =>
-  type === "slide" || type === "exam";
 
 /** Đổi chỗ một mục, trả về mảng cũ khi vị trí mới nằm ngoài mảng. */
 export function moveItem<T>(

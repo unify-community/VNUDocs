@@ -10,6 +10,13 @@ import {
   isSampleData,
 } from "@/lib/data";
 import { getRankingTermLabel } from "@/lib/scoring";
+import { createPageMetadata, siteDescription } from "@/lib/site";
+
+export const metadata = createPageMetadata({
+  title: { absolute: "VNUDocs, kho tài liệu học tập mở cho mọi người" },
+  description: siteDescription,
+  path: "/",
+});
 
 const NOTICE_COUNT = 3;
 const CONTRIBUTOR_COUNT = 5;

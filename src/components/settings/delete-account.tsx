@@ -140,6 +140,7 @@ export function DeleteAccount({ user, session }: AccountPageProps) {
         onOpenChange={setIsOpen}
         purpose="form"
         width={560}
+        maxHeight="var(--card-height)"
         padding={6}
         className="glass glass-dense floating-card"
       >

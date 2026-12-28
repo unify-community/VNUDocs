@@ -92,6 +92,8 @@ export function CohortField({
       value={draft.cohort}
       onChange={(cohort) => onChange({ ...draft, cohort })}
       placeholder="K68"
+      autoCapitalize="characters"
+      hasAutoCorrect={false}
       status={status}
     />
   );

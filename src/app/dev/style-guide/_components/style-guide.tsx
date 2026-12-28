@@ -19,8 +19,10 @@ import type { DocumentType, School } from "@/lib/types";
 import { AccountSamples } from "./account-samples";
 import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
+import { CaseSamples } from "./case-samples";
 import { GlassSamples } from "./glass-samples";
 import { HomeSamples } from "./home-samples";
+import { DecorationSamples } from "./decoration-samples";
 import { DocumentBrowser } from "./document-browser";
 import { LeaderboardSamples } from "./leaderboard-samples";
 
@@ -117,9 +119,7 @@ const schools = Object.keys(schoolLabels) as School[];
 const avatarSizes = [32, 48, 96] as const;
 
 const gradients: { layout: SoftGradientLayout; use: string }[] = [
-  { layout: "horizon", use: "Trang chủ" },
-  { layout: "band", use: "Đầu trang môn học" },
-  { layout: "corner", use: "Đăng nhập" },
+  { layout: "aurora", use: "Nền chung của mọi trang" },
   { layout: "dusk", use: "Bảng xếp hạng" },
 ];
 
@@ -265,11 +265,19 @@ export async function StyleGuide() {
         <AccountSamples />
       </GuideSection>
 
+      <GuideSection title="Độ gấp và tiến trình hồ sơ">
+        <CaseSamples />
+      </GuideSection>
+
       <GuideSection title="Bảng xếp hạng">
         <LeaderboardSamples />
       </GuideSection>
 
-      <GuideSection title="Hình minh họa, kệ sách, giấy dán và bục">
+      <GuideSection title="Mèo và hình đầu trang">
+        <DecorationSamples />
+      </GuideSection>
+
+      <GuideSection title="Hình minh họa, kệ sách, thẻ tài liệu và bục">
         <HomeSamples />
       </GuideSection>
 

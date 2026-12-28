@@ -11,10 +11,10 @@ import {
 } from "react";
 import { getMockSessionUser } from "@/lib/data/mock/session-users";
 import { MOCK_NOW } from "@/lib/data/mock/now";
-import { authClient } from "@/lib/client-api";
 import { isUserLocked } from "@/lib/scoring";
 import type { User } from "@/lib/types";
 import { useAccountSetup, type SetupStep } from "./account-setup";
+import { applyLock, useLockChanges } from "./account-locks";
 import { DevRoleSwitcher } from "./dev-role-switcher";
 import { mockRoleStore } from "./mock-role-store";
 
@@ -56,8 +56,10 @@ const signOut = () => mockRoleStore.set("guest");
 
 function MockSessionProvider({ children }: { children: ReactNode }) {
   const role = mockRoleStore.useValue();
+  const locks = useLockChanges();
+  const account = getMockSessionUser(role);
   const { user, setupStep, hasWithdrawnConsent, isRecreated } = useAccountSetup(
-    getMockSessionUser(role),
+    account === null ? null : applyLock(account, locks),
     role === "student",
   );
   const session = useMemo<Session>(() => {
@@ -84,38 +86,48 @@ function MockSessionProvider({ children }: { children: ReactNode }) {
   );
 }
 
+async function signOutAccount() {
+  try {
+    const { authClient } = await import("@/lib/client-api");
+    const { error } = await authClient.signOut();
+    if (error) throw error;
+    window.location.replace("/");
+  } catch {
+    window.alert("Chưa đăng xuất được. Vui lòng thử lại.");
+  }
+}
+
+/** Người đã đăng nhập, null khi là khách hoặc chưa làm xong hồ sơ. */
+async function loadAccount(signal: AbortSignal): Promise<User | null> {
+  const response = await fetch("/api/account", { cache: "no-store", signal });
+  if (!response.ok) return null;
+  const { ready, ...user }: User & { ready: boolean } = await response.json();
+  return ready ? user : null;
+}
+
 function AccountSession({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session>(guestSession);
+  // Chưa biết người xem là ai thì chưa phải khách, nếu không các trang cần tài
+  // khoản sẽ chuyển người đã đăng nhập về /login.
+  const [session, setSession] = useState<Session>(pendingSession);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/account", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const user: User & { ready: boolean } = await response.json();
-        if (!user.ready || controller.signal.aborted) return;
-        const locked = isUserLocked(user, new Date().toISOString());
+    loadAccount(controller.signal)
+      .catch(() => null)
+      .then((user) => {
+        if (controller.signal.aborted) return;
+        if (user === null) {
+          setSession(guestSession);
+          return;
+        }
+        const isLocked = isUserLocked(user, new Date().toISOString());
         setSession({
+          ...guestSession,
           user,
-          status: locked ? "locked" : "active",
-          isReady: true,
-          isAdmin: !locked && user.role === "admin",
-          setupStep: null,
-          hasWithdrawnConsent: false,
-          isRecreated: false,
-          signIn: null,
-          signOut: async () => {
-            try {
-              const { error } = await authClient.signOut();
-              if (error) throw error;
-              setSession(guestSession);
-              window.location.replace("/");
-            } catch {
-              window.alert("Chưa đăng xuất được. Vui lòng thử lại.");
-            }
-          },
+          status: isLocked ? "locked" : "active",
+          isAdmin: user.role === "admin" && !isLocked,
+          signOut: () => void signOutAccount(),
         });
-      })
-      .catch(() => {});
+      });
     return () => controller.abort();
   }, []);
   return <SessionContext value={session}>{children}</SessionContext>;

@@ -15,6 +15,7 @@ import type { User } from "@/lib/types";
 import { AvatarEditor } from "./avatar-editor";
 import { ConsentSection } from "./consent-section";
 import { DeleteAccount } from "./delete-account";
+import { ExportData } from "./export-data";
 import { ProfileForm } from "./profile-form";
 
 const sections = {
@@ -29,6 +30,10 @@ const sections = {
   consents: {
     title: "Những gì bạn đã đồng ý",
     description: "Rút đồng ý thì các tính năng cần tài khoản sẽ dừng lại.",
+  },
+  data: {
+    title: "Dữ liệu của tôi",
+    description: "Tải về một tệp JSON, mở được bằng mọi phần mềm đọc chữ.",
   },
   deletion: {
     title: "Xóa tài khoản",
@@ -73,15 +78,21 @@ export function SettingsPanelFallback() {
 }
 
 /** Phải nằm trong Suspense. */
-export function SettingsPanel() {
+export function SettingsPanel({ isSample }: { isSample: boolean }) {
   return (
     <RequireAccount fallback={<SettingsPanelFallback />}>
-      {(props) => <SettingsContent key={props.user.id} {...props} />}
+      {(props) => (
+        <SettingsContent key={props.user.id} isSample={isSample} {...props} />
+      )}
     </RequireAccount>
   );
 }
 
-function SettingsContent({ user, session }: AccountPageProps) {
+function SettingsContent({
+  user,
+  session,
+  isSample,
+}: AccountPageProps & { isSample: boolean }) {
   const isLocked = session.status === "locked";
   return (
     <div className="settings">
@@ -94,6 +105,14 @@ function SettingsContent({ user, session }: AccountPageProps) {
       </SettingsRow>
       <SettingsRow name="consents">
         <ConsentSection user={user} session={session} />
+      </SettingsRow>
+      <SettingsRow name="data">
+        <Text as="p" display="block" className="mb-3.5">
+          Có hồ sơ, tài liệu đã góp, vote, tài liệu đã lưu, báo cáo, yêu cầu tài
+          liệu, những lần đồng ý và hồ sơ gỡ bỏ. Tệp của tài liệu không nằm
+          trong đó.
+        </Text>
+        <ExportData user={user} session={session} isSample={isSample} />
       </SettingsRow>
       <SettingsRow name="deletion">
         <Text as="p" display="block" className="mb-3.5">

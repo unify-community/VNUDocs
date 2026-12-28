@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  chunk,
-  getSheetDrop,
-  getSheetTilt,
-  groupByApprovedMonth,
-} from "./new-documents";
+import { getLatestPerCourse, groupByApprovedMonth } from "./new-documents";
 import type { DocumentStatus } from "./types";
 
 const createDocument = (
@@ -66,24 +61,26 @@ describe("groupByApprovedMonth", () => {
   });
 });
 
-describe("chia dây", () => {
-  it("dây cuối giữ các tờ còn lẻ", () => {
-    expect(chunk([1, 2, 3, 4, 5], 4)).toEqual([[1, 2, 3, 4], [5]]);
-    expect(chunk([], 4)).toEqual([]);
+describe("getLatestPerCourse", () => {
+  const newestFirst = [
+    { id: "a2", courseSlug: "a" },
+    { id: "b1", courseSlug: "b" },
+    { id: "a1", courseSlug: "a" },
+    { id: "c1", courseSlug: "c" },
+  ];
+
+  it("mỗi môn chỉ lấy tài liệu mới nhất", () => {
+    expect(getLatestPerCourse(newestFirst, 4).map(({ id }) => id)).toEqual([
+      "a2",
+      "b1",
+      "c1",
+    ]);
   });
 
-  it("các tờ hạ xuống cân hai bên, kể cả khi thiếu tờ", () => {
-    for (const count of [1, 2, 3, 4]) {
-      const drops = Array.from({ length: count }, (_, index) =>
-        getSheetDrop(index, count, 4),
-      );
-      expect(drops).toEqual(drops.toReversed());
-      expect(Math.min(...drops)).toBeGreaterThan(0);
-    }
-  });
-
-  it("độ nghiêng cố định theo vị trí", () => {
-    expect(getSheetTilt(0, 0)).toBe(getSheetTilt(0, 4));
-    expect(getSheetTilt(0, 0)).not.toBe(getSheetTilt(0, 1));
+  it("dừng ở số môn cho phép", () => {
+    expect(getLatestPerCourse(newestFirst, 2).map(({ id }) => id)).toEqual([
+      "a2",
+      "b1",
+    ]);
   });
 });

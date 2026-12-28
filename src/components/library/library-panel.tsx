@@ -13,6 +13,7 @@ import {
   type AccountPageProps,
 } from "@/components/account/require-account";
 import { EmptyShelf } from "@/components/empty-shelf";
+import { CatPeek } from "@/components/illustrations/cats";
 import { LoadingCopy } from "@/components/loading-copy";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { UploadButton } from "@/components/site/upload-button";
@@ -92,6 +93,11 @@ function LibraryFolder({
             </button>
           ))}
         </div>
+        {!isEmpty && (
+          <div aria-hidden data-poke="" className="folder-cat">
+            <CatPeek />
+          </div>
+        )}
       </div>
       <div className="folder-panel library-panel">
         {tab === "contributed" ? (

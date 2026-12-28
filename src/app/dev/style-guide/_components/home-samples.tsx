@@ -13,6 +13,14 @@ import type { IllustrationName } from "@/lib/document-illustration";
 import type { LeaderboardEntry } from "@/lib/scoring";
 
 const illustrations: { name: IllustrationName; use: string }[] = [
+  { name: "ai", use: "Môn trí tuệ nhân tạo" },
+  { name: "statistics", use: "Môn xác suất, thống kê" },
+  { name: "philosophy", use: "Môn triết học, luật" },
+  { name: "language", use: "Môn ngoại ngữ" },
+  { name: "physics", use: "Môn vật lý" },
+  { name: "operating-system", use: "Môn hệ điều hành" },
+  { name: "mechanics", use: "Môn cơ khí, tự động" },
+  { name: "electronics", use: "Môn điện tử" },
   { name: "database", use: "Môn cơ sở dữ liệu" },
   { name: "network", use: "Môn mạng máy tính" },
   { name: "calculus", use: "Môn giải tích" },

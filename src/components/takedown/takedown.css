@@ -1,0 +1,245 @@
+/* Yêu cầu gỡ bỏ và hồ sơ tranh chấp, theo docs/design/takedown.html và dispute.html. */
+@layer components {
+  .takedown-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
+    align-items: start;
+    gap: 2rem;
+  }
+
+  .takedown-form,
+  .form-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.375rem;
+  }
+
+  .form-section {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .takedown-heading {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .takedown-loading {
+    min-height: 32rem;
+  }
+
+  /* Hai loại yêu cầu là hai thẻ bấm, vẫn là nhóm radio thật. */
+  .track-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.75rem;
+  }
+
+  .track-choice {
+    min-height: 5.5rem;
+    padding: 1rem 1.125rem;
+    border: 2px solid transparent;
+    border-radius: 1.125rem;
+    background: var(--color-background-muted);
+    cursor: pointer;
+  }
+
+  .track-choice:has(:checked) {
+    border-color: var(--vnudocs-violet);
+    background: var(--vnudocs-lilac);
+  }
+
+  .track-choice:has(:checked) span {
+    color: var(--color-text-primary);
+  }
+
+  .track-choice:has(:focus-visible) {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+
+  .role-choices {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
+  }
+
+  .case-code {
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: text;
+  }
+
+  .process-steps {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .process-steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .process-number {
+    border-radius: 50%;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
+    line-height: 2rem;
+    text-align: center;
+    height: 2rem;
+  }
+
+  .guide-heading {
+    font-size: 1.125rem;
+  }
+
+  .guide-list {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  /* Hồ sơ tranh chấp. Cột phải đứng trước biểu mẫu khi xếp một cột. */
+
+  .dispute-document {
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .dispute-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 21.25rem;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 1.5rem 2rem;
+    margin-top: 1.75rem;
+  }
+
+  .dispute-reason,
+  .dispute-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .dispute-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    gap: 1.25rem;
+  }
+
+  .dispute-subheading {
+    margin-top: 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .dispute-side .dispute-subheading {
+    margin-top: 0;
+  }
+
+  .dispute-status {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--vnudocs-lilac);
+  }
+
+  .dispute-status[data-urgent] {
+    background: var(--vnudocs-violet);
+    color: var(--color-on-accent);
+  }
+
+  .dispute-status[data-urgent] p {
+    color: inherit;
+  }
+
+  .dispute-status[data-urgent] .takedown-heading {
+    color: inherit;
+    font-size: 2rem;
+  }
+
+  .case-timeline {
+    display: grid;
+    margin-top: 1rem;
+  }
+
+  .case-timeline li {
+    position: relative;
+    display: grid;
+    gap: 0.125rem;
+    padding: 0 0 1.125rem 1.875rem;
+  }
+
+  .case-timeline li:last-child {
+    padding-bottom: 0;
+  }
+
+  .case-timeline li::before {
+    content: "";
+    position: absolute;
+    top: 0.3125rem;
+    left: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 2px solid var(--vnudocs-violet);
+    border-radius: 50%;
+    background: var(--color-background-card);
+  }
+
+  .case-timeline li[data-done]::before {
+    background: var(--vnudocs-violet);
+  }
+
+  .case-timeline li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.4375rem;
+    bottom: -0.0625rem;
+    left: 0.375rem;
+    width: 2px;
+    background: var(--color-background-gray);
+  }
+
+  .case-step {
+    font-weight: 600;
+  }
+
+  .case-step-detail {
+    color: var(--color-text-secondary);
+  }
+
+  .evidence-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .evidence-list li {
+    padding: 0.75rem 1rem;
+    border-radius: 0.875rem;
+    background: var(--color-background-muted);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 45rem) {
+    .role-choices {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 67.5rem) {
+    .takedown-grid,
+    .dispute-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dispute-side {
+      grid-column: auto;
+      grid-row: auto;
+    }
+  }
+}

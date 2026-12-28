@@ -1,0 +1,596 @@
+/* Khu quản trị, theo docs/design/admin-*.html. Giữ trơn: không hình, không chuyển động. */
+@layer components {
+  body:has(.admin-page) .site-backdrop {
+    display: none;
+  }
+
+  .admin-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: calc(var(--navbar-top) + 5rem) var(--gutter-right) 4rem
+      var(--gutter-left);
+  }
+
+  .admin-tabs,
+  .admin-card,
+  .admin-pick {
+    background: var(--color-background-card);
+    box-shadow: none;
+  }
+
+  .admin-count {
+    display: inline-block;
+    margin-inline-start: 0.5rem;
+    min-width: 1.625rem;
+    padding: 0.0625rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--vnudocs-violet);
+    color: var(--color-on-accent);
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .admin-header h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .admin-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    padding: clamp(1.125rem, 2vw, 1.5rem);
+    border-radius: 1.5rem;
+  }
+
+  .admin-card-title {
+    font-size: 1.125rem;
+  }
+
+  .admin-document-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-skeleton {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .admin-skeleton > span {
+    height: 3.375rem;
+    border-radius: 1.375rem;
+    background: var(--color-background-muted);
+  }
+
+  .admin-skeleton > span:nth-child(2) {
+    max-width: 20rem;
+  }
+
+  .admin-skeleton > span:last-child {
+    height: 24rem;
+  }
+
+  .user-name {
+    min-width: 0;
+  }
+
+  .user-facts {
+    display: contents;
+  }
+
+  /* Nhãn trạng thái luôn có chữ, màu chỉ để nhìn nhanh. */
+  .admin-chip {
+    justify-self: start;
+    max-width: 100%;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.875rem;
+    background: var(--color-background-gray);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .admin-chip[data-tone="overdue"] {
+    background: var(--color-error);
+    color: var(--color-on-error);
+  }
+
+  .admin-chip[data-tone="urgent"] {
+    background: var(--vnudocs-coral);
+  }
+
+  .admin-chip[data-tone="near"] {
+    background: var(--vnudocs-butter);
+  }
+
+  .case-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  /* Tổng quan */
+
+  .admin-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .admin-stat {
+    display: block;
+    height: 100%;
+    padding: 1.375rem 1.5rem;
+    border-radius: 1.5rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .admin-stat-content {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .admin-stat[data-tone="sky"] {
+    background: var(--vnudocs-sky-mid);
+  }
+
+  .admin-stat[data-tone="butter"] {
+    background: var(--vnudocs-butter);
+  }
+
+  .admin-stat[data-tone="mulberry"] {
+    background: var(--vnudocs-mulberry);
+    color: var(--color-on-accent);
+  }
+
+  .admin-stat-value {
+    font-family: var(--font-family-heading);
+    font-size: 2.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  /* Danh sách dòng */
+
+  .admin-row {
+    display: grid;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding-block: 0.875rem;
+    border-top: 1px solid var(--color-background-gray);
+    overflow-wrap: anywhere;
+  }
+
+  .admin-row:first-child {
+    border-top: 0;
+  }
+
+  .queue-row {
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
+  }
+
+  .user-row {
+    grid-template-columns: 3rem minmax(0, 1fr) 11rem 11rem 5.5rem;
+  }
+
+  .request-row {
+    grid-template-columns: minmax(0, 1fr) 16rem 13rem auto;
+  }
+
+  .request-count {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 600;
+  }
+
+  .request-bar {
+    width: 100%;
+    height: 0.75rem;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--color-background-gray);
+    appearance: none;
+    overflow: hidden;
+  }
+
+  .request-bar::-webkit-progress-bar {
+    background: var(--color-background-gray);
+  }
+
+  .request-bar::-webkit-progress-value {
+    border-radius: var(--radius-full);
+    background: var(--vnudocs-violet);
+  }
+
+  .request-bar::-moz-progress-bar {
+    border-radius: var(--radius-full);
+    background: var(--vnudocs-violet);
+  }
+
+  .admin-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .admin-search {
+    flex: 0 1 24rem;
+    min-width: 0;
+  }
+
+  /* Danh sách chọn bên trái */
+
+  .admin-picks {
+    display: grid;
+    gap: 0.625rem;
+  }
+
+  .admin-list-note {
+    margin-bottom: 0.625rem;
+  }
+
+  .admin-pick {
+    display: grid;
+    justify-items: start;
+    gap: 0.375rem;
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border-radius: 1.125rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .admin-pick[aria-current] {
+    background: var(--vnudocs-lilac);
+    box-shadow: inset 0.1875rem 0 0 var(--vnudocs-violet);
+  }
+
+  .admin-pick[aria-current] .admin-chip:not([data-tone]) {
+    background: var(--color-background-card);
+  }
+
+  .admin-pick-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-pick-detail {
+    font-size: 0.875rem;
+  }
+
+  .moderation-grid {
+    display: grid;
+    grid-template-columns: 16.875rem minmax(0, 1fr) 20.625rem;
+    align-items: start;
+    gap: 1.375rem;
+  }
+
+  .moderation-document,
+  .moderation-side,
+  .case-main,
+  .case-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .moderation-document .viewer {
+    grid-row: auto;
+  }
+
+  .admin-card .fact-list > div:first-child {
+    border-top: 0;
+  }
+
+  .takedown-admin-grid {
+    display: grid;
+    grid-template-columns: 20.625rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.375rem;
+  }
+
+  .case-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+    gap: 1.375rem;
+  }
+
+  .case-detail .case-timeline {
+    margin-top: 0;
+  }
+
+  .reveal-button {
+    min-height: 2.75rem;
+    margin-block: -0.6875rem;
+    font-weight: 500;
+    text-align: end;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  /* Bảng môn học, ở điện thoại mỗi dòng thành một mục của danh sách. */
+
+  .course-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .course-table th,
+  .course-table td {
+    padding: 0.625rem 1rem 0.625rem 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+
+  .course-table thead th {
+    color: var(--color-text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .course-table tbody tr {
+    border-top: 1px solid var(--color-background-gray);
+  }
+
+  .course-code {
+    white-space: nowrap;
+  }
+
+  .course-table .course-name {
+    font-weight: 600;
+  }
+
+  .course-table .course-edit {
+    padding-right: 0;
+    text-align: end;
+  }
+
+  .course-school {
+    display: block;
+    color: var(--color-text-secondary);
+    font-weight: 400;
+  }
+
+  .course-none {
+    color: var(--color-text-secondary);
+  }
+
+  .course-form-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .admin-more {
+    justify-self: center;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .admin-pick:not([aria-current]):hover {
+      background: var(--color-background-muted);
+    }
+
+    .admin-stat:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  @media (max-width: 80rem) {
+    .moderation-grid {
+      grid-template-columns: 16.875rem minmax(0, 1fr);
+    }
+
+    .moderation-side {
+      grid-column: 2;
+    }
+
+    .case-detail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-side {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      align-items: start;
+    }
+
+    .case-actions {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+
+  @media (max-width: 60rem) {
+    .moderation-grid,
+    .takedown-admin-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .moderation-side {
+      grid-column: auto;
+    }
+
+    .user-row {
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+    }
+
+    .user-facts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem 0.75rem;
+      grid-row: 2;
+      grid-column: 2 / -1;
+    }
+
+    .request-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .request-count {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 45rem) {
+    .admin-stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+
+    .admin-stat {
+      padding: 1rem 1.25rem;
+    }
+
+    .admin-stat-content {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0 1rem;
+    }
+
+    .admin-stat-value {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+      align-self: center;
+    }
+
+    .admin-search {
+      flex-basis: 100%;
+    }
+
+    .admin-row {
+      column-gap: 0.75rem;
+    }
+
+    .queue-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+
+    .queue-row > div {
+      flex: 1 0 100%;
+      order: 1;
+    }
+
+    .request-row {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+
+    .request-count {
+      grid-row: auto;
+      width: 100%;
+    }
+
+    .course-table,
+    .course-table tbody {
+      display: block;
+    }
+
+    .course-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .course-table tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+      padding-block: 0.875rem;
+    }
+
+    .course-table tbody tr:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .course-table tbody th,
+    .course-table tbody td {
+      padding: 0;
+    }
+
+    .course-table .course-name {
+      flex: 1 0 calc(100% - 6rem);
+      order: -2;
+    }
+
+    .course-table .course-edit {
+      order: -1;
+    }
+
+    .course-table td[data-label]::before {
+      content: attr(data-label) ": ";
+      color: var(--color-text-secondary);
+    }
+  }
+
+  /* Màn 320px: ba nút lọc vẫn đủ chữ. */
+  @media (max-width: 24rem) {
+    .admin-page [role="radiogroup"] > * {
+      padding-inline: 0.625rem;
+    }
+
+    .admin-row {
+      column-gap: 0.5rem;
+    }
+  }
+
+  /* Phóng chữ 200% trên điện thoại: mọi thứ xếp một cột. */
+  @media (max-width: 19.9rem) {
+    .admin-chip {
+      white-space: normal;
+    }
+
+    .admin-page .astryx-segmented-control {
+      display: grid;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-container);
+    }
+
+    .user-row {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: start;
+    }
+
+    .user-facts {
+      grid-row: auto;
+      grid-column: auto;
+    }
+
+    .admin-card .fact-list > div {
+      flex-wrap: wrap;
+    }
+
+    .course-table .course-name {
+      flex-basis: 100%;
+    }
+  }
+}

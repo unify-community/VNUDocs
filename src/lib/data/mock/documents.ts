@@ -420,7 +420,7 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-27",
-    title: "[Mẫu] Slide chưa có bằng chứng cho phép",
+    title: "[Mẫu] Slide chưa được phép chia sẻ",
     type: "slide",
     format: "pdf",
     status: "rejected",
@@ -432,7 +432,7 @@ export const mockDocuments: readonly Document[] = [
     uploadedAt: "2027-06-12T09:00:00+07:00",
     approvedAt: null,
     rejectedAt: "2027-06-14T10:30:00+07:00",
-    rejectionReason: "[Mẫu] Thiếu bằng chứng tác giả cho phép chia sẻ công khai.",
+    rejectionReason: "[Mẫu] Tác giả chưa cho phép chia sẻ công khai.",
   },
   {
     id: "tai-lieu-mau-28",

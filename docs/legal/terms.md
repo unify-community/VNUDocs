@@ -6,7 +6,7 @@
 
 ## 1. Giới thiệu & Tư cách vận hành
 
-- **VNUDocs** là nền tảng lưu trữ và chia sẻ tài liệu học tập phi thương mại, do cá nhân sinh viên `[Họ tên người vận hành]` phát triển và vận hành độc lập nhằm hỗ trợ việc học tập. Tài liệu do sinh viên Đại học Quốc gia Hà Nội (ĐHQGHN — VNU) đóng góp và mở cho mọi người truy cập.
+- **VNUDocs** là nền tảng lưu trữ và chia sẻ tài liệu học tập phi thương mại, do tổ chức **Unify** phát triển và vận hành độc lập nhằm hỗ trợ việc học tập. Tài liệu do sinh viên Đại học Quốc gia Hà Nội (ĐHQGHN — VNU) đóng góp và mở cho mọi người truy cập.
 - **Tuyên bố độc lập:** VNUDocs **KHÔNG** phải là trang web, dịch vụ hay kênh thông tin chính thức của ĐHQGHN (VNU) hoặc bất kỳ trường thành viên, viện, khoa nào trực thuộc ĐHQGHN. Mọi nội dung do người dùng đóng góp không đại diện cho quan điểm hay chính sách của ĐHQGHN.
 
 ## 2. Điều kiện sử dụng & Độ tuổi

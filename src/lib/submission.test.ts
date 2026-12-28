@@ -13,7 +13,7 @@ const draft: SubmissionDraft = {
   hasRights: true,
   followsRules: true,
 };
-const files = { hasFile: true, hasEvidence: false };
+const files = { hasFile: true };
 
 describe("getSubmissionErrors", () => {
   it("không có lỗi khi đủ, kỳ học để trống được", () => {
@@ -29,10 +29,7 @@ describe("getSubmissionErrors", () => {
       hasRights: false,
       followsRules: false,
     };
-    const errors = getSubmissionErrors(empty, {
-      hasFile: false,
-      hasEvidence: false,
-    });
+    const errors = getSubmissionErrors(empty, { hasFile: false });
     expect(Object.keys(errors)).toEqual([
       "file",
       "title",
@@ -43,11 +40,8 @@ describe("getSubmissionErrors", () => {
     ]);
   });
 
-  it.each(["exam", "slide"] as const)("bắt buộc bằng chứng với %s", (type) => {
-    expect(getSubmissionErrors({ ...draft, type }, files).evidence).toBeDefined();
-    expect(
-      getSubmissionErrors({ ...draft, type }, { ...files, hasEvidence: true }),
-    ).toEqual({});
+  it.each(["exam", "slide"] as const)("nhận %s như loại khác", (type) => {
+    expect(getSubmissionErrors({ ...draft, type }, files)).toEqual({});
   });
 
   it("chặn tên quá dài", () => {

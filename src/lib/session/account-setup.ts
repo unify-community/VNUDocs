@@ -44,8 +44,7 @@ export type DeletionMode = "delete" | "anonymize";
 
 const deletedAccountStore = createRecordStore(
   "vnudocs:mock-deleted-accounts",
-  (value): value is DeletionMode =>
-    value === "delete" || value === "anonymize",
+  (value): value is DeletionMode => value === "delete" || value === "anonymize",
 );
 
 /** Hồ sơ trong mock cộng với phần người dùng đã tự sửa trong trình duyệt này. */
@@ -86,6 +85,8 @@ export function useAccountSetup(
     isRecreated,
   };
 }
+
+export const useAvatarChanges = avatarStore.useValue;
 
 export const saveProfile = (userId: string, profile: Profile) =>
   profileStore.setItem(userId, profile);

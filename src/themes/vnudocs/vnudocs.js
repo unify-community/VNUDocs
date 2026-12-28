@@ -262,10 +262,10 @@ export const vnudocsTheme = {
     "--color-icon-gray": "#1c1628",
     "--color-text-gray": "#1c1628",
     "--radius-none": "0px",
-    "--radius-inner": "0.25rem",
-    "--radius-element": "0.5rem",
-    "--radius-container": "0.75rem",
-    "--radius-page": "0.75rem",
+    "--radius-inner": "0.5rem",
+    "--radius-element": "0.75rem",
+    "--radius-container": "1.25rem",
+    "--radius-page": "1.25rem",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "0 1px 2px #2d1e6e14",
@@ -331,6 +331,13 @@ export const vnudocsTheme = {
     "--vnudocs-metal-dark": "#9a94c4",
     "--vnudocs-rope": "#8d87d8",
     "--vnudocs-haze": "#f7f6ff",
+    "--vnudocs-aurora-ice": "#eaf3ff",
+    "--vnudocs-aurora-cream": "#fff6ef",
+    "--vnudocs-aurora-sky": "#b4d5ff",
+    "--vnudocs-aurora-iris": "#cdc6ff",
+    "--vnudocs-aurora-rose": "#ffcbe0",
+    "--vnudocs-aurora-peach": "#ffdcc0",
+    "--vnudocs-aurora-mint": "#c2f0e4",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
@@ -387,6 +394,13 @@ export const vnudocsTheme = {
     "--vnudocs-metal-dark": "vnudocs",
     "--vnudocs-rope": "vnudocs",
     "--vnudocs-haze": "vnudocs",
+    "--vnudocs-aurora-ice": "vnudocs",
+    "--vnudocs-aurora-cream": "vnudocs",
+    "--vnudocs-aurora-sky": "vnudocs",
+    "--vnudocs-aurora-iris": "vnudocs",
+    "--vnudocs-aurora-rose": "vnudocs",
+    "--vnudocs-aurora-peach": "vnudocs",
+    "--vnudocs-aurora-mint": "vnudocs",
     "--vnudocs-mist": "vnudocs",
     "--vnudocs-mist-deep": "vnudocs",
     "--vnudocs-shadow-tint": "vnudocs",
@@ -610,7 +624,7 @@ export const vnudocsTheme = {
         "borderRadius": "var(--radius-full)"
       },
       "variant:secondary": {
-        "backgroundColor": "var(--color-background-gray)"
+        "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)"
       },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
@@ -677,8 +691,9 @@ export const vnudocsTheme = {
     },
     "segmented-control": {
       "base": {
-        "padding": "0.3125rem",
-        "borderRadius": "var(--radius-full)"
+        "padding": "0.25rem",
+        "borderRadius": "var(--radius-full)",
+        "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)"
       }
     },
     "segmented-control-item": {
@@ -701,9 +716,9 @@ export const vnudocsTheme = {
         "height": "max(calc(var(--size-element-lg) - 8px), 1lh)"
       },
       "selected": {
-        "boxShadow": "none",
-        "backgroundColor": "var(--color-accent)",
-        "color": "var(--color-on-accent)"
+        "boxShadow": "0 3px 10px -2px color-mix(in srgb, var(--vnudocs-shadow-tint) 28%, transparent)",
+        "backgroundColor": "var(--color-background-card)",
+        "color": "var(--color-text-primary)"
       }
     },
     "pagination-item": {
@@ -851,7 +866,7 @@ export const vnudocsTheme = {
       "variant:secondary": {
         "paddingInline": "1.125rem",
         "borderRadius": "var(--radius-full)",
-        "backgroundColor": "var(--color-background-muted)"
+        "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)"
       }
     }
   },

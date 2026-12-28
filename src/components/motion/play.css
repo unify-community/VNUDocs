@@ -1,0 +1,362 @@
+/*
+ * Hình trang trí biết cử động: mèo, chồng sách, cúp, hàng sách. Mỗi hình một
+ * kiểu. attach-play.ts gắn data-poked khi bấm hay chạm vào hình.
+ */
+@layer components {
+  :root {
+    --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+
+  [data-poke] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .banner-art [data-poke] {
+    pointer-events: auto;
+  }
+
+  /* Mắt nhìn theo chuột trễ một nhịp nên trông mềm hơn. */
+  .cat-pupils {
+    transition: transform 140ms ease-out;
+  }
+
+  /* Mèo ngủ mở mắt khi có người chạm vào. */
+  .cat-awake,
+  .cat-zzz {
+    opacity: 0;
+  }
+
+  svg:has(.cat-zzz) {
+    overflow: visible;
+  }
+
+  [data-poked] .cat-awake {
+    opacity: 1;
+  }
+
+  [data-poked] .cat-lids {
+    opacity: 0;
+  }
+
+  .shelf-book {
+    transform-origin: 50% 100%;
+    transition: transform 260ms ease-out;
+  }
+
+  .confetti {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  .confetti > span {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.8125rem;
+    border-radius: 0.125rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    svg:hover > .sleeping-cat .cat-awake {
+      opacity: 1;
+    }
+
+    svg:hover > .sleeping-cat .cat-lids {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cat-eyes,
+    .cat-tail,
+    .cat-leg,
+    .cat-head,
+    .cat-paper,
+    .cat-zzz > path,
+    .stack-book,
+    .trophy,
+    .trophy-star,
+    .sparkle {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+    }
+
+    .cat-eyes {
+      animation: cat-blink 5.2s linear infinite;
+    }
+
+    .cat-tail {
+      transform-origin: 0 100%;
+      animation: cat-wag 1.9s ease-in-out infinite alternate;
+    }
+
+    .cat-head {
+      transform-origin: 50% 90%;
+    }
+
+    .cat-leg {
+      transform-origin: 50% 0;
+    }
+
+    .cat-paper {
+      transform-origin: 90% 0;
+    }
+
+    .cat-zzz {
+      opacity: 1;
+    }
+
+    .cat-zzz > path {
+      opacity: 0;
+      animation: cat-snore 4.2s ease-out infinite;
+    }
+    .cat-zzz > path:nth-child(2) {
+      animation-delay: 1.4s;
+    }
+    .cat-zzz > path:nth-child(3) {
+      animation-delay: 2.8s;
+    }
+
+    [data-poked] .cat-zzz {
+      opacity: 0;
+    }
+
+    /* Chọc vào mèo: nghiêng đầu, đuôi vẫy nhanh. */
+    [data-poked] .cat-head {
+      animation: cat-tilt 900ms ease-in-out;
+    }
+    [data-poked] .cat-tail {
+      animation-duration: 220ms;
+    }
+
+    /* Chồng sách rơi xuống từng cuốn, chọc vào thì xô nhau. */
+    .stack-book {
+      animation: book-drop 620ms var(--ease-spring) backwards;
+    }
+    .stack-book:nth-of-type(2) {
+      animation-delay: 110ms;
+    }
+    .stack-book:nth-of-type(3) {
+      animation-delay: 220ms;
+    }
+    [data-poked] > .stack-book {
+      animation: book-shove 700ms ease-in-out;
+    }
+    [data-poked] > .stack-book:nth-of-type(2) {
+      animation-direction: reverse;
+    }
+
+    /* Cúp nảy lên khi bấm, sao xoay một vòng. */
+    .trophy {
+      transform-origin: 50% 100%;
+      animation: trophy-in 700ms var(--ease-spring) backwards;
+    }
+    .sparkle {
+      animation: twinkle 2.6s ease-in-out infinite alternate;
+    }
+    .sparkle:last-child {
+      animation-delay: -1.7s;
+    }
+    [data-poked] > .trophy {
+      animation: trophy-hop 800ms ease-in-out;
+    }
+    .trophy-star {
+      transition: rotate 700ms var(--ease-spring);
+    }
+    [data-poked] .trophy-star {
+      rotate: 144deg;
+    }
+
+    /* Sách trên kệ mọc lên lần lượt, chọc vào thì nhấp nhô như sóng. */
+    .shelf-book {
+      animation: shelf-grow 640ms var(--ease-spring) calc(var(--i) * 35ms)
+        backwards;
+    }
+    [data-poked] .shelf-book {
+      animation: shelf-hop 460ms ease-in-out calc(var(--i) * 45ms);
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    svg:hover > .sleeping-cat .cat-zzz {
+      opacity: 0;
+    }
+
+    svg:hover > .trophy .trophy-star {
+      rotate: 72deg;
+    }
+  }
+
+  /* Hàng và bìa sách trồi lên theo nhịp cuộn, mỗi cột chậm hơn cột trước. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .book-covers > li,
+      .related-grid > li,
+      li:has(> .document-row),
+      .standings > li {
+        animation: scroll-in linear both;
+        animation-timeline: view();
+        animation-range: entry calc(var(--lag, 0) * 9%) entry
+          calc(70% + var(--lag, 0) * 9%);
+      }
+
+      :is(.book-covers, .related-grid) > :nth-child(3n + 2) {
+        --lag: 1;
+      }
+      :is(.book-covers, .related-grid) > :nth-child(3n) {
+        --lag: 2;
+      }
+    }
+  }
+
+  @keyframes scroll-in {
+    from {
+      opacity: 0;
+      translate: 0 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .podium-crown {
+      transform-origin: 50% 100%;
+      animation: crown-sway 2.8s ease-in-out infinite alternate;
+    }
+
+    .podium-avatar[data-poked] {
+      animation: avatar-hop 800ms ease-in-out;
+    }
+
+    /* Vừa vote hay lưu thì biểu tượng nảy một cái. */
+    .actions-card [aria-pressed="true"] svg {
+      animation: icon-pop 420ms var(--ease-spring);
+    }
+  }
+
+  @keyframes crown-sway {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: translateY(-0.1875rem) rotate(5deg);
+    }
+  }
+
+  @keyframes avatar-hop {
+    20% {
+      transform: scale(1.1, 0.88);
+    }
+    50% {
+      transform: translateY(-1.25rem) rotate(8deg);
+    }
+    80% {
+      transform: scale(1.06, 0.94);
+    }
+  }
+
+  @keyframes icon-pop {
+    from {
+      transform: scale(0.5) rotate(-14deg);
+    }
+  }
+
+  @keyframes cat-blink {
+    0%,
+    94%,
+    100% {
+      transform: none;
+    }
+    97% {
+      transform: scaleY(0.08);
+    }
+  }
+
+  @keyframes cat-wag {
+    from {
+      transform: rotate(-6deg);
+    }
+    to {
+      transform: rotate(9deg);
+    }
+  }
+
+  @keyframes cat-tilt {
+    30% {
+      transform: rotate(-13deg);
+    }
+    70% {
+      transform: rotate(10deg);
+    }
+  }
+
+  @keyframes cat-snore {
+    0% {
+      opacity: 0;
+      transform: translate(8px, 10px) scale(0.4);
+    }
+    25% {
+      opacity: 0.85;
+    }
+    75%,
+    100% {
+      opacity: 0;
+      transform: translate(-16px, -30px) scale(1.15) rotate(-10deg);
+    }
+  }
+
+  @keyframes book-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-46px) rotate(-5deg);
+    }
+  }
+
+  @keyframes book-shove {
+    25% {
+      transform: translateX(-9px);
+    }
+    60% {
+      transform: translateX(7px);
+    }
+  }
+
+  @keyframes trophy-in {
+    from {
+      opacity: 0;
+      transform: translateY(-30px) rotate(-10deg);
+    }
+  }
+
+  @keyframes trophy-hop {
+    20% {
+      transform: scale(1.08, 0.9);
+    }
+    50% {
+      transform: translateY(-20px) rotate(6deg);
+    }
+    80% {
+      transform: scale(1.05, 0.95);
+    }
+  }
+
+  @keyframes twinkle {
+    from {
+      transform: scale(0.6) rotate(-20deg);
+    }
+    to {
+      transform: scale(1.12) rotate(14deg);
+    }
+  }
+
+  @keyframes shelf-grow {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes shelf-hop {
+    45% {
+      translate: 0 -0.875rem;
+    }
+  }
+}

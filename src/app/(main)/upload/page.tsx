@@ -8,6 +8,7 @@ import {
   UploadPanelFallback,
 } from "@/components/upload/upload-panel";
 import { getCourses, getStudyTerms } from "@/lib/data";
+import { APPROVED_DOCUMENT_POINTS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
   title: "Tải tài liệu lên",
@@ -34,8 +35,8 @@ export default async function UploadPage() {
           Tải tài liệu lên
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          Tài liệu được duyệt trước khi hiện công khai. Duyệt xong bạn được 10
-          điểm.
+          Tài liệu được duyệt trước khi hiện công khai. Duyệt xong bạn được{" "}
+          {APPROVED_DOCUMENT_POINTS} điểm.
         </Text>
       </PageBanner>
       <div className="setup-section">

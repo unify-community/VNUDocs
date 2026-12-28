@@ -1,14 +1,13 @@
 import Link from "next/link";
+import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Link as TextLink } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
+import { DocumentCover } from "@/components/documents/document-cover";
+import { PaperPlane } from "@/components/illustrations/paper-plane";
 import { Reveal } from "@/components/motion/reveal";
-import { SoftGradient } from "@/components/soft-gradient";
 import type { DocumentView } from "@/lib/data";
-import { getDocumentIllustration } from "@/lib/document-illustration";
 import { stripSamplePrefix } from "@/lib/format";
 
 const links = [
@@ -16,16 +15,19 @@ const links = [
   { href: "/search", label: "Xem tất cả tài liệu" },
 ];
 
-type NoticeDocument = Pick<DocumentView, "id" | "title" | "type" | "course">;
+type NoticeDocument = Pick<
+  DocumentView,
+  "id" | "title" | "type" | "course" | "pageCount" | "previewUrl"
+>;
 
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
     <Link href={`/documents/${id}`} data-tilt-card className="notice">
-      <span aria-hidden className="notice-tape" />
-      <DocumentIllustration
-        name={getDocumentIllustration(course.name, type)}
-        className="notice-picture"
+      <DocumentCover
+        hasPageCount
+        document={document}
+        className="notice-frame"
       />
       <span className="notice-body">
         <DocumentTypeTag type={type} />
@@ -49,12 +51,12 @@ export function NoticeBoard({
 }) {
   return (
     <section id="tai-lieu-moi" className="notice-section">
-      <SoftGradient layout="dawn" fade="both" />
+      <PaperPlane className="paper-plane" />
       <div className="home-container">
         <Reveal className="home-header">
           <div>
             <Heading level={2} type="display-2">
-              Tài liệu mới trên bảng tin
+              Vừa được duyệt
             </Heading>
             {isSample && (
               <Text as="p" display="block" type="large" className="mt-2.5">
@@ -62,24 +64,22 @@ export function NoticeBoard({
               </Text>
             )}
           </div>
-          <div className="flex flex-wrap gap-x-6">
+          <div className="home-actions">
             {links.map(({ href, label }) => (
-              <TextLink
+              <Button
                 key={href}
+                variant="ghost"
+                size="lg"
+                label={label}
                 href={href}
-                type="inherit"
-                color="inherit"
-                hasUnderline
-                className="home-link"
-              >
-                {label}
-              </TextLink>
+                className="more-link h-auto min-h-12 px-3.5 sm:px-6"
+              />
             ))}
           </div>
         </Reveal>
         {documents.length === 0 ? (
           <EmptyState
-            title="Bảng tin còn trống"
+            title="Chưa có tài liệu nào được duyệt"
             description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
           />
         ) : (

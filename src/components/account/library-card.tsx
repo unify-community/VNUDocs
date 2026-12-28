@@ -28,7 +28,7 @@ export function LibraryCard({
 }: LibraryCardProps) {
   const study = [faculty.trim(), cohort.trim()].filter(Boolean).join(", ");
   return (
-    <section aria-label="Thẻ thư viện" className="library-card">
+    <section aria-label="Thẻ thư viện" data-tilt-card className="library-card">
       <div className="library-card-head">
         <Heading level={2} color="inherit" className="text-xl">
           Thẻ thư viện

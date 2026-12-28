@@ -9,6 +9,7 @@ import {
   type LeaderboardEntry,
   type RankingTerm,
 } from "@/lib/scoring";
+import { useDocumentChanges } from "./document-changes";
 import { useDeletedDocuments } from "./own-documents";
 import { useSession } from "./session-provider";
 
@@ -17,19 +18,25 @@ export interface OwnStanding extends Omit<LeaderboardEntry, "rank"> {
   rank: number | null;
 }
 
-/** Tài liệu người dùng đã tự xóa thì mất điểm, nên không còn được tính. */
+/**
+ * Tài liệu người dùng đã tự xóa thì mất điểm, nên không còn được tính. Tài liệu
+ * vừa được duyệt, tạm ẩn hay gỡ cũng đổi điểm theo.
+ */
 function useCountedDocuments() {
   const { user, isRecreated } = useSession();
   const deleted = useDeletedDocuments();
+  const applyChanges = useDocumentChanges();
   const recreatedId = isRecreated ? user?.id : undefined;
   return useMemo(
     () =>
-      mockDocuments.filter(
-        ({ id, uploaderId }) =>
-          deleted[id] === undefined &&
-          (recreatedId === undefined || uploaderId !== recreatedId),
-      ),
-    [deleted, recreatedId],
+      mockDocuments
+        .map(applyChanges)
+        .filter(
+          ({ id, uploaderId }) =>
+            deleted[id] === undefined &&
+            (recreatedId === undefined || uploaderId !== recreatedId),
+        ),
+    [applyChanges, deleted, recreatedId],
   );
 }
 
@@ -50,7 +57,10 @@ export function useOwnPoints({ year, half }: RankingTerm): number {
  * null khi là khách, đang bị khóa hoặc chưa chọn hiện tên. Backend tính ở server
  * và chỉ trả dòng của chính người đó.
  */
-export function useOwnStanding({ year, half }: RankingTerm): OwnStanding | null {
+export function useOwnStanding({
+  year,
+  half,
+}: RankingTerm): OwnStanding | null {
   const { status, user } = useSession();
   const documents = useCountedDocuments();
   return useMemo(() => {
@@ -63,6 +73,8 @@ export function useOwnStanding({ year, half }: RankingTerm): OwnStanding | null 
       now: MOCK_NOW,
     }).find(({ userId }) => userId === user.id);
     const { id: userId, nickname, avatarUrl, school } = user;
-    return entry ?? { rank: null, userId, nickname, avatarUrl, school, points: 0 };
+    return (
+      entry ?? { rank: null, userId, nickname, avatarUrl, school, points: 0 }
+    );
   }, [status, user, documents, year, half]);
 }

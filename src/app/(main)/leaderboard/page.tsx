@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import { Standings } from "@/components/leaderboard/standings";
 import {
   CurrentLeaderboardHead,
@@ -15,12 +14,14 @@ import {
   isSampleData,
 } from "@/lib/data";
 import { parseRankingTerm } from "@/lib/scoring";
+import { createPageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Bảng xếp hạng",
   description:
     "100 người góp nhiều tài liệu nhất trên VNUDocs theo từng nửa năm, và cách tính điểm.",
-};
+  path: "/leaderboard",
+});
 
 type LeaderboardPageProps = PageProps<"/leaderboard">;
 
@@ -42,9 +43,7 @@ export default async function LeaderboardPage(props: LeaderboardPageProps) {
   const preview = await getLeaderboard({ term: currentTerm });
   return (
     <>
-      <PageBanner
-        art={<LeaderboardBanner className="banner-leaderboard" />}
-      >
+      <PageBanner art={<LeaderboardBanner className="banner-leaderboard" />}>
         <Suspense
           fallback={
             <LoadingCopy>

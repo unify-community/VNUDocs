@@ -15,7 +15,7 @@ export function EmptyShelf({
   return (
     <EmptyState
       headingLevel={2}
-      icon={<CatPeek className="empty-cat" />}
+      icon={<CatPeek data-poke="" className="empty-cat" />}
       title={title}
       description={description}
       actions={children}
