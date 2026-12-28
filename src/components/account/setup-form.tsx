@@ -47,6 +47,9 @@ interface SetupFormProps {
   onDraftChange: (draft: ProfileDraft) => void;
   /** Hồ sơ là null khi chỉ xác nhận lại điều khoản. */
   onSubmit: (profile: Profile | null) => void;
+  isSending: boolean;
+  /** Vì sao lần gửi vừa rồi chưa xong, chuỗi rỗng khi không có lỗi. */
+  problem: string;
   onSignOut: () => void;
 }
 
@@ -54,6 +57,8 @@ export function SetupForm({
   draft,
   onDraftChange,
   onSubmit,
+  isSending,
+  problem,
   onSignOut,
 }: SetupFormProps) {
   const [consents, setConsents] = useState<Consents>({
@@ -169,9 +174,13 @@ export function SetupForm({
         </div>
       )}
 
+      <p role="alert" className="empty:hidden">
+        {problem}
+      </p>
       <HStack gap={2} wrap="wrap">
         <Button
           type="submit"
+          isLoading={isSending}
           variant="primary"
           size="lg"
           label={draft === null ? "Đồng ý và tiếp tục" : "Vào VNUDocs"}

@@ -2,7 +2,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { BookCover } from "@/components/courses/book-cover";
 import { BookPile } from "@/components/courses/book-pile";
 import { getBookSpine } from "@/lib/book-spine";
-import { getCourses } from "@/lib/data";
+import { getCourses } from "@/lib/data/sample";
 import type { Course } from "@/lib/types";
 
 const LONGEST_NAME_SLUG = "vnu1001";

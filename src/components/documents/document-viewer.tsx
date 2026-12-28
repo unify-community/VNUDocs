@@ -15,14 +15,13 @@ import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import type { DocumentFile } from "@/lib/document-file";
 import { decodeText } from "@/lib/document-text";
 import { documentFormatLabels } from "@/lib/labels";
 import type { DocumentFormat } from "@/lib/types";
 import type { DownloadableDocument } from "./download-button";
 import {
   FileError,
-  readDocumentFile,
+  loadDocumentFile,
   type FileProblem,
 } from "./read-document-file";
 import { MinusIcon, PlusIcon } from "./viewer-icons";
@@ -44,41 +43,38 @@ const CodeView = lazy(loadView.code);
 
 type FileState =
   | { status: "loading"; progress: number | null }
-  | { status: "ready"; bytes: Uint8Array<ArrayBuffer> }
-  | { status: "problem"; problem: FileProblem };
+  | { status: "ready"; bytes: Uint8Array<ArrayBuffer>; fileName: string }
+  | { status: "problem"; problem: FileProblem; detail?: string };
 
 const initialState: FileState = { status: "loading", progress: null };
 
 /** Tải tệp cùng lúc với phần mã để hiện nó. */
-function useFileBytes(file: DocumentFile | null, format: DocumentFormat) {
+function useFileBytes({ id, format, extension }: DownloadableDocument) {
   const [state, setState] = useState<FileState>(initialState);
   const [attempt, setAttempt] = useState(0);
-  const source = file?.source;
   useEffect(() => {
-    if (source === undefined) return;
     const controller = new AbortController();
     const { signal } = controller;
     Promise.all([
-      readDocumentFile(source, signal, (progress) =>
+      loadDocumentFile({ id, format, extension }, "view", signal, (progress) =>
         setState({ status: "loading", progress }),
       ),
       loadView[format]().catch(() => {
         throw new FileError("network");
       }),
     ]).then(
-      ([bytes]) => {
-        if (!signal.aborted) setState({ status: "ready", bytes });
+      ([file]) => {
+        if (!signal.aborted) setState({ status: "ready", ...file });
       },
       (error: unknown) => {
         if (signal.aborted) return;
-        setState({
-          status: "problem",
-          problem: error instanceof FileError ? error.problem : "broken",
-        });
+        const { problem, detail } =
+          error instanceof FileError ? error : new FileError("broken");
+        setState({ status: "problem", problem, detail });
       },
     );
     return () => controller.abort();
-  }, [source, format, attempt]);
+  }, [id, format, extension, attempt]);
 
   const fail = (problem: FileProblem) =>
     setState({ status: "problem", problem });
@@ -86,9 +82,7 @@ function useFileBytes(file: DocumentFile | null, format: DocumentFormat) {
     setState(initialState);
     setAttempt(attempt + 1);
   };
-  const shown: FileState =
-    source === undefined ? { status: "problem", problem: "missing" } : state;
-  return { state: shown, fail, retry };
+  return { state, fail, retry };
 }
 
 function subscribeFullscreen(listener: () => void) {
@@ -161,15 +155,13 @@ function TextContent({
 }
 
 /**
- * Khung xem tài liệu: đổi trang, thu phóng, toàn màn hình. `file` là null khi
- * không có tệp để mở. Nơi dùng đặt `key` theo tài liệu.
+ * Khung xem tài liệu: đổi trang, thu phóng, toàn màn hình. Nơi dùng đặt `key`
+ * theo tài liệu.
  */
 export function DocumentViewer({
   document: shown,
-  file,
 }: {
   document: DownloadableDocument;
-  file: DocumentFile | null;
 }) {
   const { format } = shown;
   const viewerRef = useRef<HTMLElement>(null);
@@ -178,7 +170,7 @@ export function DocumentViewer({
   /** Lấy từ tệp, null khi chưa mở xong hoặc định dạng không chia trang. */
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [zoom, setZoom] = useState(100);
-  const { state, fail, retry } = useFileBytes(file, format);
+  const { state, fail, retry } = useFileBytes(shown);
   const { isFilling, isFullscreen, toggle } = useFullscreen(viewerRef);
   const isPaged = format === "pdf" && state.status !== "problem";
   const lastPage = pageCount ?? 1;
@@ -240,6 +232,7 @@ export function DocumentViewer({
       return (
         <ViewerProblem
           problem={state.problem}
+          detail={state.detail}
           document={shown}
           onRetry={retry}
         />
@@ -264,7 +257,7 @@ export function DocumentViewer({
           <TextContent
             bytes={state.bytes}
             document={shown}
-            fileName={file?.fileName ?? ""}
+            fileName={state.fileName}
             onRetry={retry}
           />
         )}

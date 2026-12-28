@@ -9,12 +9,14 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Logo } from "@/components/site/logo";
 import { getPageRedirect } from "@/lib/account-access";
+import { getErrorMessage } from "@/lib/api-error";
 import { getSafeNext } from "@/lib/safe-next";
 import { useSession } from "@/lib/session/session-provider";
 
 interface LoginCardProps {
   onContinue?: () => void;
-  /** Thông báo sau khi bấm nút. */
+  isOpening?: boolean;
+  /** Vì sao chưa đăng nhập được. */
   notice?: string;
 }
 
@@ -42,7 +44,7 @@ const Notice = ({ children }: { children?: string }) => (
   </p>
 );
 
-export function LoginCard({ onContinue, notice }: LoginCardProps) {
+export function LoginCard({ onContinue, isOpening, notice }: LoginCardProps) {
   return (
     <CardShell title="Đăng nhập VNUDocs">
       <Text as="p" display="block" type="large" className="mt-2.5 mb-6">
@@ -52,6 +54,7 @@ export function LoginCard({ onContinue, notice }: LoginCardProps) {
         variant="primary"
         size="lg"
         label="Tiếp tục với Google"
+        isLoading={isOpening}
         onClick={onContinue}
         className="h-auto min-h-14 w-full py-2 text-lg"
       />
@@ -74,6 +77,7 @@ export function LoginCard({ onContinue, notice }: LoginCardProps) {
 /** Google trả về một tài khoản không có email VNU. Không hiện địa chỉ đó. */
 function WrongDomainCard({
   onContinue,
+  isOpening,
   notice,
   next,
 }: LoginCardProps & { next: string }) {
@@ -88,6 +92,7 @@ function WrongDomainCard({
           variant="primary"
           size="lg"
           label="Chọn tài khoản khác"
+          isLoading={isOpening}
           onClick={onContinue}
           className="h-auto min-h-14 w-full py-2 text-lg"
         />
@@ -108,7 +113,13 @@ export function LoginPanel() {
   const session = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [notice, setNotice] = useState("");
+  const error = searchParams.get("error");
+  const [notice, setNotice] = useState(
+    error === "failed"
+      ? "Chưa đăng nhập được với Google. Bấm Tiếp tục để thử lại."
+      : "",
+  );
+  const [isOpening, setIsOpening] = useState(false);
   const next = getSafeNext(searchParams.get("next"));
   // Trang đích tự xử lý tài khoản bị khóa, nên ở đây chỉ lo phần thiết lập.
   const destination =
@@ -123,15 +134,24 @@ export function LoginPanel() {
     if (destination !== null) router.replace(destination);
   }, [destination, router]);
 
-  const continueWithGoogle = () => {
-    if (session.signIn !== null) session.signIn();
-    else if (session.user === null) {
-      setNotice("Đăng nhập sẽ mở khi VNUDocs ra mắt.");
+  const continueWithGoogle = async () => {
+    if (isOpening) return;
+    setNotice("");
+    setIsOpening(true);
+    try {
+      await session.signIn(next);
+    } catch (problem) {
+      setNotice(getErrorMessage(problem));
     }
+    setIsOpening(false);
   };
 
-  const cardProps = { onContinue: continueWithGoogle, notice };
-  return searchParams.get("error") === "domain" ? (
+  const cardProps = {
+    onContinue: () => void continueWithGoogle(),
+    isOpening,
+    notice,
+  };
+  return error === "domain" ? (
     <WrongDomainCard {...cardProps} next={next} />
   ) : (
     <LoginCard {...cardProps} />

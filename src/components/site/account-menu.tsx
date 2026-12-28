@@ -102,7 +102,10 @@ export function AccountMenu({
   session: Session;
   user: User;
 }) {
-  const label = `Tài khoản ${user.nickname}, ${schoolLabels[user.school]}`;
+  // Chưa thiết lập hồ sơ thì chưa có nickname và trường.
+  const label = user.nickname
+    ? `Tài khoản ${user.nickname}, ${schoolLabels[user.school]}`
+    : "Tài khoản";
   return (
     <GlassMenu
       label={label}
@@ -118,7 +121,7 @@ export function AccountMenu({
             userId={user.id}
             nickname={user.nickname}
             avatarUrl={user.avatarUrl}
-            school={user.school}
+            school={user.nickname ? user.school : null}
             size={32}
             isDecorative
           />

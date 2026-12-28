@@ -10,7 +10,6 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentViewer } from "@/components/documents/document-viewer";
 import type { DocumentView } from "@/lib/data";
-import { getDocumentFile } from "@/lib/document-file";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel, documentTypeLabels } from "@/lib/labels";
 import {
@@ -160,11 +159,7 @@ export function Moderation() {
             >
               {stripSamplePrefix(selected.title)}
             </Heading>
-            <DocumentViewer
-              key={selected.id}
-              document={selected}
-              file={getDocumentFile(selected)}
-            />
+            <DocumentViewer key={selected.id} document={selected} />
           </div>
           <div className="moderation-side">
             <section aria-label="Thông tin tài liệu" className="admin-card">

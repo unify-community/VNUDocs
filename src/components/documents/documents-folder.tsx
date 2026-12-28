@@ -1,30 +1,27 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { LoadingCopy } from "@/components/loading-copy";
 import { createScrollHint } from "@/components/scroll-hint";
 import type { DocumentView } from "@/lib/data";
 import {
+  countDocuments,
   courseList,
-  filterDocuments,
   filterableTypes,
   getDocumentFilterOptions,
-  parseDocumentFilters,
-  sortDocuments,
-  toDocumentSearch,
+  type DocumentGroup,
   type DocumentListFilters,
 } from "@/lib/document-filters";
 import { documentTypeLabels } from "@/lib/labels";
 import type { DocumentType } from "@/lib/types";
-import { writeSearch } from "@/lib/url-filters";
 import { DocumentRow } from "./document-row";
 import { DocumentSelectors } from "./document-selectors";
 import { FilterSheet } from "./filter-sheet";
+import { MoreDocuments } from "./more-documents";
+import { useDocumentList } from "./use-document-list";
 
 const attachTabs = createScrollHint(".folder-tabs", ".folder-tab:last-child");
 const tabs: { type: DocumentType | undefined; label: string }[] = [
@@ -33,27 +30,33 @@ const tabs: { type: DocumentType | undefined; label: string }[] = [
 ];
 
 interface DocumentsFolderProps {
+  /** Đã lọc, đã sắp xếp và chỉ gồm những lượt đang xem. */
   documents: DocumentView[];
+  /** Mọi tài liệu của môn, để đếm số trên từng thẻ. */
+  groups: DocumentGroup[];
+  filters: DocumentListFilters;
+  page: number;
   isSample: boolean;
 }
 
-interface FolderViewProps extends DocumentsFolderProps {
-  filters: DocumentListFilters;
-  onChange: (next: Partial<DocumentListFilters>) => void;
-}
-
-function FolderView({
+/** Danh sách tài liệu của một môn. Mọi lựa chọn nằm trên URL. */
+export function DocumentsFolder({
   documents,
+  groups,
   isSample,
-  filters,
-  onChange,
-}: FolderViewProps) {
+  page,
+  filters: current,
+}: DocumentsFolderProps) {
+  const { filters, change, showMore, isPending, listRef } = useDocumentList({
+    filters: current,
+    list: courseList,
+    page,
+  });
   const tabsRef = useRef<HTMLDivElement>(null);
   const { type, studyTerm, sort } = filters;
-  const options = getDocumentFilterOptions(documents);
+  const options = getDocumentFilterOptions(groups);
   // Số trên thẻ là số tài liệu sẽ thấy khi bấm vào thẻ đó.
-  const candidates = filterDocuments(documents, { studyTerm });
-  const visible = sortDocuments(filterDocuments(candidates, { type }), sort);
+  const total = countDocuments(groups, { type, studyTerm });
 
   // Mở trang với thẻ ở cuối thì cuộn riêng hàng thẻ, không cuộn trang.
   useEffect(() => {
@@ -68,13 +71,16 @@ function FolderView({
   }, [type]);
 
   const clearFilters = () => {
-    onChange({ type: undefined, studyTerm: undefined });
+    change({ type: undefined, studyTerm: undefined });
     // Nút vừa bấm sẽ biến mất, nên đưa focus về thẻ đầu tiên.
     tabsRef.current?.querySelector("button")?.focus();
   };
 
   return (
-    <>
+    <div>
+      <VisuallyHidden>
+        <span role="status">Đang hiện {total} tài liệu</span>
+      </VisuallyHidden>
       <div ref={attachTabs} className="folder-frame">
         <div
           ref={tabsRef}
@@ -87,10 +93,10 @@ function FolderView({
               key={tab.label}
               type="button"
               aria-pressed={tab.type === type}
-              onClick={() => onChange({ type: tab.type })}
+              onClick={() => change({ type: tab.type })}
               className="folder-tab"
             >
-              {tab.label} {filterDocuments(candidates, tab).length}
+              {tab.label} {countDocuments(groups, { ...tab, studyTerm })}
             </button>
           ))}
         </div>
@@ -100,24 +106,24 @@ function FolderView({
           <DocumentSelectors
             options={options}
             filters={filters}
-            onChange={onChange}
+            onChange={change}
           />
           <FilterSheet
             filters={{ studyTerm, sort }}
             cleared={{ studyTerm: undefined, sort: courseList.defaultSort }}
-            onApply={onChange}
+            onApply={change}
           >
-            {(draft, change) => (
+            {(draft, changeDraft) => (
               <DocumentSelectors
                 options={options}
                 filters={draft}
-                onChange={change}
+                onChange={changeDraft}
                 isStacked
               />
             )}
           </FilterSheet>
         </div>
-        {visible.length === 0 ? (
+        {total === 0 ? (
           <EmptyState
             headingLevel={3}
             className="text-balance"
@@ -133,54 +139,25 @@ function FolderView({
             }
           />
         ) : (
-          <ul>
-            {visible.map((document) => (
+          <ul ref={listRef}>
+            {documents.map((document) => (
               <li key={document.id}>
                 <DocumentRow document={document} />
               </li>
             ))}
           </ul>
         )}
+        <MoreDocuments
+          remaining={total - documents.length}
+          isLoading={isPending}
+          onClick={showMore}
+        />
         {isSample && (
           <Text as="p" display="block" color="secondary" className="mt-4">
             Dữ liệu mẫu
           </Text>
         )}
       </div>
-    </>
-  );
-}
-
-/** Danh sách tài liệu của một môn. Mọi lựa chọn nằm trên URL. */
-export function DocumentsFolder(props: DocumentsFolderProps) {
-  const options = getDocumentFilterOptions(props.documents);
-  const filters = parseDocumentFilters(useSearchParams(), options);
-  const change = (next: Partial<DocumentListFilters>) => {
-    // useSearchParams cập nhật sau một nhịp, nên đọc thẳng thanh địa chỉ.
-    const params = new URLSearchParams(window.location.search);
-    const current = parseDocumentFilters(params, options);
-    writeSearch(toDocumentSearch({ ...current, ...next }), "push");
-  };
-  return (
-    <div>
-      <VisuallyHidden>
-        <span role="status">
-          Đang hiện {filterDocuments(props.documents, filters).length} tài liệu
-        </span>
-      </VisuallyHidden>
-      <FolderView {...props} filters={filters} onChange={change} />
     </div>
-  );
-}
-
-export function DocumentsFolderFallback(props: DocumentsFolderProps) {
-  return (
-    <LoadingCopy>
-      <FolderView
-        {...props}
-        filters={{ sort: courseList.defaultSort }}
-        onChange={() => undefined}
-      />
-    </LoadingCopy>
   );
 }

@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError, getOAuthState } from "better-auth/api";
 import { authAdapter } from "./auth.repository";
 import { identitySchema } from "./auth.schema";
 import type { VerifiedIdentity } from "./auth.types";
@@ -15,17 +16,39 @@ export function allowed(email: string, verified: boolean) {
   const result = identitySchema.safeParse({ email, verified });
   return result.success && matchesDomain(result.data);
 }
+const LOGIN_PATH = "/login";
+type LoginError = "domain" | "failed";
+/** Trang đăng nhập kèm lý do, giữ lại trang người dùng muốn quay về. */
+function toLoginError(location: string | null | undefined, error: LoginError) {
+  // Địa chỉ gốc chỉ để đọc đường dẫn tương đối.
+  const next = new URL(
+    location || LOGIN_PATH,
+    "http://vnudocs.invalid",
+  ).searchParams.get("next");
+  return (
+    LOGIN_PATH +
+    "?" +
+    new URLSearchParams({ ...(next === null ? {} : { next }), error })
+  );
+}
+async function rejectDomain(): Promise<never> {
+  const state = await getOAuthState();
+  throw new APIError("FOUND", undefined, {
+    Location: toLoginError(state?.errorURL, "domain"),
+  });
+}
 function createAuth() {
   return betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     database: authAdapter(),
+    onAPIError: { errorURL: LOGIN_PATH },
     socialProviders: {
       google: {
         clientId: process.env.GOOGLE_CLIENT_ID!,
         clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-        mapProfileToUser(profile) {
+        async mapProfileToUser(profile) {
           if (!allowed(profile.email, profile.email_verified))
-            throw new Error("Verified university email required");
+            await rejectDomain();
           return { image: undefined };
         },
       },
@@ -43,6 +66,32 @@ function createAuth() {
 let instance: ReturnType<typeof createAuth>;
 export function auth() {
   return (instance ??= createAuth());
+}
+/**
+ * Google đưa trình duyệt thẳng về đây, nên mọi lỗi ở bước này phải quay lại
+ * trang đăng nhập thay vì hiện JSON hay trang lỗi.
+ */
+export async function handleAuth(req: Request) {
+  if (!new URL(req.url).pathname.startsWith("/api/auth/callback/"))
+    return auth().handler(req);
+  const response = await auth()
+    .handler(req)
+    .catch((err: unknown) => {
+      console.error("Auth error", err instanceof Error ? err.name : "unknown");
+      return Response.error();
+    });
+  const location = response.headers.get("location");
+  const error =
+    location === null
+      ? null
+      : new URL(location, req.url).searchParams.get("error");
+  if (response.status === 302 && (error === null || error === "domain"))
+    return response;
+  const headers = new Headers(response.headers);
+  headers.delete("content-type");
+  headers.delete("content-length");
+  headers.set("location", toLoginError(location, "failed"));
+  return new Response(null, { status: 302, headers });
 }
 export async function session(req: Request) {
   if (!req.headers.has("cookie")) return null;

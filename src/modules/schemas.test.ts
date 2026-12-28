@@ -3,7 +3,7 @@ import { schools } from "@/lib/labels";
 import { getStoredFormat } from "@/lib/upload-files";
 import { uploadSchema } from "./document/document.schema";
 import { reportSchema } from "./report/report.schema";
-import { onboardingSchema } from "./user/user.schema";
+import { onboardingSchema, profilePatchSchema } from "./user/user.schema";
 
 const profile = {
   school: "UET",
@@ -41,6 +41,18 @@ describe("đầu vào của máy chủ khớp với biểu mẫu", () => {
       onboardingSchema.parse({ ...profile, nickname: " thỏ ".normalize("NFD") })
         .nickname,
     ).toBe("thỏ");
+  });
+
+  it("sửa hồ sơ nhận từng trường, không nhận trường lạ hay thân rỗng", () => {
+    for (const [key, value] of Object.entries(profile)) {
+      const isConsent = key === "terms" || key === "privacy";
+      expect(accepts(profilePatchSchema, { [key]: value })).toBe(!isConsent);
+    }
+    expect(accepts(profilePatchSchema, { showOnLeaderboard: false })).toBe(
+      true,
+    );
+    expect(accepts(profilePatchSchema, {})).toBe(false);
+    expect(accepts(profilePatchSchema, { role: "admin" })).toBe(false);
   });
 
   it("nhận mọi đuôi tệp mà ô chọn tệp cho phép, trừ ảnh", () => {

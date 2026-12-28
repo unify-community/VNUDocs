@@ -1,6 +1,7 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { startTransition, useOptimistic } from "react";
+import { useRouter } from "next/navigation";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -8,11 +9,7 @@ import {
 import { createScrollHint } from "@/components/scroll-hint";
 import { documentTypeLabels } from "@/lib/labels";
 import type { DocumentType } from "@/lib/types";
-import {
-  buildSearch,
-  writeSearch,
-  type SearchParamsReader,
-} from "@/lib/url-filters";
+import { buildSearch } from "@/lib/url-filters";
 
 const ALL = "all";
 const types = Object.keys(documentTypeLabels) as DocumentType[];
@@ -22,22 +19,24 @@ const attachScroller = createScrollHint(
   ".astryx-segmented-control-item:last-child",
 );
 
-/** Giá trị lạ trên URL coi như không lọc. */
-export const parseType = (params: SearchParamsReader) =>
-  types.find((type) => type === params.get("type"));
-
-export const writeType = (type: DocumentType | undefined) =>
-  writeSearch(buildSearch({ type }), "push");
-
-export function TypeFilterControl({ type }: { type?: DocumentType }) {
+export function TypeFilter({ type }: { type?: DocumentType }) {
+  const router = useRouter();
+  const [shown, setShown] = useOptimistic(type);
+  const change = (next: DocumentType | undefined) =>
+    startTransition(() => {
+      setShown(next);
+      router.push(`/new-documents${buildSearch({ type: next })}`, {
+        scroll: false,
+      });
+    });
   return (
     <div ref={attachScroller} className="type-filter">
       <div className="type-filter-scroll">
         <SegmentedControl
           label="Loại tài liệu"
           size="lg"
-          value={type ?? ALL}
-          onChange={(value) => writeType(types.find((item) => item === value))}
+          value={shown ?? ALL}
+          onChange={(value) => change(types.find((item) => item === value))}
         >
           <SegmentedControlItem value={ALL} label="Tất cả" />
           {types.map((item) => (
@@ -51,9 +50,4 @@ export function TypeFilterControl({ type }: { type?: DocumentType }) {
       </div>
     </div>
   );
-}
-
-/** Phải nằm trong Suspense. */
-export function TypeFilter() {
-  return <TypeFilterControl type={parseType(useSearchParams())} />;
 }

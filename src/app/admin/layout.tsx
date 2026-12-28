@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 async function loadSource() {
-  const data = await import("@/lib/data");
+  const data = await import("@/lib/data/sample");
   const [documents, reports, takedowns, users, courses, missingCourses] =
     await Promise.all([
       data.getAllAdminDocuments(),
@@ -27,7 +27,7 @@ async function loadSource() {
     users,
     courses,
     missingCourses,
-    isSample: data.isSampleData,
+    isSample: true,
   };
 }
 

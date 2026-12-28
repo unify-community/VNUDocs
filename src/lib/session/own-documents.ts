@@ -1,8 +1,7 @@
 import { use } from "react";
 import type { Contribution, DocumentView, Library } from "@/lib/data";
-import { courses } from "@/lib/data/courses";
 import { MOCK_NOW } from "@/lib/data/mock/now";
-import { dropPickedFile, keepPickedFile } from "@/lib/document-file";
+import { dropPickedFile, keepPickedFile } from "@/lib/picked-files";
 import {
   documentFormatLabels,
   documentStatusLabels,
@@ -13,7 +12,8 @@ import type { DeletionMode } from "./account-setup";
 import { createRecordStore, isTrue } from "./browser-store";
 import { addConsentLog } from "./consent-logs";
 import { clearModeration, useDocumentChanges } from "./document-changes";
-import { loadMockLibrary, takedownSeeds } from "./mock-source";
+import { isMockMode } from "./mock-mode";
+import { courseSeeds, loadMockLibrary, takedownSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 import {
   mergeCases,
@@ -26,7 +26,9 @@ const isKey = (labels: object, value: unknown) =>
 const isText = (value: unknown) => typeof value === "string";
 const isTextOrNull = (value: unknown) => value === null || isText(value);
 
-const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
+const coursesBySlug = new Map(
+  courseSeeds.map((course) => [course.slug, course]),
+);
 
 function isDocument(value: unknown): value is Document {
   if (typeof value !== "object" || value === null) return false;
@@ -72,8 +74,8 @@ export type SubmissionInput = Pick<
   | "sizeBytes"
 >;
 
-/** Chưa có máy chủ nên chỉ bản phát triển mới gửi thử được. */
-export const canSubmitDocuments = process.env.NODE_ENV === "development";
+/** Biểu mẫu chưa nối với API nên chỉ chế độ mẫu mới gửi thử được. */
+export const canSubmitDocuments = isMockMode;
 
 /**
  * Có `id` là gửi lại tài liệu bị từ chối, không thì là tài liệu mới. `file` là
@@ -142,6 +144,7 @@ function toSubmittedView(document: Document, nickname: string): DocumentView {
   return {
     ...document,
     course,
+    extension: null,
     uploaderNickname: nickname,
     upvotes: 0,
     downvotes: 0,

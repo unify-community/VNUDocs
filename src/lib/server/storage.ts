@@ -66,6 +66,13 @@ export function inlineImage(
   Key: string,
   mime: "image/jpeg" | "image/png" | "image/webp",
 ) {
+  return inline(Key, mime, 300);
+}
+/** Tệp tài liệu để trình xem đọc. */
+export function inlineFile(Key: string, mime: string) {
+  return inline(Key, mime, 60);
+}
+function inline(Key: string, mime: string, expiresIn: number) {
   return getSignedUrl(
     r2(),
     new GetObjectCommand({
@@ -74,7 +81,7 @@ export function inlineImage(
       ResponseContentType: mime,
       ResponseContentDisposition: "inline",
     }),
-    { expiresIn: 300 },
+    { expiresIn },
   );
 }
 function verifyBytes(bytes: Uint8Array, format: string) {

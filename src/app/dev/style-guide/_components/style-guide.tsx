@@ -13,7 +13,7 @@ import {
   type SoftGradientLayout,
 } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
-import { getDocuments } from "@/lib/data";
+import { getDocuments } from "@/lib/data/sample";
 import {
   documentTypeLabels,
   schoolLabels,

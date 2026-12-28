@@ -21,15 +21,12 @@ export function createTakedown(input: {
       .where(and(eq(d.id, input.documentId), ne(d.status, "removed")))
       .for("share");
     if (!doc) throw new Failure(404, "DOCUMENT");
-    const [created] = await tx
-      .insert(takedowns)
-      .values(input)
-      .returning({
-        id: takedowns.id,
-        track: takedowns.track,
-        status: takedowns.status,
-        receivedAt: takedowns.receivedAt,
-      });
+    const [created] = await tx.insert(takedowns).values(input).returning({
+      id: takedowns.id,
+      track: takedowns.track,
+      status: takedowns.status,
+      receivedAt: takedowns.receivedAt,
+    });
     return created;
   });
 }
@@ -123,6 +120,12 @@ export function applyTakedownAction(
       return updated;
     }
     if (action === "restore") {
+      // Hai hồ sơ của một bài đóng cùng lúc phải thấy kết quả của nhau.
+      await tx
+        .select({ id: d.id })
+        .from(d)
+        .where(eq(d.id, existing.documentId))
+        .for("update");
       await tx
         .update(d)
         .set({
@@ -133,7 +136,9 @@ export function applyTakedownAction(
         .where(
           and(
             eq(d.id, existing.documentId),
+            eq(d.status, "hidden"),
             sql`${d.approvedAt} is not null`,
+            sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.id<>${id} and t.status in ('received','hidden','countered'))`,
           ),
         );
       const [updated] = await tx
@@ -204,6 +209,7 @@ export function listDisputesForUser(
       documentId: takedowns.documentId,
       documentTitle: d.title,
       track: takedowns.track,
+      requesterType: takedowns.requesterType,
       status: takedowns.status,
       reason: takedowns.reason,
       receivedAt: takedowns.receivedAt,
@@ -226,6 +232,7 @@ export async function findDisputeForUser(id: string, ownerId: string) {
       documentId: takedowns.documentId,
       documentTitle: d.title,
       track: takedowns.track,
+      requesterType: takedowns.requesterType,
       status: takedowns.status,
       reason: takedowns.reason,
       evidence: takedowns.evidence,

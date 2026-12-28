@@ -15,7 +15,7 @@ import {
   getRelatedDocuments,
   getSchoolsWithCourses,
   searchAll,
-} from ".";
+} from "./sample";
 import {
   mockBookmarks,
   mockDocumentRequests,

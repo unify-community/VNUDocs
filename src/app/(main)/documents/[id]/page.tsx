@@ -10,26 +10,18 @@ import { RelatedDocuments } from "@/components/documents/related-documents";
 import { ReportButton } from "@/components/documents/report-button";
 import {
   getDocumentById,
-  getDocuments,
   getRelatedDocuments,
   getUploader,
   isSampleData,
 } from "@/lib/data";
-import { getDocumentFile } from "@/lib/document-file";
 import { stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
 import { createPageMetadata, toDocumentPath } from "@/lib/site";
 
 const RELATED_LIMIT = 4;
 
-// Id lạ được dựng xong mới trả về, nên trang 404 có đúng mã 404.
-export const ensureStatic = "navigation";
-// Trang tĩnh hoàn toàn, không cần khung chờ riêng cho params.
+// Dữ liệu đọc xong mới trả về, nên id lạ có đúng mã 404.
 export const instant = false;
-
-export async function generateStaticParams() {
-  return (await getDocuments()).map(({ id }) => ({ id }));
-}
 
 export async function generateMetadata({
   params,
@@ -54,7 +46,7 @@ export default async function DocumentPage({
     getUploader(document),
     getRelatedDocuments(document.id, RELATED_LIMIT),
   ]);
-  const { id, title, format, pageCount, course } = document;
+  const { id, title, format, extension, pageCount, course } = document;
   // Chỉ gửi xuống trình duyệt phần các component phía client cần.
   const { sizeBytes, uploaderId, upvotes, downvotes } = document;
 
@@ -79,6 +71,7 @@ export default async function DocumentPage({
               id,
               title,
               format,
+              extension,
               pageCount,
               sizeBytes,
               uploaderId,
@@ -86,10 +79,7 @@ export default async function DocumentPage({
               downvotes,
             }}
           />
-          <DocumentViewer
-            document={{ id, title, format }}
-            file={getDocumentFile({ id, format })}
-          />
+          <DocumentViewer document={{ id, title, format, extension }} />
           <div className="document-side">
             <DocumentInfo document={document} uploader={uploader} />
             <ReportButton documentId={id} />

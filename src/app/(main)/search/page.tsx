@@ -5,7 +5,6 @@ import { SearchField } from "@/components/search/search-field";
 import {
   CurrentSearchTitle,
   SearchResults,
-  SearchResultsFallback,
   SearchTitle,
   type SearchResultsProps,
 } from "@/components/search/search-results";
@@ -13,14 +12,27 @@ import { SearchBanner } from "@/components/illustrations/search-banner";
 import { PageBanner } from "@/components/site/page-banner";
 import { SearchForm } from "@/components/site/search-form";
 import {
+  getCourses,
+  getDocumentGroups,
   getDocuments,
   getPublishedDocumentCounts,
   getSchoolsWithCourses,
   isSampleData,
-  searchAll,
 } from "@/lib/data";
+import {
+  DOCUMENTS_PER_PAGE,
+  getSearchList,
+  getSearchOptions,
+  parseDocumentFilters,
+  parsePage,
+  toDocumentGroups,
+} from "@/lib/document-filters";
 import { parseQuery } from "@/lib/quick-search";
 import { createPageMetadata } from "@/lib/site";
+import { toParamsReader } from "@/lib/url-filters";
+
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
 
 type SearchPageProps = PageProps<"/search">;
 
@@ -49,18 +61,33 @@ export async function generateMetadata({
 async function loadResults(
   searchParams: SearchPageProps["searchParams"],
 ): Promise<SearchResultsProps> {
-  const query = parseQuery((await searchParams).q);
-  const [{ courses, documents }, documentCounts, schools] = await Promise.all([
-    query === ""
-      ? getDocuments().then((all) => ({ courses: [], documents: all }))
-      : searchAll(query),
+  const params = toParamsReader(await searchParams);
+  const query = parseQuery(params.get("q"));
+  // Không có từ khóa thì xem mọi tài liệu, không kèm môn học.
+  const match = query === "" ? {} : { query };
+  const [courses, groups, documentCounts, schools] = await Promise.all([
+    query === "" ? [] : getCourses(match),
+    getDocumentGroups(match),
     getPublishedDocumentCounts(),
     getSchoolsWithCourses(),
   ]);
+  const page = parsePage(params);
+  const filters = parseDocumentFilters(
+    params,
+    getSearchOptions({ groups, schools }),
+    getSearchList(query !== ""),
+  );
   return {
     query,
     courses,
-    documents,
+    documents: await getDocuments({
+      ...match,
+      ...filters,
+      limit: page * DOCUMENTS_PER_PAGE,
+    }),
+    groups,
+    filters,
+    page,
     documentCounts,
     schools,
     isSample: isSampleData,
@@ -109,8 +136,15 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <Suspense
         fallback={
           <LoadingCopy>
-            <SearchResultsFallback
+            <SearchResults
+              query=""
+              courses={[]}
               documents={preview}
+              groups={toDocumentGroups(preview)}
+              filters={{ sort: getSearchList(false).defaultSort }}
+              page={1}
+              documentCounts={{}}
+              schools={[]}
               isSample={isSampleData}
             />
           </LoadingCopy>

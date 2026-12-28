@@ -1,25 +1,57 @@
 import type { Library } from "@/lib/data";
-import type { ConsentLog, Report, TakedownRequest } from "@/lib/types";
+import type {
+  ConsentLog,
+  Course,
+  Document,
+  DocumentRequest,
+  Report,
+  TakedownRequest,
+  User,
+  Vote,
+} from "@/lib/types";
 
-// Dữ liệu mẫu của phiên giả lập, chỉ có ở bản phát triển. Import thường luôn bị
-// đóng gói; import trong nhánh điều kiện thì được bỏ hẳn khỏi tệp gửi ra ngoài
-// lúc build bản production, nên hồ sơ gỡ bỏ mẫu không lộ ra.
+// Dữ liệu mẫu của phiên giả lập, chỉ có ở chế độ mẫu. Import thường luôn bị đóng
+// gói; import trong nhánh điều kiện thì được bỏ hẳn khỏi tệp gửi ra ngoài lúc
+// build bản production, nên dữ liệu mẫu không lộ ra.
 
 export let takedownSeeds: readonly TakedownRequest[] = [];
 export let reportSeeds: readonly Report[] = [];
+export let bookmarkSeeds: readonly Pick<Vote, "userId" | "documentId">[] = [];
+export let requestSeeds: readonly DocumentRequest[] = [];
+export let voteSeeds: readonly Vote[] = [];
+export let documentSeeds: readonly Document[] = [];
+export let userSeeds: readonly User[] = [];
+export let courseSeeds: readonly Course[] = [];
 
-if (process.env.NODE_ENV === "development") {
-  const [takedowns, activity] = await Promise.all([
-    import("@/lib/data/mock/takedowns"),
-    import("@/lib/data/mock/activity"),
-  ]);
+if (
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
+) {
+  const [takedowns, activity, votes, documents, users, courses] =
+    await Promise.all([
+      import("@/lib/data/mock/takedowns"),
+      import("@/lib/data/mock/activity"),
+      import("@/lib/data/mock/votes"),
+      import("@/lib/data/mock/documents"),
+      import("@/lib/data/mock/users"),
+      import("@/lib/data/courses"),
+    ]);
   takedownSeeds = takedowns.mockTakedownRequests;
   reportSeeds = activity.mockReports;
+  bookmarkSeeds = activity.mockBookmarks;
+  requestSeeds = activity.mockDocumentRequests;
+  voteSeeds = votes.mockVotes;
+  documentSeeds = documents.mockDocuments;
+  userSeeds = users.mockUsers;
+  courseSeeds = courses.courses;
 }
 
 export async function loadMockLibrary(userId: string): Promise<Library> {
-  if (process.env.NODE_ENV === "development") {
-    const { getLibrary } = await import("@/lib/data");
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
+  ) {
+    const { getLibrary } = await import("@/lib/data/sample");
     return getLibrary(userId);
   }
   return { bookmarks: [], contributions: [], currentTermPoints: 0 };
@@ -28,8 +60,11 @@ export async function loadMockLibrary(userId: string): Promise<Library> {
 export async function loadMockConsentLogs(
   userId: string,
 ): Promise<ConsentLog[]> {
-  if (process.env.NODE_ENV === "development") {
-    const { getConsentLogs } = await import("@/lib/data");
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
+  ) {
+    const { getConsentLogs } = await import("@/lib/data/sample");
     return getConsentLogs(userId);
   }
   return [];

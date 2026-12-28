@@ -207,7 +207,10 @@ export async function deleteAccountData(
   });
 }
 
-import type { Onboarding } from "./user.types";
+import type { Onboarding, ProfilePatch } from "./user.types";
+export function updateProfile(id: string, patch: ProfilePatch) {
+  return db.update(user).set(patch).where(eq(user.id, id));
+}
 export async function findUser(id: string) {
   const [u] = await db.select().from(user).where(eq(user.id, id));
 
@@ -289,16 +292,14 @@ export async function withdrawPrivacy(id: string) {
       .orderBy(desc(consents.createdAt))
       .limit(1);
     if (prev?.action === "accepted") {
-      await tx
-        .insert(consents)
-        .values({
-          userId: id,
-          docType: "privacy",
-          purpose: prev.purpose,
-          version: prev.version,
-          action: "withdrawn",
-          createdAt: sql`clock_timestamp()`,
-        });
+      await tx.insert(consents).values({
+        userId: id,
+        docType: "privacy",
+        purpose: prev.purpose,
+        version: prev.version,
+        action: "withdrawn",
+        createdAt: sql`clock_timestamp()`,
+      });
     }
   });
 }

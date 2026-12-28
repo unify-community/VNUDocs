@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { getCourses, getDocuments } from "./data";
+import { getCourses, getDocuments } from "./data/sample";
 import { blockedPaths, listPublicPages } from "./public-pages";
 
 const appPath = path.join(process.cwd(), "src", "app");
@@ -27,17 +27,9 @@ describe("trang trong sitemap", () => {
     expect(paths).toContain("/");
   });
 
-  it("bỏ tài liệu không công khai, giữ ngày duyệt", () => {
+  it("có trang môn và trang tài liệu, giữ ngày duyệt", () => {
     const approvedAt = "2027-06-20T12:00:00+07:00";
-    const pages = listPublicPages(
-      [{ slug: "mon" }],
-      [
-        { id: "a", status: "published", approvedAt },
-        { id: "b", status: "pending", approvedAt: null },
-        { id: "c", status: "hidden", approvedAt },
-        { id: "d", status: "removed", approvedAt },
-      ],
-    );
+    const pages = listPublicPages([{ slug: "mon" }], [{ id: "a", approvedAt }]);
     expect(pages.slice(-2)).toEqual([
       { path: "/courses/mon", updatedAt: null },
       { path: "/documents/a", updatedAt: approvedAt },

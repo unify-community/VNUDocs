@@ -6,7 +6,7 @@ import { PageBanner } from "@/components/site/page-banner";
 import { EmailGuide } from "@/components/takedown/email-guide";
 import { ProcessCard } from "@/components/takedown/process-card";
 import { TakedownForm } from "@/components/takedown/takedown-form";
-import { getDocuments } from "@/lib/data";
+import { getDocuments, isSampleData } from "@/lib/data";
 import { createPageMetadata } from "@/lib/site";
 
 export const metadata = createPageMetadata({
@@ -16,9 +16,7 @@ export const metadata = createPageMetadata({
   path: "/takedown",
 });
 
-/** Chưa có API nhận hồ sơ thì không mời người ta điền thông tin cá nhân. */
-const canReceiveRequests = process.env.NODE_ENV === "development";
-
+/** Biểu mẫu chưa nối với API nên chỉ có ở chế độ mẫu, không nhận hồ sơ thật. */
 async function RequestForm() {
   const documentIds = (await getDocuments()).map(({ id }) => id);
   return (
@@ -47,7 +45,7 @@ export default function TakedownPage() {
       </PageBanner>
       <div className="setup-section">
         <div className="home-container takedown-grid">
-          {canReceiveRequests ? <RequestForm /> : <EmailGuide />}
+          {isSampleData ? <RequestForm /> : <EmailGuide />}
           <ProcessCard />
         </div>
       </div>

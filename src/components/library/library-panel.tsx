@@ -286,7 +286,7 @@ function OwnCard({
   term,
 }: Pick<AccountPageProps, "user"> & { term: RankingTerm }) {
   const points = useOwnPoints(term);
-  const rank = useOwnStanding(term)?.rank ?? null;
+  const rank = useOwnStanding(term, [])?.rank ?? null;
   return (
     <div className="library-side">
       <LibraryCard {...user}>

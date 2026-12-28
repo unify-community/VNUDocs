@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getBookSpine } from "./book-spine";
 import { pickCourses } from "./course-picker";
-import { getCourses } from "./data";
+import { getCourses } from "./data/sample";
 
 const courses = await getCourses();
 const seeds = Array.from({ length: 200 }, (_, index) => index);

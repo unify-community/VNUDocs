@@ -8,6 +8,7 @@
     "db:seed": "tsx src/db/seed.ts",
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/check-sample-data.mjs",
     "start": "next start",
     "lint": "eslint",
     "theme:build": "astryx theme build src/themes/vnudocs/vnudocsTheme.ts",

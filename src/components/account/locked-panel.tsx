@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { LoadingCopy } from "@/components/loading-copy";
+import { ErrorMessage } from "@/components/site/error-message";
 import { useSession } from "@/lib/session/session-provider";
 import type { AccountLock } from "@/lib/types";
 import { LockedCard } from "./locked-card";
@@ -15,7 +16,7 @@ const placeholderLock: AccountLock = {
 };
 
 export function LockedPanel({ isSample }: { isSample: boolean }) {
-  const { status, isReady, user, signOut } = useSession();
+  const { status, isReady, hasFailed, retry, user, signOut } = useSession();
   const router = useRouter();
   const lock = status === "locked" ? user?.lock : null;
   const shouldLeave = isReady && !lock;
@@ -24,6 +25,7 @@ export function LockedPanel({ isSample }: { isSample: boolean }) {
     if (shouldLeave) router.replace("/");
   }, [shouldLeave, router]);
 
+  if (hasFailed) return <ErrorMessage onRetry={retry} />;
   if (!user || !lock) {
     return (
       <LoadingCopy>

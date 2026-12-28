@@ -1,7 +1,9 @@
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { QuickSearchResponse } from "@/lib/quick-search";
 import { GET } from "./route";
+
+vi.mock("@/lib/data", () => import("@/lib/data/sample"));
 
 async function search(query: string): Promise<QuickSearchResponse> {
   const url = new URL("http://localhost/api/search");

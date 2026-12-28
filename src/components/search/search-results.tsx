@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -13,50 +12,36 @@ import { DocumentFilterGroups } from "@/components/documents/document-filter-gro
 import { DocumentRow } from "@/components/documents/document-row";
 import { DocumentSelectors } from "@/components/documents/document-selectors";
 import { FilterSheet } from "@/components/documents/filter-sheet";
-import { useShowMore } from "@/components/show-more";
+import { MoreDocuments } from "@/components/documents/more-documents";
+import { useDocumentList } from "@/components/documents/use-document-list";
 import { toCourseSearch } from "@/lib/course-filters";
 import type { DocumentView } from "@/lib/data";
 import {
-  filterDocuments,
-  getDocumentFilterOptions,
+  countDocuments,
   getSearchList,
-  parseDocumentFilters,
-  sortDocuments,
-  toDocumentSearch,
-  type DocumentFilterOptions,
+  getSearchOptions,
+  type DocumentGroup,
   type DocumentListFilters,
 } from "@/lib/document-filters";
-import { parseQuery } from "@/lib/quick-search";
 import { getSearchHeading, type SearchHeading } from "@/lib/search-heading";
 import type { Course, School } from "@/lib/types";
-import { writeSearch, type SearchParamsReader } from "@/lib/url-filters";
 
 const MAX_COURSES = 5;
-const PAGE_SIZE = 20;
 const noChoice = { type: undefined, studyTerm: undefined, school: undefined };
 
 export interface SearchResultsProps {
   query: string;
   courses: Course[];
-  /** Có từ khóa thì đã xếp khớp nhất trước. */
+  /** Đã lọc, đã sắp xếp và chỉ gồm những lượt đang xem. */
   documents: DocumentView[];
+  /** Mọi tài liệu khớp từ khóa, để đếm số cạnh từng lựa chọn. */
+  groups: DocumentGroup[];
+  filters: DocumentListFilters;
+  page: number;
   documentCounts: Record<string, number>;
   schools: School[];
   isSample: boolean;
 }
-
-interface SearchResultsViewProps extends SearchResultsProps {
-  filters: DocumentListFilters;
-  onChange: (next: Partial<DocumentListFilters>) => void;
-}
-
-const getOptions = ({
-  documents,
-  schools,
-}: Pick<SearchResultsProps, "documents" | "schools">) => ({
-  ...getDocumentFilterOptions(documents),
-  schools: schools.length > 1 ? schools : [],
-});
 
 const filterBySchool = (courses: Course[], school?: School) =>
   courses.filter((course) => school === undefined || course.school === school);
@@ -118,30 +103,36 @@ function NoDocuments({ hasCourses }: { hasCourses: boolean }) {
   );
 }
 
-export function SearchResultsView({
+/** Môn học và tài liệu khớp từ khóa. Mọi lựa chọn nằm trên URL. */
+export function SearchResults({
   query,
   courses,
   documents,
+  groups,
   documentCounts,
   schools,
   isSample,
-  filters,
-  onChange,
-}: SearchResultsViewProps) {
+  page,
+  filters: current,
+}: SearchResultsProps) {
   const resultsRef = useRef<HTMLElement>(null);
-  const { type, studyTerm, school, sort } = filters;
   const list = getSearchList(query !== "");
-  const options = getOptions({ documents, schools });
-  const matched = sortDocuments(filterDocuments(documents, filters), sort);
-  const { limit, listRef, showMore } = useShowMore(
-    PAGE_SIZE,
-    PAGE_SIZE,
-    toDocumentSearch(filters, list, query),
-  );
+  const { filters, change, showMore, isPending, listRef } = useDocumentList({
+    filters: current,
+    list,
+    query,
+    page,
+  });
+  const { type, studyTerm, school } = filters;
+  const total = countDocuments(groups, filters);
   const visibleCourses = filterBySchool(courses, school);
-  const groups = { documents, options, list };
+  const choices = {
+    groups,
+    options: getSearchOptions({ groups, schools }),
+    list,
+  };
 
-  if (documents.length === 0) {
+  if (groups.length === 0) {
     return (
       <div className="search-body">
         <div className="home-container">
@@ -157,7 +148,7 @@ export function SearchResultsView({
   }
 
   const clearFilters = () => {
-    onChange(noChoice);
+    change(noChoice);
     // Nút vừa bấm sẽ biến mất, nên đưa focus về phần tài liệu.
     resultsRef.current?.focus();
   };
@@ -168,9 +159,9 @@ export function SearchResultsView({
         <aside aria-label="Bộ lọc tài liệu" className="search-side">
           <Heading level={2}>Bộ lọc</Heading>
           <DocumentFilterGroups
-            {...groups}
+            {...choices}
             filters={filters}
-            onChange={onChange}
+            onChange={change}
           />
         </aside>
         <div className="search-main">
@@ -193,13 +184,13 @@ export function SearchResultsView({
               <FilterSheet
                 filters={{ type, studyTerm, school }}
                 cleared={noChoice}
-                onApply={onChange}
+                onApply={change}
               >
-                {(draft, change) => (
+                {(draft, changeDraft) => (
                   <DocumentFilterGroups
-                    {...groups}
+                    {...choices}
                     filters={draft}
-                    onChange={change}
+                    onChange={changeDraft}
                   />
                 )}
               </FilterSheet>
@@ -207,11 +198,11 @@ export function SearchResultsView({
                 options={{ studyTerms: [] }}
                 list={list}
                 filters={filters}
-                onChange={onChange}
+                onChange={change}
               />
             </div>
             <div className="folder-panel search-panel">
-              {matched.length === 0 ? (
+              {total === 0 ? (
                 <EmptyState
                   headingLevel={3}
                   className="text-balance"
@@ -228,23 +219,18 @@ export function SearchResultsView({
                 />
               ) : (
                 <ul ref={listRef}>
-                  {matched.slice(0, limit).map((document) => (
+                  {documents.map((document) => (
                     <li key={document.id}>
                       <DocumentRow document={document} hasCourse />
                     </li>
                   ))}
                 </ul>
               )}
-              {matched.length > limit && (
-                <div className="show-more">
-                  <Button
-                    size="lg"
-                    label={`Xem thêm ${Math.min(PAGE_SIZE, matched.length - limit)} tài liệu`}
-                    className="px-5"
-                    onClick={showMore}
-                  />
-                </div>
-              )}
+              <MoreDocuments
+                remaining={total - documents.length}
+                isLoading={isPending}
+                onClick={showMore}
+              />
               {isSample && (
                 <Text as="p" display="block" color="secondary" className="mt-4">
                   Dữ liệu mẫu
@@ -256,24 +242,6 @@ export function SearchResultsView({
       </div>
     </div>
   );
-}
-
-const parseFilters = (
-  params: SearchParamsReader,
-  query: string,
-  options: DocumentFilterOptions,
-) => parseDocumentFilters(params, options, getSearchList(query !== ""));
-
-function useSearchHeading(props: SearchResultsProps) {
-  const { query, courses, documents } = props;
-  const filters = parseFilters(useSearchParams(), query, getOptions(props));
-  return getSearchHeading({
-    query,
-    filters,
-    courseCount: filterBySchool(courses, filters.school).length,
-    documentCount: filterDocuments(documents, filters).length,
-    hasDocuments: documents.length > 0,
-  });
 }
 
 export function SearchTitle({ title, summary }: SearchHeading) {
@@ -291,54 +259,23 @@ export function SearchTitle({ title, summary }: SearchHeading) {
   );
 }
 
-/** Tiêu đề và số kết quả đổi theo bộ lọc. */
+/** Tiêu đề và số kết quả của đúng danh sách bên dưới. */
 export function CurrentSearchTitle(props: SearchResultsProps) {
-  return <SearchTitle {...useSearchHeading(props)} />;
-}
-
-/** Môn học và tài liệu khớp từ khóa. Mọi lựa chọn nằm trên URL. */
-export function SearchResults(props: SearchResultsProps) {
-  const { query } = props;
-  const options = getOptions(props);
-  const filters = parseFilters(useSearchParams(), query, options);
-  const { title, summary } = useSearchHeading(props);
-
-  const change = (next: Partial<DocumentListFilters>) => {
-    // useSearchParams cập nhật sau một nhịp, nên đọc thẳng thanh địa chỉ.
-    const params = new URLSearchParams(window.location.search);
-    const keyword = parseQuery(params.get("q"));
-    writeSearch(
-      toDocumentSearch(
-        { ...parseFilters(params, keyword, options), ...next },
-        getSearchList(keyword !== ""),
-        keyword,
-      ),
-      "push",
-    );
-  };
-
+  const { query, courses, groups, filters } = props;
+  const heading = getSearchHeading({
+    query,
+    filters,
+    courseCount: filterBySchool(courses, filters.school).length,
+    documentCount: countDocuments(groups, filters),
+    hasDocuments: groups.length > 0,
+  });
+  const { title, summary } = heading;
   return (
     <>
+      <SearchTitle {...heading} />
       <VisuallyHidden>
         <span role="status">{summary ? `${title}: ${summary}` : title}</span>
       </VisuallyHidden>
-      <SearchResultsView {...props} filters={filters} onChange={change} />
     </>
-  );
-}
-
-export function SearchResultsFallback(
-  props: Pick<SearchResultsProps, "documents" | "isSample">,
-) {
-  return (
-    <SearchResultsView
-      {...props}
-      query=""
-      courses={[]}
-      documentCounts={{}}
-      schools={[]}
-      filters={{ sort: getSearchList(false).defaultSort }}
-      onChange={() => undefined}
-    />
   );
 }

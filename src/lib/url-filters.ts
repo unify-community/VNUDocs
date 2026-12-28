@@ -3,6 +3,18 @@ export interface SearchParamsReader {
   get(name: string): string | null;
 }
 
+/** searchParams của một trang ở server. Tên lặp lại thì lấy giá trị đầu. */
+export function toParamsReader(
+  values: Record<string, string | string[] | undefined>,
+): SearchParamsReader {
+  return {
+    get: (name) => {
+      const value = values[name];
+      return (Array.isArray(value) ? value[0] : value) ?? null;
+    },
+  };
+}
+
 /** Bỏ các giá trị trống. Trả về "" hoặc chuỗi bắt đầu bằng "?". */
 export function buildSearch(
   values: Record<string, string | null | undefined>,

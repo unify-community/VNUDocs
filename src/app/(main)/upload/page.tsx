@@ -15,6 +15,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
+
 const forbidden = [
   "Đề thi đang diễn ra hoặc bảo mật",
   "Sách, giáo trình có bản quyền",

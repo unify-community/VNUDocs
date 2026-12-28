@@ -1,4 +1,14 @@
-import { and, desc, eq, gt, lt, ne, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  lt,
+  ne,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import { reserve } from "@/lib/server/quota";
 import {
@@ -81,6 +91,19 @@ export function incrementDownload(id: string) {
     .update(d)
     .set({ downloadCount: sql`${d.downloadCount}+1` })
     .where(and(eq(d.id, id), eq(d.status, "published")));
+}
+/** Bài ở mọi trạng thái, nơi gọi tự kiểm tra quyền xem. */
+export async function findFile(id: string) {
+  const [doc] = await db
+    .select({
+      status: d.status,
+      uploaderId: d.uploaderId,
+      objectKey: d.objectKey,
+      mime: d.mime,
+    })
+    .from(d)
+    .where(eq(d.id, id));
+  return doc;
 }
 export async function findDownload(id: string) {
   const [doc] = await db

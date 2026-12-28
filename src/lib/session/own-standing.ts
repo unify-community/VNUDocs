@@ -1,15 +1,15 @@
 import { useMemo } from "react";
-import { mockDocuments } from "@/lib/data/mock/documents";
 import { MOCK_NOW } from "@/lib/data/mock/now";
-import { mockUsers } from "@/lib/data/mock/users";
-import { mockVotes } from "@/lib/data/mock/votes";
 import {
   buildLeaderboard,
   calculateTermPoints,
   type LeaderboardEntry,
   type RankingTerm,
 } from "@/lib/scoring";
+import { useAccountStanding } from "./account-standing";
 import { useDocumentChanges } from "./document-changes";
+import { isMockMode } from "./mock-mode";
+import { documentSeeds, userSeeds, voteSeeds } from "./mock-source";
 import { useDeletedDocuments } from "./own-documents";
 import { useSession } from "./session-provider";
 
@@ -29,7 +29,7 @@ function useCountedDocuments() {
   const recreatedId = isRecreated ? user?.id : undefined;
   return useMemo(
     () =>
-      mockDocuments
+      documentSeeds
         .map(applyChanges)
         .filter(
           ({ id, uploaderId }) =>
@@ -47,28 +47,20 @@ export function useOwnPoints({ year, half }: RankingTerm): number {
   return useMemo(() => {
     if (user === null) return 0;
     const term = { year, half };
-    const points = calculateTermPoints(documents, mockVotes, mockUsers, term);
+    const points = calculateTermPoints(documents, voteSeeds, userSeeds, term);
     return points.get(user.id) ?? 0;
   }, [documents, user, year, half]);
 }
 
-/**
- * Hạng của người đang đăng nhập, kể cả khi ở ngoài LEADERBOARD_SIZE người đầu.
- * null khi là khách, đang bị khóa hoặc chưa chọn hiện tên. Backend tính ở server
- * và chỉ trả dòng của chính người đó.
- */
-export function useOwnStanding({
-  year,
-  half,
-}: RankingTerm): OwnStanding | null {
+function useMockStanding({ year, half }: RankingTerm): OwnStanding | null {
   const { status, user } = useSession();
   const documents = useCountedDocuments();
   return useMemo(() => {
     if (status !== "active" || !user?.showOnLeaderboard) return null;
     const entry = buildLeaderboard({
-      users: mockUsers.map((item) => (item.id === user.id ? user : item)),
+      users: userSeeds.map((item) => (item.id === user.id ? user : item)),
       documents,
-      votes: mockVotes,
+      votes: voteSeeds,
       term: { year, half },
       now: MOCK_NOW,
     }).find(({ userId }) => userId === user.id);
@@ -78,3 +70,13 @@ export function useOwnStanding({
     );
   }, [status, user, documents, year, half]);
 }
+
+/**
+ * Hạng của người đang đăng nhập, kể cả khi ở ngoài LEADERBOARD_SIZE người đầu.
+ * null khi là khách, đang bị khóa hoặc chưa chọn hiện tên.
+ */
+export const useOwnStanding: (
+  term: RankingTerm,
+  /** Những người đầu bảng đã có trên trang. */
+  entries: readonly LeaderboardEntry[],
+) => OwnStanding | null = isMockMode ? useMockStanding : useAccountStanding;

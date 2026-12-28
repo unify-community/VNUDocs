@@ -39,7 +39,7 @@ export async function requestCourse(req: Request, slug: string) {
   );
 }
 export async function list(req: Request, kind: "bookmarks" | "requests") {
-  const { id } = await member(req);
+  const { id } = await member(req, "reader");
   const { limit, offset } = page.parse(
     Object.fromEntries(new URL(req.url).searchParams),
   );

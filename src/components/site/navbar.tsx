@@ -44,6 +44,10 @@ export function Navbar() {
   const menuUpload = useUpload();
   const openSearch = () => setIsSearchOpen(true);
   const openLogin = () => setIsLoginOpen(true);
+  // Lỗi mạng không có nghĩa là khách, nên mời thử lại thay vì đăng nhập.
+  const loginItem = session.hasFailed
+    ? { label: "Tải lại tài khoản", onClick: session.retry }
+    : { label: "Đăng nhập", onClick: openLogin };
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -107,9 +111,8 @@ export function Navbar() {
             {session.user === null ? (
               <Button
                 variant="ghost"
-                label="Đăng nhập"
-                aria-haspopup="dialog"
-                onClick={openLogin}
+                {...loginItem}
+                aria-haspopup={session.hasFailed ? undefined : "dialog"}
                 className="nav-tab nav-item h-11.5 px-4"
               />
             ) : (
@@ -160,7 +163,7 @@ export function Navbar() {
               )}
               <DropdownMenuDivider />
               {session.user === null ? (
-                <MenuAction label="Đăng nhập" onClick={openLogin} />
+                <MenuAction {...loginItem} />
               ) : (
                 <AccountItems session={session} />
               )}

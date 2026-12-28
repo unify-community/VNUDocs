@@ -18,6 +18,9 @@ export const metadata = createPageMetadata({
   path: "/",
 });
 
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
+
 const NOTICE_COUNT = 3;
 const CONTRIBUTOR_COUNT = 5;
 

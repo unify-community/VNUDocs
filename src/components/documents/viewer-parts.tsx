@@ -43,10 +43,13 @@ const problemCopy: Record<FileProblem, { title: string; description: string }> =
 
 export function ViewerProblem({
   problem,
+  detail,
   document,
   onRetry,
 }: {
   problem: FileProblem;
+  /** Thay câu mô tả chung khi biết rõ lý do. */
+  detail?: string;
   document: DownloadableDocument;
   onRetry: () => void;
 }) {
@@ -54,7 +57,8 @@ export function ViewerProblem({
     <div role="alert" className="viewer-paper viewer-message">
       <EmptyState
         headingLevel={2}
-        {...problemCopy[problem]}
+        title={problemCopy[problem].title}
+        description={detail ?? problemCopy[problem].description}
         actions={
           problem === "network" ? (
             <Button

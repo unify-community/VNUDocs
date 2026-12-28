@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useToast } from "@astryxdesign/core/Toast";
 import { getActionDetour } from "@/lib/account-access";
 import { useSession } from "@/lib/session/session-provider";
 import { LoginInvite } from "./login-invite";
@@ -32,11 +33,23 @@ export function useAccountGate({
 }: AccountGateOptions): AccountGate {
   const session = useSession();
   const router = useRouter();
+  const showToast = useToast();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const isGuest = session.status === "guest";
   const detour = getActionDetour(session, pathname);
-  const openInvite = () => setIsOpen(true);
+  const openInvite = () => {
+    if (session.isReady) {
+      setIsOpen(true);
+    } else if (session.hasFailed) {
+      showToast({
+        type: "error",
+        body: "Chưa tải được tài khoản của bạn. Đang thử lại, chờ một chút rồi bấm lần nữa.",
+        uniqueID: "account-failed",
+      });
+      session.retry();
+    }
+  };
 
   return {
     isGuest,

@@ -23,6 +23,9 @@ export const metadata = createPageMetadata({
   path: "/leaderboard",
 });
 
+// Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
+export const instant = false;
+
 type LeaderboardPageProps = PageProps<"/leaderboard">;
 
 async function CurrentStandings({ searchParams }: LeaderboardPageProps) {

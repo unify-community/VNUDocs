@@ -1,8 +1,5 @@
-"use client";
-
 import { type CSSProperties } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
@@ -12,14 +9,8 @@ import { EmptyShelf } from "@/components/empty-shelf";
 import type { DocumentView } from "@/lib/data";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
-import {
-  COURSES_PER_MONTH,
-  getLatestPerCourse,
-  RECENT_MONTHS,
-  type DocumentMonth,
-} from "@/lib/new-documents";
+import { RECENT_MONTHS, type DocumentMonth } from "@/lib/new-documents";
 import type { DocumentType } from "@/lib/types";
-import { parseType, writeType } from "./type-filter";
 
 function Sheet({
   document,
@@ -81,25 +72,13 @@ function Month({
 }
 
 interface MonthListProps {
-  /** Các tháng gần đây, đủ mọi loại tài liệu. */
+  /** Các tháng gần đây, đã lọc theo loại. */
   months: DocumentMonth<DocumentView>[];
   type?: DocumentType;
 }
 
 export function MonthList({ months, type }: MonthListProps) {
-  const shown = months
-    .map((month) => ({
-      ...month,
-      documents: getLatestPerCourse(
-        type === undefined
-          ? month.documents
-          : month.documents.filter((document) => document.type === type),
-        COURSES_PER_MONTH,
-      ),
-    }))
-    .filter(({ documents }) => documents.length > 0);
-
-  if (shown.length === 0) {
+  if (months.length === 0) {
     return type === undefined ? (
       <EmptyShelf
         title="Chưa có tài liệu nào được duyệt"
@@ -115,7 +94,7 @@ export function MonthList({ months, type }: MonthListProps) {
         <Button
           size="lg"
           label="Xóa bộ lọc"
-          onClick={() => writeType(undefined)}
+          href="/new-documents"
           className="px-5"
         />
       </EmptyShelf>
@@ -123,16 +102,11 @@ export function MonthList({ months, type }: MonthListProps) {
   }
   return (
     <ol className="months">
-      {shown.map((month) => (
+      {months.map((month) => (
         <li key={month.key}>
           <Month month={month} />
         </li>
       ))}
     </ol>
   );
-}
-
-/** Phải nằm trong Suspense. */
-export function RecentMonths({ months }: Pick<MonthListProps, "months">) {
-  return <MonthList months={months} type={parseType(useSearchParams())} />;
 }

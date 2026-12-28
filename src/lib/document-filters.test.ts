@@ -3,6 +3,7 @@ import {
   filterDocuments,
   getDocumentFilterOptions,
   getSearchList,
+  getSearchOptions,
   parseDocumentFilters,
   rankByRelevance,
   sortDocuments,
@@ -192,5 +193,23 @@ describe("rankByRelevance", () => {
         create("c", 3, OLD, { courseSlug }),
       ]),
     ).toBe("cba");
+  });
+});
+
+describe("lựa chọn ở trang tìm kiếm", () => {
+  const groups = [
+    {
+      type: "note" as const,
+      studyTerm: "2025-1",
+      course: { school: "UET" as const },
+      count: 2,
+    },
+  ];
+
+  it("chỉ cho lọc trường khi có từ hai trường", () => {
+    expect(getSearchOptions({ groups, schools: ["UET"] }).schools).toEqual([]);
+    expect(
+      getSearchOptions({ groups, schools: ["UET", "HUS"] }).schools,
+    ).toEqual(["UET", "HUS"]);
   });
 });

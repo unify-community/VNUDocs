@@ -5,15 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
+import { ErrorMessage } from "@/components/site/error-message";
 import { PageBanner } from "@/components/site/page-banner";
+import { getErrorMessage } from "@/lib/api-error";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { Profile } from "@/lib/profile";
 import { getSafeNext, withNext } from "@/lib/safe-next";
-import {
-  acceptTerms,
-  saveProfile,
-  type SetupStep,
-} from "@/lib/session/account-setup";
+import type { SetupStep } from "@/lib/session/account-setup";
 import { useSession } from "@/lib/session/session-provider";
 import type { User } from "@/lib/types";
 import { LibraryCard } from "./library-card";
@@ -43,7 +41,8 @@ interface SetupPageProps {
   hasWithdrawnConsent: boolean;
   /** null ở khung chờ, khi chưa biết người dùng là ai. */
   user: User | null;
-  onDone: (profile: Profile | null) => void;
+  /** Báo lỗi thì trang giữ nguyên phần đã nhập. */
+  onDone: (profile: Profile | null) => Promise<void>;
   onSignOut: () => void;
 }
 
@@ -55,6 +54,20 @@ function SetupPage({
   onSignOut,
 }: SetupPageProps) {
   const [draft, setDraft] = useState(emptyDraft);
+  const [isSending, setIsSending] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  const send = async (profile: Profile | null) => {
+    if (isSending) return;
+    setProblem("");
+    setIsSending(true);
+    try {
+      await onDone(profile);
+    } catch (error) {
+      setProblem(getErrorMessage(error));
+      setIsSending(false);
+    }
+  };
   const isProfileStep = step === "profile" || user === null;
   const shown = isProfileStep ? draft : user;
   const { title, description } =
@@ -75,7 +88,9 @@ function SetupPage({
           <SetupForm
             draft={isProfileStep ? draft : null}
             onDraftChange={setDraft}
-            onSubmit={onDone}
+            isSending={isSending}
+            problem={problem}
+            onSubmit={(profile) => void send(profile)}
             onSignOut={onSignOut}
           />
           <LibraryCard
@@ -93,6 +108,7 @@ function SetupPage({
 }
 
 const doNothing = () => undefined;
+const sendNothing = async () => undefined;
 
 export function AccountSetupFallback() {
   return (
@@ -101,7 +117,7 @@ export function AccountSetupFallback() {
         step="profile"
         hasWithdrawnConsent={false}
         user={null}
-        onDone={doNothing}
+        onDone={sendNothing}
         onSignOut={doNothing}
       />
     </LoadingCopy>
@@ -109,8 +125,8 @@ export function AccountSetupFallback() {
 }
 
 export function AccountSetup() {
-  const { isReady, user, setupStep, hasWithdrawnConsent, signOut } =
-    useSession();
+  const session = useSession();
+  const { isReady, user, setupStep, hasWithdrawnConsent, signOut } = session;
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = getSafeNext(searchParams.get("next"));
@@ -125,6 +141,7 @@ export function AccountSetup() {
     if (redirect !== null) router.replace(redirect);
   }, [redirect, router]);
 
+  if (session.hasFailed) return <ErrorMessage onRetry={session.retry} />;
   if (user === null || step === null) return <AccountSetupFallback />;
 
   return (
@@ -133,9 +150,8 @@ export function AccountSetup() {
       step={step}
       hasWithdrawnConsent={hasWithdrawnConsent}
       user={user}
-      onDone={(profile) => {
-        acceptTerms(user.id);
-        if (profile !== null) saveProfile(user.id, profile);
+      onDone={async (profile) => {
+        await session.completeSetup(profile);
         router.replace(next);
       }}
       onSignOut={signOut}
