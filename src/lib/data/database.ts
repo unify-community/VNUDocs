@@ -12,17 +12,21 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import { db } from "@/db";
 import { courses as c, documents as d, user } from "@/db/schema";
-import { voteCount } from "@/modules/interaction/interaction.repository";
+import {
+  documentColumns,
+  toSchool,
+  uploader,
+} from "@/modules/document/document.view";
+import { voteCount } from "@/modules/interaction/vote-count";
 import { leaderboard } from "@/modules/interaction/leaderboard";
 import { listCourses } from "@/modules/search/search.repository";
 import { filterCourses, type CourseFilters } from "../course-filters";
 import type { DocumentGroup } from "../document-filters";
-import { schoolLabels, schools } from "../labels";
+import { schools } from "../labels";
 import { COURSES_PER_MONTH, RECENT_MONTHS } from "../new-documents";
 import {
   getRankingTerm,
@@ -62,7 +66,6 @@ const SITEMAP_DOCUMENTS = 45_000;
 
 const semesters: readonly string[] = ["HK1", "HK2", "HK3", "HK4"];
 const uuid = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
-const uploader = alias(user, "uploader");
 const isPublished = eq(d.status, "published");
 const newestFirst = [
   sql`coalesce(${d.approvedAt}, ${d.uploadedAt}) desc`,
@@ -70,10 +73,6 @@ const newestFirst = [
 ];
 
 const getNow = () => new Date().toISOString();
-
-/** Trường do quản trị viên thêm mà giao diện chưa có tên thì xếp vào trường khác. */
-const toSchool = (code: string): School =>
-  Object.hasOwn(schoolLabels, code) ? (code as School) : "OTHER";
 
 type CourseRow = Awaited<ReturnType<typeof listCourses>>[number];
 
@@ -135,23 +134,7 @@ export async function getStudyTerms(): Promise<string[]> {
 /** Một câu truy vấn cho cả danh sách, gồm môn, nickname và số vote. */
 function selectDocuments() {
   return db
-    .select({
-      id: d.id,
-      title: d.title,
-      type: d.type,
-      format: d.format,
-      extension: d.extension,
-      courseSlug: d.courseSlug,
-      uploaderId: d.uploaderId,
-      studyTerm: d.studyTerm,
-      pageCount: d.pageCount,
-      sizeBytes: d.sizeBytes,
-      uploadedAt: d.uploadedAt,
-      approvedAt: d.approvedAt,
-      uploaderNickname: uploader.nickname,
-      upvotes: voteCount(1),
-      downvotes: voteCount(-1),
-    })
+    .select(documentColumns)
     .from(d)
     .innerJoin(c, eq(c.slug, d.courseSlug))
     .leftJoin(uploader, eq(uploader.id, d.uploaderId))

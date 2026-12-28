@@ -22,12 +22,16 @@ const urgentReasons: readonly ReportReason[] = [
 export const isUrgentReason = (reason: ReportReason) =>
   urgentReasons.includes(reason);
 
-/** Câu báo lỗi của ô lý do, undefined khi hợp lệ. */
-function getReasonError(text: string, missing: string): string | undefined {
-  const { length } = [...text.trim()];
+/** Câu báo lỗi của ô lý do, undefined khi hợp lệ. Đếm ký tự như máy chủ. */
+function getReasonError(
+  text: string,
+  missing: string,
+  maxLength = ADMIN_TEXT_MAX,
+): string | undefined {
+  const { length } = text.trim();
   if (length === 0) return missing;
-  if (length > ADMIN_TEXT_MAX) {
-    return `Viết tối đa ${ADMIN_TEXT_MAX} ký tự, đang có ${length}.`;
+  if (length > maxLength) {
+    return `Viết tối đa ${maxLength} ký tự, đang có ${length}.`;
   }
 }
 
@@ -40,6 +44,9 @@ export const rejectionReasons = [
   "Nội dung không được phép đăng",
 ] as const;
 
+/** Lý do chọn sẵn đứng trước phần này, cả hai gộp lại vẫn trong giới hạn. */
+export const REJECTION_DETAILS_MAX = 450;
+
 export interface RejectionDraft {
   reason: string | null;
   details: string;
@@ -51,7 +58,11 @@ export function getRejectionErrors({ reason, details }: RejectionDraft): {
 } {
   return {
     reason: reason === null ? "Chọn một lý do." : undefined,
-    details: getReasonError(details, "Nói rõ chỗ cần sửa để người đăng biết."),
+    details: getReasonError(
+      details,
+      "Nói rõ chỗ cần sửa để người đăng biết.",
+      REJECTION_DETAILS_MAX,
+    ),
   };
 }
 
@@ -123,12 +134,18 @@ export function toLockChange(
 export type AccountState = "normal" | "warning" | "locked";
 
 /** Khóa tạm đã hết hạn thì tài khoản trở lại bình thường. */
-export function getAccountState(user: User, now: IsoDateTime): AccountState {
+export function getAccountState(
+  user: Pick<User, "lock">,
+  now: IsoDateTime,
+): AccountState {
   if (isUserLocked(user, now)) return "locked";
   return user.lock?.level === "warning" ? "warning" : "normal";
 }
 
-export function getAccountLabel(user: User, now: IsoDateTime): string {
+export function getAccountLabel(
+  user: Pick<User, "role" | "lock">,
+  now: IsoDateTime,
+): string {
   if (user.role === "admin") return userRoleLabels.admin;
   const state = getAccountState(user, now);
   if (state === "normal" || user.lock === null) return "Bình thường";
@@ -158,6 +175,20 @@ export const courseFields = [
 export type CourseField = (typeof courseFields)[number];
 
 const MAX_CREDITS = 20;
+const CODE_MAX = 40;
+const NAME_MAX = 200;
+const ALIAS_MAX_COUNT = 20;
+const ALIAS_MAX_LENGTH = 100;
+
+function getAliasesError(text: string): string | undefined {
+  const aliases = parseAliases(text);
+  if (aliases.length > ALIAS_MAX_COUNT) {
+    return `Ghi tối đa ${ALIAS_MAX_COUNT} tên tắt.`;
+  }
+  if (aliases.some(({ length }) => length > ALIAS_MAX_LENGTH)) {
+    return `Mỗi tên tắt dài tối đa ${ALIAS_MAX_LENGTH} ký tự.`;
+  }
+}
 
 /** "uet.mat 1041" và "UET.MAT1041" là một mã. */
 const toCodeKey = (code: string) => code.replace(/\s/g, "").toUpperCase();
@@ -172,7 +203,7 @@ export const parseAliases = (text: string): string[] => [
 ];
 
 export function getCourseErrors(
-  { code, name, credits, school }: CourseDraft,
+  { code, name, aliases, credits, school }: CourseDraft,
   courses: readonly Course[],
   /** Môn đang sửa, null khi thêm môn mới. */
   editedSlug: string | null,
@@ -180,7 +211,9 @@ export function getCourseErrors(
   const errors: Partial<Record<CourseField, string>> = {};
   const key = toCodeKey(code);
   if (key === "") errors.code = "Nhập mã môn.";
-  else if (!/^[A-Z0-9]+([.-][A-Z0-9]+)*$/.test(key)) {
+  else if (key.length > CODE_MAX) {
+    errors.code = `Mã môn dài tối đa ${CODE_MAX} ký tự.`;
+  } else if (!/^[A-Z0-9]+([.-][A-Z0-9]+)*$/.test(key)) {
     errors.code = "Mã môn chỉ gồm chữ không dấu, số, dấu chấm và gạch ngang.";
   } else {
     const other = courses.find(
@@ -194,6 +227,11 @@ export function getCourseErrors(
     }
   }
   if (name.trim() === "") errors.name = "Nhập tên môn.";
+  else if (name.trim().length > NAME_MAX) {
+    errors.name = `Tên môn dài tối đa ${NAME_MAX} ký tự.`;
+  }
+  const aliasesError = getAliasesError(aliases);
+  if (aliasesError !== undefined) errors.aliases = aliasesError;
   const count = /^\d+$/.test(credits.trim()) ? Number(credits) : 0;
   if (count < 1 || count > MAX_CREDITS) {
     errors.credits = `Nhập số tín chỉ từ 1 đến ${MAX_CREDITS}.`;

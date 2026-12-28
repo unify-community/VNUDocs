@@ -17,7 +17,8 @@ import {
   type ProfileDraft,
   type SetupField,
 } from "@/lib/profile";
-import { saveProfile } from "@/lib/session/account-setup";
+import { useErrorToast } from "@/components/use-error-toast";
+import { useAccountActions } from "@/lib/session/account-actions";
 import type { User } from "@/lib/types";
 
 /** Thứ tự các ô trên trang, để đưa focus tới ô lỗi đầu tiên. */
@@ -39,7 +40,10 @@ export function ProfileForm({ user }: { user: User }) {
     showOnLeaderboard: user.showOnLeaderboard,
   });
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const { saveProfile } = useAccountActions(user);
   const showToast = useToast();
+  const showError = useErrorToast();
   const errors = getProfileErrors(draft);
 
   const getFieldProps = (name: SetupField) => ({
@@ -49,16 +53,24 @@ export function ProfileForm({ user }: { user: User }) {
     status: hasSubmitted ? toStatus(errors[name]) : undefined,
   });
 
-  const handleSubmit = (event: SubmitEvent) => {
+  const handleSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
-    // Công tắc bảng xếp hạng lưu riêng, nên lấy giá trị mới nhất.
-    const { showOnLeaderboard } = user;
-    const profile = toProfile({ ...draft, showOnLeaderboard });
+    if (isSaving) return;
+    const profile = toProfile(draft);
     if (profile !== null) {
-      saveProfile(user.id, profile);
-      setDraft(profile);
-      setHasSubmitted(false);
-      showToast({ body: "Đã lưu hồ sơ" });
+      // Công tắc bảng xếp hạng lưu riêng, nên không gửi ở đây.
+      const { nickname, school, cohort, faculty } = profile;
+      setIsSaving(true);
+      try {
+        await saveProfile({ nickname, school, cohort, faculty });
+        setDraft(profile);
+        setHasSubmitted(false);
+        showToast({ body: "Đã lưu hồ sơ" });
+      } catch (error) {
+        showError(error);
+      } finally {
+        setIsSaving(false);
+      }
       return;
     }
     // Lỗi phải có trên trang trước khi focus tới, để được đọc cùng tên ô.
@@ -70,7 +82,11 @@ export function ProfileForm({ user }: { user: User }) {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="settings-form">
+    <form
+      noValidate
+      onSubmit={(event) => void handleSubmit(event)}
+      className="settings-form"
+    >
       <NicknameField {...getFieldProps("nickname")} />
       <div className="setup-pair">
         <SchoolField {...getFieldProps("school")} />
@@ -82,6 +98,7 @@ export function ProfileForm({ user }: { user: User }) {
         variant="primary"
         size="lg"
         label="Lưu hồ sơ"
+        isLoading={isSaving}
         className="justify-self-start"
       />
     </form>

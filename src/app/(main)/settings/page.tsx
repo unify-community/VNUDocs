@@ -6,7 +6,6 @@ import {
   SettingsPanel,
   SettingsPanelFallback,
 } from "@/components/settings/settings-panel";
-import { NotOpenYet } from "@/components/account/not-open-yet";
 import { PageBanner } from "@/components/site/page-banner";
 import { isSampleData } from "@/lib/data";
 
@@ -30,15 +29,7 @@ export default function SettingsPage() {
       <div className="setup-section settings-page">
         <div className="home-container">
           <Suspense fallback={<SettingsPanelFallback />}>
-            {isSampleData ? (
-              <SettingsPanel isSample />
-            ) : (
-              <NotOpenYet
-                title="Cài đặt chưa mở"
-                description="Sửa hồ sơ, tải dữ liệu, rút đồng ý và xóa tài khoản sẽ có ở đây."
-                fallback={<SettingsPanelFallback />}
-              />
-            )}
+            <SettingsPanel isSample={isSampleData} />
           </Suspense>
         </div>
       </div>

@@ -7,12 +7,12 @@ import {
   documentStatusLabels,
   documentTypeLabels,
 } from "@/lib/labels";
+import { REJECTED_FILE_DAYS } from "@/lib/own-documents";
 import type { Document, User } from "@/lib/types";
 import type { DeletionMode } from "./account-setup";
 import { createRecordStore, isTrue } from "./browser-store";
 import { addConsentLog } from "./consent-logs";
 import { clearModeration, useDocumentChanges } from "./document-changes";
-import { isMockMode } from "./mock-mode";
 import { courseSeeds, loadMockLibrary, takedownSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 import {
@@ -73,9 +73,6 @@ export type SubmissionInput = Pick<
   | "pageCount"
   | "sizeBytes"
 >;
-
-/** Biểu mẫu chưa nối với API nên chỉ chế độ mẫu mới gửi thử được. */
-export const canSubmitDocuments = isMockMode;
 
 /**
  * Có `id` là gửi lại tài liệu bị từ chối, không thì là tài liệu mới. `file` là
@@ -151,7 +148,10 @@ function toSubmittedView(document: Document, nickname: string): DocumentView {
   };
 }
 
-function toContribution(document: Document, nickname: string): Contribution {
+function toContribution(
+  document: Document,
+  nickname: string,
+): Contribution<DocumentView> {
   return {
     document: toSubmittedView(document, nickname),
     daysUntilDeletion: null,
@@ -173,9 +173,6 @@ export function useSubmittedDocuments(
   );
 }
 
-/** Tệp bị từ chối được giữ 30 ngày. */
-const REJECTED_FILE_DAYS = 30;
-
 /** Mọi hồ sơ gỡ bỏ, gồm hồ sơ mẫu và phần đã đổi trong trình duyệt này. */
 const useCases = () => mergeCases(takedownSeeds, useTakedownRecords());
 
@@ -186,7 +183,7 @@ export const useDeletedDocuments = deletedDocumentStore.useValue;
  * Tài liệu của người đang đăng nhập, mới gửi đứng trước. Phải nằm trong
  * Suspense. Bản đang tải lên dở không hiện ở đây.
  */
-export function useContributions(): Contribution[] {
+export function useContributions(): Contribution<DocumentView>[] {
   const { user, isRecreated } = useSession();
   const submissions = submissionStore.useValue();
   const deleted = useDeletedDocuments();
@@ -194,7 +191,9 @@ export function useContributions(): Contribution[] {
   const cases = useCases();
   if (user === null) return [];
 
-  const update = (contribution: Contribution): Contribution => {
+  const update = (
+    contribution: Contribution<DocumentView>,
+  ): Contribution<DocumentView> => {
     const document = applyChanges(contribution.document);
     const wasRejected = contribution.document.status === "rejected";
     // Yêu cầu không được chấp nhận thì người đăng không cần biết.

@@ -9,10 +9,7 @@ import {
   documentTags,
 } from "@/db/schema";
 import type { SearchQuery } from "./search.types";
-import {
-  voteCount,
-  effectiveVote,
-} from "@/modules/interaction/interaction.repository";
+import { voteCount, effectiveVote } from "@/modules/interaction/vote-count";
 
 export async function publishedDetail(id: string) {
   const [item] = await db
@@ -94,9 +91,9 @@ export function findDocuments({
   const tagTotals = db
     .select({
       documentId: documentTags.documentId,
-      tags: sql<string[]>`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as(
-        "tags",
-      ),
+      tags: sql<
+        string[]
+      >`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as("tags"),
     })
     .from(documentTags)
     .groupBy(documentTags.documentId)

@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { documents as d, takedowns } from "@/db/schema";
+import { courses, documents as d, takedowns } from "@/db/schema";
+import { uploader } from "@/modules/document/document.view";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 import { getCounterDeadline } from "@/lib/takedown";
@@ -31,44 +32,100 @@ export function createTakedown(input: {
   });
 }
 
-export function listTakedowns(
-  filters: { status?: string; track?: string },
-  limit: number,
-  offset: number,
-) {
+/** Hạn của việc đang chờ, cùng cách tính với `getCurrentDeadline`. */
+const caseDeadline = sql`case
+  when ${takedowns.resolvedAt} is not null then null
+  when ${takedowns.status} = 'countered' then (${takedowns.counterNotice}->>'submittedAt')::timestamptz + interval '72 hours'
+  when ${takedowns.requesterType} = 'authority' then ${takedowns.receivedAt} + interval '24 hours'
+  when ${takedowns.status} = 'hidden' then coalesce(${takedowns.counterDeadlineAt}, ${takedowns.hiddenAt})
+  when ${takedowns.track} = 'B' then ${takedowns.receivedAt} + interval '72 hours'
+  else ${takedowns.receivedAt}
+end`;
+
+/** Hồ sơ đang mở, gấp hơn đứng trước. Không có thông tin cá nhân của hai bên. */
+export function listOpenCases(limit: number) {
   return db
     .select({
       id: takedowns.id,
       documentId: takedowns.documentId,
-      documentTitle: d.title,
-      documentStatus: d.status,
+      title: d.title,
       track: takedowns.track,
       requesterType: takedowns.requesterType,
-      requester: takedowns.requester,
-      reason: takedowns.reason,
-      evidence: takedowns.evidence,
       status: takedowns.status,
       receivedAt: takedowns.receivedAt,
       hiddenAt: takedowns.hiddenAt,
       counterDeadlineAt: takedowns.counterDeadlineAt,
-      counterNotice: takedowns.counterNotice,
-      handlerId: takedowns.handlerId,
-      notifiedAt: takedowns.notifiedAt,
-      restoredAt: takedowns.restoredAt,
-      resolutionNote: takedowns.resolutionNote,
+      counteredAt: sql<
+        string | null
+      >`${takedowns.counterNotice}->>'submittedAt'`,
       resolvedAt: takedowns.resolvedAt,
     })
     .from(takedowns)
     .innerJoin(d, eq(takedowns.documentId, d.id))
-    .where(
-      and(
-        filters.status ? eq(takedowns.status, filters.status) : undefined,
-        filters.track ? eq(takedowns.track, filters.track) : undefined,
-      ),
-    )
-    .orderBy(desc(takedowns.receivedAt), takedowns.id)
-    .limit(limit)
-    .offset(offset);
+    .where(isNull(takedowns.resolvedAt))
+    .orderBy(caseDeadline, takedowns.id)
+    .limit(limit);
+}
+
+export function listTakedowns(
+  filters: { id?: string; status?: string; track?: string },
+  limit: number,
+  offset: number,
+) {
+  return (
+    db
+      .select({
+        id: takedowns.id,
+        documentId: takedowns.documentId,
+        documentTitle: d.title,
+        documentStatus: d.status,
+        courseCode: courses.code,
+        courseName: courses.name,
+        // Email chỉ để soạn thư báo cho người đăng.
+        uploader: {
+          id: uploader.id,
+          nickname: uploader.nickname,
+          school: uploader.school,
+          role: uploader.role,
+          lock: uploader.lock,
+          email: uploader.email,
+        },
+        track: takedowns.track,
+        requesterType: takedowns.requesterType,
+        requester: takedowns.requester,
+        reason: takedowns.reason,
+        evidence: takedowns.evidence,
+        status: takedowns.status,
+        receivedAt: takedowns.receivedAt,
+        hiddenAt: takedowns.hiddenAt,
+        counterDeadlineAt: takedowns.counterDeadlineAt,
+        counterNotice: takedowns.counterNotice,
+        handlerId: takedowns.handlerId,
+        notifiedAt: takedowns.notifiedAt,
+        restoredAt: takedowns.restoredAt,
+        resolutionNote: takedowns.resolutionNote,
+        resolvedAt: takedowns.resolvedAt,
+      })
+      .from(takedowns)
+      .innerJoin(d, eq(takedowns.documentId, d.id))
+      .innerJoin(courses, eq(courses.slug, d.courseSlug))
+      .leftJoin(uploader, eq(uploader.id, d.uploaderId))
+      .where(
+        and(
+          filters.id ? eq(takedowns.id, filters.id) : undefined,
+          filters.status ? eq(takedowns.status, filters.status) : undefined,
+          filters.track ? eq(takedowns.track, filters.track) : undefined,
+        ),
+      )
+      // Hồ sơ đã đóng không có hạn nên đứng cuối, mới nhận trước.
+      .orderBy(
+        sql`${caseDeadline} asc nulls last`,
+        desc(takedowns.receivedAt),
+        takedowns.id,
+      )
+      .limit(limit)
+      .offset(offset)
+  );
 }
 
 export function applyTakedownAction(

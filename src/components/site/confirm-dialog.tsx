@@ -17,6 +17,8 @@ interface ConfirmDialogProps {
   /** Màu đỏ chỉ dành cho việc mất dữ liệu hoặc mất quyền. */
   variant?: ButtonProps["variant"];
   onConfirm: () => void;
+  /** Đang chờ máy chủ, hai nút chưa bấm được. */
+  isConfirming?: boolean;
 }
 
 /** Hỏi lại trước một việc khó quay lại. Astryx giữ focus và trả về nút đã mở. */
@@ -29,12 +31,16 @@ export function ConfirmDialog({
   cancelLabel,
   variant = "destructive",
   onConfirm,
+  isConfirming = false,
 }: ConfirmDialogProps) {
+  const close = () => {
+    if (!isConfirming) onClose();
+  };
   return (
     <Dialog
       isOpen={isOpen}
       onOpenChange={(nextIsOpen) => {
-        if (!nextIsOpen) onClose();
+        if (!nextIsOpen) close();
       }}
       purpose="form"
       width={520}
@@ -43,14 +49,15 @@ export function ConfirmDialog({
       className="glass glass-dense floating-card"
     >
       <VStack gap={5}>
-        <DialogHeader title={title} onOpenChange={onClose} />
+        <DialogHeader title={title} onOpenChange={close} />
         {children}
         <DialogActions
           confirmLabel={confirmLabel}
           cancelLabel={cancelLabel}
           variant={variant}
+          isPending={isConfirming}
           onConfirm={onConfirm}
-          onCancel={onClose}
+          onCancel={close}
         />
       </VStack>
     </Dialog>
@@ -63,9 +70,11 @@ export function DialogActions({
   cancelLabel,
   variant,
   onCancel,
+  isPending = false,
   ...confirm
 }: Pick<ConfirmDialogProps, "confirmLabel" | "cancelLabel" | "variant"> & {
   onCancel: () => void;
+  isPending?: boolean;
 } & (
     | { onConfirm: () => void; type?: undefined }
     | { type: "submit"; onConfirm?: undefined }
@@ -77,9 +86,15 @@ export function DialogActions({
         variant={variant}
         size="lg"
         label={confirmLabel}
+        isLoading={isPending}
         onClick={confirm.onConfirm}
       />
-      <Button size="lg" label={cancelLabel} onClick={onCancel} />
+      <Button
+        size="lg"
+        label={cancelLabel}
+        isDisabled={isPending}
+        onClick={onCancel}
+      />
     </HStack>
   );
 }

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("./mock-mode", () => ({ isMockMode: true }));
+
 /** Môi trường test là node, nên localStorage là một Map. */
 const stored = new Map<string, string>();
 vi.stubGlobal("window", {

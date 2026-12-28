@@ -2,14 +2,19 @@
 
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import type { AccountPageProps } from "@/components/account/require-account";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { groupConsentLogs, type ConsentEntry } from "@/lib/consent-history";
 import { consentActionLabels, consentDocTypeLabels } from "@/lib/labels";
-import { withdrawConsent } from "@/lib/session/account-setup";
-import { useConsentLogs } from "@/lib/session/consent-logs";
+import { LoadError } from "@/components/load-error";
+import { useErrorToast } from "@/components/use-error-toast";
+import {
+  useAccountActions,
+  useConsentHistory,
+} from "@/lib/session/account-actions";
 
 const getEntryName = ({ docType, version, documentCount }: ConsentEntry) =>
   [
@@ -22,13 +27,37 @@ const getEntryName = ({ docType, version, documentCount }: ConsentEntry) =>
 
 export function ConsentSection({ user, session }: AccountPageProps) {
   const { hasWithdrawnConsent, isRecreated, setupStep, status } = session;
-  const entries = groupConsentLogs(useConsentLogs(user.id, isRecreated));
+  const history = useConsentHistory(user.id, isRecreated);
+  const entries =
+    history.status === "ready" ? groupConsentLogs(history.value) : [];
+  const { withdrawConsent } = useAccountActions(user);
   const [isAsking, setIsAsking] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const showToast = useToast();
+  const showError = useErrorToast();
+
+  const withdraw = async () => {
+    if (isSending) return;
+    setIsSending(true);
+    try {
+      await withdrawConsent();
+      if (history.status === "ready") history.reload();
+      setIsAsking(false);
+      showToast({ body: "Đã rút đồng ý" });
+    } catch (error) {
+      showError(error);
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <>
-      {entries.length === 0 ? (
+      {history.status === "loading" && <Spinner label="Đang tải lịch sử" />}
+      {history.status === "failed" && (
+        <LoadError error={history.error} onRetry={history.retry} />
+      )}
+      {history.status !== "ready" ? null : entries.length === 0 ? (
         <Text as="p" display="block" color="secondary">
           Chưa có lần đồng ý nào được ghi lại.
         </Text>
@@ -78,11 +107,8 @@ export function ConsentSection({ user, session }: AccountPageProps) {
         title="Rút đồng ý?"
         confirmLabel="Rút đồng ý"
         cancelLabel="Giữ nguyên"
-        onConfirm={() => {
-          setIsAsking(false);
-          withdrawConsent(user.id);
-          showToast({ body: "Đã rút đồng ý" });
-        }}
+        isConfirming={isSending}
+        onConfirm={() => void withdraw()}
       >
         <Text as="p">
           Bạn sẽ không tải lên, vote, lưu, gửi yêu cầu và báo cáo được nữa, cho

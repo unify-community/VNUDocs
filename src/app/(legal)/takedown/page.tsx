@@ -3,7 +3,6 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { LoadingCopy } from "@/components/loading-copy";
 import { PageBanner } from "@/components/site/page-banner";
-import { EmailGuide } from "@/components/takedown/email-guide";
 import { ProcessCard } from "@/components/takedown/process-card";
 import { TakedownForm } from "@/components/takedown/takedown-form";
 import { getDocuments, isSampleData } from "@/lib/data";
@@ -16,9 +15,10 @@ export const metadata = createPageMetadata({
   path: "/takedown",
 });
 
-/** Biểu mẫu chưa nối với API nên chỉ có ở chế độ mẫu, không nhận hồ sơ thật. */
 async function RequestForm() {
-  const documentIds = (await getDocuments()).map(({ id }) => id);
+  const documentIds = isSampleData
+    ? (await getDocuments()).map(({ id }) => id)
+    : null;
   return (
     <Suspense
       fallback={
@@ -45,7 +45,7 @@ export default function TakedownPage() {
       </PageBanner>
       <div className="setup-section">
         <div className="home-container takedown-grid">
-          {isSampleData ? <RequestForm /> : <EmailGuide />}
+          <RequestForm />
           <ProcessCard />
         </div>
       </div>

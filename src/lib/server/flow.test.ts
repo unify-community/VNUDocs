@@ -20,6 +20,7 @@ import { GET as myDisputes } from "@/app/api/account/disputes/route";
 import { GET as myDisputeDetail } from "@/app/api/account/disputes/[id]/route";
 import { POST as counterDispute } from "@/app/api/account/disputes/[id]/counter/route";
 import { GET as adminOverview } from "@/app/api/admin/overview/route";
+import { GET as adminQueue } from "@/app/api/admin/documents/route";
 import { GET as adminRequests } from "@/app/api/admin/requests/route";
 import { GET as adminUsers } from "@/app/api/admin/users/route";
 import {
@@ -768,7 +769,10 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await adminOverview(req("admin"), {})).json()).toMatchObject({
       publishedDocuments: 1,
       openTakedowns: 0,
+      queue: { cases: [] },
     });
+    expect((await adminQueue(req("student"), {})).status).toBe(403);
+    expect((await adminQueue(req("admin"), {})).status).toBe(200);
     expect(
       (
         await adminAddSchool(

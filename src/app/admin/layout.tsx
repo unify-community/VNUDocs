@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { AdminDataProvider } from "@/components/admin/admin-data";
 import { AdminFrame } from "@/components/admin/admin-frame";
 import { SiteShell } from "@/components/site/site-shell";
 import { assertAdminArea } from "@/lib/admin-area";
+import { isSampleData } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: { default: "Quản trị", template: "%s | Quản trị VNUDocs" },
   robots: { index: false, follow: false },
 };
 
-async function loadSource() {
+/** Chỉ gọi ở chế độ mẫu. Dữ liệu thật do từng trang đọc qua API quản trị. */
+async function loadSampleSource() {
   const data = await import("@/lib/data/sample");
   const [documents, reports, takedowns, users, courses, missingCourses] =
     await Promise.all([
@@ -27,17 +28,22 @@ async function loadSource() {
     users,
     courses,
     missingCourses,
-    isSample: true,
   };
 }
 
+/** Phải biết người xem có quyền rồi mới dựng khung. */
+export const instant = false;
+
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  assertAdminArea();
+  await assertAdminArea();
+  // Viết thẳng điều kiện môi trường để bản production bỏ hẳn nhánh này.
+  const source =
+    process.env.NODE_ENV === "development" && isSampleData
+      ? await loadSampleSource()
+      : null;
   return (
     <SiteShell>
-      <AdminDataProvider source={await loadSource()}>
-        <AdminFrame>{children}</AdminFrame>
-      </AdminDataProvider>
+      <AdminFrame source={source}>{children}</AdminFrame>
     </SiteShell>
   );
 }

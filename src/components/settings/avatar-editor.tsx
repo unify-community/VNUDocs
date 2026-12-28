@@ -8,7 +8,9 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { readAllFacts, unreadableFile } from "@/components/read-files";
 import { UserAvatar } from "@/components/user-avatar";
 import { avatarAccept, getAvatarError } from "@/lib/avatar-crop";
-import { saveAvatar } from "@/lib/session/account-setup";
+import { useErrorToast } from "@/components/use-error-toast";
+import { getErrorMessage } from "@/lib/api-error";
+import { useAccountActions } from "@/lib/session/account-actions";
 import type { User } from "@/lib/types";
 import { CropDialog } from "./crop-dialog";
 
@@ -32,7 +34,10 @@ export function AvatarEditor({
   const [error, setError] = useState<string>();
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [isCropping, setIsCropping] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const { saveAvatar } = useAccountActions(user);
   const showToast = useToast();
+  const showError = useErrorToast();
 
   useEffect(() => {
     if (image !== null) return () => URL.revokeObjectURL(image.src);
@@ -57,8 +62,17 @@ export function AvatarEditor({
     }
   };
 
-  const remove = () => {
-    saveAvatar(user.id, null);
+  const remove = async () => {
+    if (isRemoving) return;
+    setIsRemoving(true);
+    try {
+      await saveAvatar(null);
+    } catch (error) {
+      showError(error);
+      return;
+    } finally {
+      setIsRemoving(false);
+    }
     showToast({ body: "Đã xóa ảnh đại diện" });
     // Nút Xóa ảnh vừa biến mất.
     pickRef.current?.focus();
@@ -104,7 +118,8 @@ export function AvatarEditor({
                 size="lg"
                 label="Xóa ảnh"
                 aria-label="Xóa ảnh đại diện"
-                onClick={remove}
+                isLoading={isRemoving}
+                onClick={() => void remove()}
               />
             )}
           </div>
@@ -134,8 +149,12 @@ export function AvatarEditor({
         isOpen={isCropping}
         image={image}
         onClose={() => setIsCropping(false)}
-        onSave={(avatarUrl) => {
-          saveAvatar(user.id, avatarUrl);
+        onSave={async (avatarUrl) => {
+          try {
+            await saveAvatar(avatarUrl);
+          } catch (error) {
+            return getErrorMessage(error);
+          }
           setIsCropping(false);
           showToast({ body: "Đã đổi ảnh đại diện" });
         }}

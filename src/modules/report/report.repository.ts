@@ -1,15 +1,28 @@
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
-import { documents as d, reports } from "@/db/schema";
+import { courses, documents as d, reports, user } from "@/db/schema";
+import { uploader } from "@/modules/document/document.view";
 
 import type { ReportInput } from "./report.types";
-export function reportQueue(status: string, limit: number, offset: number) {
+const reporter = alias(user, "reporter");
+/** Báo cáo đang mở đứng trước, gửi trước đứng đầu. Đã đóng thì mới nhất trước. */
+export function reportQueue(
+  { id, status }: { id?: string; status?: string },
+  limit: number,
+  offset: number,
+) {
+  const isOpen = sql`${reports.status} = 'open'`;
   return db
     .select({
       id: reports.id,
       documentId: d.id,
       title: d.title,
       documentStatus: d.status,
+      courseCode: courses.code,
+      courseName: courses.name,
+      uploaderNickname: uploader.nickname,
+      reporterNickname: reporter.nickname,
       reason: reports.reason,
       details: reports.details,
       status: reports.status,
@@ -19,8 +32,21 @@ export function reportQueue(status: string, limit: number, offset: number) {
     })
     .from(reports)
     .innerJoin(d, eq(reports.documentId, d.id))
-    .where(eq(reports.status, status))
-    .orderBy(desc(reports.createdAt), reports.id)
+    .innerJoin(courses, eq(courses.slug, d.courseSlug))
+    .leftJoin(uploader, eq(uploader.id, d.uploaderId))
+    .leftJoin(reporter, eq(reporter.id, reports.reporterId))
+    .where(
+      and(
+        id === undefined ? undefined : eq(reports.id, id),
+        status === undefined ? undefined : eq(reports.status, status),
+      ),
+    )
+    .orderBy(
+      sql`${isOpen} desc`,
+      sql`case when ${isOpen} then ${reports.createdAt} end asc`,
+      sql`${reports.createdAt} desc`,
+      reports.id,
+    )
     .limit(limit)
     .offset(offset);
 }

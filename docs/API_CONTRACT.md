@@ -15,7 +15,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /courses | Công khai | 200 Course[] kèm requestCount |
 | PUT, DELETE /courses/{slug}/request | Thành viên gửi hoặc hủy yêu cầu tài liệu | 204 |
 | GET /account/requests | Thành viên, kể cả đang bị khóa, limit, offset | 200 mảng {courseSlug,createdAt} |
-| GET /account/bookmarks | Thành viên, kể cả đang bị khóa, limit, offset | 200 mảng {id,title,courseSlug,type,format,savedAt} chỉ gồm bài công khai |
+| GET /account/bookmarks | Thành viên, kể cả đang bị khóa, limit, offset | 200 mảng như [DocumentView](../src/lib/data/types.ts) (kèm `course`, `uploaderNickname`, `upvotes`, `downvotes`, `extension`) và `savedAt`, chỉ gồm bài công khai |
 | GET /account/consent | Có phiên, kể cả đang bị khóa | 200 lịch sử `consent_logs` (limit, offset) |
 | DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
 | GET /account/export | Có phiên, kể cả đang bị khóa | 200 file JSON xuất dữ liệu cá nhân |
@@ -26,10 +26,11 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | POST /account/disputes/{id}/counter | Chủ tài liệu (luồng B, `hidden`, không phải yêu cầu của cơ quan nhà nước, còn hạn 10 ngày LV) | 200 `{id, status: "countered", counterNotice}` |
 | POST /takedown | Công khai (Luồng A hoặc B) | 201 `{id, track, status: "received", receivedAt}` |
 | POST /documents/{id}/resubmit | Chủ bài `rejected` (<= 30 ngày, còn file, không tranh chấp) | 200 `{id, status: "pending"}` |
-| GET /admin/overview | Admin | 200 `{pendingDocuments, publishedDocuments, openReports, openTakedowns, urgentTakedowns, totalUsers}` |
-| GET /admin/takedown | Admin, `status?`, `track?`, `limit`, `offset` | 200 danh sách hồ sơ takedown |
+| GET /admin/overview | Admin | 200 `{pendingDocuments, publishedDocuments, openReports, openTakedowns, urgentTakedowns, totalUsers, queue: {documents, reports, cases}}`. `queue` là việc cần làm: 20 bài chờ duyệt và 20 báo cáo gửi trước đứng trước, 100 hồ sơ gỡ bỏ đang mở gấp hơn đứng trước. Không có thông tin cá nhân của bên yêu cầu |
+| GET /admin/documents | Admin, `id?`, `limit`, `offset` | 200 hàng chờ duyệt, bài gửi trước đứng trước, mỗi dòng như [DocumentView](../src/lib/data/types.ts) (kèm `course`, `uploaderNickname`, `extension`) |
+| GET /admin/takedown | Admin, `id?`, `status?`, `track?`, `limit`, `offset` | 200 danh sách hồ sơ, đang mở và gấp hơn đứng trước, kèm `courseCode`, `courseName` và `uploader {id,nickname,school,role,lock,email}` (null khi người đăng đã xóa tài khoản). `email` chỉ dùng để soạn thư báo |
 | PATCH /admin/takedown/{id} | Admin, `{action: "hide"\|"restore"\|"remove"\|"dismiss", resolutionNote?, notified?}` | 200 cập nhật trạng thái hồ sơ và tài liệu tương ứng. Việc được làm theo `getAllowedActions` trong [takedown.ts](../src/lib/takedown.ts): 409 COUNTER_OPEN khi gỡ hẳn mà chưa hết hạn phản đối, 400 REJECTION_REASON_REQUIRED khi gỡ hẳn sau phản đối mà thiếu resolutionNote, 409 TAKEDOWN_CONFLICT với việc không hợp trạng thái. `restore` luôn đóng hồ sơ, nhưng chỉ đăng lại bài khi bài đang ẩn và không còn hồ sơ mở nào khác |
-| GET /admin/users | Admin, `q?`, `school?`, `limit`, `offset` | 200 danh sách người dùng |
+| GET /admin/users | Admin, `q?`, `school?`, `limit`, `offset` | 200 người đã thiết lập hồ sơ, `q` tìm theo nickname. Không trả email và tên Google |
 | GET, POST /admin/users/{id}/sanctions | Admin (`warning` \| `temporary` \| `permanent` \| `lifted`) | 200 lịch sử / 201 `{sanction, lock}`, 403 ADMIN_TARGET khi khóa hoặc cảnh cáo quản trị viên khác |
 | DELETE /admin/users/{id}/avatar | Admin | 204 xóa avatar vi phạm |
 | POST /admin/schools, PATCH /admin/schools/{code} | Admin | 201 / 200 quản lý trường |
@@ -46,7 +47,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | PUT, DELETE /documents/{id}/bookmark | Thành viên lưu hoặc bỏ lưu | 204 |
 | PATCH /documents/{id} | Admin duyệt pending với {"status":"published"} hoặc từ chối với {"status":"rejected","reason":"Trùng bài"}. Ẩn published với {"status":"hidden","reason":"Cần xác minh"} | 200 {id,status} |
 | POST /documents/{id}/restore | Admin khôi phục bài đã duyệt đang ẩn, không có tranh chấp mở | 200 {id,status}, giữ nguyên ngày duyệt |
-| GET /admin/reports | Admin, status mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung và kết quả xử lý, không trả danh tính người báo cáo |
+| GET /admin/reports | Admin, `id?`, status (open, resolved, dismissed, all) mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung, kết quả xử lý, `courseCode`, `courseName`, `uploaderNickname` và `reporterNickname`. Đang mở đứng trước, gửi trước đứng đầu |
 | PATCH /admin/reports/{id} | Admin gửi status (resolved hoặc dismissed) và resolutionNote (1–1000 ký tự) | 200 {id,status,resolvedAt}, 409 nếu không còn mở. Không tự đổi trạng thái tài liệu |
 | GET /documents/{id}/download | Published công khai, pending dành cho admin | 200 {url,expiresIn:60} |
 | GET /documents/{id}/view | Published công khai. Người đăng mở được bài của mình khi còn tệp. Admin mở được cả bài pending và hidden | 200 {url,expiresIn:60} để trình xem đọc, không cộng lượt tải |

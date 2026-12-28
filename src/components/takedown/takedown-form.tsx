@@ -18,20 +18,27 @@ import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
 import { useLeaveGuard } from "@/components/use-leave-guard";
 import { CONTACT_EMAIL } from "@/lib/legal";
+import { getErrorMessage, isApiError } from "@/lib/api-error";
+import { sendTakedown, type TakedownInput } from "@/lib/client-api";
+import { parseEvidence } from "@/lib/evidence";
+import { isMockMode } from "@/lib/session/mock-mode";
 import { submitTakedown } from "@/lib/session/takedown-store";
 import {
   DESCRIPTION_MAX,
   emptyIdentity,
   getTakedownErrors,
+  isUuid,
   parseDocumentLink,
   requesterRoleLabels,
   takedownFields,
+  toParty,
   toRequesterType,
   type RequesterRole,
   type TakedownDraft,
   type TakedownField,
 } from "@/lib/takedown-form";
 import type { TakedownTrack } from "@/lib/types";
+import { EmailFallback } from "./email-fallback";
 import { IdentityFields } from "./identity-fields";
 
 const trackChoices: {
@@ -54,10 +61,11 @@ const roles = Object.keys(requesterRoleLabels) as RequesterRole[];
 
 const evidenceHints: Record<RequesterRole, string> = {
   owner:
-    "Giấy chứng nhận, quyết định, bản gốc. Nhiều giấy thì gộp thành một PDF.",
+    "Liên kết hoặc mô tả giấy chứng nhận, quyết định, bản gốc. Tối đa 20 mục.",
   representative:
-    "Giấy chứng nhận, quyết định, bản gốc của chủ sở hữu. Nhiều giấy thì gộp thành một PDF.",
-  authority: "Công văn hoặc quyết định yêu cầu gỡ bỏ.",
+    "Liên kết hoặc mô tả giấy chứng nhận, quyết định, bản gốc của chủ sở hữu. Tối đa 20 mục.",
+  authority:
+    "Số hiệu, ngày ban hành hoặc liên kết của công văn, quyết định. Tối đa 20 mục.",
 };
 
 interface Receipt {
@@ -114,14 +122,23 @@ const createDraft = (link: string): TakedownDraft => ({
   link,
   description: "",
   role: null,
+  evidence: "",
+  authorization: "",
   isCommitted: false,
 });
+
+/** Trả về mã hồ sơ. Ở chế độ mẫu, nội dung và thông tin cá nhân không được lưu. */
+async function send(input: TakedownInput): Promise<string> {
+  if (isMockMode) return submitTakedown(input);
+  return (await sendTakedown(input)).id;
+}
 
 /** Phải nằm trong Suspense, vì đọc `?document=` từ địa chỉ. */
 export function TakedownForm({
   documentIds,
 }: {
-  documentIds: readonly string[];
+  /** null khi máy chủ mới biết tài liệu nào có thật. */
+  documentIds: readonly string[] | null;
 }) {
   const documentId = useSearchParams().get("document");
   const formRef = useRef<HTMLFormElement>(null);
@@ -130,8 +147,10 @@ export function TakedownForm({
       documentId === null ? "" : `/documents/${encodeURIComponent(documentId)}`,
     ),
   );
-  const [evidence, setEvidence] = useState<File | null>(null);
-  const [authorization, setAuthorization] = useState<File | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  /** Tài liệu mà máy chủ báo là không tồn tại. */
+  const [missingId, setMissingId] = useState<string | null>(null);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -141,9 +160,8 @@ export function TakedownForm({
   const getErrors = () =>
     getTakedownErrors(draft, {
       host: window.location.host,
-      documentExists: (id) => documentIds.includes(id),
-      hasEvidence: evidence !== null,
-      hasAuthorization: authorization !== null,
+      documentExists: (id) =>
+        id !== missingId && (documentIds?.includes(id) ?? isUuid(id)),
     });
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const errors = hasSubmitted ? getErrors() : {};
@@ -152,8 +170,10 @@ export function TakedownForm({
     setDraft((current) => ({ ...current, ...next }));
   };
 
-  const submit = (event: SubmitEvent) => {
+  const submit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (isSending) return;
+    setNotice(null);
     const found = getErrors();
     const firstError = takedownFields.find(
       (name: TakedownField) => found[name] !== undefined,
@@ -164,18 +184,37 @@ export function TakedownForm({
     }
     const target = parseDocumentLink(draft.link, window.location.host);
     if (track === null || target === null) return;
-    // Chỉ mã hồ sơ, tài liệu, luồng, trạng thái và thời điểm được lưu.
-    const id = submitTakedown({
-      documentId: target,
-      track,
-      requesterType: toRequesterType(role),
-    });
+    const isCopyright = track === "B";
+    const authorization = parseEvidence(draft.authorization).join("\n");
+    setIsSending(true);
+    let id: string;
+    try {
+      id = await send({
+        documentId: target,
+        track,
+        requesterType: toRequesterType(role),
+        reason: draft.description.trim(),
+        evidence: isCopyright ? parseEvidence(draft.evidence) : [],
+        ...(isCopyright && {
+          requester: {
+            ...toParty(draft),
+            authorization: role === "representative" ? authorization : null,
+          },
+        }),
+      });
+    } catch (error) {
+      if (isApiError(error, "DOCUMENT")) {
+        setMissingId(target);
+        focusField(formRef.current, "link", () => setHasSubmitted(true));
+      } else setNotice(getErrorMessage(error));
+      return;
+    } finally {
+      setIsSending(false);
+    }
     setIsDirty(false);
     setReceipt({ id, track, role });
-    // Thông tin cá nhân và tệp rời khỏi trang ngay khi gửi xong.
+    // Thông tin cá nhân rời khỏi trang ngay khi gửi xong.
     setDraft(createDraft(""));
-    setEvidence(null);
-    setAuthorization(null);
     setHasSubmitted(false);
   };
 
@@ -183,7 +222,7 @@ export function TakedownForm({
     <form
       ref={formRef}
       noValidate
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
       className="account-card takedown-form"
     >
       <div data-field="track">
@@ -292,32 +331,24 @@ export function TakedownForm({
           <IdentityFields value={draft} onChange={change} errors={errors} />
           <div data-field="evidence">
             <EvidenceInput
-              isRequired
               label={
                 role === "authority"
                   ? "Văn bản yêu cầu"
                   : "Chứng cứ bạn là chủ sở hữu"
               }
               description={evidenceHints[role ?? "owner"]}
-              value={evidence}
-              onChange={(file) => {
-                setIsDirty(true);
-                setEvidence(file);
-              }}
+              value={draft.evidence}
+              onChange={(evidence) => change({ evidence })}
               error={errors.evidence}
             />
           </div>
           {role === "representative" && (
             <div data-field="authorization">
               <EvidenceInput
-                isRequired
                 label="Giấy ủy quyền"
-                description="Văn bản chủ sở hữu cho phép bạn gửi thay."
-                value={authorization}
-                onChange={(file) => {
-                  setIsDirty(true);
-                  setAuthorization(file);
-                }}
+                description="Liên kết hoặc mô tả văn bản chủ sở hữu cho phép bạn gửi thay. Tối đa 500 ký tự."
+                value={draft.authorization}
+                onChange={(authorization) => change({ authorization })}
                 error={errors.authorization}
               />
             </div>
@@ -335,8 +366,19 @@ export function TakedownForm({
         </section>
       )}
 
+      <div role="alert">
+        {notice !== null && (
+          <>
+            <Text as="p" display="block" weight="semibold">
+              {notice}
+            </Text>
+            <EmailFallback />
+          </>
+        )}
+      </div>
       <Button
         type="submit"
+        isLoading={isSending}
         variant="primary"
         size="lg"
         label="Gửi yêu cầu"
@@ -351,7 +393,7 @@ export function TakedownForm({
         cancelLabel="Ở lại"
         onConfirm={guard.leave}
       >
-        <Text as="p">Phần bạn vừa nhập và tệp đã chọn sẽ mất.</Text>
+        <Text as="p">Phần bạn vừa nhập sẽ mất.</Text>
       </ConfirmDialog>
     </form>
   );

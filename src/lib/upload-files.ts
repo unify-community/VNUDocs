@@ -56,7 +56,6 @@ export const documentAccept = toAccept([
   ...markdownExtensions,
   ...codeExtensions,
 ]);
-export const evidenceAccept = toAccept(["pdf", ...imageExtensions]);
 
 export interface FileFacts {
   name: string;
@@ -186,18 +185,6 @@ export function checkFiles(
     };
   }
   return { kind };
-}
-
-/** Chứng cứ của hồ sơ gỡ bỏ: đúng một ảnh hoặc một tệp PDF. */
-export const wrongEvidenceType = "Chứng cứ phải là ảnh JPG, PNG hoặc tệp PDF.";
-
-export function getEvidenceError(file: FileFacts): string | undefined {
-  const sizeError = getSizeError(file);
-  if (sizeError !== undefined) return sizeError;
-  const kind = getFileKind(file);
-  if (kind !== "image" && kind !== "pdf") {
-    return wrongEvidenceType;
-  }
 }
 
 /** Đổi chỗ một mục, trả về mảng cũ khi vị trí mới nằm ngoài mảng. */

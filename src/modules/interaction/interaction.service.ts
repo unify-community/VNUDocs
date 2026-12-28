@@ -2,6 +2,7 @@ import { z } from "zod";
 import { member } from "@/modules/user/user.service";
 import { rate } from "@/lib/server/rate-limit";
 import { Failure } from "@/lib/server/http";
+import { withSchool } from "@/modules/document/document.view";
 import * as repo from "./interaction.repository";
 
 export const page = z.object({
@@ -44,7 +45,7 @@ export async function list(req: Request, kind: "bookmarks" | "requests") {
     Object.fromEntries(new URL(req.url).searchParams),
   );
   return kind === "bookmarks"
-    ? repo.saved(id, limit, offset)
+    ? (await repo.saved(id, limit, offset)).map(withSchool)
     : repo.myRequests(id, limit, offset);
 }
 export async function state(req: Request, id: string) {

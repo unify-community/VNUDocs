@@ -128,6 +128,29 @@ export interface TakedownRecord extends Pick<
   counterRejection: string | null;
 }
 
+/** Hồ sơ máy chủ trả về, đổi sang phần dùng để tính hạn và việc làm được. */
+export function toTakedownRecord(
+  request: Omit<TakedownRequest, "requester" | "reason" | "evidence"> & {
+    resolutionNote?: string | null;
+  },
+): TakedownRecord {
+  const { status, counterNotice, resolutionNote = null } = request;
+  return {
+    documentId: request.documentId,
+    track: request.track,
+    requesterType: request.requesterType,
+    status,
+    receivedAt: request.receivedAt,
+    dueAt: getReceivedDeadline(request),
+    hiddenAt: request.hiddenAt,
+    counterDeadlineAt: request.counterDeadlineAt,
+    counteredAt: counterNotice?.submittedAt ?? null,
+    counterRejection:
+      status === "removed" && counterNotice !== null ? resolutionNote : null,
+    resolvedAt: request.resolvedAt,
+  };
+}
+
 /** Hạn đã ghi trong hồ sơ được ưu tiên, chưa ghi thì tính từ lúc tạm ẩn. */
 export function getCounterDeadlineOf({
   track,

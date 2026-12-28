@@ -2,6 +2,9 @@ import { member } from "@/modules/user/user.service";
 import { updateAvatar } from "@/modules/user/user.repository";
 import { remove } from "@/lib/server/storage";
 import { Failure } from "@/lib/server/http";
+import { pendingQueue } from "@/modules/moderation/moderation.repository";
+import { reportQueue } from "@/modules/report/report.repository";
+import { listOpenCases } from "@/modules/takedown/takedown.repository";
 import * as repo from "./admin.repository";
 import {
   adminListSchema,
@@ -12,9 +15,39 @@ import {
   courseUpdateSchema,
 } from "./admin.schema";
 
+/** Số việc mỗi loại mà trang tổng quan liệt kê, phần còn lại xem ở trang riêng. */
+const QUEUE_DOCUMENTS = 20;
+const QUEUE_REPORTS = 20;
+const QUEUE_CASES = 100;
+
+/** Số liệu và việc cần làm. Không có thông tin cá nhân của bên yêu cầu. */
 export async function overview(req: Request) {
   await member(req, "admin");
-  return repo.getOverviewCounts();
+  const [counts, documents, reports, cases] = await Promise.all([
+    repo.getOverviewCounts(),
+    pendingQueue(undefined, QUEUE_DOCUMENTS, 0),
+    reportQueue({ status: "open" }, QUEUE_REPORTS, 0),
+    listOpenCases(QUEUE_CASES),
+  ]);
+  return {
+    ...counts,
+    queue: {
+      documents: documents.map(({ id, title, type, uploadedAt }) => ({
+        id,
+        title,
+        type,
+        uploadedAt,
+      })),
+      reports: reports.map(({ id, documentId, title, reason, createdAt }) => ({
+        id,
+        documentId,
+        title,
+        reason,
+        createdAt,
+      })),
+      cases,
+    },
+  };
 }
 
 export async function requestsQueue(req: Request) {

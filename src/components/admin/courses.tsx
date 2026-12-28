@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -9,28 +10,26 @@ import { useToast } from "@astryxdesign/core/Toast";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { schoolLabels } from "@/lib/labels";
 import { normalizeText, searchCourses } from "@/lib/search";
-import { saveCourse } from "@/lib/session/admin-changes";
 import type { Course } from "@/lib/types";
-import { useAdminData } from "./admin-data";
+import { useCourseList } from "./admin-data";
+import type { CourseSource } from "./admin-types";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { CourseForm } from "./course-form";
+import { useAdminTask } from "./use-admin-task";
 
 const FIRST_COUNT = 12;
 
-export function AdminCourses() {
-  const { courses, documents } = useAdminData();
+export function AdminCourses({ source }: { source: CourseSource }) {
+  const { courses, counts, save, canChangeSchool } = useCourseList(source);
+  const { isBusy, run } = useAdminTask();
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [showsAll, setShowsAll] = useState(false);
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const dialog = useDialogTarget<{ course: Course | null }>();
   const showToast = useToast();
 
-  const counts = new Map<string, number>();
-  for (const { status, courseSlug } of documents) {
-    if (status !== "published") continue;
-    counts.set(courseSlug, (counts.get(courseSlug) ?? 0) + 1);
-  }
   const hasQuery = normalizeText(query) !== "";
   const found = hasQuery ? searchCourses(courses, query) : courses;
   const shown = showsAll ? found : found.slice(0, FIRST_COUNT);
@@ -122,7 +121,7 @@ export function AdminCourses() {
                     )}
                   </td>
                   <td data-label="Tín chỉ">{course.credits}</td>
-                  <td data-label="Tài liệu">{counts.get(course.slug) ?? 0}</td>
+                  <td data-label="Tài liệu">{counts[course.slug] ?? 0}</td>
                   <td className="course-edit">
                     <Button
                       size="lg"
@@ -156,10 +155,16 @@ export function AdminCourses() {
             key={dialog.attempt}
             course={dialog.target.course}
             courses={courses}
+            canChangeSchool={canChangeSchool}
+            isPending={isBusy}
             onCancel={dialog.close}
-            onSave={(course) => {
+            onSave={async (course) => {
               const isNew = dialog.target?.course === null;
-              saveCourse(course);
+              const isDone = await run(
+                () => save(course, isNew),
+                router.refresh,
+              );
+              if (!isDone) return;
               dialog.close();
               showToast({
                 body: `${isNew ? "Đã thêm" : "Đã lưu"} môn ${course.name}`,

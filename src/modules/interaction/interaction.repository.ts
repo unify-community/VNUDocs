@@ -6,15 +6,13 @@ import {
   bookmarks,
   requests,
   courses,
-  user,
 } from "@/db/schema";
+import {
+  documentViewColumns,
+  uploader,
+} from "@/modules/document/document.view";
 import { Failure } from "@/lib/server/http";
 
-export const effectiveVote = sql`${user.lock}->>'level' is distinct from 'permanent' and ${votes.userId} is distinct from ${d.uploaderId}`;
-
-export function voteCount(value: 1 | -1) {
-  return sql<number>`(select count(*)::int from votes join users on users.id=votes.user_id where votes.document_id=${d.id} and votes.value=${value} and ${effectiveVote})`;
-}
 export type Change =
   { kind: "vote"; value: 1 | -1 | null } | { kind: "bookmark"; value: boolean };
 export function changeDocument(
@@ -89,16 +87,11 @@ export function changeRequest(
 }
 export function saved(userId: string, limit: number, offset: number) {
   return db
-    .select({
-      id: d.id,
-      title: d.title,
-      courseSlug: d.courseSlug,
-      type: d.type,
-      format: d.format,
-      savedAt: bookmarks.createdAt,
-    })
+    .select({ ...documentViewColumns, savedAt: bookmarks.createdAt })
     .from(bookmarks)
     .innerJoin(d, eq(bookmarks.documentId, d.id))
+    .innerJoin(courses, eq(courses.slug, d.courseSlug))
+    .leftJoin(uploader, eq(uploader.id, d.uploaderId))
     .where(and(eq(bookmarks.userId, userId), eq(d.status, "published")))
     .orderBy(desc(bookmarks.createdAt), d.id)
     .limit(limit)

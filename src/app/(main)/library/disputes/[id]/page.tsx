@@ -6,7 +6,6 @@ import {
   DisputePanel,
   DisputePanelFallback,
 } from "@/components/disputes/dispute-panel";
-import { LibraryNotice } from "@/components/library/library-notice";
 import { isSampleData } from "@/lib/data";
 
 // Khung trang giống nhau với mọi mã, nội dung hồ sơ chỉ có ở phiên của người
@@ -43,13 +42,9 @@ export default async function DisputePage({
         <Heading level={1} type="display-1" className="banner-title">
           Hồ sơ tranh chấp
         </Heading>
-        {isSampleData ? (
-          <Suspense fallback={<DisputePanelFallback />}>
-            <DisputePanel id={decodeURIComponent(id)} isSample />
-          </Suspense>
-        ) : (
-          <LibraryNotice />
-        )}
+        <Suspense fallback={<DisputePanelFallback />}>
+          <DisputePanel id={decodeURIComponent(id)} isSample={isSampleData} />
+        </Suspense>
       </div>
     </div>
   );

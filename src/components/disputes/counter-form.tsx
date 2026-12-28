@@ -12,52 +12,74 @@ import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { IdentityFields } from "@/components/takedown/identity-fields";
 import { toStatus } from "@/components/to-status";
 import { useLeaveGuard } from "@/components/use-leave-guard";
+import { getErrorMessage } from "@/lib/api-error";
+import { parseEvidence } from "@/lib/evidence";
 import {
   counterFields,
   DESCRIPTION_MAX,
   emptyIdentity,
   getCounterErrors,
+  toParty,
   type CounterDraft,
 } from "@/lib/takedown-form";
+import type { CounterNoticeInput } from "./use-dispute";
 
 /** Hồ sơ phản đối theo mục 4.2 của Chính sách gỡ bỏ. */
-export function CounterForm({ onSend }: { onSend: () => void }) {
+export function CounterForm({
+  onSend,
+}: {
+  /** Ném lỗi thì biểu mẫu giữ nguyên để gửi lại. */
+  onSend: (notice: CounterNoticeInput) => Promise<void>;
+}) {
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState<CounterDraft>({
     ...emptyIdentity,
     statement: "",
+    evidence: "",
     isCommitted: false,
   });
-  const [evidence, setEvidence] = useState<File | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const guard = useLeaveGuard(isDirty);
 
-  const getErrors = () =>
-    getCounterErrors(draft, { hasEvidence: evidence !== null });
+  const getErrors = () => getCounterErrors(draft);
   const errors = hasSubmitted ? getErrors() : {};
   const change = (next: Partial<CounterDraft>) => {
     setIsDirty(true);
     setDraft((current) => ({ ...current, ...next }));
   };
 
-  const submit = (event: SubmitEvent) => {
+  const submit = async (event: SubmitEvent) => {
     event.preventDefault();
+    if (isSending) return;
+    setNotice(null);
     const found = getErrors();
     const firstError = counterFields.find((name) => found[name] !== undefined);
     if (firstError !== undefined) {
       focusField(formRef.current, firstError, () => setHasSubmitted(true));
       return;
     }
-    // Chỉ trạng thái và thời điểm gửi được lưu, không lưu nội dung biểu mẫu.
-    onSend();
+    setIsSending(true);
+    try {
+      // Thông tin cá nhân chỉ nằm trong biểu mẫu này, không lưu vào trình duyệt.
+      await onSend({
+        party: toParty(draft),
+        statement: draft.statement.trim(),
+        evidence: parseEvidence(draft.evidence),
+      });
+    } catch (error) {
+      setNotice(getErrorMessage(error));
+      setIsSending(false);
+    }
   };
 
   return (
     <form
       ref={formRef}
       noValidate
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
       aria-labelledby="counter-heading"
       className="account-card takedown-form dispute-form"
     >
@@ -86,14 +108,10 @@ export function CounterForm({ onSend }: { onSend: () => void }) {
       </div>
       <div data-field="evidence">
         <EvidenceInput
-          isRequired
           label="Chứng cứ được phép"
-          description="Email, thông báo, trang công bố. Nhiều giấy thì gộp thành một PDF."
-          value={evidence}
-          onChange={(file) => {
-            setIsDirty(true);
-            setEvidence(file);
-          }}
+          description="Liên kết tới email, thông báo, trang công bố, hoặc mô tả giấy tờ bạn có. Tối đa 20 mục."
+          value={draft.evidence}
+          onChange={(evidence) => change({ evidence })}
           error={errors.evidence}
         />
       </div>
@@ -106,8 +124,16 @@ export function CounterForm({ onSend }: { onSend: () => void }) {
           status={toStatus(errors.isCommitted)}
         />
       </div>
+      <div role="alert">
+        {notice !== null && (
+          <Text as="p" display="block" weight="semibold">
+            {notice}
+          </Text>
+        )}
+      </div>
       <Button
         type="submit"
+        isLoading={isSending}
         variant="primary"
         size="lg"
         label="Gửi phản đối"
@@ -121,7 +147,7 @@ export function CounterForm({ onSend }: { onSend: () => void }) {
         cancelLabel="Ở lại"
         onConfirm={guard.leave}
       >
-        <Text as="p">Phần bạn vừa nhập và tệp đã chọn sẽ mất.</Text>
+        <Text as="p">Phần bạn vừa nhập sẽ mất.</Text>
       </ConfirmDialog>
     </form>
   );

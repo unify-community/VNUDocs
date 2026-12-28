@@ -74,8 +74,17 @@ export interface DataSource {
   getLeaderboard(options?: { term?: RankingTerm }): Promise<LeaderboardEntry[]>;
 }
 
-export interface Contribution {
-  document: DocumentView;
+/** Phần của tài liệu mà người đăng nhìn thấy trong tủ của mình. */
+export interface ContributedDocument extends Omit<Document, "uploaderId"> {
+  /** undefined ở chế độ mẫu. */
+  hasFile?: boolean;
+  tags?: readonly string[];
+}
+
+export interface Contribution<
+  T extends ContributedDocument = ContributedDocument,
+> {
+  document: T;
   /** Số ngày còn lại trước khi file bị xóa, chỉ có với tài liệu bị từ chối. */
   daysUntilDeletion: number | null;
   /** Đang tranh chấp thì người đăng không được tự xóa. */
@@ -86,7 +95,7 @@ export interface Contribution {
 
 export interface Library {
   bookmarks: DocumentView[];
-  contributions: Contribution[];
+  contributions: Contribution<DocumentView>[];
   currentTermPoints: number;
 }
 

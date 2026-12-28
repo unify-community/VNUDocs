@@ -6,7 +6,12 @@ import {
   type LeaderboardEntry,
   type RankingTerm,
 } from "@/lib/scoring";
-import { useAccountStanding } from "./account-standing";
+import type { Loaded } from "@/components/use-loaded";
+import {
+  useAccountRanking,
+  useAccountStanding,
+  type OwnRanking,
+} from "./account-standing";
 import { useDocumentChanges } from "./document-changes";
 import { isMockMode } from "./mock-mode";
 import { documentSeeds, userSeeds, voteSeeds } from "./mock-source";
@@ -41,7 +46,7 @@ function useCountedDocuments() {
 }
 
 /** Điểm trong kỳ của người đang đăng nhập, kể cả khi không hiện trên bảng. */
-export function useOwnPoints({ year, half }: RankingTerm): number {
+function useOwnPoints({ year, half }: RankingTerm): number {
   const { user } = useSession();
   const documents = useCountedDocuments();
   return useMemo(() => {
@@ -70,6 +75,15 @@ function useMockStanding({ year, half }: RankingTerm): OwnStanding | null {
     );
   }, [status, user, documents, year, half]);
 }
+
+function useMockRanking(term: RankingTerm): Loaded<OwnRanking> {
+  const points = useOwnPoints(term);
+  const rank = useMockStanding(term)?.rank ?? null;
+  return { status: "ready", value: { points, rank }, reload: () => undefined };
+}
+
+/** Điểm và hạng trong kỳ của người đang đăng nhập, cho thẻ thư viện. */
+export const useOwnRanking = isMockMode ? useMockRanking : useAccountRanking;
 
 /**
  * Hạng của người đang đăng nhập, kể cả khi ở ngoài LEADERBOARD_SIZE người đầu.

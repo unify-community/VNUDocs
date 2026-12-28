@@ -10,14 +10,10 @@ import { EvidenceList } from "@/components/takedown/evidence-list";
 import { TakedownTimeline } from "@/components/takedown/timeline";
 import { getDisputeStatus } from "@/lib/dispute-status";
 import { stripSamplePrefix } from "@/lib/format";
-import { useOwnDispute } from "@/lib/session/own-documents";
-import {
-  getSourceReportId,
-  mockNow,
-  sendCounter,
-} from "@/lib/session/takedown-store";
 import { canCounter } from "@/lib/takedown";
+import { LoadError } from "@/components/load-error";
 import { CounterForm } from "./counter-form";
+import { useDispute, type DisputeView } from "./use-dispute";
 
 export function DisputePanelFallback() {
   return (
@@ -44,9 +40,8 @@ export function DisputePanel(props: DisputeProps) {
 }
 
 /** Lý do trong hồ sơ, hoặc câu nói rõ vì sao không có nội dung để hiện. */
-function Reason({ dispute }: Pick<Found, "dispute">) {
-  const { id, details } = dispute;
-  if (details !== null) {
+function Reason({ details }: Pick<DisputeView, "details">) {
+  if (typeof details !== "string") {
     return (
       <>
         <Text as="p" display="block" wordBreak="break-word">
@@ -55,23 +50,19 @@ function Reason({ dispute }: Pick<Found, "dispute">) {
         <Heading level={3} className="dispute-subheading">
           Chứng cứ của bên yêu cầu
         </Heading>
-        <EvidenceList files={details.evidence} />
+        <EvidenceList items={details.evidence} />
       </>
     );
   }
   return (
     <Text as="p" display="block">
-      {getSourceReportId(id) === null
-        ? "Bản xem thử không lưu nội dung và chứng cứ của hồ sơ mới gửi."
-        : "Ban quản trị mở hồ sơ này từ một báo cáo vi phạm khẩn cấp."}
+      {details}
     </Text>
   );
 }
 
-type Found = NonNullable<ReturnType<typeof useOwnDispute>>;
-
 function Dispute({ id, isSample }: DisputeProps) {
-  const found = useOwnDispute(id);
+  const loaded = useDispute(id);
   const statusRef = useRef<HTMLHeadingElement>(null);
   const [hasSent, setHasSent] = useState(false);
   useEffect(() => {
@@ -79,15 +70,23 @@ function Dispute({ id, isSample }: DisputeProps) {
     if (hasSent) statusRef.current?.focus();
   }, [hasSent]);
 
+  if (loaded.status === "loading") return <DisputePanelFallback />;
+  if (loaded.status === "failed") {
+    return (
+      <div className="account-card">
+        <LoadError error={loaded.error} onRetry={loaded.retry} />
+      </div>
+    );
+  }
   // Hồ sơ của người khác và hồ sơ không có thật đều là 404.
-  if (found === null) notFound();
-  const { dispute, document } = found;
-  const status = getDisputeStatus(dispute, mockNow);
+  if (loaded.value === null) notFound();
+  const { dispute, title, details, now, sendCounter } = loaded.value;
+  const status = getDisputeStatus(dispute, now);
 
   return (
     <>
       <Text as="p" display="block" type="large" className="dispute-document">
-        {stripSamplePrefix(document.title)}
+        {stripSamplePrefix(title)}
       </Text>
       <div className="dispute-grid">
         <section
@@ -99,7 +98,7 @@ function Dispute({ id, isSample }: DisputeProps) {
               ? "Nội dung yêu cầu gỡ bỏ"
               : "Vì sao tài liệu bị ẩn"}
           </Heading>
-          <Reason dispute={dispute} />
+          <Reason details={details} />
         </section>
         <div className="dispute-side">
           <section
@@ -128,10 +127,10 @@ function Dispute({ id, isSample }: DisputeProps) {
             {isSample && "Dữ liệu mẫu."}
           </Text>
         </div>
-        {canCounter(dispute, mockNow) && (
+        {canCounter(dispute, now) && (
           <CounterForm
-            onSend={() => {
-              sendCounter(dispute);
+            onSend={async (notice) => {
+              await sendCounter(notice);
               setHasSent(true);
             }}
           />

@@ -2,6 +2,7 @@
 import type { DataSource } from "./types";
 
 export type {
+  ContributedDocument,
   Contribution,
   DocumentFilters,
   DocumentView,

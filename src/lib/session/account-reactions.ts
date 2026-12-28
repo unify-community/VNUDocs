@@ -91,6 +91,23 @@ export function useAccountVote({
   };
 }
 
+/** Danh sách đã lưu vừa đọc về cho biết tài liệu này đang được lưu. */
+export const markSaved = (userId: string, documentId: string) =>
+  bookmarks.startLoad(toUserKey(userId, documentId))(true);
+
+export const isBookmarked = (userId: string, documentId: string) =>
+  bookmarks.get(toUserKey(userId, documentId)) === true;
+
+/** Tài liệu phải có trong danh sách đã đọc. */
+export const changeBookmark = (
+  userId: string,
+  documentId: string,
+  value: boolean,
+) =>
+  bookmarks.change(toUserKey(userId, documentId), value, (next) =>
+    sendBookmark(documentId, next),
+  );
+
 export function useAccountBookmark(documentId: string) {
   const key = useAccountKey(documentId);
   const isSaved = bookmarks.useItem(key) ?? false;

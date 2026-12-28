@@ -1,11 +1,23 @@
 "use client";
 import type { UploadMetadata } from "@/modules/document/document.types";
 import { ApiError } from "./api-error";
+import type { DocumentView } from "./data";
 import type { Profile } from "./profile";
 import { withNext, getSafeNext } from "./safe-next";
 import type { LeaderboardEntry } from "./scoring";
+import type { DeletionMode } from "./session/account-setup";
 import type { AccountResponse } from "./session/account-state";
-import type { ConsentLog, ReportReason, VoteValue } from "./types";
+import type { Identity } from "./takedown-form";
+import type {
+  ConsentLog,
+  Document,
+  IsoDateTime,
+  ReportReason,
+  TakedownRequest,
+  TakedownRequesterType,
+  TakedownTrack,
+  VoteValue,
+} from "./types";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface RequestOptions {
@@ -75,8 +87,8 @@ async function request<T>(...args: Parameters<typeof send>): Promise<T> {
 export const api = {
   get: <T>(path: string, signal?: AbortSignal) =>
     request<T>("GET", path, { signal }),
-  post: <T>(path: string, data: unknown = {}) =>
-    request<T>("POST", path, { data }),
+  post: <T>(path: string, data: unknown = {}, signal?: AbortSignal) =>
+    request<T>("POST", path, { data, signal }),
   put: <T = void>(path: string, data?: unknown) =>
     request<T>("PUT", path, { data }),
   patch: <T>(path: string, data: unknown) =>
@@ -196,17 +208,93 @@ export const getViewUrl = (id: string, signal?: AbortSignal) =>
 export const getDownloadUrl = (id: string) =>
   api.get<SignedFile>(`${toDocumentPath(id)}/download`);
 
-export async function uploadDocument(file: File, metadata: UploadMetadata) {
-  const { id, mime, url } = await api.post<{
-    id: string;
-    mime: string;
-    url: string;
-  }>("upload", { ...metadata, filename: file.name, sizeBytes: file.size });
-  const result = await fetch(url, {
-    method: "PUT",
-    headers: { "Content-Type": mime },
-    body: file,
-  }).catch(() => null);
-  if (!result?.ok) throw new ApiError(result?.status ?? 0, "R2_UPLOAD_FAILED");
-  return api.post(`upload/${id}/confirm`);
+export const startUpload = (
+  metadata: UploadMetadata & { filename: string; sizeBytes: number },
+  signal?: AbortSignal,
+) =>
+  api.post<{ id: string; url: string; mime: string }>(
+    "upload",
+    metadata,
+    signal,
+  );
+export const confirmUpload = (id: string) =>
+  api.post<{ id: string; duplicateWarning?: boolean }>(
+    `upload/${encodeURIComponent(id)}/confirm`,
+  );
+export type ResubmitMetadata = Omit<UploadMetadata, "lecturer">;
+export const resubmitDocument = (id: string, metadata: ResubmitMetadata) =>
+  api.post(`${toDocumentPath(id)}/resubmit`, metadata);
+export const deleteDocument = (id: string) => api.delete(toDocumentPath(id));
+
+/** Một tài liệu của chính mình, ở mọi trạng thái. */
+export interface OwnDocument extends Omit<Document, "uploaderId"> {
+  /** false khi tệp đã bị xóa khỏi kho. */
+  hasFile: boolean;
+  hasOpenTakedown: boolean;
+  tags: string[];
 }
+export const getOwnDocuments = (query: string, signal?: AbortSignal) =>
+  api.get<OwnDocument[]>(`account/documents?${query}`, signal);
+/** Danh sách đã lưu, mới lưu đứng trước. */
+export const getBookmarks = (query: string, signal?: AbortSignal) =>
+  api.get<(DocumentView & { savedAt: IsoDateTime })[]>(
+    `account/bookmarks?${query}`,
+    signal,
+  );
+
+/** Hồ sơ gỡ bỏ nhắm vào tài liệu của mình. */
+export type OwnDisputeRow = Omit<
+  TakedownRequest,
+  "requester" | "evidence" | "counterNotice"
+> & { documentTitle: string };
+export type OwnDispute = OwnDisputeRow &
+  Pick<TakedownRequest, "evidence" | "counterNotice"> & {
+    resolutionNote: string | null;
+  };
+export const getOwnDisputes = (query: string, signal?: AbortSignal) =>
+  api.get<OwnDisputeRow[]>(`account/disputes?${query}`, signal);
+const toDisputePath = (id: string) =>
+  `account/disputes/${encodeURIComponent(id)}`;
+export const getOwnDispute = (id: string, signal?: AbortSignal) =>
+  api.get<OwnDispute>(toDisputePath(id), signal);
+export const sendCounterNotice = (
+  id: string,
+  notice: {
+    party: Identity;
+    statement: string;
+    evidence: readonly string[];
+  },
+) => api.post(`${toDisputePath(id)}/counter`, { ...notice, commitment: true });
+
+export interface TakedownInput {
+  track: TakedownTrack;
+  documentId: string;
+  requesterType: TakedownRequesterType;
+  requester?: Identity & { authorization: string | null };
+  reason: string;
+  evidence: readonly string[];
+}
+/** Trả về mã hồ sơ. Ai cũng gửi được, không cần đăng nhập. */
+export const sendTakedown = (input: TakedownInput) =>
+  api.post<{ id: string }>("takedown", {
+    ...input,
+    // Luồng khẩn cấp không có bước cam kết.
+    ...(input.track === "B" && { commitment: true }),
+  });
+
+/** Gửi phần nào thì đổi phần đó. Trả về cả tài khoản sau khi đổi. */
+export const patchAccount = (patch: Partial<Profile>) =>
+  api.patch<AccountResponse>("account", patch);
+export const withdrawPrivacy = () => api.delete("account/consent");
+export const exportAccount = () => api.get<unknown>("account/export");
+export const deleteAccount = (documents: DeletionMode) =>
+  api.delete("account", { documents });
+
+export const startAvatarUpload = (sizeBytes: number) =>
+  api.post<{ url: string; mime: string; ticket: string }>("account/avatar", {
+    filename: "avatar.jpg",
+    sizeBytes,
+  });
+export const confirmAvatar = (ticket: string) =>
+  api.post<{ avatarUrl: string }>("account/avatar/confirm", { ticket });
+export const deleteAvatar = () => api.delete("account/avatar");

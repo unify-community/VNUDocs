@@ -6,7 +6,6 @@ import {
   LibraryPanel,
   LibraryPanelFallback,
 } from "@/components/library/library-panel";
-import { LibraryNotice } from "@/components/library/library-notice";
 import { PageBanner } from "@/components/site/page-banner";
 import { getCurrentRankingTerm, getDocuments, isSampleData } from "@/lib/data";
 
@@ -15,18 +14,12 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-/** Chỉ có ở chế độ mẫu, vì phải đọc mọi tài liệu công khai. */
 async function SampleLibrary() {
   const [documents, term] = await Promise.all([
     getDocuments(),
     getCurrentRankingTerm(),
   ]);
-  const library = { documents, term, isSample: isSampleData };
-  return (
-    <Suspense fallback={<LibraryPanelFallback {...library} />}>
-      <LibraryPanel {...library} />
-    </Suspense>
-  );
+  return <LibraryPanel sample={{ documents, term }} />;
 }
 
 export default function LibraryPage() {
@@ -42,7 +35,10 @@ export default function LibraryPage() {
       </PageBanner>
       <div className="setup-section">
         <div className="home-container">
-          {isSampleData ? <SampleLibrary /> : <LibraryNotice />}
+          <Suspense fallback={<LibraryPanelFallback />}>
+            {/* Tài khoản thật đọc mọi thứ ở trình duyệt, theo phiên. */}
+            {isSampleData ? <SampleLibrary /> : <LibraryPanel sample={null} />}
+          </Suspense>
         </div>
       </div>
     </>

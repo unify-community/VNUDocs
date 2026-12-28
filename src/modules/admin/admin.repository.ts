@@ -1,4 +1,4 @@
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   user,
@@ -60,6 +60,7 @@ export function listCourseRequests(
     .offset(offset);
 }
 
+/** Chỉ người đã thiết lập hồ sơ. Không trả email và tên của tài khoản Google. */
 export function listUsers(
   q: string,
   school: string | undefined,
@@ -70,8 +71,6 @@ export function listUsers(
   return db
     .select({
       id: user.id,
-      email: user.email,
-      name: user.name,
       nickname: user.nickname,
       avatarUrl: user.avatarUrl,
       school: user.school,
@@ -85,14 +84,9 @@ export function listUsers(
     .from(user)
     .where(
       and(
+        isNotNull(user.nickname),
         school ? eq(user.school, school) : undefined,
-        q
-          ? or(
-              sql`${user.email} ilike ${term}`,
-              sql`${user.nickname} ilike ${term}`,
-              sql`${user.name} ilike ${term}`,
-            )
-          : undefined,
+        q ? sql`vnu_fold(${user.nickname}) like vnu_fold(${term})` : undefined,
       ),
     )
     .orderBy(desc(user.createdAt), user.id)

@@ -10,12 +10,24 @@ import {
 import { SessionExpired } from "@/components/site/session-expired";
 import { getErrorMessage } from "@/lib/api-error";
 import { onSessionExpired, signIn, signOut } from "@/lib/client-api";
-import { guestState } from "./account-state";
+import { guestState, toAccountState } from "./account-state";
 import { resetMockStores } from "./browser-store";
 import { loadAccount, submitSetup, type LoadedAccount } from "./load-account";
 import { guestSession, SessionContext, type Session } from "./session-context";
 
 type Load = "pending" | "failed" | LoadedAccount;
+
+/** Tải lại cả trang để bỏ hết dữ liệu riêng đang giữ trong bộ nhớ. */
+function openHome() {
+  resetMockStores([]);
+  window.location.replace("/");
+}
+
+/** Tài khoản không còn, nên dù chưa xóa được cookie thì cũng là khách. */
+async function leaveAccount() {
+  await signOut().catch(() => undefined);
+  openHome();
+}
 
 async function signOutAccount() {
   try {
@@ -24,9 +36,7 @@ async function signOutAccount() {
     window.alert(`Chưa đăng xuất được. ${getErrorMessage(error)}`);
     return;
   }
-  resetMockStores([]);
-  // Tải lại cả trang để bỏ hết dữ liệu riêng đang giữ trong bộ nhớ.
-  window.location.replace("/");
+  openHome();
 }
 
 export function AccountSession({ children }: { children: ReactNode }) {
@@ -93,6 +103,14 @@ export function AccountSession({ children }: { children: ReactNode }) {
       },
       signIn,
       signOut: () => void signOutAccount(),
+      applyAccount: (account) =>
+        setLoad((current) => ({
+          hasWithdrawnConsent:
+            typeof current !== "string" && current.hasWithdrawnConsent,
+          ...toAccountState(account, new Date().toISOString()),
+        })),
+      refresh: () => refresh(),
+      leave: leaveAccount,
       completeSetup: async (profile) => {
         if (user !== null) setLoad(await submitSetup(user, profile));
       },

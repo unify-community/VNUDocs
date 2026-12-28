@@ -59,8 +59,16 @@ export const counterNoticeSchema = z.object({
 });
 
 export const takedownListSchema = z.object({
+  id: z.uuid().optional(),
   status: z
-    .enum(["received", "hidden", "countered", "restored", "removed", "dismissed"])
+    .enum([
+      "received",
+      "hidden",
+      "countered",
+      "restored",
+      "removed",
+      "dismissed",
+    ])
     .optional(),
   track: z.enum(["A", "B"]).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),

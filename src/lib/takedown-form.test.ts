@@ -23,13 +23,13 @@ const draft: TakedownDraft = {
   link: "https://vnudocs.example/documents/a",
   description: "Trang 2 chép từ sách.",
   role: "owner",
+  evidence: "Giấy chứng nhận số 1",
+  authorization: "",
   isCommitted: true,
 };
 const context = {
   host,
   documentExists: (id: string) => id === "a",
-  hasEvidence: true,
-  hasAuthorization: false,
 };
 
 describe("parseDocumentLink", () => {
@@ -56,16 +56,8 @@ describe("parseDocumentLink", () => {
 });
 
 describe("getTakedownErrors", () => {
-  const fieldsOf = (
-    change: Partial<TakedownDraft>,
-    contextChange: Partial<typeof context> = {},
-  ) =>
-    Object.keys(
-      getTakedownErrors(
-        { ...draft, ...change },
-        { ...context, ...contextChange },
-      ),
-    );
+  const fieldsOf = (change: Partial<TakedownDraft>) =>
+    Object.keys(getTakedownErrors({ ...draft, ...change }, context));
 
   it("hồ sơ bản quyền đủ thì không có lỗi", () => {
     expect(fieldsOf({})).toEqual([]);
@@ -81,19 +73,24 @@ describe("getTakedownErrors", () => {
 
   it("khẩn cấp chỉ cần đường dẫn và mô tả", () => {
     expect(
-      fieldsOf(
-        { ...emptyIdentity, track: "A", role: null, isCommitted: false },
-        { hasEvidence: false },
-      ),
+      fieldsOf({
+        ...emptyIdentity,
+        track: "A",
+        role: null,
+        evidence: "",
+        isCommitted: false,
+      }),
     ).toEqual([]);
   });
 
   it("bản quyền thiếu hồ sơ", () => {
     expect(
-      fieldsOf(
-        { ...emptyIdentity, role: null, isCommitted: false },
-        { hasEvidence: false },
-      ),
+      fieldsOf({
+        ...emptyIdentity,
+        role: null,
+        evidence: "",
+        isCommitted: false,
+      }),
     ).toEqual([
       "role",
       "name",
@@ -109,7 +106,7 @@ describe("getTakedownErrors", () => {
   it("chỉ người được ủy quyền phải kèm giấy ủy quyền", () => {
     expect(fieldsOf({ role: "representative" })).toEqual(["authorization"]);
     expect(
-      fieldsOf({ role: "representative" }, { hasAuthorization: true }),
+      fieldsOf({ role: "representative", authorization: "Giấy số 2" }),
     ).toEqual([]);
     expect(fieldsOf({ role: "authority" })).toEqual([]);
   });
@@ -129,14 +126,21 @@ it("số điện thoại và số giấy tờ sai dạng", () => {
 });
 
 it("phản đối cần đủ hồ sơ", () => {
-  const counter = { ...identity, statement: "Đã xin phép.", isCommitted: true };
-  expect(getCounterErrors(counter, { hasEvidence: true })).toEqual({});
+  const counter = {
+    ...identity,
+    statement: "Đã xin phép.",
+    evidence: "https://example.com/cho-phep",
+    isCommitted: true,
+  };
+  expect(getCounterErrors(counter)).toEqual({});
   expect(
     Object.keys(
-      getCounterErrors(
-        { ...counter, statement: "", isCommitted: false },
-        { hasEvidence: false },
-      ),
+      getCounterErrors({
+        ...counter,
+        statement: "",
+        evidence: "",
+        isCommitted: false,
+      }),
     ),
   ).toEqual(["statement", "evidence", "isCommitted"]);
 });

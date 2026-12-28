@@ -5,6 +5,7 @@ import { flushSync } from "react-dom";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Link } from "@astryxdesign/core/Link";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { useToast } from "@astryxdesign/core/Toast";
 import { LibraryCard } from "@/components/account/library-card";
@@ -17,16 +18,23 @@ import { CatPeek } from "@/components/illustrations/cats";
 import { LoadingCopy } from "@/components/loading-copy";
 import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { UploadButton } from "@/components/site/upload-button";
-import type { Contribution, DocumentView } from "@/lib/data";
+import { FileDialog } from "@/components/documents/file-dialog";
+import { LoadError } from "@/components/load-error";
+import { LoadMore } from "@/components/load-more";
+import { useErrorToast } from "@/components/use-error-toast";
+import type {
+  ContributedDocument,
+  Contribution,
+  DocumentView,
+} from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
-import { getRankingTermLabel, type RankingTerm } from "@/lib/scoring";
-import { useBookmarks } from "@/lib/session/document-reactions";
 import {
-  deleteDocument,
-  useContributions,
-  useDeletedDocuments,
-} from "@/lib/session/own-documents";
-import { useOwnPoints, useOwnStanding } from "@/lib/session/own-standing";
+  getRankingTerm,
+  getRankingTermLabel,
+  type RankingTerm,
+} from "@/lib/scoring";
+import { useOwnLibrary, type OwnLibrary } from "@/lib/session/own-library";
+import { useOwnRanking } from "@/lib/session/own-standing";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
 import { BookmarkRow } from "./bookmark-row";
 import { ContributionRow } from "./contribution-row";
@@ -34,11 +42,15 @@ import { ContributionRow } from "./contribution-row";
 type LibraryTab = "contributed" | "saved";
 
 interface LibraryPanelProps {
-  /** Mọi tài liệu công khai, để tìm ra những tài liệu đã lưu. */
-  documents: DocumentView[];
-  term: RankingTerm;
-  isSample: boolean;
+  /** null khi đọc từ API. */
+  sample: {
+    /** Mọi tài liệu công khai, để tìm ra những tài liệu đã lưu. */
+    documents: readonly DocumentView[];
+    term: RankingTerm;
+  } | null;
 }
+
+const noDocuments: readonly DocumentView[] = [];
 
 const parseTab = (value: string | null): LibraryTab =>
   value === "saved" ? "saved" : "contributed";
@@ -46,16 +58,18 @@ const parseTab = (value: string | null): LibraryTab =>
 const openTab = (tab: LibraryTab) =>
   writeSearch(buildSearch({ tab: tab === "saved" ? tab : null }), "push");
 
-interface FolderProps {
+interface FolderProps extends Pick<OwnLibrary, "contributions" | "bookmarks"> {
   tab: LibraryTab;
-  contributions: Contribution[];
-  /** Gồm cả tài liệu vừa bỏ lưu, để còn hoàn tác. */
-  bookmarks: { document: DocumentView; isSaved: boolean }[];
   isSample: boolean;
   onTabChange: (tab: LibraryTab) => void;
-  onDelete: (document: DocumentView) => void;
+  onOpenFile: (document: ContributedDocument) => void;
+  onDelete: (document: ContributedDocument) => void;
   onSavedChange: (id: string, isSaved: boolean) => void;
 }
+
+/** Còn trang chưa đọc thì chỉ biết là có từng này trở lên. */
+const toCount = (count: number, hasMore: boolean) =>
+  hasMore ? `${count}+` : `${count}`;
 
 function LibraryFolder({
   tab,
@@ -63,49 +77,61 @@ function LibraryFolder({
   bookmarks,
   isSample,
   onTabChange,
+  onOpenFile,
   onDelete,
   onSavedChange,
 }: FolderProps) {
+  const savedCount = bookmarks.items.filter(({ isSaved }) => isSaved).length;
   const tabs = [
-    { value: "contributed", label: "Đã góp", count: contributions.length },
     {
-      value: "saved",
-      label: "Đã lưu",
-      count: bookmarks.filter(({ isSaved }) => isSaved).length,
+      value: "contributed",
+      label: "Đã góp",
+      list: contributions,
+      count: contributions.items.length,
     },
+    { value: "saved", label: "Đã lưu", list: bookmarks, count: savedCount },
   ] as const;
-  const isEmpty =
-    (tab === "contributed" ? contributions : bookmarks).length === 0;
+  const list = tab === "contributed" ? contributions : bookmarks;
+  const isReady = !list.isLoading && list.error === null;
+  const isEmpty = isReady && list.items.length === 0 && !list.hasMore;
 
   return (
     <div>
       <div role="group" aria-label="Tủ tài liệu" className="folder-frame">
         <div className="folder-tabs">
-          {tabs.map(({ value, label, count }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={value === tab}
-              onClick={() => onTabChange(value)}
-              className="folder-tab"
-            >
-              {label} {count}
-            </button>
-          ))}
+          {tabs.map(
+            ({ value, label, count, list: { isLoading, error, hasMore } }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={value === tab}
+                onClick={() => onTabChange(value)}
+                className="folder-tab"
+              >
+                {label}{" "}
+                {!isLoading && error === null && toCount(count, hasMore)}
+              </button>
+            ),
+          )}
         </div>
-        {!isEmpty && (
+        {isReady && !isEmpty && (
           <div aria-hidden data-poke="" className="folder-cat">
             <CatPeek />
           </div>
         )}
       </div>
       <div className="folder-panel library-panel">
+        {list.isLoading && <Spinner label="Đang tải danh sách" />}
+        {list.error !== null && !list.isLoading && (
+          <LoadError error={list.error} onRetry={list.reload} />
+        )}
         {tab === "contributed" ? (
           <ul>
-            {contributions.map((contribution) => (
+            {contributions.items.map((contribution) => (
               <li key={contribution.document.id}>
                 <ContributionRow
                   contribution={contribution}
+                  onOpenFile={onOpenFile}
                   onDelete={onDelete}
                 />
               </li>
@@ -113,7 +139,7 @@ function LibraryFolder({
           </ul>
         ) : (
           <ul>
-            {bookmarks.map(({ document, isSaved }) => (
+            {bookmarks.items.map(({ document, isSaved }) => (
               <li key={document.id}>
                 <BookmarkRow
                   document={document}
@@ -124,6 +150,7 @@ function LibraryFolder({
             ))}
           </ul>
         )}
+        {isReady && <LoadMore list={list} label="Xem thêm" />}
         {isEmpty && tab === "contributed" && (
           <EmptyShelf
             title="Bạn chưa góp tài liệu nào"
@@ -146,7 +173,7 @@ function LibraryFolder({
             />
           </EmptyShelf>
         )}
-        {isSample && !isEmpty && (
+        {isSample && isReady && !isEmpty && (
           <Text as="p" display="block" color="secondary" className="mt-4">
             Dữ liệu mẫu
           </Text>
@@ -157,25 +184,48 @@ function LibraryFolder({
 }
 
 const doNothing = () => undefined;
+const emptyList = {
+  items: [],
+  isLoading: false,
+  error: null,
+  hasMore: false,
+  isLoadingMore: false,
+  loadMore: async () => undefined,
+  reload: doNothing,
+};
+/** Chỉ để giữ chỗ trong khung chờ, chữ bị che hết. */
+const placeholders = ["a", "b", "c", "d"].map((id): Contribution => ({
+  document: {
+    id,
+    title: "Tên một tài liệu đang tải về",
+    type: "exam",
+    format: "pdf",
+    status: "pending",
+    courseSlug: "",
+    studyTerm: null,
+    pageCount: null,
+    sizeBytes: 0,
+    uploadedAt: "2026-01-01T00:00:00Z",
+    approvedAt: null,
+    rejectedAt: null,
+    rejectionReason: null,
+  },
+  daysUntilDeletion: null,
+  isDisputed: false,
+  disputeId: null,
+}));
 
-export function LibraryPanelFallback({
-  documents,
-  isSample,
-}: LibraryPanelProps) {
+export function LibraryPanelFallback() {
   return (
     <LoadingCopy>
       <div className="library-grid">
         <LibraryFolder
           tab="contributed"
-          contributions={documents.slice(0, 4).map((document) => ({
-            document,
-            daysUntilDeletion: null,
-            isDisputed: false,
-            disputeId: null,
-          }))}
-          bookmarks={[]}
-          isSample={isSample}
+          contributions={{ ...emptyList, items: placeholders }}
+          bookmarks={emptyList}
+          isSample={false}
           onTabChange={doNothing}
+          onOpenFile={doNothing}
           onDelete={doNothing}
           onSavedChange={doNothing}
         />
@@ -195,37 +245,44 @@ export function LibraryPanelFallback({
 /** Phải nằm trong Suspense. */
 export function LibraryPanel(props: LibraryPanelProps) {
   return (
-    <RequireAccount fallback={<LibraryPanelFallback {...props} />}>
+    <RequireAccount fallback={<LibraryPanelFallback />}>
       {({ user }) => <LibraryContent {...props} user={user} />}
     </RequireAccount>
   );
 }
 
 function LibraryContent({
-  documents,
-  term,
-  isSample,
+  sample,
   user,
 }: LibraryPanelProps & Pick<AccountPageProps, "user">) {
   const tab = parseTab(useSearchParams().get("tab"));
   const folderRef = useRef<HTMLDivElement>(null);
   const showToast = useToast();
-  const contributions = useContributions();
-  const deleted = useDeletedDocuments();
-  const { isSaved, setIsSaved } = useBookmarks();
-  const [removedIds, setRemovedIds] = useState<readonly string[]>([]);
-  const [deleting, setDeleting] = useState<DocumentView | null>(null);
+  const showError = useErrorToast();
+  // Chỉ dựng ở trình duyệt, sau khi biết người xem là ai.
+  const [currentTerm] = useState(() =>
+    getRankingTerm(new Date().toISOString()),
+  );
+  const term = sample?.term ?? currentTerm;
+  const library = useOwnLibrary(user.id, sample?.documents ?? noDocuments);
+  const [deleting, setDeleting] = useState<ContributedDocument | null>(null);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [opened, setOpened] = useState<ContributedDocument | null>(null);
+  const [isFileOpen, setIsFileOpen] = useState(false);
 
-  const bookmarks = documents
-    .filter(({ id }) => deleted[id] === undefined)
-    .map((document) => ({ document, isSaved: isSaved(document.id) }))
-    .filter((item) => item.isSaved || removedIds.includes(item.document.id));
-
-  const confirmDelete = () => {
-    if (deleting === null) return;
+  const confirmDelete = async () => {
+    if (deleting === null || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      await library.remove(deleting.id);
+    } catch (error) {
+      showError(error);
+      return;
+    } finally {
+      setIsDeleting(false);
+    }
     flushSync(() => setIsDeleteOpen(false));
-    deleteDocument(deleting.id);
     showToast({ body: `Đã xóa “${stripSamplePrefix(deleting.title)}”` });
     // Nút Xóa đi cùng tài liệu, nên focus về tab đang mở.
     folderRef.current
@@ -238,23 +295,24 @@ function LibraryContent({
       <div ref={folderRef} className="min-w-0">
         <LibraryFolder
           tab={tab}
-          contributions={contributions}
-          bookmarks={bookmarks}
-          isSample={isSample}
+          contributions={library.contributions}
+          bookmarks={library.bookmarks}
+          isSample={sample !== null}
           onTabChange={(next) => {
-            setRemovedIds([]);
+            library.forgetRemoved();
             openTab(next);
+          }}
+          onOpenFile={(document) => {
+            setOpened(document);
+            setIsFileOpen(true);
           }}
           onDelete={(document) => {
             setDeleting(document);
             setIsDeleteOpen(true);
           }}
-          onSavedChange={(id, value) => {
-            setRemovedIds((ids) =>
-              value ? ids.filter((item) => item !== id) : [...ids, id],
-            );
-            setIsSaved(id, value);
-          }}
+          onSavedChange={(id, value) =>
+            void library.setIsSaved(id, value).catch(showError)
+          }
         />
       </div>
       <OwnCard user={user} term={term} />
@@ -264,17 +322,23 @@ function LibraryContent({
         title="Xóa tài liệu này?"
         confirmLabel="Xóa tài liệu"
         cancelLabel="Giữ lại"
-        onConfirm={confirmDelete}
+        isConfirming={isDeleting}
+        onConfirm={() => void confirmDelete()}
       >
         <Text as="p" wordBreak="break-word">
           {deleting !== null && getDeleteWarning(deleting)}
         </Text>
       </ConfirmDialog>
+      <FileDialog
+        document={opened === null ? null : { extension: null, ...opened }}
+        isOpen={isFileOpen}
+        onClose={() => setIsFileOpen(false)}
+      />
     </div>
   );
 }
 
-function getDeleteWarning({ title, status }: DocumentView): string {
+function getDeleteWarning({ title, status }: ContributedDocument): string {
   const name = `“${stripSamplePrefix(title)}”`;
   return status === "published"
     ? `${name} sẽ biến mất với mọi người. Bạn mất hết điểm của tài liệu này và không khôi phục lại được.`
@@ -285,18 +349,44 @@ function OwnCard({
   user,
   term,
 }: Pick<AccountPageProps, "user"> & { term: RankingTerm }) {
-  const points = useOwnPoints(term);
-  const rank = useOwnStanding(term, [])?.rank ?? null;
+  const ranking = useOwnRanking(term);
+  const { points, rank } =
+    ranking.status === "ready"
+      ? ranking.value
+      : { points: undefined, rank: null };
   return (
     <div className="library-side">
       <LibraryCard {...user}>
-        <p className="library-points">
-          <span className="library-points-value">{points}</span> điểm
-        </p>
-        <Text as="p" display="block" color="secondary">
-          {getRankingTermLabel(term)}
-          {rank !== null && `, đang hạng ${rank}`}
-        </Text>
+        {ranking.status === "loading" && <Spinner label="Đang tải điểm" />}
+        {ranking.status === "failed" && (
+          <Text as="p" display="block" color="secondary" className="mt-4">
+            Chưa tải được điểm.{" "}
+            <Button
+              variant="ghost"
+              size="lg"
+              label="Thử lại"
+              onClick={ranking.retry}
+            />
+          </Text>
+        )}
+        {points === null && (
+          <Text as="p" display="block" color="secondary" className="mt-4">
+            {user.showOnLeaderboard
+              ? "Tài khoản đang khóa nên chưa có điểm và hạng."
+              : "Bật tên trên bảng xếp hạng trong Cài đặt để xem điểm."}
+          </Text>
+        )}
+        {typeof points === "number" && (
+          <>
+            <p className="library-points">
+              <span className="library-points-value">{points}</span> điểm
+            </p>
+            <Text as="p" display="block" color="secondary">
+              {getRankingTermLabel(term)}
+              {rank !== null && `, đang hạng ${rank}`}
+            </Text>
+          </>
+        )}
       </LibraryCard>
       <Link
         href="/leaderboard"

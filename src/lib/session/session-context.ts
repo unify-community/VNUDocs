@@ -2,7 +2,11 @@
 
 import { createContext, use, useSyncExternalStore } from "react";
 import type { Profile } from "@/lib/profile";
-import { guestState, type AccountState } from "./account-state";
+import {
+  guestState,
+  type AccountResponse,
+  type AccountState,
+} from "./account-state";
 
 export interface Session extends AccountState {
   /** false khi chưa biết người xem là ai: lần render đầu, hoặc tải bị lỗi. */
@@ -18,6 +22,12 @@ export interface Session extends AccountState {
   signOut: () => void;
   /** Đồng ý điều khoản, kèm hồ sơ khi thiết lập lần đầu. */
   completeSetup: (profile: Profile | null) => Promise<void>;
+  /** Dùng ngay tài khoản mà máy chủ vừa trả về. */
+  applyAccount: (account: AccountResponse) => void;
+  /** Đọc lại tài khoản, giữ phiên đang có khi chưa đọc được. */
+  refresh: () => Promise<void>;
+  /** Rời khỏi tài khoản vừa bị xóa. */
+  leave: () => Promise<void>;
 }
 
 const doNothing = () => undefined;
@@ -31,6 +41,9 @@ export const guestSession: Session = {
   signIn: async () => undefined,
   signOut: doNothing,
   completeSetup: async () => undefined,
+  applyAccount: doNothing,
+  refresh: async () => undefined,
+  leave: async () => undefined,
 };
 export const pendingSession: Session = { ...guestSession, isReady: false };
 

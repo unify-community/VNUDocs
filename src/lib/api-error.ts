@@ -35,7 +35,7 @@ const messages: Record<string, string> = {
   ACCOUNT: `Không tìm thấy tài khoản này. ${reload}`,
   SELF_VOTE: "Bạn đăng tài liệu này nên không vote được.",
   FILE_TYPE: "Chưa nhận loại tệp này. Chọn tệp PDF, Markdown hoặc mã nguồn.",
-  SIZE: "Tệp tải lên chưa trọn vẹn. Chọn lại tệp rồi gửi lại.",
+  SIZE: "Tệp tải lên chưa trọn vẹn. Bấm gửi lại để thử lần nữa.",
   PDF: "Tệp này không phải PDF hợp lệ. Mở thử tệp rồi xuất lại PDF.",
   IMAGE: "Ảnh này không đọc được. Chọn ảnh JPG, PNG hoặc WebP khác.",
   UTF8: "Tệp chữ phải lưu ở dạng UTF-8. Lưu lại tệp rồi gửi lại.",
@@ -69,6 +69,9 @@ function getStatusMessage(status: number): string {
   if (status === 403) return messages.ACCESS_DENIED;
   if (status === 404) return "Không tìm thấy nội dung này. Tải lại trang nhé.";
   if (status === 409) return `Nội dung vừa thay đổi. ${reload}`;
+  if (status === 415) {
+    return "Nội dung tệp không khớp với loại tệp. Chọn tệp khác rồi gửi lại.";
+  }
   if (status === 413) return "Tệp quá lớn. Chọn tệp nhỏ hơn rồi gửi lại.";
   if (status === 429) return messages.RATE_LIMIT;
   if (status >= 400 && status < 500) return messages.INVALID_INPUT;
