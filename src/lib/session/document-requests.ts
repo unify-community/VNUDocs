@@ -10,7 +10,7 @@ import { requestSeeds } from "./mock-source";
 import { useSession } from "./session-provider";
 
 // Yêu cầu có sẵn đọc từ mock, yêu cầu mới gửi chỉ nằm trong trình duyệt này.
-const store = createRecordStore("vnudocs:mock-requests", isTrue);
+const store = createRecordStore("requests", isTrue);
 const mockKeys = new Set(
   requestSeeds.map(({ userId, courseSlug }) => toUserKey(userId, courseSlug)),
 );

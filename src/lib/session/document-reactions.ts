@@ -19,14 +19,14 @@ import { useSession } from "./session-provider";
 // Vote, lưu và báo cáo có sẵn đọc từ mock. Thay đổi mới chỉ nằm trong trình
 // duyệt này và được ưu tiên hơn mock.
 const voteStore = createRecordStore(
-  "vnudocs:mock-votes",
+  "votes",
   (value): value is VoteChoice => value === 1 || value === -1 || value === 0,
 );
 const bookmarkStore = createRecordStore(
-  "vnudocs:mock-bookmarks",
+  "bookmarks",
   (value) => typeof value === "boolean",
 );
-const reportStore = createRecordStore("vnudocs:mock-reports", isTrue);
+const reportStore = createRecordStore("reports", isTrue);
 
 const toKey = ({ userId, documentId }: Pick<Vote, "userId" | "documentId">) =>
   toUserKey(userId, documentId);

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { MOCK_PREFIX } from "./mock-source";
 import { isMockMode } from "./mock-mode";
 
 export interface BrowserStore<T> {
@@ -18,14 +19,15 @@ interface BrowserStoreOptions<T> {
   serialize: (value: T) => string;
 }
 
-const MOCK_PREFIX = "vnudocs:mock-";
 /** Các kho đang mở, để khôi phục dữ liệu mẫu mà không phải tải lại trang. */
 const openStores = new Map<string, () => void>();
 
 /** Bỏ mọi thay đổi giả lập trong trình duyệt này, trừ các khóa trong `kept`. */
 export function resetMockStores(kept: readonly string[]) {
+  const prefix = MOCK_PREFIX;
+  if (!isMockMode || prefix === null) return;
   const isMock = (key: string) =>
-    key.startsWith(MOCK_PREFIX) && !kept.includes(key);
+    key.startsWith(prefix) && !kept.includes(key);
   try {
     // Gồm cả kho của những trang chưa mở, nên chưa có trong openStores.
     Object.keys(window.localStorage)
@@ -49,6 +51,14 @@ export function createBrowserStore<T>({
   parse,
   serialize,
 }: BrowserStoreOptions<T>): BrowserStore<T> {
+  if (!isMockMode) {
+    return {
+      get: () => initial,
+      set: () => {},
+      reset: () => {},
+      useValue: () => initial,
+    };
+  }
   const listeners = new Set<() => void>();
   // undefined là chưa đọc localStorage.
   let current: T | undefined;
@@ -142,7 +152,7 @@ export function createRecordStore<T>(
   isValid: (value: unknown) => value is T,
 ) {
   const store = createBrowserStore<StoredRecord<T>>({
-    key,
+    key: MOCK_PREFIX === null ? key : MOCK_PREFIX + key,
     initial: {},
     parse: (stored) => parseRecord(stored, isValid),
     serialize: JSON.stringify,

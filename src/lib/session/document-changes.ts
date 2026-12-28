@@ -1,4 +1,4 @@
-import { MOCK_NOW } from "@/lib/data/mock/now";
+import { MOCK_NOW } from "./mock-source";
 import type { TakedownRecord } from "@/lib/takedown";
 import type { Document, IsoDateTime } from "@/lib/types";
 import { createRecordStore, type StoredRecord } from "./browser-store";
@@ -22,10 +22,7 @@ function isModeration(value: unknown): value is ModerationRecord {
   );
 }
 
-const moderationStore = createRecordStore(
-  "vnudocs:mock-moderation",
-  isModeration,
-);
+const moderationStore = createRecordStore("moderation", isModeration);
 
 export const approveDocument = (id: string) =>
   moderationStore.setItem(id, {

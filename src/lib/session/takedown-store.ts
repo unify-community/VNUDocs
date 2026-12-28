@@ -1,4 +1,4 @@
-import { MOCK_NOW } from "@/lib/data/mock/now";
+import { MOCK_NOW } from "./mock-source";
 import {
   takedownRequesterTypeLabels,
   takedownStatusLabels,
@@ -56,10 +56,7 @@ export function isTakedownRecord(value: unknown): value is SavedRecord {
  * Hồ sơ mới gửi và hồ sơ mẫu đã đổi trạng thái, theo mã hồ sơ. Họ tên, số giấy
  * tờ, địa chỉ, điện thoại, email, nội dung và tệp chứng cứ không được lưu.
  */
-const takedownStore = createRecordStore(
-  "vnudocs:mock-takedowns",
-  isTakedownRecord,
-);
+const takedownStore = createRecordStore("takedowns", isTakedownRecord);
 
 export const useTakedownRecords = takedownStore.useValue;
 
