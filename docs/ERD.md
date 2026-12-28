@@ -1,9 +1,15 @@
 # Mô hình dữ liệu
 
-[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **19 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
+[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **25 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
 
 ~~~mermaid
 erDiagram
+    users ||--o{ avatar_uploads : user_id
+    courses ||--o{ course_semesters : course_slug
+    document_formats ||--o{ file_extensions : format
+    file_extensions ||--o{ documents : extension
+    consent_versions ||--o{ consent_logs : doc_type_version
+    takedown_requests ||--o{ takedown_evidence : takedown_id
     schools ||--o{ courses : school
     schools o|--o{ users : school
     users ||--o{ accounts : user_id
@@ -39,6 +45,7 @@ erDiagram
       boolean show_on_leaderboard
     }
     documents {
+      text extension FK
       uuid id PK
       text course_slug FK
       text type FK
@@ -66,5 +73,19 @@ erDiagram
       timestamp expires
     }
 ~~~
+
+## Chuẩn hóa trong migration 0005
+
+| Quan hệ | Khóa xác định | Thuộc tính phụ thuộc |
+|---|---|---|
+| file_extensions | extension | format |
+| document_formats | format | mime |
+| consent_versions | doc_type, version | purpose |
+| course_semesters | course_slug, position | semester |
+| takedown_evidence | takedown_id, position | evidence |
+
+Một học kỳ chỉ xuất hiện một lần trong mỗi môn. Cặp (course_slug, semester) là khóa ứng viên thứ hai. Chứng cứ có thể lặp và giữ nguyên thứ tự. API đọc lại hai danh sách theo position. Mỗi phiên bản văn bản giữ mục đích tại thời điểm ban hành. Khi đổi mục đích, tạo phiên bản mới và thêm bản ghi danh mục trước khi cập nhật TERMS_VERSION. Khi hỗ trợ đuôi tệp mới, cập nhật cả file_extensions và bộ kiểm tra tệp.
+
+Các phụ thuộc trên có vế trái là siêu khóa trong quan hệ mới. Trạng thái khóa hiện tại trong users.lock và lịch sử user_sanctions có vòng đời riêng. Hồ sơ yêu cầu và phản đối là bản chụp JSONB tại lúc gửi. Việc lưu JSONB tự nó không chứng minh vi phạm BCNF.
 
 verifications dùng cho xác thực. rate_limits lưu khóa HMAC của đối tượng giới hạn và thao tác. Hai bảng độc lập với khóa ngoại người dùng. consent_logs giữ lịch sử theo phiên bản, đặt user_id thành NULL khi xóa tài khoản. Khóa ghép ngăn trùng vote, bookmark, tag và yêu cầu môn cho cùng cặp đối tượng.

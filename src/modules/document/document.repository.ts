@@ -1,3 +1,4 @@
+import { storedFormat, storedMime } from "@/db/projections";
 import {
   and,
   desc,
@@ -53,7 +54,14 @@ function ownedUpload(id: string, ownerId: string) {
   );
 }
 export async function findUpload(id: string, ownerId: string) {
-  const [doc] = await db.select().from(d).where(ownedUpload(id, ownerId));
+  const [doc] = await db
+    .select({
+      sizeBytes: d.sizeBytes,
+      format: storedFormat,
+      extension: d.extension,
+    })
+    .from(d)
+    .where(ownedUpload(id, ownerId));
   return doc;
 }
 export async function confirmUpload(
@@ -79,7 +87,6 @@ export async function confirmUpload(
       documentId: id,
       docType: "upload_commitment",
       version,
-      purpose: "upload",
       action: "accepted",
     });
 
@@ -99,7 +106,7 @@ export async function findFile(id: string) {
       status: d.status,
       uploaderId: d.uploaderId,
       objectKey: d.objectKey,
-      mime: d.mime,
+      mime: storedMime,
     })
     .from(d)
     .where(eq(d.id, id));
@@ -162,7 +169,7 @@ export function myDocuments(
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       status: d.status,
       courseSlug: d.courseSlug,
       lecturer: d.lecturer,
@@ -250,7 +257,6 @@ export async function resubmitDocument(
       documentId: id,
       docType: "upload_commitment",
       version,
-      purpose: "upload",
       action: "accepted",
       createdAt: sql`clock_timestamp()`,
     });

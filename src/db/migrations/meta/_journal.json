@@ -36,6 +36,13 @@
       "when": 1798381073644,
       "tag": "0004_avatar_uploads_fk_and_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798460755407,
+      "tag": "0005_bcnf",
+      "breakpoints": true
     }
   ]
 }

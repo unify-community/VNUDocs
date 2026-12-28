@@ -1,3 +1,5 @@
+import { semesterRows } from "./projections";
+import { courseSemesters } from "./schema";
 import { eq } from "drizzle-orm";
 import { courses as source } from "../lib/data/courses";
 import { schoolNames, schools as schoolCodes } from "../lib/labels";
@@ -23,19 +25,24 @@ async function seed() {
         { type: "note", label: "Ghi chú / Tóm tắt" },
       ])
       .onConflictDoNothing();
-    await tx
+    const added = await tx
       .insert(courses)
       .values(
-        source.map(({ code, slug, name, school, credits, semesters }) => ({
+        source.map(({ code, slug, name, school, credits }) => ({
           code,
           slug,
           name,
           school,
           credits,
-          semesters: [...semesters],
         })),
       )
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({ slug: courses.slug });
+    const fresh = new Set(added.map((c) => c.slug));
+    const rows = source.flatMap((c) =>
+      fresh.has(c.slug) ? semesterRows(c.slug, c.semesters) : [],
+    );
+    if (rows.length) await tx.insert(courseSemesters).values(rows);
     await tx
       .insert(aliases)
       .values(

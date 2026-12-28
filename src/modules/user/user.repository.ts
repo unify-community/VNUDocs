@@ -1,3 +1,4 @@
+import { storedFormat, consentPurpose } from "@/db/projections";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
@@ -45,7 +46,7 @@ export function listConsentHistory(id: string, limit: number, offset: number) {
       documentId: consents.documentId,
       docType: consents.docType,
       version: consents.version,
-      purpose: consents.purpose,
+      purpose: consentPurpose,
       action: consents.action,
       createdAt: consents.createdAt,
     })
@@ -81,7 +82,7 @@ export async function exportAccountData(id: string) {
           documentId: consents.documentId,
           docType: consents.docType,
           version: consents.version,
-          purpose: consents.purpose,
+          purpose: consentPurpose,
           action: consents.action,
           createdAt: consents.createdAt,
         })
@@ -94,7 +95,7 @@ export async function exportAccountData(id: string) {
           title: d.title,
           courseSlug: d.courseSlug,
           type: d.type,
-          format: d.format,
+          format: storedFormat,
           status: d.status,
           uploadedAt: d.uploadedAt,
           approvedAt: d.approvedAt,
@@ -295,7 +296,6 @@ export async function withdrawPrivacy(id: string) {
       await tx.insert(consents).values({
         userId: id,
         docType: "privacy",
-        purpose: prev.purpose,
         version: prev.version,
         action: "withdrawn",
         createdAt: sql`clock_timestamp()`,
@@ -324,7 +324,6 @@ export async function saveProfile(
         userId: id,
         docType,
         version,
-        purpose: docType === "terms" ? "account" : "personal data",
         action: "accepted",
         createdAt: sql`clock_timestamp()`,
       })),

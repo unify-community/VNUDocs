@@ -1,3 +1,4 @@
+import { storedFormat, semestersOfCourse } from "@/db/projections";
 import { and, eq, desc, sql, or } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -17,7 +18,7 @@ export async function publishedDetail(id: string) {
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       courseSlug: d.courseSlug,
       uploaderId: d.uploaderId,
       lecturer: d.lecturer,
@@ -34,7 +35,7 @@ export async function publishedDetail(id: string) {
       >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
       related: sql`array_to_json(array(
       select json_build_object('id',other.id,'title',other.title,'type',other.type,
-        'format',other.format,'courseSlug',other.course_slug,'school',c.school)
+        'format',(select f.format from file_extensions f where f.extension=other.extension),'courseSlug',other.course_slug,'school',c.school)
       from documents other join courses c on c.slug=other.course_slug
       where other.status='published' and other.id<>${d.id}
       and (c.slug=${courses.slug} or (c.school<>${courses.school} and vnu_fold(c.name)=vnu_fold(${courses.name})))
@@ -54,7 +55,7 @@ export function listCourses() {
       name: courses.name,
       school: courses.school,
       credits: courses.credits,
-      semesters: courses.semesters,
+      semesters: semestersOfCourse,
       requestCount: sql<number>`(select count(*)::int from document_requests where course_slug=${courses.slug})`,
       aliases: sql`coalesce(array_agg(${aliases.alias}) filter(where ${aliases.alias} is not null),'{}')`,
     })
@@ -104,7 +105,7 @@ export function findDocuments({
       id: d.id,
       title: d.title,
       type: d.type,
-      format: d.format,
+      format: storedFormat,
       status: d.status,
       courseSlug: d.courseSlug,
       uploaderId: d.uploaderId,

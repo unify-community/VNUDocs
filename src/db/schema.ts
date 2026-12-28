@@ -7,6 +7,7 @@ import {
   timestamp,
   uuid,
   primaryKey,
+  foreignKey,
   index,
   jsonb,
   pgEnum,
@@ -120,7 +121,6 @@ export const courses = pgTable(
       .notNull()
       .references(() => schools.code),
     credits: integer().notNull(),
-    semesters: text().array().notNull(),
   },
   (t) => [unique().on(t.school, t.code)],
 );
@@ -128,6 +128,20 @@ const course = () =>
   text("course_slug")
     .notNull()
     .references(() => courses.slug);
+export const courseSemesters = pgTable(
+  "course_semesters",
+  {
+    courseSlug: text("course_slug")
+      .notNull()
+      .references(() => courses.slug, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    semester: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.courseSlug, t.position] }),
+    unique().on(t.courseSlug, t.semester),
+  ],
+);
 export const aliases = pgTable(
   "course_aliases",
   { courseSlug: course(), alias: text().notNull() },
@@ -145,6 +159,16 @@ export const status = pgEnum("document_status", [
   "hidden",
   "removed",
 ]);
+export const documentFormats = pgTable("document_formats", {
+  format: text().primaryKey(),
+  mime: text().notNull(),
+});
+export const fileExtensions = pgTable("file_extensions", {
+  extension: text().primaryKey(),
+  format: text()
+    .notNull()
+    .references(() => documentFormats.format),
+});
 export const documents = pgTable(
   "documents",
   {
@@ -161,9 +185,9 @@ export const documents = pgTable(
     studyTerm: text("study_term"),
     pageCount: integer("page_count"),
     sizeBytes: integer("size_bytes").notNull(),
-    format: text().notNull(),
-    extension: text().notNull(),
-    mime: text().notNull(),
+    extension: text()
+      .notNull()
+      .references(() => fileExtensions.extension),
     objectKey: text("object_key").unique(),
     fileHash: text("file_hash"),
     downloadCount: integer("download_count").notNull().default(0),
@@ -210,6 +234,15 @@ export const documentTags = pgTable(
   },
   (t) => [primaryKey({ columns: [t.documentId, t.tag] }), index().on(t.tag)],
 );
+export const consentVersions = pgTable(
+  "consent_versions",
+  {
+    docType: text("doc_type").notNull(),
+    version: text().notNull(),
+    purpose: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.docType, t.version] })],
+);
 export const consents = pgTable(
   "consent_logs",
   {
@@ -220,11 +253,17 @@ export const consents = pgTable(
     }),
     docType: text("doc_type").notNull(),
     version: text().notNull(),
-    purpose: text().notNull(),
     action: text().notNull(),
     createdAt: created(),
   },
-  (t) => [index().on(t.userId, t.docType, t.createdAt)],
+  (t) => [
+    index().on(t.userId, t.docType, t.createdAt),
+    foreignKey({
+      columns: [t.docType, t.version],
+      foreignColumns: [consentVersions.docType, consentVersions.version],
+      name: "consent_logs_version_fk",
+    }),
+  ],
 );
 export const reports = pgTable(
   "reports",
@@ -283,7 +322,6 @@ export const takedowns = pgTable(
     requesterType: text("requester_type").notNull(),
     requester: jsonb().$type<TakedownParty>().notNull(),
     reason: text().notNull(),
-    evidence: text().array().notNull(),
     status: text().notNull().default("received"),
     receivedAt: time("received_at").notNull().defaultNow(),
     hiddenAt: time("hidden_at"),
@@ -298,6 +336,17 @@ export const takedowns = pgTable(
     resolvedAt: time("resolved_at"),
   },
   (t) => [index().on(t.documentId, t.status)],
+);
+export const takedownEvidence = pgTable(
+  "takedown_evidence",
+  {
+    takedownId: uuid("takedown_id")
+      .notNull()
+      .references(() => takedowns.id, { onDelete: "cascade" }),
+    position: integer().notNull(),
+    evidence: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.takedownId, t.position] })],
 );
 export const userSanctions = pgTable(
   "user_sanctions",

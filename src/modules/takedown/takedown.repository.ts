@@ -1,6 +1,12 @@
+import { evidenceOfCase } from "@/db/projections";
 import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { courses, documents as d, takedowns } from "@/db/schema";
+import {
+  takedownEvidence,
+  courses,
+  documents as d,
+  takedowns,
+} from "@/db/schema";
 import { uploader } from "@/modules/document/document.view";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
@@ -22,12 +28,23 @@ export function createTakedown(input: {
       .where(and(eq(d.id, input.documentId), ne(d.status, "removed")))
       .for("share");
     if (!doc) throw new Failure(404, "DOCUMENT");
-    const [created] = await tx.insert(takedowns).values(input).returning({
+    const { evidence, ...record } = input;
+    const [created] = await tx.insert(takedowns).values(record).returning({
       id: takedowns.id,
       track: takedowns.track,
       status: takedowns.status,
       receivedAt: takedowns.receivedAt,
     });
+    if (evidence.length)
+      await tx
+        .insert(takedownEvidence)
+        .values(
+          evidence.map((item, index) => ({
+            takedownId: created.id,
+            position: index + 1,
+            evidence: item,
+          })),
+        );
     return created;
   });
 }
@@ -94,7 +111,7 @@ export function listTakedowns(
         requesterType: takedowns.requesterType,
         requester: takedowns.requester,
         reason: takedowns.reason,
-        evidence: takedowns.evidence,
+        evidence: evidenceOfCase,
         status: takedowns.status,
         receivedAt: takedowns.receivedAt,
         hiddenAt: takedowns.hiddenAt,
@@ -292,7 +309,7 @@ export async function findDisputeForUser(id: string, ownerId: string) {
       requesterType: takedowns.requesterType,
       status: takedowns.status,
       reason: takedowns.reason,
-      evidence: takedowns.evidence,
+      evidence: evidenceOfCase,
       receivedAt: takedowns.receivedAt,
       hiddenAt: takedowns.hiddenAt,
       counterDeadlineAt: takedowns.counterDeadlineAt,

@@ -35,7 +35,7 @@ export async function beginUpload(req: Request) {
 
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
   const storageWarning = await repository.insertUpload(
-    { ...data, id, extension, format, mime, uploaderId: owner.id },
+    { ...data, id, extension, uploaderId: owner.id },
     names,
   );
   return { id, url, mime, status: "uploading", storageWarning };

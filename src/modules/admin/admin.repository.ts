@@ -1,4 +1,6 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { semesterRows } from "@/db/projections";
+import { courseSemesters } from "@/db/schema";
 import { db } from "@/db";
 import {
   user,
@@ -208,11 +210,12 @@ export function createCourse(input: {
         name: input.name,
         school: input.school,
         credits: input.credits,
-        semesters: input.semesters,
       })
       .onConflictDoNothing()
       .returning();
     if (!created) throw new Failure(409, "COURSE_EXISTS");
+    const rows = semesterRows(input.slug, input.semesters);
+    if (rows.length) await tx.insert(courseSemesters).values(rows);
     const uniqueAliases = [...new Set(input.aliases)];
     if (uniqueAliases.length) {
       await tx
@@ -222,7 +225,11 @@ export function createCourse(input: {
         )
         .onConflictDoNothing();
     }
-    return { ...created, aliases: uniqueAliases };
+    return {
+      ...created,
+      semesters: rows.map((r) => r.semester),
+      aliases: uniqueAliases,
+    };
   });
 }
 
@@ -243,7 +250,21 @@ export function updateCourse(
       .where(eq(courses.slug, slug))
       .for("update");
     if (!existing) throw new Failure(404, "COURSE");
-    const { aliases: nextAliases, ...fields } = input;
+    const { aliases: nextAliases, semesters, ...fields } = input;
+    if (semesters !== undefined) {
+      await tx
+        .delete(courseSemesters)
+        .where(eq(courseSemesters.courseSlug, slug));
+      const rows = semesterRows(slug, semesters);
+      if (rows.length) await tx.insert(courseSemesters).values(rows);
+    }
+    const current = (
+      await tx
+        .select()
+        .from(courseSemesters)
+        .where(eq(courseSemesters.courseSlug, slug))
+        .orderBy(courseSemesters.position)
+    ).map((r) => r.semester);
     let updated = existing;
     if (Object.keys(fields).length) {
       [updated] = await tx
@@ -261,9 +282,9 @@ export function updateCourse(
           .values(uniqueAliases.map((alias) => ({ courseSlug: slug, alias })))
           .onConflictDoNothing();
       }
-      return { ...updated, aliases: uniqueAliases };
+      return { ...updated, semesters: current, aliases: uniqueAliases };
     }
-    return updated;
+    return { ...updated, semesters: current };
   });
 }
 
