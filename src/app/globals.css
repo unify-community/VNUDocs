@@ -9,8 +9,10 @@
 @import "../components/motion/play.css";
 @import "../components/motion/controls.css";
 @import "../components/home/home.css";
+@import "../components/home/deck.css";
 @import "../components/site/site.css";
 @import "../components/courses/courses.css";
+@import "../components/courses/schools.css";
 @import "../components/account/account.css";
 @import "../components/documents/documents.css";
 @import "../components/documents/document-cover.css";

@@ -38,6 +38,7 @@ import { useOwnRanking } from "@/lib/session/own-standing";
 import { buildSearch, writeSearch } from "@/lib/url-filters";
 import { BookmarkRow } from "./bookmark-row";
 import { ContributionRow } from "./contribution-row";
+import { poke } from "@/components/motion/play-props";
 
 type LibraryTab = "contributed" | "saved";
 
@@ -115,7 +116,7 @@ function LibraryFolder({
           )}
         </div>
         {isReady && !isEmpty && (
-          <div aria-hidden data-poke="" className="folder-cat">
+          <div aria-hidden {...poke} className="folder-cat">
             <CatPeek />
           </div>
         )}

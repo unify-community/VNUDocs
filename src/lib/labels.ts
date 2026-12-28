@@ -53,6 +53,13 @@ export const schoolLabels: Record<School, string> = {
   OTHER: otherSchool,
 };
 
+/** Mã ngắn ghi trên nhãn cạnh môn học và tài liệu. */
+export const schoolCodes: Record<School, string> = {
+  ...schoolLabels,
+  VNU: "VNU",
+  OTHER: "Khác",
+};
+
 /** Tên đầy đủ. */
 export const schoolNames: Record<School, string> = {
   UET: "Trường Đại học Công nghệ",

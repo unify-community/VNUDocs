@@ -7,8 +7,10 @@ import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentCover } from "@/components/documents/document-cover";
 import { PaperPlane } from "@/components/illustrations/paper-plane";
 import { Reveal } from "@/components/motion/reveal";
+import { SchoolTag } from "@/components/school-tag";
 import type { DocumentView } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
+import { tiltCard } from "@/components/motion/play-props";
 
 const links = [
   { href: "/new-documents", label: "Xem tài liệu mới" },
@@ -23,7 +25,7 @@ type NoticeDocument = Pick<
 export function Notice({ document }: { document: NoticeDocument }) {
   const { id, title, type, course } = document;
   return (
-    <Link href={`/documents/${id}`} data-tilt-card className="notice">
+    <Link href={`/documents/${id}`} {...tiltCard} className="notice">
       <DocumentCover
         hasPageCount
         document={document}
@@ -34,7 +36,8 @@ export function Notice({ document }: { document: NoticeDocument }) {
         <Heading level={3} className="notice-title">
           {stripSamplePrefix(title)}
         </Heading>
-        <Text as="p" display="block">
+        <Text as="p" display="block" className="tagged-line">
+          <SchoolTag school={course.school} />
           {course.name}
         </Text>
       </span>

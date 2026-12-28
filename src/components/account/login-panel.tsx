@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -38,6 +39,13 @@ function CardShell({
   );
 }
 
+/** Logo chính thức, đặt trên nền trắng theo quy định của Google. */
+const GoogleMark = () => (
+  <span className="google-mark">
+    <Image src="/google.svg" alt="" width={20} height={20} />
+  </span>
+);
+
 const Notice = ({ children }: { children?: string }) => (
   <p role="status" className="mt-3 empty:hidden">
     {children}
@@ -54,6 +62,7 @@ export function LoginCard({ onContinue, isOpening, notice }: LoginCardProps) {
         variant="primary"
         size="lg"
         label="Tiếp tục với Google"
+        icon={<GoogleMark />}
         isLoading={isOpening}
         onClick={onContinue}
         className="h-auto min-h-14 w-full py-2 text-lg"

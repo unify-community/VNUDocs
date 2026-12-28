@@ -39,7 +39,7 @@ import type {
   TakedownRequest,
   User,
 } from "../types";
-import { courses } from "./courses";
+import { courses as uetCourses } from "./courses";
 import {
   mockBookmarks,
   mockDocumentRequests,
@@ -51,6 +51,7 @@ import { MOCK_NOW } from "./mock/now";
 import { mockTakedownRequests } from "./mock/takedowns";
 import { mockUsers } from "./mock/users";
 import { mockVotes } from "./mock/votes";
+import { schoolCourses } from "./school-courses";
 import type {
   DocumentFilters,
   DocumentView,
@@ -63,6 +64,7 @@ import type {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const REJECTED_FILE_RETENTION_DAYS = 30;
 
+const courses: readonly Course[] = [...uetCourses, ...schoolCourses];
 const coursesBySlug = new Map(courses.map((course) => [course.slug, course]));
 const usersById = new Map(mockUsers.map((user) => [user.id, user]));
 const effectiveVotes = getEffectiveVotes(mockVotes, mockUsers);

@@ -66,24 +66,12 @@ export type SoftGradientLayout = keyof typeof layouts;
 
 /**
  * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên aurora
- * là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha). Có `fade` thì nền trong
- * suốt dần về phía hai mép, để lộ màu của cha.
+ * là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
  */
-export function SoftGradient({
-  layout,
-  fade,
-}: {
-  layout: SoftGradientLayout;
-  fade?: "both";
-}) {
+export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];
   return (
-    <div
-      aria-hidden
-      data-fade={fade}
-      className="soft-gradient"
-      style={{ background: base }}
-    >
+    <div aria-hidden className="soft-gradient" style={{ background: base }}>
       <Drift className="absolute inset-0">
         {glows.toReversed().map((glow) => (
           <span key={glow.at} className="glow" style={getGlowStyle(glow)} />

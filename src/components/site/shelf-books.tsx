@@ -9,6 +9,8 @@ export function ShelfBooks({ books }: { books: readonly ShelfBook[] }) {
   return books.map(([tone, height], index) => (
     <span
       key={index}
+      // Hàng sách nhấp nhô theo chuột, xem motion/play-props.ts.
+      suppressHydrationWarning
       className={`shelf-book book-tone-${tone}`}
       style={{ "--book-height": height, "--i": index } as CSSProperties}
     />

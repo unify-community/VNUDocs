@@ -3,8 +3,10 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentCover } from "./document-cover";
+import { SchoolTag } from "@/components/school-tag";
 import type { DocumentView } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
+import { tiltCard } from "@/components/motion/play-props";
 
 export function RelatedDocuments({
   documents,
@@ -30,7 +32,7 @@ export function RelatedDocuments({
             <li key={id}>
               <Link
                 href={`/documents/${id}`}
-                data-tilt-card
+                {...tiltCard}
                 className="related-card"
               >
                 <DocumentCover
@@ -46,7 +48,10 @@ export function RelatedDocuments({
                   </span>
                   {/* Môn trùng tên ở trường khác thì ghi mã để phân biệt. */}
                   {course.slug !== courseSlug && (
-                    <Text color="secondary">{course.code}</Text>
+                    <Text color="secondary" className="tagged-line">
+                      <SchoolTag school={course.school} />
+                      {course.code}
+                    </Text>
                   )}
                 </span>
               </Link>

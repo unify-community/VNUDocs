@@ -8,6 +8,7 @@ import {
   TreeGlyph,
 } from "@/components/illustrations/glyphs";
 import { SearchForm } from "@/components/site/search-form";
+import { HeroDoodles } from "./hero-doodles";
 import { HeroFrame } from "./hero-frame";
 import { Stage } from "./stage";
 
@@ -51,6 +52,8 @@ export function Hero() {
           </span>
         </span>
       </div>
+
+      <HeroDoodles />
 
       <div className="hero-copy">
         <Heading level={1} type="display-1" className="hero-title">

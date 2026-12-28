@@ -1,66 +1,103 @@
 import { useId, type SVGProps } from "react";
+import { gaze, poke } from "@/components/motion/play-props";
 
-// Chuyển động nằm trong motion/play.css, bám theo các lớp cat-* ở đây.
+// Mèo tam thể: lông kem, một mảng tím và một mảng cam. Mắt nhỏ, đặt thấp và xa
+// nhau. Chuyển động nằm trong motion/play.css, bám theo các lớp cat-* ở đây.
 type IllustrationProps = SVGProps<SVGSVGElement>;
 
-/** Lông sáng ở phía trên, đậm dần xuống dưới. */
+const OUTLINE = "var(--vnudocs-lilac-deep)";
+const LINE = "var(--vnudocs-plum)";
+const GINGER = "var(--vnudocs-coral)";
+
+/** Lông trắng ở phía trên, ngả hồng kem xuống dưới. */
 function FurGradient({ id }: { id: string }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor="var(--vnudocs-plum-fur)" />
-      <stop offset="0.6" stopColor="var(--vnudocs-plum)" />
+      <stop offset="0.35" stopColor="var(--color-background-card)" />
+      <stop offset="1" stopColor="var(--vnudocs-blush-light)" />
     </linearGradient>
   );
 }
 
-/** Mắt chớp (`cat-eyes`) và con ngươi nhìn theo chuột (`data-gaze`). */
-function CatEyes({ id }: { id: string }) {
+/** Một mảng thân: nền kem, các mảng màu cắt gọn trong hình, rồi viền mảnh. */
+function Fur({
+  id,
+  shape,
+  plum,
+  ginger,
+}: {
+  id: string;
+  shape: string;
+  plum?: string;
+  ginger?: string;
+}) {
+  return (
+    <>
+      <defs>
+        <FurGradient id={`${id}fur`} />
+        <clipPath id={`${id}clip`}>
+          <path d={shape} />
+        </clipPath>
+      </defs>
+      <path d={shape} fill={`url(#${id}fur)`} />
+      <g clipPath={`url(#${id}clip)`}>
+        {ginger && <path d={ginger} fill={GINGER} />}
+        {plum && <path d={plum} fill="var(--vnudocs-plum-light)" />}
+      </g>
+      <path
+        d={shape}
+        fill="none"
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+}
+
+/** Đuôi và chân: một nét dày có viền mảnh cùng kiểu với thân. */
+function Limb({
+  d,
+  width,
+  fill = "var(--color-background-card)",
+  className,
+}: {
+  d: string;
+  width: number;
+  fill?: string;
+  className?: string;
+}) {
+  const line = { d, fill: "none", strokeLinecap: "round" } as const;
+  return (
+    <g className={className}>
+      <path {...line} stroke={OUTLINE} strokeWidth={width + 3} />
+      <path {...line} stroke={fill} strokeWidth={width} />
+    </g>
+  );
+}
+
+/** Mắt chớp (`cat-eyes`) và nhìn theo chuột (`data-gaze`). */
+function CatEyes() {
   return (
     <g className="cat-eyes">
-      <defs>
-        <radialGradient id={id} cx="0.5" cy="0.7" r="0.75">
-          <stop offset="0" stopColor="var(--vnudocs-butter-pale)" />
-          <stop offset="0.55" stopColor="var(--vnudocs-butter)" />
-          <stop offset="1" stopColor="var(--vnudocs-butter-deep)" />
-        </radialGradient>
-      </defs>
-      <ellipse cx="-16" cy="3" rx="10" ry="10.5" fill={`url(#${id})`} />
-      <ellipse cx="16" cy="3" rx="10" ry="10.5" fill={`url(#${id})`} />
-      <g data-gaze="" className="cat-pupils">
-        <ellipse
-          cx="-15.5"
-          cy="3.5"
-          rx="5"
-          ry="7.5"
-          fill="var(--color-accent)"
-        />
-        <ellipse
-          cx="16.5"
-          cy="3.5"
-          rx="5"
-          ry="7.5"
-          fill="var(--color-accent)"
-        />
+      <g {...gaze} className="cat-pupils">
+        <g fill="var(--color-accent)">
+          <ellipse cx="-18" cy="6" rx="5" ry="6" />
+          <ellipse cx="18" cy="6" rx="5" ry="6" />
+        </g>
         <g fill="var(--color-background-card)">
-          <circle cx="-13.7" cy="0.2" r="2.3" />
-          <circle cx="18.3" cy="0.2" r="2.3" />
-          <circle cx="-17.4" cy="7" r="1.1" />
-          <circle cx="14.6" cy="7" r="1.1" />
+          <circle cx="-16.2" cy="3.6" r="1.9" />
+          <circle cx="19.8" cy="3.6" r="1.9" />
+          <circle cx="-19.8" cy="8.6" r="0.9" />
+          <circle cx="16.2" cy="8.6" r="0.9" />
         </g>
       </g>
     </g>
   );
 }
 
-const HEAD_PATH =
-  "M0 -25C-7 -25 -13 -24 -18 -22C-21 -29 -26 -36 -30 -40.5C-33 -44 -36 -43 -37 -38.5C-39 -29 -39.5 -20 -38.5 -11C-41.5 -4 -42.5 4 -40.5 11C-36.5 26 -20 34 0 34S36.5 26 40.5 11C42.5 4 41.5 -4 38.5 -11C39.5 -20 39 -29 37 -38.5C36 -43 33 -44 30 -40.5C26 -36 21 -29 18 -22C13 -24 7 -25 0 -25Z";
-
-const mouth = {
-  fill: "none",
-  stroke: "var(--vnudocs-lilac)",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
+const HEAD =
+  "M0 -27C-7 -27 -13 -26 -18.5 -24C-22 -29.5 -27 -34.5 -31.5 -36.8C-35 -38.6 -38 -37 -38.6 -33C-39.6 -26.5 -39.8 -19.5 -39.2 -13C-43.4 -7 -45.5 0 -45.5 6C-45.5 24 -26 33 0 33S45.5 24 45.5 6C45.5 0 43.4 -7 39.2 -13C39.8 -19.5 39.6 -26.5 38.6 -33C38 -37 35 -38.6 31.5 -36.8C27 -34.5 22 -29.5 18.5 -24C13 -26 7 -27 0 -27Z";
 
 /** Đầu mèo, gốc tọa độ ở giữa mặt. `isAsleep` thì nhắm mắt, rê vào mới mở. */
 function CatHead({
@@ -68,51 +105,57 @@ function CatHead({
   isAsleep = false,
   ...props
 }: SVGProps<SVGGElement> & { id: string; isAsleep?: boolean }) {
-  const eyes = <CatEyes id={`${id}eye`} />;
+  const line = {
+    fill: "none",
+    stroke: LINE,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+  } as const;
   return (
     <g {...props}>
-      <defs>
-        <FurGradient id={`${id}fur`} />
-      </defs>
-      <path d={HEAD_PATH} fill={`url(#${id}fur)`} />
-      <path
-        d="M-33 -34C-34.5 -27 -34.5 -21 -33.5 -16C-30.5 -19 -27 -20.5 -23 -21.5C-25.5 -26.5 -29 -31 -33 -34ZM33 -34C34.5 -27 34.5 -21 33.5 -16C30.5 -19 27 -20.5 23 -21.5C25.5 -26.5 29 -31 33 -34Z"
-        fill="var(--vnudocs-coral-deep)"
+      <Fur
+        id={`${id}head`}
+        shape={HEAD}
+        plum="M-60 -50H-9C-7 -34 -9 -19 -19 -10C-29 -1.5 -42 -3 -60 -1Z"
+        ginger="M60 -50H7C4 -37 9 -22 20 -13C31 -4 44 -7 60 -3Z"
       />
-      <ellipse
-        cx="0"
-        cy="19"
-        rx="14"
-        ry="9"
-        fill="var(--vnudocs-plum-fur)"
-        opacity="0.7"
-      />
-      <g fill="var(--vnudocs-coral-deep)" opacity="0.38">
-        <ellipse cx="-28" cy="17" rx="6" ry="3.6" />
-        <ellipse cx="28" cy="17" rx="6" ry="3.6" />
+      <g fill="var(--vnudocs-blush-deep)">
+        <path d="M-33.4 -31C-34.6 -25.5 -34.8 -21 -34.4 -16.5C-31.4 -19.3 -28 -21.4 -24.4 -22.8C-26.9 -26.2 -30 -29.2 -33.4 -31Z" />
+        <path d="M33.4 -31C34.6 -25.5 34.8 -21 34.4 -16.5C31.4 -19.3 28 -21.4 24.4 -22.8C26.9 -26.2 30 -29.2 33.4 -31Z" />
       </g>
-      {isAsleep ? <g className="cat-awake">{eyes}</g> : eyes}
+      <g fill="var(--vnudocs-coral)" opacity="0.5">
+        <ellipse cx="-29" cy="15.5" rx="5.5" ry="3.2" />
+        <ellipse cx="29" cy="15.5" rx="5.5" ry="3.2" />
+      </g>
+      {isAsleep ? (
+        <g className="cat-awake">
+          <CatEyes />
+        </g>
+      ) : (
+        <CatEyes />
+      )}
       {isAsleep && (
         <path
-          {...mouth}
+          {...line}
           className="cat-lids"
-          d="M-25 3Q-16 11.5 -7 3M7 3Q16 11.5 25 3"
-          strokeWidth="3"
+          d="M-24 5.5Q-18 11 -12 5.5M12 5.5Q18 11 24 5.5"
+          strokeWidth="2.6"
         />
       )}
       <path
-        d="M-3.6 12.5H3.6C5.4 12.5 5.8 14.2 4.6 15.4L1.4 18.2Q0 19.2 -1.4 18.2L-4.6 15.4C-5.8 14.2 -5.4 12.5 -3.6 12.5Z"
-        fill="var(--vnudocs-coral)"
+        d="M-2.4 10.6H2.4C3.9 10.6 4.3 12 3.3 13L1.1 15Q0 15.9 -1.1 15L-3.3 13C-4.3 12 -3.9 10.6 -2.4 10.6Z"
+        fill="var(--vnudocs-coral-deep)"
       />
       <path
-        {...mouth}
-        d="M0 19Q-3.5 25 -8.5 22M0 19Q3.5 25 8.5 22"
-        strokeWidth="2.2"
+        {...line}
+        d="M0 15.6Q-2 19.6 -5.6 18.2M0 15.6Q2 19.6 5.6 18.2"
+        strokeWidth="1.7"
       />
       <path
-        {...mouth}
-        d="M-31 11Q-39 9 -47 10M-31 16Q-39 17 -46 20M31 11Q39 9 47 10M31 16Q39 17 46 20"
-        strokeWidth="1.3"
+        {...line}
+        d="M-37 9L-49 7M-37 13.5L-48.5 15.5M37 9L49 7M37 13.5L48.5 15.5"
+        stroke="var(--vnudocs-heather)"
+        strokeWidth="1.1"
         opacity="0.6"
       />
     </g>
@@ -123,19 +166,18 @@ function CatHead({
 function Paw(props: SVGProps<SVGGElement>) {
   return (
     <g {...props}>
-      <rect
-        x="-14"
-        y="-9"
-        width="28"
-        height="18"
-        rx="9"
-        fill="var(--vnudocs-plum-fur)"
+      <path
+        d="M-12 8.5C-14 8.5 -14.5 5 -14 1C-13.2 -5.5 -8 -9 0 -9S13.2 -5.5 14 1C14.5 5 14 8.5 12 8.5Z"
+        fill="var(--color-background-card)"
+        stroke={OUTLINE}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
       <path
-        d="M-4.5 1.5V6.5M4.5 1.5V6.5"
+        d="M-4.4 3V7.4M4.4 3V7.4"
         fill="none"
-        stroke="var(--vnudocs-plum)"
-        strokeWidth="2"
+        stroke={OUTLINE}
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
     </g>
@@ -148,10 +190,10 @@ export function CatPeek(props: IllustrationProps) {
   return (
     <svg viewBox="0 0 130 66" aria-hidden {...props}>
       <g className="cat-head">
-        <CatHead id={id} transform="translate(65 47)" />
+        <CatHead id={id} transform="translate(65 44) scale(1.08)" />
       </g>
-      <Paw transform="translate(16 59)" />
-      <Paw transform="translate(114 59)" />
+      <Paw transform="translate(25 57)" />
+      <Paw transform="translate(105 57)" />
     </svg>
   );
 }
@@ -163,47 +205,43 @@ export function CatSitDrawing({
 }: IllustrationProps & { id: string }) {
   return (
     <svg viewBox="0 0 170 214" aria-hidden {...props}>
-      <defs>
-        <FurGradient id={id} />
-      </defs>
-      <path
+      <Limb
         className="cat-tail"
-        d="M112 196C154 202 166 166 149 146C141 136 144 124 154 124"
+        d="M122 194C156 200 168 172 152 152"
+        width={14}
+        fill={GINGER}
+      />
+      <Fur
+        id={`${id}body`}
+        shape="M58 104C44 124 34 152 34 178C34 200 48 208 85 208S136 200 136 178C136 152 126 124 112 104Z"
+        plum="M140 128C120 130 108 146 112 164C115 178 128 184 144 182Z"
+        ginger="M26 170C42 166 54 174 56 188C58 200 50 208 40 214H20Z"
+      />
+      <path
+        d="M85 182V200"
         fill="none"
-        stroke="var(--vnudocs-plum-fur)"
-        strokeWidth="14"
+        stroke={OUTLINE}
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <Paw transform="translate(69 200)" />
+      <Paw transform="translate(101 200)" />
+      <path
+        d="M55 116Q85 142 115 116"
+        fill="none"
+        stroke="var(--vnudocs-violet)"
+        strokeWidth="8"
         strokeLinecap="round"
       />
       <path
-        d="M80 82C61 82 54 106 48 130C37 148 29 174 33 195Q35 208 49 208H111Q125 208 127 195C131 174 123 148 112 130C106 106 99 82 80 82Z"
-        fill={`url(#${id})`}
-      />
-      <path
-        d="M80 100C95 104 99 122 94 138C91 147 86 153 80 157C74 153 69 147 66 138C61 122 65 104 80 100Z"
-        fill="var(--vnudocs-plum-fur)"
-      />
-      <path
-        d="M80 162V198M50 200C41 184 46 168 58 162M110 200C119 184 114 168 102 162"
-        fill="none"
-        stroke="var(--vnudocs-plum-fur)"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <Paw transform="translate(64 203)" />
-      <Paw transform="translate(96 203)" />
-      <path
-        d="M54 97Q80 118 106 97"
-        fill="none"
-        stroke="var(--vnudocs-coral-deep)"
-        strokeWidth="9"
-        strokeLinecap="round"
-      />
-      <path
-        d="M73 109H87V129Q87 132 84.5 130.2L80 126.5L75.5 130.2Q73 132 73 129Z"
+        d="M78 128H92V150Q92 153 89.4 151.2L85 148L80.6 151.2Q78 153 78 150Z"
         fill="var(--vnudocs-butter)"
+        stroke="var(--vnudocs-butter-deep)"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
       />
       <g className="cat-head">
-        <CatHead id={id} transform="translate(80 59) scale(1.24)" />
+        <CatHead id={id} transform="translate(85 72) scale(1.5)" />
       </g>
     </svg>
   );
@@ -215,17 +253,13 @@ export function CatSit(props: IllustrationProps) {
 }
 
 function CatLeg({ x, isFar = false }: { x: number; isFar?: boolean }) {
-  const fill = isFar ? "var(--vnudocs-plum-dark)" : "var(--vnudocs-plum)";
   return (
-    <g className="cat-leg">
-      <path
-        d={`M${x} 98V138`}
-        stroke={fill}
-        strokeWidth="17"
-        strokeLinecap="round"
-      />
-      <ellipse cx={x - 3} cy="141.5" rx="12" ry="7" fill={fill} />
-    </g>
+    <Limb
+      className="cat-leg"
+      d={`M${x} 104V138`}
+      width={17}
+      fill={isFar ? "var(--vnudocs-mist-deep)" : undefined}
+    />
   );
 }
 
@@ -234,40 +268,37 @@ export function CatWalk(props: IllustrationProps) {
   const id = useId();
   return (
     <svg viewBox="0 0 230 150" aria-hidden {...props}>
-      <defs>
-        <FurGradient id={id} />
-      </defs>
-      <path
+      <Limb
         className="cat-tail"
-        d="M196 80C224 74 226 44 211 33C202 26 204 15 213 15"
-        fill="none"
-        stroke="var(--vnudocs-plum-fur)"
-        strokeWidth="13"
-        strokeLinecap="round"
+        d="M198 84C224 78 228 50 212 34"
+        width={13}
+        fill="var(--vnudocs-plum-light)"
       />
-      <CatLeg x={80} />
       <CatLeg x={106} isFar />
-      <CatLeg x={166} isFar />
-      <CatLeg x={192} />
-      <path
-        d="M58 90C58 70 78 62 102 64C124 67 144 60 166 61C192 62 206 78 204 99C202 114 192 119 178 117C158 111 130 121 104 121C76 122 58 112 58 90Z"
-        fill={`url(#${id})`}
+      <CatLeg x={170} isFar />
+      <CatLeg x={84} />
+      <CatLeg x={193} />
+      <Fur
+        id={`${id}body`}
+        shape="M58 88C60 72 82 64 108 65C132 66 152 60 174 62C198 64 211 80 210 100C209 118 197 124 178 122C150 119 126 124 102 124C74 124 56 112 58 88Z"
+        plum="M176 50C160 72 172 96 192 98C206 99 214 92 222 86V50Z"
+        ginger="M104 52C102 76 116 88 134 86C150 84 156 72 152 52Z"
       />
       <g className="cat-head">
-        <CatHead id={id} transform="translate(56 52) rotate(-4) scale(0.95)" />
+        <CatHead id={id} transform="translate(56 56) rotate(-4) scale(1.08)" />
       </g>
       <g className="cat-paper">
         <path
           d="M31 81L61 74Q64 73.3 64.7 76.3L72 108Q72.7 111 69.7 111.7L39.7 118.7Q36.7 119.4 36 116.4L28.4 84.6Q27.7 81.7 31 81Z"
           fill="var(--color-background-card)"
-          stroke="var(--vnudocs-lilac)"
-          strokeWidth="2"
+          stroke={OUTLINE}
+          strokeWidth="1.6"
         />
         <path
-          d="M37 90L57 85.3M39 98.5L61 93.3M41 107L55 103.7"
+          d="M38 91L50 88.2M40 99L60 94.4M41.8 106.6L56 103.3"
           fill="none"
-          stroke="var(--vnudocs-violet)"
-          strokeWidth="3"
+          stroke="var(--vnudocs-iris)"
+          strokeWidth="2.6"
           strokeLinecap="round"
         />
       </g>
@@ -280,49 +311,41 @@ export function SleepingCat(props: SVGProps<SVGGElement>) {
   const id = useId();
   return (
     <g className="sleeping-cat" {...props}>
-      <defs>
-        <FurGradient id={id} />
-      </defs>
       <g
         fill="none"
-        stroke="var(--vnudocs-plum)"
-        strokeWidth="4"
+        stroke="var(--vnudocs-heather)"
+        strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
         className="cat-zzz"
       >
-        <path d="M34 18H46L34 32H46" />
-        <path d="M34 18H46L34 32H46" />
-        <path d="M34 18H46L34 32H46" />
+        <path d="M35 19H45L35 31H45" />
+        <path d="M35 19H45L35 31H45" />
+        <path d="M35 19H45L35 31H45" />
       </g>
       <g className="cat-body">
-        <path
-          d="M40 113C22 112 20 92 34 74C54 42 88 24 128 24C184 24 222 58 220 94Q219 113 200 113Z"
-          fill={`url(#${id})`}
+        <Fur
+          id={`${id}body`}
+          shape="M52 113C34 113 28 98 36 80C50 50 88 34 130 34C184 34 219 62 220 94Q220 113 200 113Z"
+          plum="M150 20C140 44 152 66 176 68C200 70 214 60 232 62V20Z"
+          ginger="M90 24C82 48 94 64 112 64C130 64 138 48 132 24Z"
         />
         <path
-          d="M146 98C142 76 160 60 184 66"
+          d="M160 104C152 86 164 74 184 78"
           fill="none"
-          stroke="var(--vnudocs-heather)"
-          strokeWidth="2.5"
+          stroke={OUTLINE}
+          strokeWidth="2"
           strokeLinecap="round"
-          opacity="0.6"
         />
       </g>
-      <path
+      <Limb
         className="cat-tail cat-tail-curled"
-        d="M210 92C226 110 196 113 170 110S128 101 108 107"
-        fill="none"
-        stroke="var(--vnudocs-plum-fur)"
-        strokeWidth="14"
-        strokeLinecap="round"
+        d="M211 96C222 110 192 108 170 106S134 100 118 106"
+        width={12}
+        fill={GINGER}
       />
-      <CatHead
-        id={id}
-        isAsleep
-        transform="translate(62 77) rotate(-6) scale(0.98)"
-      />
-      <Paw transform="translate(96 107) scale(0.85)" />
+      <CatHead id={id} isAsleep transform="translate(66 80) rotate(-5)" />
+      <Paw transform="translate(104 106) scale(0.8)" />
     </g>
   );
 }
@@ -330,7 +353,7 @@ export function SleepingCat(props: SVGProps<SVGGElement>) {
 /** Mèo ngủ. */
 export function CatSleep(props: IllustrationProps) {
   return (
-    <svg viewBox="0 0 236 118" aria-hidden data-poke="" {...props}>
+    <svg viewBox="0 0 236 118" aria-hidden {...poke} {...props}>
       <SleepingCat />
     </svg>
   );

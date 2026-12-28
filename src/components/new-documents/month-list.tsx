@@ -6,11 +6,13 @@ import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentCover } from "@/components/documents/document-cover";
 import { EmptyShelf } from "@/components/empty-shelf";
+import { SchoolTag } from "@/components/school-tag";
 import type { DocumentView } from "@/lib/data";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { documentTypeLabels } from "@/lib/labels";
 import { RECENT_MONTHS, type DocumentMonth } from "@/lib/new-documents";
 import type { DocumentType } from "@/lib/types";
+import { tiltCard } from "@/components/motion/play-props";
 
 function Sheet({
   document,
@@ -23,7 +25,7 @@ function Sheet({
   return (
     <Link
       href={`/documents/${id}`}
-      data-tilt-card
+      {...tiltCard}
       className="sheet"
       style={style}
     >
@@ -33,7 +35,8 @@ function Sheet({
         <Heading level={3} className="sheet-title">
           {stripSamplePrefix(title)}
         </Heading>
-        <Text as="p" display="block">
+        <Text as="p" display="block" className="tagged-line">
+          <SchoolTag school={course.school} />
           {course.name}
         </Text>
         {approvedAt !== null && (

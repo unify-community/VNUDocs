@@ -83,6 +83,18 @@ export function toCourseSlug(code: string): string {
   return code.toLowerCase().replaceAll(".", "-");
 }
 
+/** Theo src/db/shared.json. */
+export const scopeByCode: Readonly<Record<string, Course["scope"]>> = {
+  PHI1006: "VNU_COMMON",
+  PEC1008: "VNU_COMMON",
+  PHI1002: "VNU_COMMON",
+  HIS1001: "VNU_COMMON",
+  POL1001: "VNU_COMMON",
+  VNU1001: "VNU_COMMON",
+  FLF1107: "SHARED",
+  THL1057: "SHARED",
+};
+
 export const courses: readonly Course[] = uetRows.map(
   ([code, name, credits, semesters]) => ({
     slug: toCourseSlug(code),
@@ -91,6 +103,7 @@ export const courses: readonly Course[] = uetRows.map(
     credits,
     semesters,
     school: "UET",
+    scope: scopeByCode[code] ?? "SCHOOL_SPECIFIC",
     aliases: aliasesByCode[code] ?? [],
   }),
 );

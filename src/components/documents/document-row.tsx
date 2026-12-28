@@ -4,6 +4,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { DocumentTypeTag } from "@/components/document-type-tag";
+import { SchoolTag } from "@/components/school-tag";
 import type { DocumentView } from "@/lib/data";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
 import { deletedUserLabel } from "@/lib/labels";
@@ -53,7 +54,13 @@ export function DocumentRow({
         </div>
         <div className="document-details">
           {hasCourse && (
-            <Text as="p" display="block" weight="medium">
+            <Text
+              as="p"
+              display="block"
+              weight="medium"
+              className="tagged-line"
+            >
+              <SchoolTag school={course.school} />
               {course.name}
             </Text>
           )}

@@ -18,6 +18,7 @@ import {
 } from "@/lib/upload-files";
 import { ImageList, type PickedImage } from "./image-list";
 import { readAllFacts, unreadableFile } from "@/components/read-files";
+import { poke } from "@/components/motion/play-props";
 
 /** Nhiều ảnh, hoặc một tệp khác. */
 export type PickedFile =
@@ -110,7 +111,7 @@ export function FilePicker({
         onDrop={drop}
         className="dropzone"
       >
-        <div aria-hidden data-poke="" className="dropzone-cat">
+        <div aria-hidden {...poke} className="dropzone-cat">
           <CatPeek />
         </div>
         <Heading level={3} className="dropzone-title">

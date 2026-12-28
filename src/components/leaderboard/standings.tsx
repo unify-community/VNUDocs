@@ -124,7 +124,8 @@ export function Board({
     .some(({ userId }) => userId === own?.userId);
 
   return (
-    <section aria-labelledby="bang-diem" className="rank-board">
+    <section aria-labelledby="bang-diem" className="rank-board on-dark">
+      <SoftGradient layout="dusk" />
       <VisuallyHidden>
         <Heading level={2} id="bang-diem">
           Thứ hạng {getRankingTermLabel(term).toLowerCase()}
@@ -133,8 +134,7 @@ export function Board({
           {getRankingTermLabel(term)} có {entries.length} người trên bảng
         </span>
       </VisuallyHidden>
-      <div className="rank-stage on-dark">
-        <SoftGradient layout="dusk" />
+      <div className="rank-stage">
         {entries.length === 0 ? (
           <Text as="p" display="block" type="large" className="rank-empty">
             {emptyLeaderboardText}
@@ -172,7 +172,8 @@ export function Board({
           <Button
             size="lg"
             label={`Xem đủ ${entries.length} người`}
-            className="px-6"
+            variant="ghost"
+            className="more-link px-6"
             onClick={showMore}
           />
         </div>

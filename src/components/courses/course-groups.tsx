@@ -9,6 +9,7 @@ import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import {
   filterCourses,
   groupCourses,
+  mergeCommonCourses,
   parseCourseFilters,
   type CourseFilters,
 } from "@/lib/course-filters";
@@ -35,7 +36,10 @@ function describeFilters({ query = "", year, school }: CourseFilters) {
   return [
     query.trim() !== "" && `khớp "${query.trim()}"`,
     year && `ở ${studyYearLabels[year].toLowerCase()}`,
-    school && `của ${schoolLabels[school]}`,
+    school &&
+      (school === "VNU"
+        ? "trong nhóm môn chung"
+        : `của ${schoolLabels[school]}`),
   ]
     .filter(Boolean)
     .join(" ");
@@ -73,7 +77,7 @@ export function CourseGroupList({
   filters,
 }: Omit<CourseGroupsProps, "schools"> & { filters: CourseFilters }) {
   const { documented, pending } = groupCourses(
-    filterCourses(courses, filters),
+    mergeCommonCourses(filterCourses(courses, filters)),
     documentCounts,
   );
   // Đang gõ tìm thì hiện đủ, vì môn cần tìm có thể nằm ở phần bị rút gọn.
@@ -122,11 +126,13 @@ export function CourseGroupList({
               {isSample && " Dữ liệu mẫu."}
             </Text>
             <ul ref={coversRef} className="book-covers">
-              {documented.slice(0, covers.limit).map(({ course, documentCount }) => (
-                <li key={course.slug}>
-                  <BookCover course={course} documentCount={documentCount} />
-                </li>
-              ))}
+              {documented
+                .slice(0, covers.limit)
+                .map(({ course, documentCount }) => (
+                  <li key={course.slug}>
+                    <BookCover course={course} documentCount={documentCount} />
+                  </li>
+                ))}
             </ul>
             {documented.length > covers.limit && (
               <ShowAllButton
@@ -162,7 +168,9 @@ export function CourseGroupList({
 
 export function CourseGroups({ schools, ...props }: CourseGroupsProps) {
   const filters = parseCourseFilters(useSearchParams(), schools);
-  const count = filterCourses(props.courses, filters).length;
+  const count = mergeCommonCourses(
+    filterCourses(props.courses, filters),
+  ).length;
   return (
     <div
       id={COURSE_RESULTS_ID}

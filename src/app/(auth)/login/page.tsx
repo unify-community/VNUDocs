@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { LoginCard, LoginPanel } from "@/components/account/login-panel";
-import { LoginShelf } from "@/components/account/login-shelf";
+import { LoginScene } from "@/components/account/login-scene";
 import { LoadingCopy } from "@/components/loading-copy";
 import { PageBanner } from "@/components/site/page-banner";
 import { createPageMetadata } from "@/lib/site";
@@ -14,16 +14,19 @@ export const metadata = createPageMetadata({
 
 export default function LoginPage() {
   return (
-    <PageBanner after={<LoginShelf />}>
-      <Suspense
-        fallback={
-          <LoadingCopy>
-            <LoginCard />
-          </LoadingCopy>
-        }
-      >
-        <LoginPanel />
-      </Suspense>
+    <PageBanner>
+      <div className="login-frame">
+        <LoginScene />
+        <Suspense
+          fallback={
+            <LoadingCopy>
+              <LoginCard />
+            </LoadingCopy>
+          }
+        >
+          <LoginPanel />
+        </Suspense>
+      </div>
     </PageBanner>
   );
 }

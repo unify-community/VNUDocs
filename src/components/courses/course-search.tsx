@@ -7,7 +7,6 @@ import {
   SegmentedControl,
   SegmentedControlItem,
 } from "@astryxdesign/core/SegmentedControl";
-import { Selector } from "@astryxdesign/core/Selector";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Glass } from "@/components/glass/glass";
 import {
@@ -15,11 +14,13 @@ import {
   studyYears,
   toCourseSearch,
   type CourseFilters,
+  type SchoolShelf,
 } from "@/lib/course-filters";
-import { schoolLabels, studyYearLabels } from "@/lib/labels";
+import { studyYearLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { COURSE_RESULTS_ID, COURSE_SEARCH_ID } from "./element-ids";
+import { SchoolShelfPicker } from "./school-shelf";
 
 const ALL = "all";
 
@@ -28,12 +29,18 @@ const readFilters = (schools: readonly School[]) =>
   parseCourseFilters(new URLSearchParams(window.location.search), schools);
 
 interface CourseSearchFormProps {
-  schools: School[];
+  shelves: SchoolShelf[];
+  courseCount: number;
   filters: CourseFilters;
 }
 
-/** Ô lọc và nhóm nút năm. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
-export function CourseSearchForm({ schools, filters }: CourseSearchFormProps) {
+/** Ô lọc, nhóm nút năm và dãy trường. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
+export function CourseSearchForm({
+  shelves,
+  courseCount,
+  filters,
+}: CourseSearchFormProps) {
+  const schools = shelves.map(({ school }) => school);
   const inputRef = useRef<HTMLInputElement>(null);
   const { query = "", year, school } = filters;
 
@@ -102,27 +109,31 @@ export function CourseSearchForm({ schools, filters }: CourseSearchFormProps) {
           />
         ))}
       </SegmentedControl>
-      {schools.length > 1 && (
-        <Selector
-          label="Trường"
-          isLabelHidden
-          variant="secondary"
-          size="lg"
-          options={[
-            { value: ALL, label: "Mọi trường" },
-            ...schools.map((value) => ({ value, label: schoolLabels[value] })),
-          ]}
-          value={school ?? ALL}
-          onChange={(value) =>
-            change({ school: schools.find((item) => item === value) }, "push")
-          }
+      {shelves.length > 1 && (
+        <SchoolShelfPicker
+          shelves={shelves}
+          totalCount={courseCount}
+          value={school}
+          onChange={(value) => change({ school: value }, "push")}
         />
       )}
     </div>
   );
 }
 
-export function CourseSearch({ schools }: { schools: School[] }) {
-  const filters = parseCourseFilters(useSearchParams(), schools);
-  return <CourseSearchForm schools={schools} filters={filters} />;
+export function CourseSearch({
+  shelves,
+  courseCount,
+}: Omit<CourseSearchFormProps, "filters">) {
+  const filters = parseCourseFilters(
+    useSearchParams(),
+    shelves.map(({ school }) => school),
+  );
+  return (
+    <CourseSearchForm
+      shelves={shelves}
+      courseCount={courseCount}
+      filters={filters}
+    />
+  );
 }

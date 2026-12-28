@@ -2,10 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { CatPeek } from "@/components/illustrations/cats";
 import { DocumentIllustration } from "@/components/illustrations/document-illustration";
 import { Laptop } from "@/components/illustrations/laptop";
 import { documentTypeLabels } from "@/lib/labels";
 import type { DocumentType } from "@/lib/types";
+import { tiltCard } from "@/components/motion/play-props";
 
 const typeCards: { type: DocumentType; description: string; depth: number }[] =
   [
@@ -74,6 +76,7 @@ export function Stage() {
     <div ref={stageRef} className="stage">
       <span aria-hidden className="stage-rings" />
       <span aria-hidden className="stage-glow" />
+      <CatPeek className="stage-cat" />
       <Laptop active={active} />
       {typeCards.map(({ type, description, depth }) => (
         <Link
@@ -85,7 +88,7 @@ export function Stage() {
             if (event.pointerType !== "touch") open(type);
           }}
           onFocus={() => open(type)}
-          data-tilt-card
+          {...tiltCard}
           className={`type-card type-card-${type}`}
         >
           <span className="type-card-face">

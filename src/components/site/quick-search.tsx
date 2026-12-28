@@ -19,8 +19,9 @@ import { Text } from "@astryxdesign/core/Text";
 import type { SearchSource } from "@astryxdesign/core/Typeahead";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DocumentTypeTag } from "@/components/document-type-tag";
+import { SchoolTag } from "@/components/school-tag";
 import { getSearchHref, type QuickSearchResponse } from "@/lib/quick-search";
-import type { DocumentType } from "@/lib/types";
+import type { DocumentType, School } from "@/lib/types";
 import { attachVisibleArea } from "./visible-area";
 
 const DEBOUNCE_MS = 200;
@@ -29,20 +30,25 @@ interface ResultItem {
   /** Cũng là đường dẫn sẽ mở khi chọn. */
   id: string;
   label: string;
-  auxiliaryData: { group: string; courseCode: string; type?: DocumentType };
+  auxiliaryData: {
+    group: string;
+    courseCode: string;
+    school: School;
+    type?: DocumentType;
+  };
 }
 
 function toItems({ courses, documents }: QuickSearchResponse): ResultItem[] {
   return [
-    ...courses.map(({ slug, code, name }) => ({
+    ...courses.map(({ slug, code, name, school }) => ({
       id: `/courses/${slug}`,
       label: name,
-      auxiliaryData: { group: "Môn học", courseCode: code },
+      auxiliaryData: { group: "Môn học", courseCode: code, school },
     })),
-    ...documents.map(({ id, title, type, courseCode }) => ({
+    ...documents.map(({ id, title, type, courseCode, school }) => ({
       id: `/documents/${id}`,
       label: title,
-      auxiliaryData: { group: "Tài liệu", courseCode, type },
+      auxiliaryData: { group: "Tài liệu", courseCode, school, type },
     })),
   ];
 }
@@ -166,13 +172,14 @@ function EmptyMessage({ hasError }: { hasError: boolean }) {
 }
 
 function ResultRow({ item }: { item: ResultItem }) {
-  const { courseCode, type } = item.auxiliaryData;
+  const { courseCode, school, type } = item.auxiliaryData;
   return (
     <HStack gap={3} vAlign="center" hAlign="between" width="100%">
       <VStack gap={0} className="min-w-0">
         <Text wordBreak="break-word">{item.label}</Text>
         {/* Chữ phụ trên dòng đang chọn không đủ 4.5:1 khi nền sau kính là đen. */}
-        <Text type="supporting" color="primary">
+        <Text type="supporting" color="primary" className="tagged-line">
+          <SchoolTag school={school} />
           {courseCode}
         </Text>
       </VStack>
