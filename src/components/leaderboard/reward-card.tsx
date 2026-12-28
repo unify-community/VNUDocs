@@ -17,10 +17,10 @@ export function RewardCard({ term }: { term: RankingTerm }) {
         {rewards.map(({ rank, amount }) => (
           <div key={rank}>
             <dt>
-              <span aria-hidden className="reward-medal">
+              <span aria-hidden className="reward-stub">
                 {rank}
               </span>
-              {rankNames[rank - 1]}
+              <span className="reward-name">{rankNames[rank - 1]}</span>
             </dt>
             <dd>{amount}</dd>
           </div>

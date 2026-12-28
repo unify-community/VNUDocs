@@ -28,20 +28,18 @@ export const instant = false;
 const NOTICE_COUNT = 3;
 const CONTRIBUTOR_COUNT = 5;
 
-/** Danh mục có hàng nghìn môn, chỉ gửi vài chục môn xuống trình duyệt. */
-const DECK_POOL_SIZE = 60;
+/** Trình duyệt rút 15 môn trong số này, nên mỗi lần vào web là một bộ khác. */
+const DECK_POOL_SIZE = 120;
 /** Trang dựng sẵn nên phần này cố định; trình duyệt mới rút ngẫu nhiên. */
 const DECK_POOL_SEED = 0;
 
-function pickDeck(courses: Course[], documentCounts: Record<string, number>) {
-  const documented = courses.filter(({ slug }) => documentCounts[slug]);
-  // Một nửa là môn đã có tài liệu, nếu đủ.
-  const picked = pickCourses(documented, DECK_POOL_SIZE / 2, DECK_POOL_SEED);
-  const others = courses.filter(({ slug }) => !documentCounts[slug]);
-  return [
-    ...picked,
-    ...pickCourses(others, DECK_POOL_SIZE - picked.length, DECK_POOL_SEED),
-  ].map(({ slug, code, name, aliases, school, scope }) => ({
+/** Chỉ môn đã có tài liệu mới lên dãy sách ở trang chủ. */
+const pickDeck = (courses: Course[], documentCounts: Record<string, number>) =>
+  pickCourses(
+    courses.filter(({ slug }) => (documentCounts[slug] ?? 0) > 0),
+    DECK_POOL_SIZE,
+    DECK_POOL_SEED,
+  ).map(({ slug, code, name, aliases, school, scope }) => ({
     slug,
     code,
     name,
@@ -50,7 +48,6 @@ function pickDeck(courses: Course[], documentCounts: Record<string, number>) {
     scope,
     documentCount: documentCounts[slug] ?? 0,
   }));
-}
 
 export default async function HomePage() {
   const term = await getCurrentRankingTerm();

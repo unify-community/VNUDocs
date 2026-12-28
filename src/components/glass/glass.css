@@ -66,11 +66,6 @@
     pointer-events: none;
   }
 
-  .drift {
-    transform: translate3d(var(--drift-x, 0), var(--drift-y, 0), 0);
-    transition: transform 400ms ease-out;
-  }
-
   /* Ô tìm nhanh là ô duy nhất trong hộp, con trỏ nháy đã đủ cho biết focus. */
   .glass [role="combobox"]:focus-visible {
     outline: none;
@@ -137,10 +132,6 @@
     opacity: 0.45;
   }
 
-  body:has(.viewer) .glow {
-    animation: none;
-  }
-
   .soft-gradient {
     position: absolute;
     inset: 0;
@@ -150,51 +141,18 @@
     pointer-events: none;
   }
 
-  /*
-   * Nền tan hẳn trước mép 2px, không phủ một lớp màu lên trên: ở tỉ lệ hiển thị
-   * 125% hay 150%, lớp chuyển động bị làm tròn lệch 1px và lộ thành vạch sáng.
-   */
-  .glow {
+  /* Lớp lụa hiện dần khi đã vẽ xong khung đầu (site/attach-silk.ts). */
+  .silk {
     position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 900ms ease;
   }
 
-  /*
-   * Mỗi quầng một đường đi và một nhịp, nên không thấy lặp lại. Quãng đi tính
-   * theo cỡ của quầng: đủ rộng để thấy màu hòa vào nhau, đủ chậm để không rối.
-   */
-  @media (prefers-reduced-motion: no-preference) {
-    .glow {
-      --to-x: 26%;
-      --to-y: 18%;
-      animation: wander 19s ease-in-out infinite alternate;
-    }
-
-    .glow:nth-child(2n) {
-      --to-x: -30%;
-      --to-y: 14%;
-      animation-duration: 23s;
-      animation-direction: alternate-reverse;
-    }
-
-    .glow:nth-child(3n) {
-      --to-x: 22%;
-      --to-y: -24%;
-      animation-duration: 16s;
-    }
-  }
-
-  @keyframes wander {
-    from {
-      transform: translate(calc(var(--to-x) * -0.6), calc(var(--to-y) * -0.6))
-        scale(0.94);
-    }
-    50% {
-      transform: translate(calc(var(--to-y) * 0.7), calc(var(--to-x) * -0.4))
-        scale(1.14);
-    }
-    to {
-      transform: translate(var(--to-x), var(--to-y)) scale(1.04);
-    }
+  .silk[data-ready] {
+    opacity: 1;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -204,9 +162,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .glass-frost::before,
-    .drift {
-      transform: none;
+    .glass-frost::before {
       transition: none;
     }
 

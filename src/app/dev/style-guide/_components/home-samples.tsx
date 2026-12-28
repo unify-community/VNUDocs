@@ -72,7 +72,7 @@ export async function HomeSamples() {
         ))}
       </Grid>
       <CourseDeck
-        courses={courses.map((course) => ({ ...course, documentCount: 0 }))}
+        courses={courses.map((course) => ({ ...course, documentCount: 1 }))}
         totalCount={courses.length}
       />
       <VStack className="notice-grid">

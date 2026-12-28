@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { attachBloom } from "./attach-bloom";
 import { attachPointerPlay, attachPoke } from "./attach-play";
 import { attachTilt } from "./attach-tilt";
 
-const effects = [attachTilt, attachPointerPlay, attachPoke, attachBloom];
+const effects = [attachTilt, attachPointerPlay, attachPoke];
 
-/** Đặt một lần ở khung trang: thẻ nghiêng, mắt mèo, hàng sách, hình bấm được, màu loang trên nút. */
+/** Đặt một lần ở khung trang: thẻ nghiêng, mắt mèo, hàng sách, hình bấm được. */
 export function PagePlay() {
   useEffect(() => {
     const stops = effects.map((attach) => attach(document.body));

@@ -1,57 +1,18 @@
 /*
- * Phản hồi của nút trên toàn trang. Màu nghỉ và bóng nằm trong theme.
+ * Phản hồi của nút trên toàn trang. Màu và khối nằm trong theme (`raised`).
  *
- * Rê chuột thì một mảng màu loang ra từ đúng chỗ chuột đi vào, rồi rút về chỗ
- * chuột đi ra. attach-bloom.ts ghi `--bloom-x`, `--bloom-y`; mỗi kiểu nút chỉ
- * chọn màu loang `--bloom-fill` và màu chữ `--bloom-ink`.
+ * Mỗi nút là một phím bấm có cạnh dày. Rê chuột thì phím nhô lên, cạnh dày thêm;
+ * nhấn thì phím lún hẳn xuống. `--key` là bề dày của cạnh.
  */
-@property --bloom {
-  syntax: "<percentage>";
-  inherits: false;
-  initial-value: 0%;
-}
-
 @layer components {
   .astryx-button {
-    --bloom-fill: color-mix(in srgb, var(--vnudocs-violet) 14%, transparent);
-    isolation: isolate;
+    --key: 0.1875rem;
     transition:
-      transform 260ms var(--ease-enter),
-      box-shadow 260ms var(--ease-enter),
+      transform 180ms var(--ease-enter),
+      box-shadow 180ms var(--ease-enter),
       background-color 180ms ease,
-      background-image 180ms ease,
-      color 260ms ease,
+      filter 180ms ease,
       opacity 180ms ease;
-  }
-
-  .astryx-button[data-variant="primary"] {
-    --bloom-fill: linear-gradient(
-      100deg,
-      var(--vnudocs-violet),
-      var(--vnudocs-violet-soft)
-    );
-    --bloom-ink: var(--color-on-accent);
-  }
-
-  .astryx-button[data-variant="search"] {
-    --bloom-fill: var(--color-accent);
-    --bloom-ink: var(--color-on-accent);
-  }
-
-  .astryx-button[data-variant="secondary"] {
-    --bloom-fill: var(--color-accent);
-    --bloom-ink: var(--color-on-accent);
-  }
-
-  .astryx-button[data-variant="caution"],
-  .astryx-button[data-variant="destructive"] {
-    --bloom-fill: var(--vnudocs-blood);
-    --bloom-ink: var(--color-on-accent);
-  }
-
-  .on-dark .astryx-button {
-    --bloom-fill: var(--color-on-accent);
-    --bloom-ink: var(--color-accent);
   }
 
   .astryx-button:is(:disabled, [aria-disabled="true"]) {
@@ -59,36 +20,85 @@
     box-shadow: none;
   }
 
-  /* 142% là đường chéo của nút, nên màu phủ kín dù chuột vào từ góc nào. */
-  .astryx-button::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: var(--bloom-fill);
-    clip-path: circle(var(--bloom) at var(--bloom-x, 50%) var(--bloom-y, 50%));
-    pointer-events: none;
+  /* Nút trắng trên nền gradient: cùng kiểu phím, cạnh tím nhạt. */
+  .more-link,
+  .deck-arrow {
+    border-radius: var(--radius-full);
+    background: var(--color-background-card);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--vnudocs-lilac) 55%, transparent),
+      0 var(--key) 0 var(--vnudocs-lilac),
+      0 calc(var(--key) + 0.5rem) 1rem -0.5rem
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
+  }
+
+  .on-dark .more-link {
+    background: color-mix(in srgb, var(--color-on-accent) 16%, transparent);
+    box-shadow:
+      inset 0 0 0 1px
+        color-mix(in srgb, var(--color-on-accent) 26%, transparent),
+      0 var(--key) 0 color-mix(in srgb, var(--color-on-accent) 22%, transparent);
+    color: var(--color-on-accent);
   }
 
   @media (hover: hover) and (pointer: fine) {
     .astryx-button:not(:disabled, [aria-disabled="true"]):hover {
-      color: var(--bloom-ink);
+      --key: 0.3125rem;
     }
 
-    .astryx-button:not(:disabled, [aria-disabled="true"]):hover::after {
-      --bloom: 142%;
+    .astryx-button:is(
+        [data-variant="primary"],
+        [data-variant="search"],
+        [data-variant="destructive"]
+      ):not(:disabled, [aria-disabled="true"]):hover {
+      filter: brightness(1.12);
     }
   }
 
+  .astryx-button:not(:disabled, [aria-disabled="true"]):active {
+    --key: 0rem;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .astryx-button::after {
-      transition: --bloom 480ms var(--ease-glide);
+    @media (hover: hover) and (pointer: fine) {
+      .astryx-button:where(
+          :not(
+            :disabled,
+            [aria-disabled="true"],
+            [aria-pressed],
+            [data-variant="ghost"]
+          )
+        ):hover,
+      :is(.more-link, .deck-arrow):hover {
+        transform: translateY(-0.125rem);
+      }
+
+      /* Giữ chuột trong nút khi nút đã nhô khỏi chỗ cũ, để không bị rung. */
+      .astryx-button:not([aria-pressed]):hover::before {
+        content: "";
+        position: absolute;
+        inset: 100% 0 -0.375rem;
+      }
     }
 
-    .astryx-button:active:where(:not(:disabled, [aria-disabled="true"])) {
-      transform: scale(0.96);
-      transition-duration: 90ms;
+    .astryx-button:active:where(:not(:disabled, [aria-disabled="true"])),
+    :is(.more-link, .deck-arrow):active {
+      transform: translateY(0.1875rem);
+      transition-duration: 60ms;
+    }
+
+    /* Mũi tên trong nút nhích theo hướng sẽ đi. */
+    .deck-arrow svg {
+      transition: translate 240ms var(--ease-spring);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .deck-arrow-back:hover svg {
+        translate: -0.1875rem 0;
+      }
+      .deck-arrow-next:hover svg {
+        translate: 0.1875rem 0;
+      }
     }
   }
 }

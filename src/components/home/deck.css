@@ -9,88 +9,124 @@
     max-width: calc(72rem + var(--gutter-left) + var(--gutter-right));
   }
 
+  /* Vòng sách do attach-deck.ts điều khiển, tư thế từng cuốn ở lib/deck.ts. */
   .deck {
-    --book-width: 12rem;
-    /* Sách tan dần ở hai mép màn hình thay vì bị cắt ngang. */
-    mask-image: linear-gradient(90deg, transparent, #000 9% 91%, transparent);
-  }
-
-  .deck-row {
-    display: flex;
-    gap: 0;
-    /* Đệm dưới đủ chỗ cho bóng của cuốn ở giữa, phần thừa trả lại bằng margin âm. */
-    padding: 4.5rem calc(50% - var(--book-width) / 2) 6rem;
-    margin-bottom: -2.5rem;
-    overflow: auto hidden;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    --book-width: 14.5rem;
+    /* Hai nút ôm dãy chấm ngay dưới cuốn ở giữa, không đè lên sách. */
+    display: grid;
+    grid-template-columns: 1fr auto auto auto 1fr;
+    align-items: center;
+    column-gap: 1.25rem;
+    padding-bottom: 0.75rem;
+    overflow-x: clip;
   }
 
   .deck-row > li {
-    position: relative;
-    flex: none;
     width: var(--book-width);
-    padding-inline: 0.5rem;
-    scroll-snap-align: center;
   }
 
-  .deck-controls {
-    position: relative;
-    display: flex;
-    align-items: center;
+  /* Sách trên kệ rộng 12rem; ở đây phóng cả cuốn, chữ vẫn nét. */
+  .deck-row .book-cover {
+    zoom: 1.2;
+  }
+
+  .deck-ring {
+    display: grid;
+    grid-column: 1 / -1;
     justify-content: center;
-    gap: 0.75rem;
+    padding-block: 4rem 3.25rem;
+    cursor: grab;
+    touch-action: pan-y;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .deck-row {
-      scroll-behavior: smooth;
-    }
-
-    @supports (animation-timeline: view(inline)) {
-      .deck-row > li {
-        animation: deck-turn linear both;
-        animation-timeline: view(inline);
-      }
-    }
+  .deck-ring[data-dragging] {
+    cursor: grabbing;
   }
 
-  /* 0% là sách ở mép phải, 50% là chính giữa, 100% là mép trái. */
-  @keyframes deck-turn {
-    0% {
-      z-index: 0;
-      transform: perspective(60rem) translateX(-7rem) rotateY(-46deg)
-        scale(0.84);
-    }
-    41% {
-      z-index: 8;
-      transform: perspective(60rem) translateX(0.5rem) rotateY(-30deg)
-        scale(0.94);
-    }
-    50% {
-      z-index: 10;
-      transform: perspective(60rem) translateX(0) rotateY(0deg) scale(1.2);
-    }
-    59% {
-      z-index: 8;
-      transform: perspective(60rem) translateX(-0.5rem) rotateY(30deg)
-        scale(0.94);
-    }
-    100% {
-      z-index: 0;
-      transform: perspective(60rem) translateX(7rem) rotateY(46deg) scale(0.84);
-    }
+  /* Đang kéo thì sách không mở bìa theo con trỏ. */
+  .deck-ring[data-dragging] > li {
+    pointer-events: none;
+  }
+
+  .deck-ring > li {
+    grid-area: 1 / 1;
+    will-change: transform;
+  }
+
+  .deck-still {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3.5rem 2.5rem;
+    padding: 4rem var(--gutter-right) 3.25rem var(--gutter-left);
+  }
+
+  .deck-empty {
+    margin-top: 2.5rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: var(--surface-radius);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .deck-arrow-back {
+    grid-column: 2;
+  }
+
+  .deck-arrow {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  /* Mỗi chấm là một môn, chấm dài là cuốn đang ở giữa. */
+  .deck-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.375rem;
+    height: 0.5rem;
+  }
+
+  .deck-dots > span {
+    width: 0.5rem;
+    border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--vnudocs-violet) 28%, transparent);
+  }
+
+  .deck-dots > [data-current] {
+    width: 1.625rem;
+    background: var(--vnudocs-violet);
   }
 
   @media (max-width: 45rem) {
     .deck {
-      mask-image: none;
+      --book-width: 13rem;
+      column-gap: 0.75rem;
     }
 
-    .deck-row {
-      padding-block: 3.25rem 5.5rem;
-      margin-bottom: -2.75rem;
+    .deck-row .book-cover {
+      zoom: 1.08;
+    }
+
+    .deck-ring {
+      padding-block: 3.25rem 2.75rem;
+    }
+
+    .deck-arrow {
+      width: 3rem;
+      height: 3rem;
+    }
+
+    .deck-dots {
+      gap: 0.25rem;
+    }
+
+    .deck-dots > span {
+      width: 0.375rem;
+      height: 0.375rem;
+    }
+
+    .deck-dots > [data-current] {
+      width: 1.25rem;
     }
   }
 

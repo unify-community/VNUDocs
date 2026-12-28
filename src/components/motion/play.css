@@ -58,7 +58,8 @@
     transition: transform 420ms var(--ease-enter);
   }
 
-  .confetti {
+  .confetti,
+  .burst {
     position: fixed;
     z-index: 60;
     pointer-events: none;
@@ -69,6 +70,62 @@
     width: 0.5rem;
     height: 0.8125rem;
     border-radius: 0.125rem;
+  }
+
+  .burst > span {
+    position: absolute;
+    top: -0.375rem;
+    left: -0.375rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    clip-path: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+  }
+
+  .burst[data-kind="up"] > span {
+    clip-path: polygon(
+      50% 0,
+      100% 55%,
+      68% 55%,
+      68% 100%,
+      32% 100%,
+      32% 55%,
+      0 55%
+    );
+  }
+
+  .burst[data-kind="down"] > span {
+    clip-path: polygon(
+      50% 100%,
+      100% 45%,
+      68% 45%,
+      68% 0,
+      32% 0,
+      32% 45%,
+      0 45%
+    );
+  }
+
+  /* Số cũ và số mới nằm chồng lên nhau, xem rolling-number.tsx. */
+  .rolling {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .rolling > span {
+    grid-area: 1 / 1;
+  }
+
+  .rolling-old {
+    opacity: 0;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -259,9 +316,17 @@
       animation: avatar-hop 460ms ease-in-out;
     }
 
-    /* Vừa vote hay lưu thì biểu tượng nảy một cái. */
-    .actions-card [aria-pressed="true"] svg {
-      animation: icon-pop 420ms var(--ease-spring);
+    .rolling[data-way="up"] {
+      --roll: 1;
+    }
+    .rolling[data-way="down"] {
+      --roll: -1;
+    }
+    .rolling-new {
+      animation: roll-in 360ms var(--ease-enter);
+    }
+    .rolling-old {
+      animation: roll-out 260ms var(--ease-enter) both;
     }
   }
 
@@ -280,9 +345,21 @@
     }
   }
 
-  @keyframes icon-pop {
+  @keyframes roll-in {
     from {
-      transform: scale(0.5) rotate(-14deg);
+      opacity: 0;
+      transform: translateY(calc(var(--roll) * 1.1em));
+    }
+  }
+
+  @keyframes roll-out {
+    from {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(calc(var(--roll) * -1.1em));
     }
   }
 

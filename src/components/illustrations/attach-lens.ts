@@ -1,6 +1,7 @@
 /** Tâm kính và độ phóng, theo đơn vị của hình vẽ. */
 export const LENS = { x: 176, y: 92, zoom: 1.5 };
-const VIEW_WIDTH = 260;
+/** Khung hình đủ chứa cả hai tờ giấy nghiêng, góc dưới không bị cắt. */
+export const LENS_VIEW = { width: 260, height: 204 };
 const RANGE = { minX: -112, maxX: 26, minY: -34, maxY: 46 };
 const SMOOTHING = 0.12;
 const INTRO_MS = 750;
@@ -57,7 +58,7 @@ export function attachLens(picture: SVGSVGElement | null) {
     window.clearTimeout(timer);
     const { left, top, width } = picture.getBoundingClientRect();
     if (width === 0) return;
-    const unit = VIEW_WIDTH / width;
+    const unit = LENS_VIEW.width / width;
     moveTo(
       clamp((event.clientX - left) * unit - LENS.x, RANGE.minX, RANGE.maxX),
       clamp((event.clientY - top) * unit - LENS.y, RANGE.minY, RANGE.maxY),
