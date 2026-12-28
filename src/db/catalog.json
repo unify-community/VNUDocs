@@ -3881,5 +3881,15 @@
   {"school": "VJU", "code": "VJU2001", "name": "Phương pháp luận nghiên cứu khoa học", "credits": 2, "source": "VJU800"},
   {"school": "VJU", "code": "VJU2033", "name": "Giới thiệu về hệ thống pháp luật Việt Nam", "credits": 2, "source": "VJU802"},
   {"school": "VJU", "code": "VJU2034", "name": "Viết học thuật", "credits": 2, "source": "VJU800"},
-  {"school": "VJU", "code": "VNU1001", "name": "Nhập môn công nghệ số và ứng dụng trí tuệ nhân tạo", "credits": 3, "source": "VJU800"}
+  {"school": "VJU", "code": "VNU1001", "name": "Nhập môn công nghệ số và ứng dụng trí tuệ nhân tạo", "credits": 3, "source": "VJU800"},
+{"school": "UED", "code": "EAM2052", "name": "Nhập môn đo lường và đánh giá trong giáo dục", "credits": 2, "source": "UED_EAM"},
+{"school": "UED", "code": "MAT1091", "name": "Giải tích 1", "credits": 3, "source": "UED_MAT"},
+{"school": "HUS", "code": "PHY3163", "name": "Phương pháp toán cho Vật lý 2", "credits": 3, "source": "HUS_PHY"},
+{"school": "HUS", "code": "PHY3608", "name": "Cơ học thống kê", "credits": 4, "source": "HUS_PHY"},
+{"school": "USSH", "code": "PSY2034", "name": "Giải phẫu và sinh lý hệ thần kinh", "credits": 2, "source": "USSH_PSY"},
+{"school": "USSH", "code": "PSY2031", "name": "Tâm lý học quản lý", "credits": 3, "source": "USSH_PSY"},
+{"school": "USSH", "code": "ARO3002", "name": "Soạn thảo và ban hành văn bản quản lý", "credits": 3, "source": "USSH_ARO"},
+{"school": "UEB", "code": "BSA1053", "name": "Nguyên lý thống kê kinh tế", "credits": 3, "source": "UEB_STAT"},
+{"school": "UEB", "code": "INE1051", "name": "Kinh tế vĩ mô", "credits": 3, "source": "UEB_STAT"},
+{"school": "UEB", "code": "INE2018", "name": "Phân tích chi phí và lợi ích", "credits": 3, "source": "UEB_STAT"}
 ]
