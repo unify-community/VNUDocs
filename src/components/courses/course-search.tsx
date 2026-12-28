@@ -3,26 +3,18 @@
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@astryxdesign/core/SegmentedControl";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { Glass } from "@/components/glass/glass";
 import {
   parseCourseFilters,
-  studyYears,
   toCourseSearch,
   type CourseFilters,
   type SchoolShelf,
 } from "@/lib/course-filters";
-import { studyYearLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { COURSE_RESULTS_ID, COURSE_SEARCH_ID } from "./element-ids";
 import { SchoolShelfPicker } from "./school-shelf";
-
-const ALL = "all";
 
 /** Đọc thẳng từ thanh địa chỉ, vì useSearchParams cập nhật sau một nhịp. */
 const readFilters = (schools: readonly School[]) =>
@@ -34,7 +26,7 @@ interface CourseSearchFormProps {
   filters: CourseFilters;
 }
 
-/** Ô lọc, nhóm nút năm và dãy trường. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
+/** Ô lọc và dãy trường. Danh sách bên dưới đọc cùng bộ lọc từ URL. */
 export function CourseSearchForm({
   shelves,
   courseCount,
@@ -42,7 +34,7 @@ export function CourseSearchForm({
 }: CourseSearchFormProps) {
   const schools = shelves.map(({ school }) => school);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { query = "", year, school } = filters;
+  const { query = "", school } = filters;
 
   // Ô nhập không bị điều khiển để bộ gõ tiếng Việt không mất dấu. Chỉ ghi lại
   // khi URL đổi từ nơi khác: nút Back, nút xóa bộ lọc hay liên kết trên navbar.
@@ -92,23 +84,6 @@ export function CourseSearchForm({
           />
         </Glass>
       </form>
-      <SegmentedControl
-        label="Năm học"
-        size="lg"
-        value={year ?? ALL}
-        onChange={(value) =>
-          change({ year: studyYears.find((item) => item === value) }, "push")
-        }
-      >
-        <SegmentedControlItem value={ALL} label="Tất cả" />
-        {studyYears.map((item) => (
-          <SegmentedControlItem
-            key={item}
-            value={item}
-            label={studyYearLabels[item]}
-          />
-        ))}
-      </SegmentedControl>
       {shelves.length > 1 && (
         <SchoolShelfPicker
           shelves={shelves}

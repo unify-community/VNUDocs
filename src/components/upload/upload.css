@@ -131,6 +131,21 @@
     font-size: 1.3125rem;
   }
 
+  /* Màn hình cảm ứng không kéo thả được tệp, nên không mời kéo. */
+  .tap-hint {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .drop-hint {
+      display: none;
+    }
+
+    .tap-hint {
+      display: inline;
+    }
+  }
+
   .picked-file {
     display: flex;
     flex-wrap: wrap;

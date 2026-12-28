@@ -104,13 +104,12 @@ const mix = (color: string, amount: number) =>
   `color-mix(in srgb, var(${color}) ${amount}%, transparent)`;
 
 // Nút có khối: sáng dần lên phía trên, một nét sáng ở mép trên và bóng cùng tông
-// màu nút. Bóng đậm và xa hơn khi rê chuột.
+// màu nút. Rê chuột thì bóng xa hơn, còn màu loang ra do motion/controls.css lo.
 const raised = (tint: string) => ({
   backgroundImage: `linear-gradient(${mix("--color-on-accent", 20)}, transparent 70%)`,
   boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 28)}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 24)}, 0 8px 16px -8px ${mix(tint, 60)}`,
 });
 const raisedHover = (tint: string) => ({
-  backgroundImage: `linear-gradient(${mix("--color-on-accent", 26)}, transparent 80%)`,
   boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 36)}, 0 2px 4px ${mix("--vnudocs-shadow-tint", 20)}, 0 16px 26px -10px ${mix(tint, 70)}`,
 });
 // Nút phụ là miếng kính tím nhạt có viền sáng.
@@ -234,6 +233,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-leaf-dark": "#2f7356",
     "--vnudocs-shelf-light": "#a29bdc",
     "--vnudocs-shelf-dark": "#776cb9",
+    "--vnudocs-metal-bright": "#f3f2fb",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
     // Viền đứt của ô kéo tệp.
@@ -315,7 +315,6 @@ export const vnudocsTheme = defineTheme({
         backgroundImage: `linear-gradient(${mix("--color-background-card", 55)}, ${mix("--color-background-card", 10)})`,
         boxShadow: `${glassRing}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 10)}`,
         ":hover": {
-          backgroundImage: `linear-gradient(${mix("--color-background-card", 85)}, ${mix("--color-background-card", 40)})`,
           boxShadow: `${glassRing}, 0 12px 22px -12px ${mix("--vnudocs-shadow-tint", 45)}`,
         },
       },
@@ -324,11 +323,7 @@ export const vnudocsTheme = defineTheme({
         backgroundColor: "var(--vnudocs-violet)",
         color: "var(--color-on-accent)",
         ...raised("--vnudocs-violet"),
-        ":hover": {
-          backgroundColor:
-            "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
-          ...raisedHover("--vnudocs-violet"),
-        },
+        ":hover": raisedHover("--vnudocs-violet"),
       },
       // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
       "variant:destructive": {
@@ -341,14 +336,9 @@ export const vnudocsTheme = defineTheme({
         backgroundColor: "var(--vnudocs-blush)",
         color: "var(--vnudocs-blood)",
       },
-      // Lớp phủ hover mặc định là màu đen, không thấy được trên nút đen.
       "variant:primary": {
         ...raised("--vnudocs-shadow-tint"),
-        ":hover": {
-          backgroundColor:
-            "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
-          ...raisedHover("--vnudocs-shadow-tint"),
-        },
+        ":hover": raisedHover("--vnudocs-violet"),
       },
     },
   },

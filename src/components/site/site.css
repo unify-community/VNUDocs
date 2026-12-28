@@ -23,15 +23,11 @@
   }
 
   /*
-   * Trang hiện tại nằm trên viên nền trắng đứng yên. Rê chuột chỉ hiện nền mờ
-   * ngay tại mục đó, không có gì chạy theo chuột.
+   * Trang hiện tại nằm trên viên nền trắng. Rê chuột thì màu loang ra ngay trong
+   * mục đó (`--bloom-fill`, xem controls.css), không có gì chạy theo chuột.
    */
   .nav-tab {
-    --color-overlay-hover: color-mix(
-      in srgb,
-      var(--color-accent) 8%,
-      transparent
-    );
+    --color-overlay-hover: transparent;
     --color-overlay-pressed: color-mix(
       in srgb,
       var(--color-accent) 12%,
@@ -41,7 +37,7 @@
   }
 
   .nav-tab[aria-current] {
-    --color-overlay-hover: transparent;
+    --bloom-fill: transparent;
     background-color: color-mix(
       in srgb,
       var(--color-background-card) 94%,
@@ -81,7 +77,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .nav-tabs::after {
-        transition: inset 420ms var(--ease-glide);
+        transition: inset 520ms var(--ease-spring);
       }
     }
   }
@@ -97,45 +93,132 @@
     --color-overlay-pressed: transparent;
   }
 
-  /* Hai trang của logo xoay quanh gáy, như cuốn sách hé mở. */
-  .logo-left,
-  .logo-right {
+  /*
+   * Rê vào logo thì hai tờ giấy nối nhau lật từ trang phải sang trang trái, đổi
+   * dần từ cam sang tím; rê ra thì lật về. Lúc đứng yên, giấy nằm khít trên trang.
+   */
+  .logo-leaf {
+    transform-box: fill-box;
+    /* Gáy sách cách mép trái tờ giấy 8 đơn vị của hình vẽ. */
+    transform-origin: -8px 100%;
+    fill: var(--vnudocs-logo-coral);
+  }
+
+  .nav-logo svg {
+    overflow: visible;
+  }
+
+  /* Menu trên điện thoại: dòng cao, chữ to, bấm bằng ngón cái không trượt. */
+  .nav-menu {
+    min-width: min(17rem, calc(100vw - 1.5rem));
+  }
+
+  .nav-menu [role="menuitem"] {
+    min-height: 3.125rem;
+    padding-inline: 1rem;
+  }
+
+  .nav-menu [role="menuitem"],
+  .nav-menu [role="menuitem"] span {
+    font-size: 1.0625rem;
+  }
+
+  /* Đoạn văn ngắn không để rơi một chữ lẻ xuống dòng cuối. */
+  main :is(p, legend) {
+    text-wrap: pretty;
+  }
+
+  /* Dấu mở menu trên điện thoại */
+
+  .menu-glyph {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+
+  .menu-glyph path {
     transform-box: view-box;
-    transform-origin: 50% 100%;
+    transform-origin: 50% 50%;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-glyph path:first-child {
+    transform: translateY(14.5%) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-glyph path:last-child {
+    transform: translateY(-14.5%) rotate(-45deg);
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .menu-glyph path {
+      transition: transform 320ms var(--ease-glide);
+    }
+
     .nav-menu,
     .account-menu {
       transform-origin: 100% 0;
       animation: menu-open 260ms cubic-bezier(0.32, 0.72, 0, 1);
     }
 
-    .nav-logo svg,
-    .logo-left,
-    .logo-right {
+    /* Từng mục trôi vào nối nhau ngay sau khi menu mở. */
+    :is(.nav-menu, .account-menu) [role="menuitem"] {
+      animation: menu-item-in 340ms var(--ease-enter) backwards;
+    }
+    :is(.nav-menu, .account-menu) [role="menuitem"]:nth-of-type(n + 2) {
+      animation-delay: 35ms;
+    }
+    :is(.nav-menu, .account-menu) [role="menuitem"]:nth-of-type(n + 4) {
+      animation-delay: 75ms;
+    }
+    :is(.nav-menu, .account-menu) [role="menuitem"]:nth-of-type(n + 6) {
+      animation-delay: 115ms;
+    }
+
+    .nav-logo svg {
       transition: transform 260ms var(--ease-enter);
     }
 
     .nav-logo:active svg {
-      transform: scale(0.95);
+      transform: scale(0.92);
       transition-duration: 90ms;
     }
 
-    .nav-logo:active .logo-left {
-      transform: rotate(-7deg);
+    .logo-leaf {
+      transition:
+        transform 620ms var(--ease-turn),
+        fill 620ms var(--ease-turn);
     }
-    .nav-logo:active .logo-right {
-      transform: rotate(7deg);
+
+    .logo-leaf + .logo-leaf {
+      transition-delay: 110ms;
     }
   }
 
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .nav-logo:hover .logo-left {
-      transform: rotate(-7deg);
+    .nav-logo:hover .logo-leaf {
+      transform: scaleX(-1);
+      fill: var(--vnudocs-violet);
+      animation: leaf-lift 620ms var(--ease-turn);
     }
-    .nav-logo:hover .logo-right {
-      transform: rotate(7deg);
+
+    .nav-logo:hover .logo-leaf + .logo-leaf {
+      animation-delay: 110ms;
+    }
+  }
+
+  /* Mép tờ giấy bổng lên giữa chừng, để thấy là lật chứ không phải co lại. */
+  @keyframes leaf-lift {
+    50% {
+      rotate: -9deg;
+      scale: 1 1.06;
+    }
+  }
+
+  @keyframes menu-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
     }
   }
 
@@ -332,7 +415,7 @@
     }
   }
 
-  /* Bộ lọc năm xuống dòng dưới để hình không che. */
+  /* Ô tìm dừng trước hình minh họa ở góc phải. */
   @media (min-width: 67.5rem) {
     .page-banner:has(.banner-courses) .course-search {
       padding-right: 18.5rem;
@@ -350,11 +433,12 @@
   /* Sách trang trí: hàng sách đăng nhập, trang 404 và chân trang. */
 
   .shelf-book {
+    position: relative;
     flex: none;
     width: calc(2.5rem * var(--book-scale, 1));
     height: calc(var(--book-height) * 1rem * var(--book-scale, 1));
     border-radius: calc(0.5rem * var(--book-scale, 1))
-      calc(0.5rem * var(--book-scale, 1)) 0.125rem 0.125rem;
+      calc(0.5rem * var(--book-scale, 1)) 0 0;
     --band: calc(0.1875rem * var(--book-scale, 1));
     /* Hai cặp vạch, rồi khối sáng tối của gáy cong. */
     background:
@@ -372,6 +456,15 @@
       var(--book-fill);
   }
 
+  /* Chân sách nối dài xuống sau mặt kệ, để kéo sách lên không hở khoảng trống. */
+  .shelf-book::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% - 1px) 0 auto;
+    height: calc(0.7rem * var(--book-scale, 1) + 1px);
+    background: var(--spine-light), var(--book-fill);
+  }
+
   .shelf-row {
     display: flex;
     align-items: flex-end;
@@ -380,6 +473,8 @@
   }
 
   .shelf-board {
+    position: relative;
+    z-index: 1;
     height: 1rem;
     border-radius: 0.3125rem;
     background: linear-gradient(
@@ -438,18 +533,6 @@
     .footer-shelf
     > .shelf-row {
     display: none;
-  }
-
-  @keyframes cat-breath {
-    to {
-      transform: scale(1.015, 1.04);
-    }
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .footer-cat {
-      animation: cat-breath 3.6s ease-in-out infinite alternate;
-    }
   }
 
   @media (max-width: 45rem) {

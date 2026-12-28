@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { isFacultyOf } from "@/lib/faculties";
 import { schools } from "@/lib/labels";
 import { getNicknameError } from "@/lib/profile";
 const field = z.string().trim().min(1).max(100);
 
-export const onboardingSchema = z.object({
+const profileSchema = z.object({
   school: z.enum(schools).exclude(["VNU"]),
   // Cùng quy tắc với biểu mẫu hồ sơ.
   nickname: z
@@ -17,8 +18,12 @@ export const onboardingSchema = z.object({
   privacy: z.literal(true),
   showOnLeaderboard: z.boolean().optional(),
 });
+export const onboardingSchema = profileSchema.refine(
+  ({ school, faculty }) => isFacultyOf(school, faculty),
+  { path: ["faculty"] },
+);
 /** Sửa hồ sơ: gửi trường nào thì đổi trường đó. */
-export const profilePatchSchema = onboardingSchema
+export const profilePatchSchema = profileSchema
   .pick({
     school: true,
     faculty: true,

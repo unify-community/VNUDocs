@@ -416,6 +416,7 @@
     --vnudocs-leaf-dark: #2f7356;
     --vnudocs-shelf-light: #a29bdc;
     --vnudocs-shelf-dark: #776cb9;
+    --vnudocs-metal-bright: #f3f2fb;
     --vnudocs-metal-light: #cfcbea;
     --vnudocs-metal-dark: #9a94c4;
     --vnudocs-rope: #8d87d8;
@@ -695,7 +696,6 @@
 
   @media (hover: hover) {
   .astryx-button[data-variant="secondary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-image: linear-gradient(color-mix(in srgb, var(--color-background-card) 85%, transparent), color-mix(in srgb, var(--color-background-card) 40%, transparent));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 12px 22px -12px color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
   }
   }
@@ -709,8 +709,6 @@
 
   @media (hover: hover) {
   .astryx-button[data-variant="search"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-color: color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent));
-    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent);
   }
   }
@@ -727,9 +725,7 @@
 
   @media (hover: hover) {
   .astryx-button[data-variant="primary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-color: color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris));
-    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-shadow-tint) 70%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent);
   }
   }
 

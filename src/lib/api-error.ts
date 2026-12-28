@@ -18,6 +18,7 @@ const missingDocument =
   "Tài liệu này không còn trên VNUDocs. Bạn tìm tài liệu khác nhé.";
 
 const messages: Record<string, string> = {
+  INVALID_FACULTY: "Khoa này không thuộc trường đã chọn. Chọn lại khoa.",
   NETWORK: "Chưa kết nối được. Kiểm tra mạng rồi thử lại.",
   LOGIN_REQUIRED: signInAgain,
   UNAUTHORIZED: signInAgain,

@@ -327,6 +327,7 @@ export const vnudocsTheme = {
     "--vnudocs-leaf-dark": "#2f7356",
     "--vnudocs-shelf-light": "#a29bdc",
     "--vnudocs-shelf-dark": "#776cb9",
+    "--vnudocs-metal-bright": "#f3f2fb",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
     "--vnudocs-rope": "#8d87d8",
@@ -390,6 +391,7 @@ export const vnudocsTheme = {
     "--vnudocs-leaf-dark": "vnudocs",
     "--vnudocs-shelf-light": "vnudocs",
     "--vnudocs-shelf-dark": "vnudocs",
+    "--vnudocs-metal-bright": "vnudocs",
     "--vnudocs-metal-light": "vnudocs",
     "--vnudocs-metal-dark": "vnudocs",
     "--vnudocs-rope": "vnudocs",
@@ -636,7 +638,6 @@ export const vnudocsTheme = {
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent))",
         "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 10%, transparent)",
         ":hover": {
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 85%, transparent), color-mix(in srgb, var(--color-background-card) 40%, transparent))",
           "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 12px 22px -12px color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent)"
         }
       },
@@ -646,8 +647,6 @@ export const vnudocsTheme = {
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
         "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-violet) 60%, transparent)",
         ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
           "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent)"
         }
       },
@@ -659,9 +658,7 @@ export const vnudocsTheme = {
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
         "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-shadow-tint) 60%, transparent)",
         ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
-          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
-          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-shadow-tint) 70%, transparent)"
+          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent)"
         }
       }
     },

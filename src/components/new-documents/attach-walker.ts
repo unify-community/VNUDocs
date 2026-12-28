@@ -1,5 +1,10 @@
-/** Tốc độ đi, px mỗi giây. */
-const SPEED = 150;
+/** Tốc độ đi nhanh nhất, px mỗi giây. */
+const SPEED = 170;
+/** Tốc độ bắt kịp mong muốn, mỗi giây: càng nhỏ thì lấy đà và dừng càng êm. */
+const PICK_UP = 8;
+/** Còn cách đích d px thì chỉ đi nhanh d nhân số này, nên mèo dừng từ từ. */
+const BRAKE = 2.2;
+const ARRIVED = 0.6;
 /** Đích phải xa hơn chừng này thì mèo mới cất bước. */
 const MIN_STEP = 28;
 const TEXT_GAP = 32;
@@ -40,6 +45,7 @@ export function attachWalker(cat: HTMLElement | null) {
     return;
   }
   let x = 0;
+  let speed = 0;
   let goal = 0;
   let last = 0;
   let frame = 0;
@@ -47,10 +53,16 @@ export function attachWalker(cat: HTMLElement | null) {
   let isVisible = false;
 
   const step = (now: number) => {
-    const move = Math.min(now - last, 50) * (SPEED / 1000);
+    const seconds = Math.min(now - last, 50) / 1000;
     last = now;
     const rest = goal - x;
-    x = Math.abs(rest) <= move ? goal : x + Math.sign(rest) * move;
+    const wanted = Math.min(SPEED, Math.max(-SPEED, rest * BRAKE));
+    speed += (wanted - speed) * Math.min(1, PICK_UP * seconds);
+    x += speed * seconds;
+    if (Math.abs(rest) < ARRIVED) {
+      x = goal;
+      speed = 0;
+    }
     cat.style.translate = `${x.toFixed(1)}px 0`;
     if (x === goal) {
       frame = 0;

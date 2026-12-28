@@ -370,34 +370,68 @@
     position: absolute;
     inset: 0 0 auto;
     z-index: 2;
-    width: 34rem;
+    width: 38.5rem;
     margin-inline: auto;
     transform: perspective(1800px) rotateX(7deg);
   }
 
   .laptop-lid {
-    padding: 0.875rem;
-    border-radius: 1.625rem;
-    background: var(--color-accent);
+    position: relative;
+    /* Cạnh sát bản lề của thân máy hẹp hơn mép trước, xem laptop-deck.tsx. */
+    margin-inline: 5.84%;
+    padding: 1.125rem 0.8125rem 0.8125rem;
+    border-radius: 1.5rem 1.5rem 0.375rem 0.375rem;
+    background: var(--vnudocs-screen);
+    /* Viền kim loại mỏng ôm ngoài kính đen, sáng ở mép trên. */
     box-shadow:
-      0 50px 80px -30px
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 60%, transparent),
-      inset 0 0 0 2px var(--vnudocs-plum-edge);
+      inset 0 0 0 1px
+        color-mix(in srgb, var(--color-background-card) 14%, transparent),
+      0 0 0 1.5px var(--vnudocs-metal-light),
+      0 0 0 3px var(--vnudocs-metal-dark),
+      0 -1px 0 3px var(--color-background-card),
+      0 44px 80px -34px
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 62%, transparent);
+  }
+
+  .laptop-camera {
+    position: absolute;
+    top: 0.4375rem;
+    left: 50%;
+    width: 0.3125rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      var(--vnudocs-iris),
+      var(--vnudocs-plum) 60%
+    );
+    translate: -50%;
   }
 
   .laptop-screen {
     position: relative;
     overflow: hidden;
-    border-radius: 0.875rem;
-    background: var(--vnudocs-haze);
+    border-radius: 0.6875rem 0.6875rem 0.25rem 0.25rem;
+    background: linear-gradient(
+      150deg,
+      var(--vnudocs-aurora-sky),
+      var(--vnudocs-aurora-iris) 52%,
+      var(--vnudocs-aurora-rose)
+    );
   }
 
   .laptop-bar {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background: var(--color-background-card);
+    padding: 0.625rem 0.75rem 0.625rem 1.125rem;
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 82%,
+      transparent
+    );
+    box-shadow: 0 1px 0
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 8%, transparent);
     font-size: 0.9375rem;
     font-weight: 600;
   }
@@ -428,10 +462,14 @@
     grid-area: 1 / 1;
     min-width: 0;
     opacity: 0;
-    transition: opacity 250ms ease;
+    transform: translateY(0.375rem);
+    transition:
+      opacity 320ms ease,
+      transform 480ms var(--ease-enter);
   }
 
   .laptop-page[data-active="true"] {
+    transform: none;
     opacity: 1;
   }
 
@@ -478,8 +516,10 @@
   .laptop-sheet {
     min-height: 17.75rem;
     padding: 1.25rem 1.375rem;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     background: var(--color-background-card);
+    box-shadow: 0 12px 28px -16px
+      color-mix(in srgb, var(--vnudocs-shadow-tint) 48%, transparent);
   }
 
   .laptop-title {
@@ -506,17 +546,19 @@
     background: var(--vnudocs-butter-pale);
   }
 
-  .laptop-base {
-    height: 1.25rem;
-    margin-inline: -2.25rem;
-    border-radius: 0.25rem 0.25rem 1.375rem 1.375rem;
-    background: linear-gradient(
-      var(--color-background-card),
-      var(--vnudocs-metal-light) 14%,
-      var(--vnudocs-metal-dark)
-    );
-    box-shadow: 0 1.5rem 2.5rem -0.75rem
-      color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
+  /* Bóng tiếp xúc hẹp sát chân máy, bóng rộng tỏa xuống dưới. */
+  .laptop-deck {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    filter: drop-shadow(
+        0 0.375rem 0.25rem
+          color-mix(in srgb, var(--vnudocs-shadow-tint) 22%, transparent)
+      )
+      drop-shadow(
+        0 1.5rem 1.5rem
+          color-mix(in srgb, var(--vnudocs-shadow-tint) 30%, transparent)
+      );
   }
 
   .laptop-scene {
@@ -608,6 +650,7 @@
   }
 
   .type-card-text {
+    text-wrap: balance;
     margin-top: 0.125rem;
     font-size: 0.9375rem;
   }
@@ -759,6 +802,8 @@
    * người hạng dưới vẫn không cao hơn người hạng trên.
    */
   .podium {
+    /* Bục trồi lên từ dưới sàn, nên cắt đúng ở mép sàn, ba phía kia để thoáng. */
+    clip-path: inset(-12rem -4rem 0);
     display: flex;
     align-items: flex-end;
     justify-content: center;
@@ -768,7 +813,7 @@
 
   /* Hạng đầu đứng giữa, hạng nhì bên trái. DOM vẫn theo thứ tự hạng. */
   .podium li {
-    --step: 4.25rem;
+    --step: 5rem;
     --vnudocs-avatar-fill: var(--vnudocs-coral);
     position: relative;
     flex: 1;
@@ -778,7 +823,7 @@
   }
 
   .podium li:nth-child(1) {
-    --step: 9rem;
+    --step: 9.75rem;
     --vnudocs-avatar-fill: var(--vnudocs-butter);
     order: 2;
     flex-grow: 1.15;
@@ -786,7 +831,7 @@
   }
 
   .podium li:nth-child(2) {
-    --step: 6.25rem;
+    --step: 7rem;
     --vnudocs-avatar-fill: var(--vnudocs-sky);
     order: 1;
   }
@@ -835,9 +880,9 @@
     height: 30rem;
     margin: -15rem;
     background: repeating-conic-gradient(
-      color-mix(in srgb, var(--vnudocs-butter-pale) 22%, transparent) 0 3deg,
+      color-mix(in srgb, var(--vnudocs-butter-pale) 15%, transparent) 0 3deg,
       transparent 9deg 21deg,
-      color-mix(in srgb, var(--vnudocs-butter-pale) 22%, transparent) 30deg
+      color-mix(in srgb, var(--vnudocs-butter-pale) 15%, transparent) 30deg
     );
     mask-image: radial-gradient(closest-side, #000 18%, transparent);
     pointer-events: none;
@@ -962,28 +1007,84 @@
     font-size: 1.25rem;
   }
 
-  /* Bục như khối kính màu: mép trên sáng, chân tan vào nền của bảng. */
+  /* Mặt trên của bục, nhìn hơi từ trên xuống. Người đứng ngay trên mặt này. */
+  .podium-lid {
+    display: block;
+    height: 0.75rem;
+    margin-top: 0.625rem;
+    background: linear-gradient(
+      color-mix(
+        in srgb,
+        var(--vnudocs-avatar-fill) 62%,
+        var(--vnudocs-shadow-tint)
+      ),
+      color-mix(
+        in srgb,
+        var(--vnudocs-avatar-fill) 45%,
+        var(--color-background-card)
+      )
+    );
+    clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  }
+
+  /* Mặt trước của bục: sáng ở mép trên, chân tan vào nền của bảng. */
   .podium-step {
     position: relative;
     overflow: hidden;
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
     height: var(--step);
-    margin-top: 0.75rem;
-    padding-top: 1rem;
-    border-radius: 1.125rem 1.125rem 0 0;
+    padding-top: 0.875rem;
     background:
       linear-gradient(
-        100deg,
-        color-mix(in srgb, var(--color-background-card) 26%, transparent),
-        transparent 45%
+        90deg,
+        color-mix(in srgb, var(--color-background-card) 30%, transparent),
+        transparent 30% 74%,
+        color-mix(in srgb, var(--vnudocs-shadow-tint) 16%, transparent)
       ),
       linear-gradient(
-        var(--vnudocs-avatar-fill) 3.5rem,
-        color-mix(in srgb, var(--vnudocs-avatar-fill) 30%, transparent)
+        var(--vnudocs-avatar-fill) 3.75rem,
+        color-mix(in srgb, var(--vnudocs-avatar-fill) 34%, transparent)
       );
-    box-shadow: inset 0 0.1875rem 0
-      color-mix(in srgb, var(--color-background-card) 65%, transparent);
+    box-shadow: inset 0 0.125rem 0
+      color-mix(in srgb, var(--color-background-card) 80%, transparent);
     color: var(--color-on-light);
+  }
+
+  .podium-reward {
+    position: relative;
+    z-index: 1;
+    padding: 0.125rem 0.625rem;
+    border-radius: var(--radius-full);
+    background: color-mix(
+      in srgb,
+      var(--color-background-card) 72%,
+      transparent
+    );
+    font-family: var(--font-family-heading);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .podium li:nth-child(1) .podium-reward {
+    font-size: 1.125rem;
+  }
+
+  /* Bề rộng giữ theo số cuối nên chữ bên cạnh không xê dịch khi số đang chạy. */
+  .point-count {
+    display: inline-block;
+    min-width: calc(var(--digits) * 1ch);
+    counter-reset: points var(--points);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .point-count::before {
+    content: counter(points);
   }
 
   /* Vệt sáng quét chéo mặt bục, đứng ngoài khung khi không chạy. */
@@ -1015,7 +1116,7 @@
   }
 
   .podium li:nth-child(2) .podium-rank {
-    font-size: 2.5rem;
+    font-size: 2.375rem;
   }
 
   /* Hai dòng dưới bục nối liền chân bục, cùng một mặt sàn. */
@@ -1646,11 +1747,6 @@
       margin-bottom: 0.75rem;
     }
 
-    /* Chân máy không được thò ra ngoài màn hình. */
-    .laptop-base {
-      margin-inline: -0.5rem;
-    }
-
     .type-card {
       position: static;
       width: auto;
@@ -1716,12 +1812,17 @@
     }
 
     .laptop-lid {
-      padding: 0.5rem;
-      border-radius: 1.125rem;
+      padding: 0.8125rem 0.5rem 0.5rem;
+      border-radius: 1.125rem 1.125rem 0.25rem 0.25rem;
+    }
+
+    .laptop-camera {
+      top: 0.3125rem;
+      width: 0.25rem;
     }
 
     .laptop-screen {
-      border-radius: 0.75rem;
+      border-radius: 0.625rem 0.625rem 0.1875rem 0.1875rem;
     }
 
     .laptop-bar {
@@ -1753,10 +1854,6 @@
     .laptop-note {
       padding: 0.5rem 0.75rem;
       font-size: 0.875rem;
-    }
-
-    .laptop-base {
-      height: 0.75rem;
     }
 
     .type-card-face {

@@ -218,6 +218,11 @@
       transform-origin: 50% 100%;
     }
 
+    /* Quay người chứ không lật phắt sang bên kia. */
+    .walking-cat > svg {
+      transition: transform 320ms var(--ease-turn);
+    }
+
     .walking-cat[data-poked] {
       animation: cat-jump 720ms ease-in-out;
     }

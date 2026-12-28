@@ -10,7 +10,7 @@ import { DocumentIllustration } from "@/components/illustrations/document-illust
 import { SoftGradient } from "@/components/soft-gradient";
 import { getCourses, getDocuments } from "@/lib/data/sample";
 import type { IllustrationName } from "@/lib/document-illustration";
-import type { LeaderboardEntry } from "@/lib/scoring";
+import { getRankingRewards, type LeaderboardEntry } from "@/lib/scoring";
 
 const illustrations: { name: IllustrationName; use: string }[] = [
   { name: "ai", use: "Môn trí tuệ nhân tạo" },
@@ -90,7 +90,10 @@ export async function HomeSamples() {
           >
             <SoftGradient layout="dusk" />
             <Heading level={3}>{name}</Heading>
-            <Podium entries={entries} />
+            <Podium
+              rewards={getRankingRewards({ year: 2027, half: 1 })}
+              entries={entries}
+            />
           </VStack>
         ))}
       </Grid>

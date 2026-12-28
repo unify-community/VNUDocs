@@ -25,8 +25,8 @@ import type { User } from "@/lib/types";
 const fieldOrder: readonly SetupField[] = [
   "nickname",
   "school",
-  "cohort",
   "faculty",
+  "cohort",
 ];
 
 const toFieldId = (name: SetupField) => `profile-${name}`;
@@ -90,9 +90,9 @@ export function ProfileForm({ user }: { user: User }) {
       <NicknameField {...getFieldProps("nickname")} />
       <div className="setup-pair">
         <SchoolField {...getFieldProps("school")} />
-        <CohortField {...getFieldProps("cohort")} />
+        <FacultyField {...getFieldProps("faculty")} />
       </div>
-      <FacultyField {...getFieldProps("faculty")} />
+      <CohortField {...getFieldProps("cohort")} />
       <Button
         type="submit"
         variant="primary"

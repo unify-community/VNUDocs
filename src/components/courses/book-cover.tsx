@@ -21,6 +21,8 @@ interface BookCoverProps {
   documentCount: number;
   /** "large" là hình trang trí đầu trang môn học, không phải liên kết. */
   size?: "normal" | "large";
+  /** Bản lặp của một cuốn đã có trên trang: bàn phím bỏ qua. */
+  isRepeat?: boolean;
 }
 
 /** Bìa sách của một môn, cùng màu với gáy sách trên kệ ở trang chủ. */
@@ -28,6 +30,7 @@ export function BookCover({
   course,
   documentCount,
   size = "normal",
+  isRepeat = false,
 }: BookCoverProps) {
   const { slug, code, name, aliases } = course;
   const { tone, height } = getBookSpine(slug, name);
@@ -55,7 +58,12 @@ export function BookCover({
     );
   }
   return (
-    <Link href={`/courses/${slug}`} className={className}>
+    <Link
+      href={`/courses/${slug}`}
+      prefetch={isRepeat ? false : undefined}
+      tabIndex={isRepeat ? -1 : undefined}
+      className={className}
+    >
       {papers}
       <span className="book-face">
         <span className="book-name">{name}</span>

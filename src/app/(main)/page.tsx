@@ -12,7 +12,7 @@ import {
 } from "@/lib/data";
 import { mergeCommonCourses } from "@/lib/course-filters";
 import { pickCourses } from "@/lib/course-picker";
-import { getRankingTermLabel } from "@/lib/scoring";
+import { getRankingRewards, getRankingTermLabel } from "@/lib/scoring";
 import { createPageMetadata, siteDescription } from "@/lib/site";
 import type { Course } from "@/lib/types";
 
@@ -73,6 +73,7 @@ export default async function HomePage() {
       <NoticeBoard documents={documents} isSample={isSampleData} />
       <Contributors
         entries={entries.slice(0, CONTRIBUTOR_COUNT)}
+        rewards={getRankingRewards(term)}
         caption={isSampleData ? `${termLabel}, dữ liệu mẫu` : termLabel}
       />
     </>

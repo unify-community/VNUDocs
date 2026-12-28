@@ -69,7 +69,8 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Cửa sổ nổi có `maxHeight="var(--card-height)"`: phần dưới bàn phím ảo cuộn được, nút gửi không bị che.
 - Ô nhập khai đúng bàn phím: email, số điện thoại, số, đường dẫn. Mã và nickname tắt tự sửa chữ.
 - Kính bẻ cong không chạy trên màn hình cảm ứng, chỉ còn kính mờ, vì phải vẽ lại mỗi khung hình khi cuộn.
-- Menu cách navbar 8px, thẳng mép phải navbar. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
+- Menu cách navbar 8px, thẳng mép phải navbar, dòng cao 50px, chữ 17px. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
+- Màn hình từ 22.4rem trở xuống: avatar, nhãn điểm và nhãn thưởng trên bục thu nhỏ để tên không gãy từng chữ. Màn hình cảm ứng không hiện câu mời kéo tệp.
 - Dãy bìa sách ở trang chủ tan dần ở hai mép màn hình; trên điện thoại thì chạy sát mép, không làm mờ.
 - Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
 
@@ -99,9 +100,9 @@ Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surfac
 ## Nút
 
 - Màu, khối sáng và bóng của nút nằm trong theme (`raised`, `raisedHover`). Phản hồi khi rê và nhấn nằm trong `src/components/motion/controls.css`, dùng chung cho mọi nút Astryx. Trang không tự đặt bóng hay chuyển động riêng cho nút.
-- Rê chuột: nút nhấc 2px, bóng xa hơn. Nút chính và nút tìm có một vệt sáng lướt qua một lần. Nhấn: còn 96%.
+- Rê chuột: màu của nút loang ra từ đúng chỗ con trỏ đi vào (`attach-bloom.ts` ghi `--bloom-x`, `--bloom-y`; màu ở `--bloom-fill`, chữ ở `--bloom-ink`), nút nhấc 2px. Rời chuột thì màu rút về phía con trỏ đi ra. Nhấn: còn 96%.
 - Nút bị khóa thì phẳng, không bóng. `prefers-reduced-motion` thì chỉ còn đổi màu và bóng.
-- Viên trắng của navbar trượt sang trang vừa mở, cụm nút chọn thì Astryx tự trượt.
+- Viên trắng của navbar trượt sang trang vừa mở, không chạy theo con trỏ; cụm nút chọn thì Astryx tự trượt. Dấu mở menu trên điện thoại là hai gạch, mở ra thì chéo lại thành dấu đóng.
 
 ## Phần mở đầu trang chủ
 
@@ -116,7 +117,7 @@ Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surfac
 - `getDocumentIllustration` chọn hình: tên môn khớp quy tắc nào trước thì dùng hình đó, không khớp thì theo loại tài liệu. Có 12 hình theo môn: trí tuệ nhân tạo, xác suất thống kê, triết học và luật, ngoại ngữ, vật lý, hệ điều hành, cơ khí, điện tử, cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu. Thứ tự quy tắc có ý nghĩa; thêm hình cho môn mới thì thêm luật và test ở đó.
 - Hình gốc của 8 hình môn nằm trong `docs/design/art/`. Mèo và hình đầu trang đã vẽ lại, bản đúng là code trong `illustrations/`, tệp cũ trong `art/` chỉ để đối chiếu. Không vẽ thêm hình ngoài bộ này.
 - Hình có chuyển sắc lấy id từ `useId` để nhiều hình cùng trang không lẫn nhau. Hình đưa vào ảnh chia sẻ không được dùng hook, nên nhận `id` qua props (`CatSitDrawing`).
-- Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
+- Laptop chỉ là hình (`role="img"`): viền kim loại, camera, bàn phím và bàn di vẽ theo phối cảnh (`LaptopDeck`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
 - Bốn khối 3D ở phần mở đầu ẩn từ 67.5rem (1080px ở cỡ chữ mặc định) trở xuống. Khối không bao giờ che tiêu đề, kể cả khi né chuột.
 
 ## Mèo và hình trang trí
@@ -138,10 +139,10 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 ## Dãy bìa sách và các phần của trang chủ
 
 - `CourseDeck`: dãy `BookCover` lướt ngang, cuốn ở giữa quay mặt ra và to hơn, các cuốn hai bên nghiêng đi. Độ nghiêng chạy theo thanh cuộn bằng `animation-timeline: view(inline)` trong `deck.css`; trình duyệt chưa có hoặc bật giảm chuyển động thì sách đứng thẳng.
-- Dãy có 13 môn rút ngẫu nhiên trong 60 môn máy chủ gửi xuống, ưu tiên môn đã có tài liệu. Nút "Trộn bộ khác" rút lại, hai nút mũi tên đi từng cuốn. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Nút "Xem cả ... môn" ghi tổng số môn thật, môn chung chỉ tính một lần.
+- Dãy có 12 môn rút ngẫu nhiên mỗi lần vào web, trong số môn máy chủ gửi xuống, ưu tiên môn đã có tài liệu. Dãy lặp vô tận: 12 môn được chép 5 lần, dừng cuộn thì nhảy ngầm về bản giữa; bản chép không nhận Tab. Chỉ có hai nút mũi tên, không có nút đổi bộ. `pickCourses` bảo đảm hai cuốn cạnh nhau không trùng màu. Nút "Xem cả ... môn" ghi tổng số môn thật, môn chung chỉ tính một lần.
 - "Vừa được duyệt" có 3 thẻ: một thẻ lớn bên trái, hai thẻ ngang bên phải. Cả thẻ là một liên kết. Nhãn "Dữ liệu mẫu" đặt chung cho cả phần, nên từng thẻ không lặp lại tiền tố.
 - Nút dẫn sang trang đầy đủ ở mọi phần dùng lớp `more-link`, đặt trong `home-actions` bên phải tiêu đề.
-- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, điểm nằm trong nhãn dưới tên. Bục như khối kính màu, chân tan vào nền. Chiều cao bục đi theo hạng. Thẻ vàng bên cạnh nói cách tính điểm.
+- Bảng xếp hạng: bục và hạng 4, 5 nằm chung một bảng để đọc liền từ hạng 1 xuống. Số to trên bục là hạng, nhãn trắng dưới số là tiền thưởng, điểm nằm trong nhãn dưới tên. Bục có mặt trên nhìn hơi từ trên xuống, chân tan vào nền. Chiều cao bục đi theo hạng. Thẻ vàng bên cạnh nói cách tính điểm.
 - Rê chuột: thẻ có `data-tilt-card` nhấc lên và nghiêng theo chuột (`attach-tilt.ts`), thẻ tài liệu nổi lên và giấy bên trong trồi lên, bìa sách mở ra và giấy kẹp trồi lên. Tắt khi `prefers-reduced-motion`.
 - Rê chuột vào người trên bục hay trong bảng thì avatar chỉ to lên tại chỗ, không xoay, không trượt.
 
@@ -150,7 +151,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Một môn luôn cùng một màu ở gáy sách, bìa sách và chồng sách: `getBookSpine` chọn màu, lớp `book-tone-*` trong `courses.css` giữ màu nền, màu gáy và màu chữ.
 - Bìa sách có một trong bốn họa tiết `book-motif-*`, tính cố định theo môn.
 - `SchoolTag`: logo và mã trường đứng cạnh tên môn hay tài liệu ở mọi danh sách. Môn chung ghi `VNU`. Hàm `getCourseSchool` quyết định mã.
-- `SchoolShelfPicker` ở `/courses`: dãy ô chọn một trường, đứng đầu là "Tất cả" rồi "Môn chung", mỗi ô ghi số môn. Chọn một trường thì hiện môn riêng và môn chung trường đó có dạy. Danh mục có một hàng cho mỗi trường của môn chung; `mergeCommonCourses` gộp lại thành một.
+- `SchoolShelfPicker` ở `/courses`: dãy ô chọn một trường, đứng đầu là "Tất cả" rồi "Môn chung", mỗi ô ghi số môn. Chọn một trường thì hiện môn riêng và môn chung trường đó có dạy. Danh mục có một hàng cho mỗi trường của môn chung; `mergeCommonCourses` gộp lại thành một. Đây là bộ lọc duy nhất của trang, không lọc theo năm học.
 - Ảnh của tài liệu luôn dùng `DocumentCover`, ở thẻ, danh sách và "Cùng môn này": trang đầu nằm trên hai tờ giấy, khung cắt phần dưới của trang. Có `previewUrl` (ảnh chụp trang đầu, căn mép trên) thì hiện chính tài liệu, chưa có thì vẽ tạm một trang. Nền theo màu của môn; danh sách nhiều tài liệu cùng môn (`isByType`) thì theo loại. Loại Slide dùng trang ngang.
 - `BookCover`: bìa sách đứng của môn đã có tài liệu. Giấy khổ gần bằng bìa kẹp giữa bìa trước và bìa sau, lòi ra ở mép trên: số tờ bằng số tài liệu, từ 1 tới tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
 - `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Ở trang tìm kiếm có `documentCounts`: mỗi cuốn một hàng, to hơn, ghi số tài liệu. Tên dài thì sách dày thêm, không cắt chữ.
@@ -170,7 +171,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - `LockedCard`: khóa vĩnh viễn thì đổi tiêu đề và không ghi ngày mở lại.
 - `fact-list` (`site.css`): danh sách tên và giá trị, mỗi dòng một cặp, viết bằng `dl`.
 - Tính năng cần tài khoản gọi `useAccountGate`: khách thấy thẻ mời đăng nhập, tài khoản bị khóa sang `/account-locked`, chưa thiết lập xong thì sang `/onboarding`. Mọi liên kết đăng nhập mang theo `?next=` là trang hiện tại, đọc lại bằng `getSafeNext`.
-- Chọn trường bằng một ô chọn, trên điện thoại danh sách mở từ đáy màn hình.
+- Chọn trường bằng một ô chọn, trên điện thoại danh sách mở từ đáy màn hình. Chọn trường xong mới chọn được khoa, danh sách khoa đi theo trường (`src/lib/faculties.ts`); đổi trường thì khoa bị xóa. Riêng đơn vị khác thuộc VNU tự gõ tên khoa.
 - Biểu mẫu: không khóa nút gửi. Bấm gửi khi thiếu thì báo lỗi ngay tại ô và focus vào ô lỗi đầu tiên, lỗi mất khi sửa đúng.
 
 ## Tải lên, tủ tài liệu, cài đặt
@@ -246,8 +247,9 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 ## Trang bảng xếp hạng
 
 - Bục và danh sách nằm chung một bảng (`Board`) trên cùng một nền tối, không có đường nối hai màu, để đọc liền từ hạng 1. Từ 75rem trở lên bục có 5 người, hẹp hơn thì 3 người và hạng 4, 5 đứng đầu danh sách. Hạng 1 có vương miện, avatar to và đèn rọi; hạng 4, 5 lùi lại với avatar nhỏ và bục tím trong. Bậc cách nhau ít nhất 1.75rem và nhãn "Bạn" đè lên avatar, để người hạng dưới không bao giờ cao hơn hạng trên. Thẻ vàng cách tính điểm ở bên phải, từ 60rem trở xuống nằm dưới bảng.
+- Thưởng mỗi kỳ (hai quý): hạng nhất 100.000đ, nhì 50.000đ, ba 10.000đ, tính theo thứ hạng lúc hết kỳ. Số tiền khai một chỗ ở `getRankingRewards` trong `src/lib/scoring.ts`, bắt đầu từ nửa cuối năm 2026; kỳ trước đó không hiện thưởng. Thẻ trắng `RewardCard` đứng trên thẻ cách tính điểm.
 - Mỗi người một hạng. Bằng điểm thì ai đạt số điểm đó trước đứng trên. Bảng có tối đa 100 người, mở trang thấy 20 người, nút "Xem đủ N người" mở hết.
-- Người đang xem ở ngoài phần đang hiện thì có dòng riêng ở cuối bảng, ghi đúng hạng. Chưa có điểm thì hạng là "??" (`useOwnStanding`).
+- Người đang xem ở ngoài phần đang hiện thì có dòng riêng ở cuối bảng, ghi đúng hạng. Chưa có điểm thì hạng là "??" (`useOwnStanding`). Bên dưới ghi còn thiếu mấy điểm để vượt người ngay trên.
 - Kỳ nằm trên URL: `/leaderboard?term=2027-2`. Một kỳ thì ẩn phần chọn, 2 hoặc 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
 - Nhãn "Bạn" (`you-tag`) đánh dấu người đang đăng nhập, dòng của họ có nền vàng nhạt. Trên điện thoại tên trường nằm dưới nickname.
 
@@ -260,7 +262,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Gắn `data-poke`, `data-tilt-card`, `data-gaze` bằng các hằng trong `play-props.ts`: mã chuyển động có thể ghi style trước khi React hydrate, nên phần tử phải có `suppressHydrationWarning`. Hình `data-poke` bấm hay chạm được: `attach-play.ts` gắn `data-poked` 1,5 giây để CSS chạy, giá trị `confetti` thì tung thêm giấy vụn. Chỉ dùng cho hình `aria-hidden`, không dùng cho việc cần làm thật.
 - Hàng tài liệu, bìa sách và dòng xếp hạng trồi lên theo nhịp cuộn bằng `animation-timeline: view()`; trình duyệt chưa có thì hiện sẵn. Tiêu đề đầu trang trồi lên một lần.
 - Rê chuột vào thẻ tài liệu thì trang đầu được rút lên, hai tờ sau xòe ra. Không phóng to thu nhỏ ảnh lấp kín khung bằng đường cong nảy: có lúc ảnh nhỏ hơn khung và lộ viền.
-- Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` cao lên quanh chuột. Hai thứ này chỉ chạy với chuột thật.
+- Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` nhấc lên quanh chuột mà không bị kéo giãn. Hai thứ này chỉ chạy với chuột thật. Sách ở chân trang được đặt xuống kệ từng cuốn, mèo giật mình rồi ngủ tiếp.
 - Chuyển động lặp mãi chỉ có ở nền gradient và hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Chữ và nút không tự chuyển động.
 - Trang đọc tài liệu, pháp lý và quản trị không có chuyển động trang trí.
 - Mọi chuyển động tắt khi `prefers-reduced-motion`.
@@ -272,7 +274,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 | Trang môn | Bấm cuốn lớn thì giấy bật lên |
 | Tài liệu mới | Mèo đi theo chuột, không có chuột thì tự đi dạo (`attach-walker.ts`). Thẻ không tự chuyển động |
 | Tìm kiếm | Kính lúp rà theo chuột, chữ dưới kính phóng to (`attach-lens.ts`). Hình của dòng đang rê nhấc lên |
-| Bảng xếp hạng | Các bục cùng trồi lên nên hạng 1 luôn cao nhất, rồi vệt sáng quét qua. Tia sáng xoay chậm sau hạng 1, sao nhấp nháy, dải nền của từng dòng dài theo điểm. Bấm cúp hay avatar hạng 1 thì tung giấy vụn, avatar khác thì to lên rồi về chỗ |
+| Bảng xếp hạng | Mỗi cột cùng người đứng trên trồi lên từ dưới sàn nên hạng 1 luôn cao nhất. Lên tới nơi thì vương miện rơi xuống, điểm chạy từ 0 (`PointCount`, chỉ bằng CSS), nhãn thưởng bật ra, vệt sáng quét qua. Tia sáng xoay chậm sau hạng 1, sao nhấp nháy, dải nền của từng dòng dài theo điểm. Bấm cúp hay avatar hạng 1 thì tung giấy vụn, avatar khác thì to lên rồi về chỗ |
 | Tủ tài liệu | Mèo trốn sau tủ, rê hay chạm thì thụt xuống. Thẻ thư viện nghiêng và có vệt sáng |
 | Tải tài liệu lên | Mèo ngóng ở mép ô kéo tệp, thấy tệp thì rướn lên. Gửi xong tung giấy vụn |
 | Đăng nhập, chân trang | Hàng sách nhấp nhô quanh chuột, bấm thì gợn sóng |
@@ -326,7 +328,7 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 
 - Ba kiểu: `default` trên nền sáng, `dark` trên nền tối, `mono` một màu theo chữ xung quanh.
 - Cỡ nhỏ nhất 16px. Khoảng trống quanh logo ít nhất bằng 1/4 chiều cao logo.
-- Không xoay, không đổi màu, không thêm bóng, không đặt sát logo trường hay logo ĐHQGHN.
+- Không xoay, không đổi màu, không thêm bóng, không đặt sát logo trường hay logo ĐHQGHN. Riêng logo trên navbar: rê chuột thì hai trang sách lật mở một lượt (`hasLeaves`), rồi về đúng hình gốc.
 
 ## Logo trường
 
@@ -342,7 +344,7 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 
 ## Ảnh khi chia sẻ liên kết
 
-- `createShareImage` vẽ ảnh 1200 x 630 cho trang chủ, môn học và tài liệu: nền gradient, logo, tên và hình có sẵn. Ảnh tài liệu ghi tên, loại và môn, không ghi người đăng.
+- `createShareImage` vẽ ảnh 1200 x 630 cho trang chủ, môn học và tài liệu: nền gradient, logo, tên và hình có sẵn. Ảnh trang chủ dùng logo lớn (`isLogo`), không dùng mèo. Ảnh tài liệu ghi tên, loại và môn, không ghi người đăng.
 - Màu đọc từ theme qua `getToken`. Hình đưa vào ảnh phải là SVG không dùng hook; chữ trong SVG bị bỏ.
 - Font trong `assets/fonts`, đủ dấu tiếng Việt.
 

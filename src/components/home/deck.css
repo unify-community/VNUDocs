@@ -18,7 +18,9 @@
   .deck-row {
     display: flex;
     gap: 0;
-    padding: 4.5rem calc(50% - var(--book-width) / 2) 3.5rem;
+    /* Đệm dưới đủ chỗ cho bóng của cuốn ở giữa, phần thừa trả lại bằng margin âm. */
+    padding: 4.5rem calc(50% - var(--book-width) / 2) 6rem;
+    margin-bottom: -2.5rem;
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
@@ -34,6 +36,7 @@
   }
 
   .deck-controls {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -86,7 +89,8 @@
     }
 
     .deck-row {
-      padding-block: 3.25rem 2.75rem;
+      padding-block: 3.25rem 5.5rem;
+      margin-bottom: -2.75rem;
     }
   }
 
@@ -148,7 +152,12 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .stage-cat {
-      animation: cat-pop-up 700ms var(--ease-pop) 1500ms backwards;
+      animation: cat-pop-up 900ms var(--ease-spring) 1500ms backwards;
+    }
+
+    /* Thỉnh thoảng nghiêng đầu nhìn quanh rồi thôi. */
+    .stage-cat .cat-head {
+      animation: cat-look 9s ease-in-out 4s infinite;
     }
 
     .hero-doodles path:not([stroke-dasharray]),
@@ -166,6 +175,22 @@
     from {
       clip-path: inset(0 0 100%);
       transform: translateY(100%);
+    }
+  }
+
+  @keyframes cat-look {
+    0%,
+    62%,
+    100% {
+      transform: none;
+    }
+    70%,
+    78% {
+      transform: rotate(-8deg);
+    }
+    86%,
+    94% {
+      transform: rotate(6deg);
     }
   }
 

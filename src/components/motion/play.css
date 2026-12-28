@@ -4,8 +4,21 @@
  */
 @layer components {
   :root {
-    --ease-spring: cubic-bezier(0.2, 0.9, 0.3, 1.5);
     --ease-glide: cubic-bezier(0.32, 0.72, 0, 1);
+    /* Lật trang: chậm ở hai đầu, nhanh ở giữa. */
+    --ease-turn: cubic-bezier(0.65, 0, 0.25, 1);
+    /* Lò xo: vượt đích một chút rồi lắng lại. */
+    --ease-spring: linear(
+      0,
+      0.06 4%,
+      0.46 16%,
+      0.82 28%,
+      1.015 40%,
+      1.045 50%,
+      1.02 64%,
+      0.997 82%,
+      1
+    );
   }
 
   [data-poke] {
@@ -19,7 +32,7 @@
 
   /* Mắt nhìn theo chuột trễ một nhịp nên trông mềm hơn. */
   .cat-pupils {
-    transition: transform 140ms ease-out;
+    transition: transform 260ms var(--ease-enter);
   }
 
   /* Mèo ngủ mở mắt khi có người chạm vào. */
@@ -42,7 +55,7 @@
 
   .shelf-book {
     transform-origin: 50% 100%;
-    transition: transform 260ms ease-out;
+    transition: transform 420ms var(--ease-enter);
   }
 
   .confetti {
@@ -143,7 +156,13 @@
       animation-duration: 220ms;
     }
 
-    /* Chồng sách rơi xuống từng cuốn, chọc vào thì xô nhau. */
+    /* Chồng sách rơi xuống từng cuốn, mèo nằm lên sau cùng. Chọc vào thì xô nhau. */
+    .stack-book ~ .sleeping-cat {
+      animation: cat-settle 720ms var(--ease-spring) 420ms backwards;
+    }
+    [data-poked] > .stack-book ~ .sleeping-cat {
+      animation: cat-hop 620ms var(--ease-glide);
+    }
     .stack-book {
       animation: book-drop 620ms var(--ease-spring) backwards;
     }
@@ -181,13 +200,13 @@
       rotate: 144deg;
     }
 
-    /* Sách trên kệ mọc lên lần lượt, chọc vào thì nhấp nhô như sóng. */
+    /* Sách được đặt lên kệ lần lượt, chọc vào thì nhấp nhô như sóng. */
     .shelf-book {
-      animation: shelf-grow 640ms var(--ease-spring) calc(var(--i) * 35ms)
+      animation: shelf-set 720ms var(--ease-spring) calc(var(--i) * 55ms)
         backwards;
     }
     [data-poked] .shelf-book {
-      animation: shelf-hop 460ms ease-in-out calc(var(--i) * 45ms);
+      animation: shelf-hop 560ms var(--ease-turn) calc(var(--i) * 50ms);
     }
   }
 
@@ -269,12 +288,17 @@
 
   @keyframes cat-blink {
     0%,
+    90%,
     94%,
+    98%,
     100% {
       transform: none;
+      animation-timing-function: ease-in-out;
     }
-    97% {
+    92%,
+    96% {
       transform: scaleY(0.08);
+      animation-timing-function: ease-in-out;
     }
   }
 
@@ -367,15 +391,30 @@
     }
   }
 
-  @keyframes shelf-grow {
+  @keyframes shelf-set {
     from {
-      transform: scaleY(0);
+      opacity: 0;
+      translate: 0 -2.25rem;
+      rotate: -9deg;
+    }
+  }
+
+  @keyframes cat-settle {
+    from {
+      opacity: 0;
+      translate: 0 -34px;
+    }
+  }
+
+  @keyframes cat-hop {
+    40% {
+      translate: 0 -12px;
     }
   }
 
   @keyframes shelf-hop {
     45% {
-      translate: 0 -0.875rem;
+      translate: 0 calc(-0.7rem * var(--book-scale, 1));
     }
   }
 }

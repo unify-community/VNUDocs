@@ -11,6 +11,7 @@ import { SoftGradient } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
 import {
+  getRankingRewards,
   getRankingTermKey,
   getRankingTermLabel,
   LEADERBOARD_SIZE,
@@ -20,6 +21,8 @@ import {
 import { useOwnStanding, type OwnStanding } from "@/lib/session/own-standing";
 import { useSession } from "@/lib/session/session-provider";
 import { emptyLeaderboardText, Podium, PODIUM_SIZE } from "./podium";
+import { PointCount } from "./point-count";
+import { RewardCard } from "./reward-card";
 import { ScoringRules } from "./scoring-rules";
 import { getShareStyle } from "./share-style";
 
@@ -62,9 +65,31 @@ function StandingCells({
         <span className="standing-school">{schoolLabels[entry.school]}</span>
       </span>
       <span className="standing-points">
-        <strong>{entry.points}</strong> điểm
+        <strong>
+          <PointCount points={entry.points} />
+        </strong>{" "}
+        điểm
       </span>
     </>
+  );
+}
+
+/** Người đang xem còn thiếu bao nhiêu điểm để vượt người ngay trên. */
+function NextStep({
+  own,
+  entries,
+}: {
+  own: OwnStanding;
+  entries: LeaderboardEntry[];
+}) {
+  const next = entries.findLast(
+    ({ userId, points }) => userId !== own.userId && points >= own.points,
+  );
+  if (next === undefined) return null;
+  return (
+    <Text as="p" display="block" className="next-step">
+      Thêm {next.points - own.points + 1} điểm nữa là vượt hạng {next.rank}.
+    </Text>
   );
 }
 
@@ -145,6 +170,7 @@ export function Board({
             isWide
             key={getRankingTermKey(term)}
             entries={entries}
+            rewards={getRankingRewards(term)}
             currentUserId={own?.userId}
           />
         )}
@@ -184,6 +210,7 @@ export function Board({
           <div data-current className="standing">
             <StandingCells entry={own} isCurrentUser />
           </div>
+          <NextStep own={own} entries={entries} />
         </div>
       )}
       <Text as="p" display="block" className="participation">
@@ -221,7 +248,10 @@ export function Standings({
         {isHidden && <HiddenNotice />}
         <div className="standings-grid">
           <Board entries={shownEntries} own={own} term={term} />
-          <RulesCard />
+          <div className="board-side">
+            <RewardCard term={term} />
+            <RulesCard />
+          </div>
         </div>
       </div>
     </div>

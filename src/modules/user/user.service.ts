@@ -2,8 +2,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
+import { isFacultyOf } from "@/lib/faculties";
 import { TERMS_VERSION } from "@/lib/legal";
-import type { AccountLock } from "@/lib/types";
+import type { AccountLock, School } from "@/lib/types";
 import {
   putObject,
   copyObjectAndCheck,
@@ -139,10 +140,17 @@ export async function onboard(req: Request) {
 }
 /** Sửa hồ sơ đã có, không ghi thêm lần đồng ý nào. */
 export async function patchAccount(req: Request) {
-  const { id, lock } = await member(req, "reader");
+  const { id, lock, ...current } = await member(req, "reader");
   const patch = profilePatchSchema.parse(await req.json());
   if (isLocked(lock) && !canPatchWhileLocked(patch))
     throw new Failure(403, "ACCESS_DENIED");
+  // Hồ sơ cũ có khoa tự ghi vẫn sửa được phần khác; đổi trường hay khoa thì phải khớp.
+  if (patch.school !== undefined || patch.faculty !== undefined) {
+    const school = patch.school ?? (current.school as School | null);
+    const faculty = patch.faculty ?? current.faculty ?? "";
+    if (school === null || !isFacultyOf(school, faculty))
+      throw new Failure(400, "INVALID_FACULTY");
+  }
   await updateProfile(id, patch);
   return member(req, "profile");
 }
