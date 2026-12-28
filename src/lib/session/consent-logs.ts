@@ -1,10 +1,9 @@
 import { use } from "react";
-import { MOCK_NOW } from "@/lib/data/mock/now";
 import { consentActionLabels, consentDocTypeLabels } from "@/lib/labels";
 import { TERMS_VERSION } from "@/lib/legal";
 import type { ConsentDocType, ConsentLog } from "@/lib/types";
 import { createRecordStore } from "./browser-store";
-import { loadMockConsentLogs } from "./mock-source";
+import { MOCK_NOW, loadMockConsentLogs } from "./mock-source";
 
 const purposes: Record<ConsentDocType, string> = {
   terms: "Sử dụng các tính năng cần tài khoản",
@@ -28,7 +27,7 @@ function isConsentLog(value: unknown): value is ConsentLog {
 }
 
 /** Nhật ký phát sinh trong trình duyệt này, chỉ thêm chứ không sửa hay xóa. */
-const logStore = createRecordStore("vnudocs:mock-consent-logs", isConsentLog);
+const logStore = createRecordStore("consent-logs", isConsentLog);
 
 export function addConsentLog(
   entry: Pick<ConsentLog, "userId" | "docType" | "action"> &

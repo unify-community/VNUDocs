@@ -21,7 +21,7 @@ function isLockChange(value: unknown): value is LockChange {
   );
 }
 
-const lockStore = createRecordStore("vnudocs:mock-locks", isLockChange);
+const lockStore = createRecordStore("locks", isLockChange);
 
 export const useLockChanges = lockStore.useValue;
 

@@ -1,6 +1,5 @@
 import { use } from "react";
 import type { Contribution, DocumentView, Library } from "@/lib/data";
-import { MOCK_NOW } from "@/lib/data/mock/now";
 import { dropPickedFile, keepPickedFile } from "@/lib/picked-files";
 import {
   documentFormatLabels,
@@ -13,7 +12,12 @@ import type { DeletionMode } from "./account-setup";
 import { createRecordStore, isTrue } from "./browser-store";
 import { addConsentLog } from "./consent-logs";
 import { clearModeration, useDocumentChanges } from "./document-changes";
-import { courseSeeds, loadMockLibrary, takedownSeeds } from "./mock-source";
+import {
+  MOCK_NOW,
+  courseSeeds,
+  loadMockLibrary,
+  takedownSeeds,
+} from "./mock-source";
 import { useSession } from "./session-provider";
 import {
   mergeCases,
@@ -53,14 +57,8 @@ function isDocument(value: unknown): value is Document {
  * Tài liệu đã gửi hoặc gửi lại trong trình duyệt này. Chỉ có thông tin mô tả,
  * không có nội dung tệp.
  */
-const submissionStore = createRecordStore(
-  "vnudocs:mock-submissions",
-  isDocument,
-);
-const deletedDocumentStore = createRecordStore(
-  "vnudocs:mock-deleted-documents",
-  isTrue,
-);
+const submissionStore = createRecordStore("submissions", isDocument);
+const deletedDocumentStore = createRecordStore("deleted-documents", isTrue);
 
 /** Phần người gửi khai và phần đọc được từ tệp. */
 export type SubmissionInput = Pick<

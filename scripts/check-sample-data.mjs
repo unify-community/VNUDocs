@@ -2,13 +2,20 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-/** Email, bên yêu cầu và mã tài liệu chỉ có trong dữ liệu mẫu. */
-const markers = ["sinhvienmau", "ben-mau", "tai-lieu-mau"];
+const markers = [
+  "sinhvienmau",
+  "ben-mau",
+  "tai-lieu-mau",
+  "vnudocs:mock-",
+  "2027-06-20T12:00:00+07:00",
+  "src/lib/data/mock/",
+  "src/lib/data/sample.ts",
+];
 const folders = [
   // Mọi tệp trình duyệt tải về.
   { folder: ".next/static", pattern: /./ },
-  // Trang dựng sẵn và phần dữ liệu gửi kèm khi chuyển trang.
-  { folder: ".next/server/app", pattern: /\.(html|rsc|body|meta)$/ },
+  { folder: ".next/server", pattern: /./ },
+  { folder: "public", pattern: /./ },
 ];
 
 const found = [];
@@ -25,7 +32,8 @@ for (const { folder, pattern } of folders) {
     const content = readFileSync(file, "utf8");
     count += 1;
     for (const marker of markers) {
-      if (content.includes(marker)) found.push(`${file}: ${marker}`);
+      if (file.includes(marker) || content.includes(marker))
+        found.push(`${file}: ${marker}`);
     }
   }
 }
@@ -35,4 +43,4 @@ if (found.length > 0) {
   for (const line of found) console.error(`  ${line}`);
   process.exit(1);
 }
-console.log(`Đã quét ${count} tệp, không có dữ liệu mẫu.`);
+console.log(`Đã quét ${count} tệp, không phát hiện dấu hiệu dữ liệu mẫu.`);
