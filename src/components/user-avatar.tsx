@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { getAvatarTone, type AvatarTone } from "@/lib/avatar";
-import { schoolLabels } from "@/lib/labels";
+import { schoolNames } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { SchoolBadge, type SchoolBadgeSize } from "./school-badge";
 
@@ -67,7 +67,7 @@ export function UserAvatar({
       ref={checkImage}
       src={avatarUrl === brokenUrl ? undefined : (avatarUrl ?? undefined)}
       name={nickname}
-      alt={school === null ? nickname : `${nickname}, ${schoolLabels[school]}`}
+      alt={school === null ? nickname : `${nickname}, ${schoolNames[school]}`}
       aria-hidden={isDecorative || undefined}
       size={size}
       tooltip={false}

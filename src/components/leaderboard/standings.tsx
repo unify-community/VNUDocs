@@ -203,12 +203,23 @@ export function Standings({
   const { status, user } = useSession();
   const own = useOwnStanding(term);
   const isHidden = status === "active" && user?.showOnLeaderboard === false;
+  // Hồ sơ vừa sửa trong Cài đặt phải hiện ngay ở dòng của chính người đó.
+  const shownEntries = entries.map((entry) =>
+    entry.userId === user?.id
+      ? {
+          ...entry,
+          nickname: user.nickname,
+          avatarUrl: user.avatarUrl,
+          school: user.school,
+        }
+      : entry,
+  );
   return (
     <div className="standings-body">
       <div className="home-container">
         {isHidden && <HiddenNotice />}
         <div className="standings-grid">
-          <Board entries={entries} own={own} term={term} />
+          <Board entries={shownEntries} own={own} term={term} />
           <RulesCard />
         </div>
       </div>

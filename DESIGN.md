@@ -311,7 +311,11 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 
 - Luôn dùng `SchoolBadge`, file gốc nằm trong `public/schools/`.
 - Không vẽ lại, đổi màu, bóp méo hay cắt logo. Logo nằm trọn trong vòng tròn trắng viền mảnh.
-- Trường khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
+- Không sửa file trong `public/schools/`: không ghi đè, nén, cắt, đổi cỡ, đổi tên, đổi định dạng hay tạo lại. Không vẽ logo bằng SVG hay CSS, không dùng filter, blend, opacity. Chỉ đổi kích thước hiển thị, giữ tỉ lệ bằng `object-contain`, qua `next/image` với `sizes` đúng cỡ.
+- Nền vòng tròn luôn trắng vì vài logo có phần trong suốt. Logo có góc phải thu nhỏ để không chạm vòng tròn.
+- 13 lựa chọn, theo thứ tự trong `schools` ở `src/lib/labels.ts`: UET, HUS, USSH, ULIS, UEB, UEd, VJU, UMP, UL, HSB, IS, SIS, rồi "Đơn vị khác thuộc VNU" luôn đứng cuối. `schoolLabels` là nhãn ngắn, `schoolNames` là tên đầy đủ, chữ thay thế của logo dùng tên đầy đủ.
+- Ô chọn trường dùng `schoolOptions`: logo, nhãn ngắn và tên đầy đủ.
+- Đơn vị khác thuộc VNU dùng logo ĐHQGHN (`vnu.png`), theo cùng quy tắc. Tên trường luôn có chữ ở gần đó.
 - Không đặt logo trường hay logo ĐHQGHN ở navbar và footer.
 - Logo chỉ cho biết người dùng thuộc trường nào. Không đặt logo ở chỗ khiến người xem hiểu là trường bảo trợ trang.
 

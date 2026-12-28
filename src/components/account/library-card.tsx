@@ -3,7 +3,7 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { Logo } from "@/components/site/logo";
 import { UserAvatar } from "@/components/user-avatar";
-import { schoolLabels } from "@/lib/labels";
+import { schoolLabels, schoolNames } from "@/lib/labels";
 import type { School, User } from "@/lib/types";
 
 export interface LibraryCardProps extends Pick<
@@ -57,6 +57,11 @@ export function LibraryCard({
             <Text as="p" display="block">
               {school === null ? "Trường của bạn" : schoolLabels[school]}
             </Text>
+            {school !== null && school !== "OTHER" && (
+              <Text as="p" display="block" type="supporting" color="secondary">
+                {schoolNames[school]}
+              </Text>
+            )}
           </div>
         </div>
         <Text

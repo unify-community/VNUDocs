@@ -20,7 +20,7 @@
 - *Không hỗ trợ PPTX trực tiếp ở MVP để tránh phát sinh dịch vụ convert riêng.*
 
 ### 1.3. Tính năng cốt lõi MVP
-1. **Đăng nhập & Onboarding:** Google OAuth (kiểm tra danh sách domain VNU), chọn **Trường thành viên / Khoa / Khóa** lần đầu (UET, HUS, USSH hoặc "Trường khác thuộc VNU"). Trường chỉ dùng cho hồ sơ và bảng xếp hạng, không giới hạn tài liệu được xem.
+1. **Đăng nhập & Onboarding:** Google OAuth (kiểm tra danh sách domain VNU), chọn **Trường thành viên / Khoa / Khóa** lần đầu (12 trường của ĐHQGHN hoặc "Đơn vị khác thuộc VNU"). Trường chỉ dùng cho hồ sơ và bảng xếp hạng, không giới hạn tài liệu được xem.
 2. **Trang Môn học:** Lọc tài liệu theo loại (*Đề thi được phép công bố*, *Slide PDF*, *Bài tập/Lab*, *Ghi chú tự soạn*). Có nút **Yêu cầu tài liệu**: mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
 3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu. Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do; người đăng được sửa và gửi lại trong 30 ngày).
 4. **Trình xem tài liệu:** Xem PDF/Markdown/Code trực tiếp trên web + nút tải xuống, không cần đăng nhập. Cuối trang có **Tài liệu liên quan**: cùng môn trước, rồi môn tương tự ở trường khác (so tên môn sau khi bỏ dấu và chuyển chữ thường, chưa cần đổi schema).
@@ -81,7 +81,7 @@
    - `email_verified === true`
    - **So khớp domain chính xác:** Tách phần sau `@` và so sánh bằng (`===`) với danh sách domain VNU được cấu hình (không dùng `endsWith` để tránh giả mạo kiểu `evilvnu.edu.vn`).
 3. Lần đầu đăng nhập (Onboarding):
-   - Chọn **Trường thành viên / Khoa** thuộc ĐHQGHN: UET, HUS, USSH hoặc "Trường khác thuộc VNU" (chỉ dùng cho hồ sơ và bảng xếp hạng).
+   - Chọn **Trường thành viên / Khoa** thuộc ĐHQGHN: UET, HUS, USSH, ULIS, UEB, UEd, VJU, UMP, UL, HSB, IS, SIS hoặc "Đơn vị khác thuộc VNU" (chỉ dùng cho hồ sơ và bảng xếp hạng).
    - Hiển thị **2 ô checkbox tách biệt** (không tick sẵn): (1) Đồng ý *Điều khoản sử dụng* và (2) Đồng ý *Xử lý dữ liệu cá nhân* (theo Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP).
    - Hiển thị thêm ô thứ ba **"Hiện tôi trên bảng xếp hạng"**: không bắt buộc, không tick sẵn, tách khỏi 2 ô đồng ý ở trên.
    - Lưu bằng chứng vào bảng `consent_logs` (`user_id`, `document_id` nullable, `doc_type`, `version`, `purpose`, `action`, `created_at`). **Không** cấu hình `ON DELETE CASCADE` từ `users` sang `consent_logs`.

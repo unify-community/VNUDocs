@@ -1,13 +1,11 @@
 import { z } from "zod";
+import { isUploadName } from "@/lib/upload-files";
 const label = z.string().trim().min(1).max(100);
 export const uploadSchema = z.object({
   title: z.string().trim().min(1).max(200),
   courseSlug: label,
   type: z.enum(["note", "slide", "exam", "lab"]),
-  filename: z
-    .string()
-    .max(255)
-    .regex(/^.+\.(pdf|md|txt|py|java|cpp|c|js|ts)$/i),
+  filename: z.string().max(255).refine(isUploadName),
   sizeBytes: z
     .int()
     .min(1)

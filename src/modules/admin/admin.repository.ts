@@ -130,11 +130,14 @@ export function applySanction(
 ) {
   return db.transaction(async (tx) => {
     const [target] = await tx
-      .select({ id: user.id })
+      .select({ id: user.id, role: user.role })
       .from(user)
       .where(eq(user.id, userId))
       .for("update");
     if (!target) throw new Failure(404, "USER");
+    // Quản trị viên không xử lý nhau, chỉ được bỏ mức đang có.
+    if (target.role === "admin" && input.level !== "lifted")
+      throw new Failure(403, "ADMIN_TARGET");
     const nextLock: AccountLock | null =
       input.level === "lifted"
         ? null

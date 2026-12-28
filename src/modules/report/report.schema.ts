@@ -1,12 +1,17 @@
 import { z } from "zod";
-export const reportSchema = z.object({
-  reason: z.enum([
-    "copyright",
-    "confidential_exam",
-    "personal_data",
-    "malware",
-    "wrong_information",
-    "other",
-  ]),
-  details: z.string().trim().min(1).max(2000),
-});
+import { getReportErrors } from "@/lib/report";
+
+export const reportSchema = z
+  .object({
+    reason: z.enum([
+      "copyright",
+      "confidential_exam",
+      "personal_data",
+      "malware",
+      "wrong_information",
+      "other",
+    ]),
+    // Chỉ "Lý do khác" mới bắt buộc mô tả.
+    details: z.string().trim().default(""),
+  })
+  .refine((draft) => Object.keys(getReportErrors(draft)).length === 0);

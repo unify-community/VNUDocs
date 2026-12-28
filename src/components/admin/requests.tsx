@@ -5,14 +5,14 @@ import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
+import { schoolOptions } from "@/components/school-options";
 import { formatDate } from "@/lib/format";
-import { schoolLabels } from "@/lib/labels";
+import { schools } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { useAdminData } from "./admin-data";
 import { AdminHeader } from "./admin-frame";
 
 const ALL = "all";
-const schools = Object.keys(schoolLabels) as School[];
 
 export function AdminRequests() {
   const { missingCourses } = useAdminData();
@@ -30,10 +30,7 @@ export function AdminRequests() {
           label="Trường"
           isLabelHidden
           size="lg"
-          options={[
-            { value: ALL, label: "Mọi trường" },
-            ...schools.map((value) => ({ value, label: schoolLabels[value] })),
-          ]}
+          options={[{ value: ALL, label: "Mọi trường" }, ...schoolOptions]}
           value={school}
           onChange={(value) =>
             setSchool(schools.find((item) => item === value) ?? ALL)

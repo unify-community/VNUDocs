@@ -1,7 +1,20 @@
 /** Chuỗi ISO 8601 có múi giờ, ví dụ "2026-12-26T12:00:00+07:00". */
 export type IsoDateTime = string;
 
-export type School = "UET" | "HUS" | "USSH" | "OTHER";
+export type School =
+  | "UET"
+  | "HUS"
+  | "USSH"
+  | "ULIS"
+  | "UEB"
+  | "UED"
+  | "VJU"
+  | "UMP"
+  | "UL"
+  | "HSB"
+  | "IS"
+  | "SIS"
+  | "OTHER";
 
 /** Học kỳ dự kiến của môn trong chương trình, không phải "Kỳ học" của tài liệu. */
 /** Học kỳ của chương trình trong dữ liệu gốc. Giao diện gộp thành năm học. */

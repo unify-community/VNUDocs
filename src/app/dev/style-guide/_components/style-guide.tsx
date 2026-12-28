@@ -7,15 +7,20 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DocumentTypeTag } from "@/components/document-type-tag";
-import { SchoolBadge } from "@/components/school-badge";
+import { SchoolBadge, schoolBadgeSizes } from "@/components/school-badge";
 import {
   SoftGradient,
   type SoftGradientLayout,
 } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import { getDocuments } from "@/lib/data";
-import { documentTypeLabels, schoolLabels } from "@/lib/labels";
-import type { DocumentType, School } from "@/lib/types";
+import {
+  documentTypeLabels,
+  schoolLabels,
+  schoolNames,
+  schools,
+} from "@/lib/labels";
+import type { DocumentType } from "@/lib/types";
 import { AccountSamples } from "./account-samples";
 import { BookSamples } from "./book-samples";
 import { ButtonSamples } from "./button-samples";
@@ -115,7 +120,6 @@ const graveAccents = "nhiều kỳ Đề ờ ằ ầ ồ ừ ộ ế";
 const displayTypes = ["display-1", "display-2", "display-3"] as const;
 const headingLevels = [1, 2, 3, 4] as const;
 const documentTypes = Object.keys(documentTypeLabels) as DocumentType[];
-const schools = Object.keys(schoolLabels) as School[];
 const avatarSizes = [32, 48, 96] as const;
 
 const gradients: { layout: SoftGradientLayout; use: string }[] = [
@@ -235,8 +239,19 @@ export async function StyleGuide() {
                     size={size}
                   />
                 ))}
-                <SchoolBadge school={school} size={48} isDecorative />
-                <Text>{schoolLabels[school]}</Text>
+                {schoolBadgeSizes.map((size) => (
+                  <SchoolBadge
+                    key={size}
+                    school={school}
+                    size={size}
+                    isDecorative
+                  />
+                ))}
+                <Text>
+                  {school === "OTHER"
+                    ? schoolNames[school]
+                    : `${schoolLabels[school]}, ${schoolNames[school]}`}
+                </Text>
               </HStack>
             ))}
             <HStack gap={5} vAlign="center" wrap="wrap">

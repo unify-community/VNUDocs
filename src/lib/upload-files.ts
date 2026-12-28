@@ -107,6 +107,18 @@ const getExtension = (name: string) =>
 const has = (extensions: readonly string[], extension: string) =>
   extensions.includes(extension);
 
+/** Định dạng lưu ở máy chủ, chỉ xét đuôi tệp. Ảnh đã được ghép thành PDF. */
+export function getStoredFormat(name: string): DocumentFormat | null {
+  const extension = getExtension(name);
+  if (extension === "pdf") return "pdf";
+  if (has(markdownExtensions, extension)) return "markdown";
+  return has(codeExtensions, extension) ? "code" : null;
+}
+
+/** Tệp máy chủ nhận: đuôi được hỗ trợ và có tên đứng trước đuôi. */
+export const isUploadName = (name: string) =>
+  !name.startsWith(".") && getStoredFormat(name) !== null;
+
 /** null khi đuôi tệp lạ, hoặc nội dung không khớp với đuôi. */
 export function getFileKind({ name, head }: FileFacts): FileKind | null {
   const extension = getExtension(name);

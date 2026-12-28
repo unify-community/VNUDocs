@@ -15,11 +15,57 @@ import type {
   UserRole,
 } from "./types";
 
+/** Thứ tự hiển thị của các trường, mọi nơi dùng chung. OTHER luôn đứng cuối. */
+export const schools = [
+  "UET",
+  "HUS",
+  "USSH",
+  "ULIS",
+  "UEB",
+  "UED",
+  "VJU",
+  "UMP",
+  "UL",
+  "HSB",
+  "IS",
+  "SIS",
+  "OTHER",
+] as const satisfies readonly School[];
+
+const otherSchool = "Đơn vị khác thuộc VNU";
+
+/** Nhãn ngắn. */
 export const schoolLabels: Record<School, string> = {
   UET: "UET",
   HUS: "HUS",
   USSH: "USSH",
-  OTHER: "Trường khác thuộc VNU",
+  ULIS: "ULIS",
+  UEB: "UEB",
+  UED: "UEd",
+  VJU: "VJU",
+  UMP: "UMP",
+  UL: "UL",
+  HSB: "HSB",
+  IS: "IS",
+  SIS: "SIS",
+  OTHER: otherSchool,
+};
+
+/** Tên đầy đủ. */
+export const schoolNames: Record<School, string> = {
+  UET: "Trường Đại học Công nghệ",
+  HUS: "Trường Đại học Khoa học Tự nhiên",
+  USSH: "Trường Đại học Khoa học Xã hội và Nhân văn",
+  ULIS: "Trường Đại học Ngoại ngữ",
+  UEB: "Trường Đại học Kinh tế",
+  UED: "Trường Đại học Giáo dục",
+  VJU: "Trường Đại học Việt Nhật",
+  UMP: "Trường Đại học Y Dược",
+  UL: "Trường Đại học Luật",
+  HSB: "Trường Quản trị và Kinh doanh",
+  IS: "Trường Quốc tế",
+  SIS: "Trường Các khoa học liên ngành và Nghệ thuật",
+  OTHER: otherSchool,
 };
 
 export const studyYearLabels: Record<StudyYear, string> = {

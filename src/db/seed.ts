@@ -1,17 +1,19 @@
+import { eq } from "drizzle-orm";
 import { courses as source } from "../lib/data/courses";
+import { schoolNames, schools as schoolCodes } from "../lib/labels";
 import { db } from "./index";
 import { courses, schools, categories, aliases } from "./schema";
 async function seed() {
   await db.transaction(async (tx) => {
     await tx
       .insert(schools)
-      .values([
-        { code: "UET", name: "Trường Đại học Công nghệ" },
-        { code: "HUS", name: "Trường Đại học Khoa học Tự nhiên" },
-        { code: "USSH", name: "Trường Đại học Khoa học Xã hội và Nhân văn" },
-        { code: "OTHER", name: "Trường khác thuộc ĐHQGHN" },
-      ])
+      .values(schoolCodes.map((code) => ({ code, name: schoolNames[code] })))
       .onConflictDoNothing();
+    // Đổi tên cũ của OTHER, giữ nguyên nếu quản trị viên đã tự sửa.
+    await tx
+      .update(schools)
+      .set({ name: schoolNames.OTHER })
+      .where(eq(schools.name, "Trường khác thuộc ĐHQGHN"));
     await tx
       .insert(categories)
       .values([

@@ -58,6 +58,8 @@ node --env-file=.env.local --import tsx src/db/seed.ts
 npm run dev
 ~~~
 
+Chạy lại lệnh seed khi danh sách trường trong src/lib/labels.ts có thêm mã. Lệnh chỉ thêm phần còn thiếu, không ghi đè tên trường hay môn học đã sửa.
+
 Sau lần đăng nhập đầu, quản trị viên DB cấp role admin cho đúng bản ghi users đã xác minh. Client không được tự đặt role. NEXT_PUBLIC_MOCK_SESSION=true chỉ bật bộ chuyển vai trò giao diện trong môi trường development. API luôn kiểm tra phiên thật.
 
 ## Kiểm thử và giới hạn

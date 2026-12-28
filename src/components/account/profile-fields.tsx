@@ -1,12 +1,9 @@
 import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { SchoolBadge } from "@/components/school-badge";
+import { schoolOptions } from "@/components/school-options";
 import type { toStatus } from "@/components/to-status";
-import { schoolLabels } from "@/lib/labels";
+import { schools } from "@/lib/labels";
 import { hasStudentId, type ProfileDraft } from "@/lib/profile";
-import type { School } from "@/lib/types";
-
-const schools = Object.keys(schoolLabels) as School[];
 
 export const emptyDraft: ProfileDraft = {
   school: null,
@@ -41,11 +38,7 @@ export function SchoolField({
       size="lg"
       width="100%"
       presentation="adaptive"
-      options={schools.map((school) => ({
-        value: school,
-        label: schoolLabels[school],
-        icon: <SchoolBadge school={school} size={22} isDecorative />,
-      }))}
+      options={schoolOptions}
       value={draft.school ?? undefined}
       onChange={(value) =>
         onChange({

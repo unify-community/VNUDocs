@@ -351,17 +351,17 @@ it.runIf(process.env.VNU_TEST_URL)(
       "update users set show_on_leaderboard=true where id='student'",
     );
     expect(await board()).toMatchObject([
-      { rank: 1, userId: "student", points: 11 },
+      { rank: 1, userId: "student", points: 6 },
     ]);
     await db.$client.query("update votes set voted_at='2001-01-01'");
     await vote.PUT(put("admin", 1), ctx);
-    expect(await board()).toMatchObject([{ points: 10 }]);
+    expect(await board()).toMatchObject([{ points: 5 }]);
     await vote.PUT(put("admin", -1), ctx);
-    expect(await board()).toMatchObject([{ points: 9 }]);
+    expect(await board()).toMatchObject([{ points: 4 }]);
     await db.$client.query(
       "update users set lock=jsonb_build_object('level','permanent') where id='admin'",
     );
-    expect(await board()).toMatchObject([{ points: 10 }]);
+    expect(await board()).toMatchObject([{ points: 5 }]);
     expect(await (await search(req(), {})).json()).toMatchObject([
       { upvotes: 0, downvotes: 0 },
     ]);
@@ -417,7 +417,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await board()).toEqual([]);
     expect((await restore(req("student", {}), ctx)).status).toBe(403);
     expect((await restore(req("admin", {}), ctx)).status).toBe(200);
-    expect(await board()).toMatchObject([{ points: 10 }]);
+    expect(await board()).toMatchObject([{ points: 5 }]);
     expect(
       (await remove(req("student", undefined, "DELETE"), ctx)).status,
     ).toBe(204);
@@ -623,6 +623,11 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     expect(hiddenTd.status).toBe(200);
     expect((await hiddenTd.json()).counterDeadlineAt).toBeTruthy();
+    // Chưa hết hạn phản đối thì chưa gỡ hẳn được.
+    expect(
+      (await actTakedown(req("admin", { action: "remove" }, "PATCH"), tdCtx))
+        .status,
+    ).toBe(409);
     // Uploader cannot delete disputed document
     expect(
       (await remove(req("student", undefined, "DELETE"), dupCtx)).status,
