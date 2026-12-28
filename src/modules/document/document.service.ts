@@ -120,9 +120,9 @@ export async function resubmit(req: Request, id: string) {
 function toCaller(req: Request, uid: string | null) {
   if (uid) return "user:" + uid;
   const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
+    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
     : null;
-  return "ip:" + (ip ?? "local");
+  return "ip:" + (ip || "local");
 }
 async function isAdmin(req: Request) {
   try {

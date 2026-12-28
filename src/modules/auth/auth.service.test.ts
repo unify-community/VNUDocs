@@ -8,7 +8,12 @@ const store = vi.hoisted(() => ({
 }));
 vi.mock("./auth.repository", async () => {
   const { memoryAdapter } = await import("better-auth/adapters/memory");
-  return { authAdapter: () => memoryAdapter(store) };
+  return {
+    authAdapter: () => memoryAdapter(store),
+    authRateLimitStorage: () => ({
+      consume: async () => ({ allowed: true, retryAfter: null }),
+    }),
+  };
 });
 
 const origin = "http://localhost:3000";
@@ -60,6 +65,7 @@ async function signInWithGoogle(query = "code=ok") {
       }),
     }),
   );
+  expect(started.headers.get("cache-control")).toBe("private, no-store");
   const { url } = await started.json();
   const state = new URL(url).searchParams.get("state");
   const cookie = started.headers

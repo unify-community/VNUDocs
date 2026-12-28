@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { api, Failure } from "@/lib/server/http";
 import { clearExpiredLimits } from "@/lib/server/rate-limit";
 import {
@@ -8,12 +9,18 @@ import {
   cleanupUploads,
   cleanupRejected,
 } from "@/modules/document/document.service";
+function isCronAuthorized(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  const auth = req.headers.get("authorization");
+  if (!secret || !auth) return false;
+  const expected = createHash("sha256")
+    .update("Bearer " + secret)
+    .digest();
+  const actual = createHash("sha256").update(auth).digest();
+  return timingSafeEqual(expected, actual);
+}
 export const GET = api(async (req) => {
-  if (
-    !process.env.CRON_SECRET ||
-    req.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET
-  )
-    throw new Failure(401, "UNAUTHORIZED");
+  if (!isCronAuthorized(req)) throw new Failure(401, "UNAUTHORIZED");
 
   await clearExpiredLimits();
   await pruneAvatarTickets();
