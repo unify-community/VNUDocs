@@ -122,8 +122,8 @@ export const reportStatusLabels: Record<ReportStatus, string> = {
 };
 
 export const takedownTrackLabels: Record<TakedownTrack, string> = {
-  A: "Luồng A: Khẩn cấp",
-  B: "Luồng B: Bản quyền",
+  A: "Khẩn cấp",
+  B: "Bản quyền",
 };
 
 export const takedownRequesterTypeLabels: Record<
@@ -140,7 +140,7 @@ export const takedownStatusLabels: Record<TakedownStatus, string> = {
   hidden: "Đang tạm ẩn",
   countered: "Đã có phản đối",
   restored: "Đã khôi phục",
-  removed: "Đã gỡ vĩnh viễn",
+  removed: "Đã gỡ hẳn",
   dismissed: "Không chấp nhận",
 };
 

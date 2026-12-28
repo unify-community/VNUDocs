@@ -257,6 +257,7 @@ export const vnudocsTheme = defineTheme({
     },
     "text-input": { base: { ":focus-within": fieldFocusRing } },
     "text-area": { base: { ":focus-within": fieldFocusRing } },
+    "file-input": { base: { ":focus-within": fieldFocusRing } },
     "table-cell": { base: compactCell },
     "table-header-cell": { base: compactCell },
     selector: {

@@ -103,7 +103,7 @@ export function MonthList({ months, type }: MonthListProps) {
     return type === undefined ? (
       <EmptyShelf
         title="Chưa có tài liệu nào được duyệt"
-        description="Tài liệu sẽ hiện ở đây sau khi duyệt."
+        description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
       >
         <Button size="lg" label="Xem các môn học" href="/courses" />
       </EmptyShelf>
@@ -114,7 +114,7 @@ export function MonthList({ months, type }: MonthListProps) {
       >
         <Button
           size="lg"
-          label="Bỏ lọc"
+          label="Xóa bộ lọc"
           onClick={() => writeType(undefined)}
           className="px-5"
         />

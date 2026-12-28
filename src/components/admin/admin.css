@@ -7,9 +7,12 @@
   .admin-page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    /* Khung chờ thấp hơn nội dung, nên giữ sẵn một màn để chân trang không nhảy. */
+    min-height: 100svh;
     gap: 1.5rem;
     width: 100%;
-    max-width: 80rem;
+    max-width: calc(72rem + var(--gutter-left) + var(--gutter-right));
     margin-inline: auto;
     padding: calc(var(--navbar-top) + 5rem) var(--gutter-right) 4rem
       var(--gutter-left);
@@ -45,6 +48,7 @@
 
   .admin-header h1 {
     overflow-wrap: anywhere;
+    text-wrap: balance;
   }
 
   .admin-card {
@@ -161,6 +165,7 @@
     font-family: var(--font-family-heading);
     font-size: 2.75rem;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     line-height: 1.1;
   }
 
@@ -258,6 +263,11 @@
     cursor: pointer;
   }
 
+  .admin-pick:focus-visible {
+    outline: 3px solid var(--focus-outline-color);
+    outline-offset: 2px;
+  }
+
   .admin-pick[aria-current] {
     background: var(--vnudocs-lilac);
     box-shadow: inset 0.1875rem 0 0 var(--vnudocs-violet);
@@ -278,9 +288,9 @@
 
   .moderation-grid {
     display: grid;
-    grid-template-columns: 16.875rem minmax(0, 1fr) 20.625rem;
+    grid-template-columns: 15rem minmax(0, 1fr) 19rem;
     align-items: start;
-    gap: 1.375rem;
+    gap: 1.125rem;
   }
 
   .moderation-document,

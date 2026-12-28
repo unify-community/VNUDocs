@@ -796,6 +796,26 @@
     order: 1;
   }
 
+  /* Bóng mờ sau tên và điểm, để tia sáng không làm nhạt chữ trắng. */
+  .podium li::after {
+    content: "";
+    position: absolute;
+    inset: auto -1rem calc(var(--step) - 0.75rem);
+    z-index: -1;
+    height: 6rem;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--vnudocs-plum-dark) var(--veil, 34%), transparent)
+        50%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .podium li:nth-child(1) {
+    --veil: 68%;
+  }
+
   /* Đèn rọi xuống hạng nhất. */
   .podium li:nth-child(1)::before {
     content: "";
@@ -1006,7 +1026,7 @@
     gap: 1.125rem;
     padding: 0.5rem 1.125rem 0.5rem 0.875rem;
     border-radius: 1rem;
-    background: color-mix(in srgb, var(--color-on-accent) 7%, transparent);
+    background: color-mix(in srgb, var(--color-on-accent) 4%, transparent);
   }
 
   /* Dải nền dài theo điểm so với hạng nhất, `--share` từ 0 tới 1. */
@@ -1018,7 +1038,7 @@
     z-index: -1;
     width: calc(var(--share, 0) * 100%);
     border-radius: inherit;
-    background: color-mix(in srgb, var(--color-on-accent) 13%, transparent);
+    background: color-mix(in srgb, var(--color-on-accent) 9%, transparent);
     transform-origin: 0 50%;
   }
 
@@ -1764,7 +1784,7 @@
     }
 
     .podium-name {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
     }
 
     .podium li:nth-child(1) .podium-points {

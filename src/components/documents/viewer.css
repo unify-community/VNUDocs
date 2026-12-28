@@ -169,6 +169,13 @@
     padding-inline: 0.25rem;
   }
 
+  /* Nút toàn màn hình rớt xuống hàng dưới thì vẫn nằm bên phải. */
+  @container (max-width: 34rem) {
+    .viewer-bar > button {
+      margin-left: auto;
+    }
+  }
+
   /* Khung hẹp: chuyển trang chiếm một hàng, thu phóng và toàn màn hình hàng dưới. */
   @container (max-width: 30rem) {
     .viewer-bar {

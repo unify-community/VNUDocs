@@ -33,7 +33,7 @@ const sections = {
   },
   data: {
     title: "Dữ liệu của tôi",
-    description: "Tải về một tệp JSON, mở được bằng mọi phần mềm đọc chữ.",
+    description: "Tải xuống một tệp JSON, mở được bằng mọi phần mềm đọc chữ.",
   },
   deletion: {
     title: "Xóa tài khoản",

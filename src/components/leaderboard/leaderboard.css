@@ -49,11 +49,12 @@
     padding: 0.5rem 0.75rem;
   }
 
+  /* Cột điểm rộng cố định để cột trường thẳng hàng giữa các dòng. */
   .standing {
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: 2.75rem 3rem minmax(0, 1fr) auto;
+    grid-template-columns: 2.75rem 3rem minmax(0, 1fr) 6rem;
     align-items: center;
     gap: 1rem;
     min-height: 4rem;
@@ -114,6 +115,7 @@
   .standing-points {
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
+    text-align: end;
     white-space: nowrap;
   }
 
@@ -270,7 +272,7 @@
     }
 
     .standing-school {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       line-height: 1.35;
     }
 
@@ -300,14 +302,37 @@
     }
   }
 
+  @media (max-width: 26rem) {
+    .rank-stage {
+      padding-inline: 0.375rem;
+    }
+  }
+
   /* Phóng chữ to: điểm xuống dưới tên để tên không bị bóp hẹp. */
   @media (max-width: 19.9rem) {
     .standing {
-      grid-template-columns: 1.75rem 3rem minmax(0, 1fr);
+      grid-template-columns: 1.25rem 2.25rem minmax(0, 1fr);
     }
 
     .standing-points {
       grid-column: 3;
+      text-align: start;
+    }
+
+    .standing .astryx-avatar {
+      zoom: 0.75;
+    }
+
+    .rank-stage .podium-avatar {
+      zoom: 0.6;
+    }
+
+    .rank-stage .podium-name {
+      -webkit-line-clamp: 3;
+    }
+
+    .rank-stage .podium li:nth-child(1) .podium-avatar {
+      zoom: 0.75;
     }
   }
 

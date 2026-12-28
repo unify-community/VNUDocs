@@ -86,7 +86,7 @@ export function LockedCard({
         />
         <Button
           size="lg"
-          label="Dữ liệu cá nhân của tôi"
+          label="Dữ liệu của tôi"
           href="/settings"
           className="px-5"
         />
