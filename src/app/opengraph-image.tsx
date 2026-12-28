@@ -1,4 +1,4 @@
-import { CatSit } from "@/components/illustrations/cats";
+import { CatSitDrawing } from "@/components/illustrations/cats";
 import {
   createShareImage,
   shareImageSize,
@@ -13,7 +13,7 @@ export default function HomeShareImage() {
   return createShareImage({
     title: "Kho tài liệu học tập mở cho mọi người",
     detail: "Tìm, xem và tải xuống không cần đăng nhập.",
-    illustration: <CatSit />,
-    illustrationSize: { width: 400, height: 400 },
+    illustration: <CatSitDrawing id="cat" />,
+    illustrationSize: { width: 318, height: 400 },
   });
 }

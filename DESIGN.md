@@ -111,9 +111,10 @@ Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surfac
 
 ## Hình minh họa
 
-- SVG nằm trong `src/components/illustrations/`, nét phẳng, chỉ dùng token màu, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
+- SVG nằm trong `src/components/illustrations/`, chỉ dùng token màu. Hình theo môn và loại tài liệu vẽ nét phẳng; mèo, chồng sách, cúp và chậu cây có chuyển sắc nhẹ cho ra khối. Mọi hình, luôn `aria-hidden` vì chữ bên cạnh đã nói đủ.
 - `getDocumentIllustration` chọn hình: tên môn khớp quy tắc nào trước thì dùng hình đó, không khớp thì theo loại tài liệu. Có 12 hình theo môn: trí tuệ nhân tạo, xác suất thống kê, triết học và luật, ngoại ngữ, vật lý, hệ điều hành, cơ khí, điện tử, cơ sở dữ liệu, mạng máy tính, giải tích, cấu trúc dữ liệu. Thứ tự quy tắc có ý nghĩa; thêm hình cho môn mới thì thêm luật và test ở đó.
-- Hình gốc của mèo, hình đầu trang và 8 hình môn nằm trong `docs/design/art/`. Không vẽ thêm hình ngoài bộ này.
+- Hình gốc của 8 hình môn nằm trong `docs/design/art/`. Mèo và hình đầu trang đã vẽ lại, bản đúng là code trong `illustrations/`, tệp cũ trong `art/` chỉ để đối chiếu. Không vẽ thêm hình ngoài bộ này.
+- Hình có chuyển sắc lấy id từ `useId` để nhiều hình cùng trang không lẫn nhau. Hình đưa vào ảnh chia sẻ không được dùng hook, nên nhận `id` qua props (`CatSitDrawing`).
 - Laptop chỉ là hình (`role="img"`). Không đặt phần tử bấm được bên trong. Rê chuột hay focus vào thẻ loại tài liệu nào thì laptop mở trang mẫu loại đó.
 - Bốn khối 3D ở phần mở đầu ẩn từ 67.5rem (1080px ở cỡ chữ mặc định) trở xuống. Khối không bao giờ che tiêu đề, kể cả khi né chuột.
 
@@ -130,7 +131,7 @@ Xem đủ bộ tại `/dev/style-guide`.
 | `CoursesBanner`, `SearchBanner` (`search-banner.tsx`), `LeaderboardBanner` | Đầu trang môn học, tìm kiếm, bảng xếp hạng |
 
 - Hình đầu trang đặt qua `art` của `PageBanner`, nằm góc phải và ẩn dưới 67.5rem, trừ mèo ở trang tài liệu mới thì thu nhỏ và đi dưới bộ lọc. Hình không được che chữ, bộ lọc hay ô tìm kiếm: phần nào vướng thì xuống dòng, không thu hình đè lên.
-- Sách trang trí dùng `ShelfBooks`, đổi cỡ bằng `--book-scale`.
+- Sách trang trí dùng `ShelfBooks`, đổi cỡ bằng `--book-scale`. Khối cong của gáy là `--spine-light` trong `courses.css`, dùng chung với kệ sách trang chủ.
 - Chân trang có một kệ nhỏ nằm gọn trong khoảng chuyển màu nên không đẩy nội dung. Kệ này ẩn ở trang chủ, `/login`, `/upload`, `/settings`, trang xem tài liệu, trang pháp lý, hồ sơ tranh chấp và khu quản trị.
 
 ## Kệ sách và phần đầu trang chủ

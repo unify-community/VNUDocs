@@ -243,7 +243,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-aurora-ice": "#eaf3ff",
     "--vnudocs-aurora-cream": "#fdf7fb",
     "--vnudocs-aurora-sky": "#bcd6ff",
-    "--vnudocs-aurora-iris": "#c9c2ff",
+    "--vnudocs-aurora-iris": "#cfc9ff",
     "--vnudocs-aurora-rose": "#fbd6e6",
     "--vnudocs-aurora-peach": "#ffe7dc",
     "--vnudocs-aurora-lavender": "#dcdaff",
