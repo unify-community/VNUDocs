@@ -31,7 +31,7 @@ const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
     '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" ' +
     'numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="' +
-    '0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0.2 0 0 0 -0.07"/></filter>' +
+    '0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0 0.3  0.14 0 0 0 -0.05"/></filter>' +
     '<rect width="160" height="160" filter="url(#n)"/></svg>',
 )}")`;
 
@@ -46,9 +46,9 @@ const layouts = {
     glows: [
       { at: "8% 12%", radius: "46% 52%", core: "aurora-sky" },
       { at: "88% 6%", radius: "44% 50%", core: "aurora-iris" },
-      { at: "96% 66%", radius: "42% 52%", core: "aurora-rose" },
-      { at: "4% 82%", radius: "44% 48%", core: "aurora-peach" },
-      { at: "50% 104%", radius: "46% 42%", core: "aurora-mint" },
+      { at: "98% 74%", radius: "40% 46%", core: "aurora-rose" },
+      { at: "2% 86%", radius: "42% 44%", core: "aurora-peach" },
+      { at: "48% 106%", radius: "56% 46%", core: "aurora-lavender" },
     ],
   },
   /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */

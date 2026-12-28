@@ -83,18 +83,31 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 | Footer | Mực, chữ trắng, tự chuyển từ trong suốt qua tím rồi mới tới mực |
 
 - Trang và từng phần để nền trong suốt, không tự đặt nền riêng. Nhờ vậy không có chỗ hai mảng màu gặp nhau.
-- `aurora` có năm quầng nhạt, mỗi quầng trôi theo đường riêng, 16 đến 23 giây một lượt; cả nền dời nhẹ theo chuột. `prefers-reduced-motion` thì đứng yên.
+- `aurora` chỉ gồm xanh trời, tím và hồng nhạt cùng tông với logo, không thêm màu khác. Năm quầng, mỗi quầng trôi theo đường riêng, 16 đến 23 giây một lượt; cả nền dời nhẹ theo chuột. `prefers-reduced-motion` thì đứng yên.
 - Trang có `.viewer` thì nền còn 45% và đứng yên để không giành mắt với tài liệu.
 - `SoftGradient` có `fade` thì trong suốt hẳn trước mép 2px. Không phủ thêm một lớp màu lên trên gradient: ở mức hiển thị 125% và 150% của Windows, chỗ đó lộ thành vạch 1px. Kiểm tra viền thì phải thử ở hai mức này.
 - Hạt nhiễu rất nhẹ, chỉ đủ che vệt dải màu.
 
 ## Thẻ
 
-Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surface` (trắng 80%), `--surface-shadow`, `--surface-shadow-raised` khi rê chuột, `--surface-radius`. Không dùng `backdrop-filter` cho thẻ vì nền phía sau vốn đã mờ.
+Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surface` (trắng 94% ở trên, nhạt dần còn 72%), `--surface-shadow`, `--surface-shadow-raised` khi rê chuột, `--surface-radius`. Không dùng `backdrop-filter` cho thẻ vì nền phía sau vốn đã mờ.
 
 - `prefers-reduced-transparency` hoặc `prefers-contrast: more` thì thẻ trắng đặc.
 - Nút phụ và rãnh của cụm nút chọn là tím 13% trong suốt; mục đang chọn là viên trắng nổi.
 - Chữ đặt trên rãnh tím dùng màu chữ chính.
+
+## Nút
+
+- Màu, khối sáng và bóng của nút nằm trong theme (`raised`, `raisedHover`). Phản hồi khi rê và nhấn nằm trong `src/components/motion/controls.css`, dùng chung cho mọi nút Astryx. Trang không tự đặt bóng hay chuyển động riêng cho nút.
+- Rê chuột: nút nhấc 2px, bóng xa hơn. Nút chính và nút tìm có một vệt sáng lướt qua một lần. Nhấn: còn 96%.
+- Nút bị khóa thì phẳng, không bóng. `prefers-reduced-motion` thì chỉ còn đổi màu và bóng.
+- Viên trắng của navbar trượt sang trang vừa mở, cụm nút chọn thì Astryx tự trượt.
+
+## Phần mở đầu trang chủ
+
+- Thứ tự khi vào trang, khoảng 1,8 giây và chỉ chạy một lần: từng chữ của tiêu đề, ô tìm kiếm, laptop mở nắp rồi sáng màn hình, bốn thẻ bung ra. Nét san hô vẽ dưới "góp cho nhau".
+- Cuộn xuống thì bốn thẻ tỏa sang hai bên và khối 3D bay lên. Chỉ có trên màn hình rộng và trình duyệt có `scroll()`.
+- Quầng sáng và vòng tròn sau laptop nằm dưới ô tìm kiếm, không được đè lên chữ. Quầng quanh ô tìm kiếm sáng hơn khi đang gõ.
 
 ## Hình minh họa
 

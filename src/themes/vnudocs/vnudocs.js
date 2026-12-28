@@ -332,12 +332,12 @@ export const vnudocsTheme = {
     "--vnudocs-rope": "#8d87d8",
     "--vnudocs-haze": "#f7f6ff",
     "--vnudocs-aurora-ice": "#eaf3ff",
-    "--vnudocs-aurora-cream": "#fff6ef",
-    "--vnudocs-aurora-sky": "#b4d5ff",
-    "--vnudocs-aurora-iris": "#cdc6ff",
-    "--vnudocs-aurora-rose": "#ffcbe0",
-    "--vnudocs-aurora-peach": "#ffdcc0",
-    "--vnudocs-aurora-mint": "#c2f0e4",
+    "--vnudocs-aurora-cream": "#fdf7fb",
+    "--vnudocs-aurora-sky": "#bcd6ff",
+    "--vnudocs-aurora-iris": "#c9c2ff",
+    "--vnudocs-aurora-rose": "#fbd6e6",
+    "--vnudocs-aurora-peach": "#ffe7dc",
+    "--vnudocs-aurora-lavender": "#dcdaff",
     "--vnudocs-mist": "#e9e7ff",
     "--vnudocs-mist-deep": "#d5d2ea",
     "--vnudocs-shadow-tint": "#2d1e6e",
@@ -400,7 +400,7 @@ export const vnudocsTheme = {
     "--vnudocs-aurora-iris": "vnudocs",
     "--vnudocs-aurora-rose": "vnudocs",
     "--vnudocs-aurora-peach": "vnudocs",
-    "--vnudocs-aurora-mint": "vnudocs",
+    "--vnudocs-aurora-lavender": "vnudocs",
     "--vnudocs-mist": "vnudocs",
     "--vnudocs-mist-deep": "vnudocs",
     "--vnudocs-shadow-tint": "vnudocs",
@@ -624,19 +624,31 @@ export const vnudocsTheme = {
     "button": {
       "variant:destructive": {
         "backgroundColor": "var(--color-error)",
-        "color": "var(--color-on-error)"
+        "color": "var(--color-on-error)",
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--color-error) 60%, transparent)"
       },
       "base": {
         "borderRadius": "var(--radius-full)"
       },
       "variant:secondary": {
-        "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)"
+        "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)",
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent))",
+        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 10%, transparent)",
+        ":hover": {
+          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 85%, transparent), color-mix(in srgb, var(--color-background-card) 40%, transparent))",
+          "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 12px 22px -12px color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent)"
+        }
       },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
         "color": "var(--color-on-accent)",
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-violet) 60%, transparent)",
         ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))"
+          "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
+          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
+          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent)"
         }
       },
       "variant:caution": {
@@ -644,8 +656,12 @@ export const vnudocsTheme = {
         "color": "var(--vnudocs-blood)"
       },
       "variant:primary": {
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-shadow-tint) 60%, transparent)",
         ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--color-accent) 82%, var(--color-on-accent))"
+          "backgroundColor": "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
+          "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%)",
+          "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-shadow-tint) 70%, transparent)"
         }
       }
     },

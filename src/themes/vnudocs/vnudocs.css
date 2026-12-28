@@ -421,12 +421,12 @@
     --vnudocs-rope: #8d87d8;
     --vnudocs-haze: #f7f6ff;
     --vnudocs-aurora-ice: #eaf3ff;
-    --vnudocs-aurora-cream: #fff6ef;
-    --vnudocs-aurora-sky: #b4d5ff;
-    --vnudocs-aurora-iris: #cdc6ff;
-    --vnudocs-aurora-rose: #ffcbe0;
-    --vnudocs-aurora-peach: #ffdcc0;
-    --vnudocs-aurora-mint: #c2f0e4;
+    --vnudocs-aurora-cream: #fdf7fb;
+    --vnudocs-aurora-sky: #bcd6ff;
+    --vnudocs-aurora-iris: #c9c2ff;
+    --vnudocs-aurora-rose: #fbd6e6;
+    --vnudocs-aurora-peach: #ffe7dc;
+    --vnudocs-aurora-lavender: #dcdaff;
     --vnudocs-mist: #e9e7ff;
     --vnudocs-mist-deep: #d5d2ea;
     --vnudocs-shadow-tint: #2d1e6e;
@@ -678,6 +678,8 @@
   .astryx-button[data-variant="destructive"] {
     background-color: var(--color-error);
     color: var(--color-on-error);
+    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--color-error) 60%, transparent);
   }
 
   .astryx-button {
@@ -687,16 +689,29 @@
 
   .astryx-button[data-variant="secondary"] {
     background-color: color-mix(in srgb, var(--vnudocs-violet) 13%, transparent);
+    background-image: linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 10%, transparent);
+  }
+
+  @media (hover: hover) {
+  .astryx-button[data-variant="secondary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-image: linear-gradient(color-mix(in srgb, var(--color-background-card) 85%, transparent), color-mix(in srgb, var(--color-background-card) 40%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), 0 12px 22px -12px color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
+  }
   }
 
   .astryx-button[data-variant="search"] {
     background-color: var(--vnudocs-violet);
     color: var(--color-on-accent);
+    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-violet) 60%, transparent);
   }
 
   @media (hover: hover) {
   .astryx-button[data-variant="search"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
     background-color: color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent));
+    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-violet) 70%, transparent);
   }
   }
 
@@ -705,9 +720,16 @@
     color: var(--vnudocs-blood);
   }
 
+  .astryx-button[data-variant="primary"] {
+    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 28%, transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 24%, transparent), 0 8px 16px -8px color-mix(in srgb, var(--vnudocs-shadow-tint) 60%, transparent);
+  }
+
   @media (hover: hover) {
   .astryx-button[data-variant="primary"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
-    background-color: color-mix(in srgb, var(--color-accent) 82%, var(--color-on-accent));
+    background-color: color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris));
+    background-image: linear-gradient(color-mix(in srgb, var(--color-on-accent) 26%, transparent), transparent 80%);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 36%, transparent), 0 2px 4px color-mix(in srgb, var(--vnudocs-shadow-tint) 20%, transparent), 0 16px 26px -10px color-mix(in srgb, var(--vnudocs-shadow-tint) 70%, transparent);
   }
   }
 

@@ -85,7 +85,7 @@ export function Navbar() {
             <Logo className="h-8" />
           </Link>
 
-          <HStack className="hidden lg:flex">
+          <HStack className="nav-tabs hidden lg:flex">
             {links.map(({ label, href }) => (
               <Button
                 key={href}

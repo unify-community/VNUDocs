@@ -1,3 +1,4 @@
+import { Fragment, type CSSProperties } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import {
@@ -9,6 +10,21 @@ import {
 import { SearchForm } from "@/components/site/search-form";
 import { HeroFrame } from "./hero-frame";
 import { Stage } from "./stage";
+
+/** Từng chữ hiện lần lượt. Khoảng trắng nằm ngoài chữ nên dòng vẫn tự ngắt. */
+function Words({ text, from }: { text: string; from: number }) {
+  return text.split(" ").map((word, index) => (
+    <Fragment key={word}>
+      {index > 0 && " "}
+      <span
+        className="hero-word"
+        style={{ "--i": from + index } as CSSProperties}
+      >
+        {word}
+      </span>
+    </Fragment>
+  ));
+}
 
 export function Hero() {
   return (
@@ -38,7 +54,30 @@ export function Hero() {
 
       <div className="hero-copy">
         <Heading level={1} type="display-1" className="hero-title">
-          <span>Tài liệu ôn thi,</span> <span>sinh viên VNU góp cho nhau</span>
+          <span>
+            <Words text="Tài liệu ôn thi," from={0} />
+          </span>{" "}
+          <span>
+            <Words text="sinh viên VNU" from={4} />{" "}
+            <span className="hero-mark">
+              <Words text="góp cho nhau" from={7} />
+              <svg
+                aria-hidden
+                viewBox="0 0 300 20"
+                preserveAspectRatio="none"
+                className="hero-stroke"
+              >
+                <path
+                  d="M4 13C58 5 128 4 178 8S262 14 296 7"
+                  pathLength={1}
+                  fill="none"
+                  stroke="var(--vnudocs-logo-coral)"
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </span>
         </Heading>
         <Text as="p" display="block" type="large" className="hero-lead">
           Đề thi, slide, lab và ghi chú theo từng môn.{" "}

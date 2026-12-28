@@ -88,6 +88,7 @@ export function Laptop({ active }: { active: DocumentType }) {
               ))}
             </div>
           </div>
+          <span className="laptop-glare" data-glare />
         </div>
       </div>
       <div className="laptop-base" />
