@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { MOCK_NOW } from "@/lib/data/mock/now";
 import {
   buildLeaderboard,
   calculateTermPoints,
@@ -14,7 +13,7 @@ import {
 } from "./account-standing";
 import { useDocumentChanges } from "./document-changes";
 import { isMockMode } from "./mock-mode";
-import { documentSeeds, userSeeds, voteSeeds } from "./mock-source";
+import { MOCK_NOW, documentSeeds, userSeeds, voteSeeds } from "./mock-source";
 import { useDeletedDocuments } from "./own-documents";
 import { useSession } from "./session-provider";
 

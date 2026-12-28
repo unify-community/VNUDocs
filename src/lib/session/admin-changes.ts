@@ -3,7 +3,7 @@ import type { Course, Report, ReportStatus } from "@/lib/types";
 import { createRecordStore, type StoredRecord } from "./browser-store";
 
 const reportStatusStore = createRecordStore(
-  "vnudocs:mock-report-status",
+  "report-status",
   (value): value is ReportStatus =>
     typeof value === "string" && Object.hasOwn(reportStatusLabels, value),
 );
@@ -32,7 +32,7 @@ function isCourse(value: unknown): value is Course {
 }
 
 /** Môn đã thêm hoặc sửa, theo slug. */
-const courseStore = createRecordStore("vnudocs:mock-courses", isCourse);
+const courseStore = createRecordStore("courses", isCourse);
 
 export const saveCourse = (course: Course) =>
   courseStore.setItem(course.slug, course);

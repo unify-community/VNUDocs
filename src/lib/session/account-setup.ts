@@ -23,17 +23,17 @@ function isProfile(value: unknown): value is Profile {
   );
 }
 
-const profileStore = createRecordStore("vnudocs:mock-profiles", isProfile);
+const profileStore = createRecordStore("profiles", isProfile);
 /** Ảnh đại diện dạng data URL, chuỗi rỗng là đã xóa ảnh. */
 const avatarStore = createRecordStore(
-  "vnudocs:mock-avatars",
+  "avatars",
   (value): value is string =>
     typeof value === "string" &&
     (value === "" || value.startsWith("data:image/")),
 );
 /** Phiên bản điều khoản mỗi người đã đồng ý, hoặc WITHDRAWN. */
 const consentStore = createRecordStore(
-  "vnudocs:mock-consents",
+  "consents",
   (value) => typeof value === "string",
 );
 
@@ -43,7 +43,7 @@ const WITHDRAWN = "withdrawn";
 export type DeletionMode = "delete" | "anonymize";
 
 const deletedAccountStore = createRecordStore(
-  "vnudocs:mock-deleted-accounts",
+  "deleted-accounts",
   (value): value is DeletionMode => value === "delete" || value === "anonymize",
 );
 

@@ -14,6 +14,16 @@ import type {
 // gói; import trong nhánh điều kiện thì được bỏ hẳn khỏi tệp gửi ra ngoài lúc
 // build bản production, nên dữ liệu mẫu không lộ ra.
 
+const runtime =
+  process.env.NODE_ENV === "test" ||
+  (process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_MOCK_SESSION === "true")
+    ? await import("@/lib/data/mock/runtime")
+    : null;
+
+export const MOCK_NOW = runtime?.MOCK_NOW ?? "";
+export const MOCK_PREFIX = runtime?.MOCK_PREFIX ?? null;
+
 export let takedownSeeds: readonly TakedownRequest[] = [];
 export let reportSeeds: readonly Report[] = [];
 export let bookmarkSeeds: readonly Pick<Vote, "userId" | "documentId">[] = [];

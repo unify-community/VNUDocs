@@ -225,7 +225,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 
 - Nền gradient lùi lại và đứng yên, chỉ navbar là kính. Cột trái là `DocumentViewer`, cột phải 340px là hai thẻ trắng và nút báo cáo. Từ 67.5rem trở xuống còn một cột, thẻ tải xuống, vote và lưu nằm ngay dưới tiêu đề.
 - `DocumentViewer` lo chuyển trang, thu phóng 50% đến 200% và toàn màn hình. Ở 100% cả trang nằm vừa trong khung, phóng to thì cuộn trong khung. Markdown và code không có số trang.
-- Nguồn tệp chỉ lấy ở `src/lib/document-file.ts`: khi có API thì thay ở đó. Dữ liệu mẫu dùng ba tệp trong `public/samples`, số trang trên trình xem đọc từ tệp thật.
+- Nguồn tệp chỉ lấy ở `src/lib/document-file.ts`: khi có API thì thay ở đó. Dữ liệu mẫu dùng ba tệp trong `src/lib/data/mock/files`, số trang trên trình xem đọc từ tệp thật.
 - PDF.js và highlight.js chỉ tải khi mở trang xem. Worker, font và wasm nằm trong dự án; nâng `pdfjs-dist` thì chép lại `public/pdfjs`, test sẽ báo nếu quên.
 - Mỗi lần chỉ vẽ trang đang xem và trang kế. Chữ của trang PDF nằm trong một lớp ẩn cho trình đọc màn hình.
 - Phím mũi tên sang trang khi chưa chọn gì hoặc đang ở trong trình xem, không chạy khi đang gõ. Bấm vào số trang để nhập trang cần tới.
