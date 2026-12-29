@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadInteraction } from "./account-reactions";
 import { loadRequests } from "./account-requests";
 import { findStanding } from "./account-standing";
+import { setCourseRequest } from "../client-api";
+import { createSyncedStore } from "./synced-store";
 
 const fetchMock = vi.fn<typeof fetch>();
 beforeEach(() => vi.stubGlobal("fetch", fetchMock));
@@ -10,6 +12,29 @@ const reply = (body: unknown, status = 200) =>
   fetchMock.mockImplementationOnce(async () => Response.json(body, { status }));
 
 describe("dữ liệu của tài khoản thật", () => {
+  it("gửi, hủy rồi gửi lại cùng môn bằng đúng phương thức", async () => {
+    for (const next of [true, false, true]) {
+      fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+      await setCourseRequest("uet-test", next);
+    }
+    expect(
+      fetchMock.mock.calls.map(([url, init]) => [url, init?.method]),
+    ).toEqual(
+      ["PUT", "DELETE", "PUT"].map((method) => [
+        "/api/courses/uet-test/request",
+        method,
+      ]),
+    );
+  });
+  it("khôi phục yêu cầu khi hủy gặp lỗi mạng", async () => {
+    const store = createSyncedStore<boolean>();
+    store.startLoad("test")(true);
+    fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+    await expect(
+      store.change("test", false, (next) => setCourseRequest("test", next)),
+    ).rejects.toThrow();
+    expect(store.get("test")).toBe(true);
+  });
   it("nút vote và nút lưu chỉ gọi /interaction một lần", async () => {
     reply({ vote: -1, bookmarked: true });
     const [first, second] = await Promise.all([

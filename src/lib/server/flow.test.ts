@@ -446,6 +446,27 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await requested(req("student"), {})).json()).toMatchObject([
       { courseSlug: "test" },
     ]);
+    const cancel = (actor: string) =>
+      demand.DELETE(req(actor, undefined, "DELETE"), course);
+    expect((await cancel("admin")).status).toBe(204);
+    expect(await (await catalog(req(), {})).json()).toMatchObject([
+      { requestCount: 1 },
+    ]);
+    expect((await cancel("student")).status).toBe(204);
+    expect((await cancel("student")).status).toBe(204);
+    expect(await (await requested(req("student"), {})).json()).toEqual([]);
+    expect(await (await catalog(req(), {})).json()).toMatchObject([
+      { requestCount: 0 },
+    ]);
+    expect((await demand.PUT(put("student"), course)).status).toBe(204);
+    expect(await (await catalog(req(), {})).json()).toMatchObject([
+      { requestCount: 1 },
+    ]);
+    expect(
+      vi
+        .mocked(revalidateTag)
+        .mock.calls.filter(([tag]) => tag === "course-demand"),
+    ).toHaveLength(3);
     expect(await (await saved(req("admin"), {})).json()).toMatchObject([
       { id },
     ]);

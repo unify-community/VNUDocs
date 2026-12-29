@@ -33,11 +33,12 @@ export async function change(
   );
 }
 export async function requestCourse(req: Request, slug: string) {
-  await repo.changeRequest(
+  const changed = await repo.changeRequest(
     await writer(req),
     z.string().trim().min(1).max(100).parse(slug),
     req.method === "PUT",
   );
+  return changed.length > 0;
 }
 export async function list(req: Request, kind: "bookmarks" | "requests") {
   const { id } = await member(req, "reader");

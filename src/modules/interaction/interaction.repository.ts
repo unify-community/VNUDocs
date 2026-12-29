@@ -73,20 +73,21 @@ export function changeRequest(
       .for("key share");
     if (!course) throw new Failure(404, "COURSE");
     if (add)
-      await tx
+      return tx
         .insert(requests)
         .values({ userId, courseSlug })
         .onConflictDoUpdate({
           target: [requests.userId, requests.courseSlug],
           set: { createdAt: sql`now()` },
           setWhere: sql`${requests.createdAt} < now() - interval '30 days'`,
-        });
-    else
-      await tx
-        .delete(requests)
-        .where(
-          and(eq(requests.userId, userId), eq(requests.courseSlug, courseSlug)),
-        );
+        })
+        .returning({ slug: requests.courseSlug });
+    return tx
+      .delete(requests)
+      .where(
+        and(eq(requests.userId, userId), eq(requests.courseSlug, courseSlug)),
+      )
+      .returning({ slug: requests.courseSlug });
   });
 }
 export function saved(userId: string, limit: number, offset: number) {

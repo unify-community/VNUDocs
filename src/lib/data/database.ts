@@ -497,6 +497,7 @@ export async function getLeaderboard({
 // Trang chủ chỉ cần 5 môn mỗi trường. Trang Tài liệu mới lấy đủ các môn đạt ngưỡng.
 export async function getDemand(view: "top" | "all" = "top") {
   "use cache";
+  cacheTag("course-demand");
   cacheLife({ stale: 60, revalidate: 300, expire: 600 });
   const result = await db.execute<{
     slug: string;

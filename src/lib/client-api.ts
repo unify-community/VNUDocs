@@ -242,7 +242,8 @@ export const getRequestedCourses = () =>
   getAllPages((query) =>
     api.get<{ courseSlug: string }[]>(`account/requests?${query}`),
   );
-export const sendCourseRequest = (slug: string) => api.put(toRequestPath(slug));
+export const setCourseRequest = (slug: string, requested: boolean) =>
+  requested ? api.put(toRequestPath(slug)) : api.delete(toRequestPath(slug));
 
 export interface SignedFile {
   url: string;

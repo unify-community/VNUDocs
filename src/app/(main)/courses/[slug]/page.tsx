@@ -125,8 +125,8 @@ export default async function CoursePage({
               Môn này chưa có tài liệu
             </Heading>
             <Text as="p" display="block">
-              Góp tài liệu đầu tiên, hoặc gửi yêu cầu cho người học trước. Mỗi
-              tài khoản gửi một lần cho mỗi môn.
+              Góp tài liệu đầu tiên hoặc gửi yêu cầu cho người học trước.
+              Bấm lại để hủy nếu bạn gửi nhầm.
             </Text>
             <HStack gap={2} wrap="wrap" hAlign="center" className="mt-4">
               <UploadButton
@@ -155,8 +155,8 @@ export default async function CoursePage({
               <div>
                 <Heading level={2}>Chưa thấy thứ bạn cần?</Heading>
                 <Text as="p" display="block" className="mt-1">
-                  Gửi yêu cầu để người học môn này biết còn thiếu gì. Mỗi tài
-                  khoản gửi một lần cho mỗi môn.
+                  Gửi yêu cầu để người học môn này biết bạn cần thêm tài liệu.
+                  Bấm lại để hủy yêu cầu.
                 </Text>
               </div>
               <RequestButton courseSlug={course.slug} variant="primary" />

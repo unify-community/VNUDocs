@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { getRequestedCourses, sendCourseRequest } from "@/lib/client-api";
+import { getRequestedCourses, setCourseRequest } from "@/lib/client-api";
 import { toUserKey } from "./browser-store";
 import { useSession } from "./session-context";
 import { createSyncedStore } from "./synced-store";
@@ -14,7 +14,8 @@ export function loadRequests(userId: string): Promise<void> {
   const result = getRequestedCourses().then(
     (courses) => {
       for (const { courseSlug } of courses) {
-        requests.startLoad(toUserKey(userId, courseSlug))(true);
+        const key = toUserKey(userId, courseSlug);
+        if (requests.get(key) === undefined) requests.startLoad(key)(true);
       }
     },
     (error: unknown) => {
@@ -37,11 +38,13 @@ export function useAccountRequest(courseSlug: string) {
   }, [userId]);
   return {
     hasRequested,
-    sendRequest: async () => {
-      if (key === null) return;
-      // Gửi trùng thì máy chủ bỏ qua, nên không cần đợi đọc xong danh sách.
+    toggleRequest: async () => {
+      if (key === null || userId === null) return;
+      await loadRequests(userId);
       if (requests.get(key) === undefined) requests.startLoad(key)(false);
-      await requests.change(key, true, () => sendCourseRequest(courseSlug));
+      await requests.change(key, !hasRequested, (next) =>
+        setCourseRequest(courseSlug, next),
+      );
     },
   };
 }
