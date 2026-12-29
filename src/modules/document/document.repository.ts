@@ -1,15 +1,5 @@
 import { storedFormat, storedMime } from "@/db/projections";
-import {
-  and,
-  desc,
-  eq,
-  gt,
-  lt,
-  ne,
-  inArray,
-  isNotNull,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, gt, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { reserve } from "@/lib/server/quota";
 import {
@@ -64,12 +54,28 @@ export async function findUpload(id: string, ownerId: string) {
     .where(ownedUpload(id, ownerId));
   return doc;
 }
+export function discardUpload(id: string, ownerId: string) {
+  return db.delete(d).where(ownedUpload(id, ownerId));
+}
+
+export function isHashConflict(err: unknown): boolean {
+  if (err instanceof Error && err.cause) return isHashConflict(err.cause);
+  return (
+    !!err &&
+    typeof err === "object" &&
+    "code" in err &&
+    err.code === "23505" &&
+    "constraint" in err &&
+    err.constraint === "documents_active_hash_unique"
+  );
+}
+
 export async function confirmUpload(
   id: string,
   ownerId: string,
   key: string,
   version: string,
-  fileHash: string | null,
+  fileHash: string,
 ) {
   return db.transaction(async (tx) => {
     const [updated] = await tx
@@ -144,14 +150,13 @@ export function expiredRejected() {
     .where(rejectedExpired)
     .limit(100);
 }
-export async function findDuplicateHash(id: string, fileHash: string) {
+export async function findDuplicateHash(fileHash: string) {
   const [dup] = await db
     .select({ id: d.id, status: d.status })
     .from(d)
     .where(
       and(
         eq(d.fileHash, fileHash),
-        ne(d.id, id),
         inArray(d.status, ["published", "pending", "hidden", "removed"]),
       ),
     )
