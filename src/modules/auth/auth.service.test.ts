@@ -88,7 +88,13 @@ beforeEach(() => {
 });
 
 describe("quay về từ Google", () => {
-  it.each(["vnu.edu.vn", "hus.edu.vn", "sv.ussh.edu.vn", "st.vju.ac.vn"])(
+  it.each([
+    "vnu.edu.vn",
+    "hus.edu.vn",
+    "sv.ussh.edu.vn",
+    "st.vju.ac.vn",
+    "gdscptit.dev",
+  ])(
     "email %s thì tạo tài khoản, không giữ ảnh Google",
     async (domain) => {
       stubGoogle("an@" + domain);
@@ -122,6 +128,7 @@ describe("quay về từ Google", () => {
     ["HUS chưa xác minh", "an@hus.edu.vn", false],
     ["USSH sai miền", "an@ussh.edu.vn", true],
     ["VJU sai miền", "an@st.vju.ac.vn.example.org", true],
+    ["gdscptit.dev chưa xác minh", "an@gdscptit.dev", false],
   ])("email %s thì về trang đăng nhập", async (_, email, verified) => {
     stubGoogle(email, verified);
     const response = await signInWithGoogle();
