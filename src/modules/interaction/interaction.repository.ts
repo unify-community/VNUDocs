@@ -76,7 +76,11 @@ export function changeRequest(
       await tx
         .insert(requests)
         .values({ userId, courseSlug })
-        .onConflictDoNothing();
+        .onConflictDoUpdate({
+          target: [requests.userId, requests.courseSlug],
+          set: { createdAt: sql`now()` },
+          setWhere: sql`${requests.createdAt} < now() - interval '30 days'`,
+        });
     else
       await tx
         .delete(requests)
@@ -101,7 +105,12 @@ export function myRequests(userId: string, limit: number, offset: number) {
   return db
     .select({ courseSlug: requests.courseSlug, createdAt: requests.createdAt })
     .from(requests)
-    .where(eq(requests.userId, userId))
+    .where(
+      and(
+        eq(requests.userId, userId),
+        sql`${requests.createdAt} >= now() - interval '30 days'`,
+      ),
+    )
     .orderBy(desc(requests.createdAt), requests.courseSlug)
     .limit(limit)
     .offset(offset);

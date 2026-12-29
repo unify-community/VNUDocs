@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
+import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import {
@@ -247,7 +248,11 @@ function Filtered({
     ),
   );
   if (loaded.status === "loading")
-    return <Text role="status">Đang tìm môn học…</Text>;
+    return (
+      <section className="course-group home-container flex justify-center">
+        <Spinner label="Đang tìm môn học…" />
+      </section>
+    );
   if (loaded.status === "failed")
     return <LoadError error={loaded.error} onRetry={loaded.retry} />;
   return (
