@@ -17,13 +17,36 @@ export interface SubmissionDraft {
 /** Đúng thứ tự trên trang, để đưa focus tới ô lỗi đầu tiên. */
 export const submissionFields = [
   "file",
-  "title",
   "type",
   "course",
+  "title",
   "hasRights",
   "followsRules",
 ] as const;
 export type SubmissionField = (typeof submissionFields)[number];
+
+const titlePrefixes = {
+  exam: "Đề thi",
+  slide: "Slide bài giảng",
+  lab: "Bài thực hành",
+  note: "Ghi chú",
+} satisfies Record<DocumentType, string>;
+
+export function suggestedTitle(
+  type: DocumentType | null,
+  courseName: string | undefined,
+  term: string | null,
+) {
+  if (!type || !courseName) return "";
+  const suffix = term ? " – " + term : "";
+  const base = titlePrefixes[type] + " " + courseName.trim();
+  return (
+    Array.from(base)
+      .slice(0, TITLE_MAX - Array.from(suffix).length)
+      .join("")
+      .trimEnd() + suffix
+  );
+}
 
 export function getSubmissionErrors(
   { title, type, courseSlug, hasRights, followsRules }: SubmissionDraft,

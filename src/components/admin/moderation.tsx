@@ -20,6 +20,7 @@ import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { focusSoon } from "./focus-soon";
 import { ListLoading } from "./list-loading";
+import { Comparison } from "./comparison";
 import { RejectForm } from "./reject-form";
 import { useAdminTask } from "./use-admin-task";
 
@@ -85,6 +86,7 @@ function Checklist({
 
 /** Phải nằm trong Suspense. */
 export function Moderation() {
+  const [comparing, setComparing] = useState<string | null>(null);
   const selectedId = useSearchParams().get("document");
   const { list, approve, reject } = usePendingDocuments(selectedId);
   const pendingDocuments = list.items;
@@ -180,7 +182,9 @@ export function Moderation() {
             >
               {stripSamplePrefix(selected.title)}
             </Heading>
-            <DocumentViewer key={selected.id} document={selected} />
+            {comparing !== selected.id && (
+              <DocumentViewer key={selected.id} document={selected} />
+            )}
           </div>
           <div className="moderation-side">
             <section aria-label="Thông tin tài liệu" className="admin-card">
@@ -202,8 +206,18 @@ export function Moderation() {
                 ))}
               </dl>
             </section>
+            <Comparison
+              key={"compare-" + selected.id}
+              source={selected}
+              busy={isBusy}
+              onToggle={(open) => setComparing(open ? selected.id : null)}
+              onApprove={() =>
+                void finish(selected, "Đã duyệt", () => approve(selected.id))
+              }
+              onReject={() => dialog.open(selected)}
+            />
             <Checklist
-              key={selected.id}
+              key={"checks-" + selected.id}
               isBusy={isBusy}
               onApprove={() =>
                 void finish(selected, "Đã duyệt", () => approve(selected.id))
