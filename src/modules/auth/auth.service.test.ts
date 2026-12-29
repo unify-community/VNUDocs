@@ -94,6 +94,11 @@ describe("quay về từ Google", () => {
     "sv.ussh.edu.vn",
     "st.vju.ac.vn",
     "gdscptit.dev",
+    "hsb.edu.vn",
+    "uet.edu.vn",
+    "ueb.edu.vn",
+    "ulis.vnu.edu.vn",
+    "vnuis.edu.vn",
   ])(
     "email %s thì tạo tài khoản, không giữ ảnh Google",
     async (domain) => {
@@ -129,6 +134,8 @@ describe("quay về từ Google", () => {
     ["USSH sai miền", "an@ussh.edu.vn", true],
     ["VJU sai miền", "an@st.vju.ac.vn.example.org", true],
     ["gdscptit.dev chưa xác minh", "an@gdscptit.dev", false],
+    ["UED Đà Nẵng", "an@ued.edu.vn", true],
+    ["UMP TP.HCM", "an@ump.edu.vn", true],
   ])("email %s thì về trang đăng nhập", async (_, email, verified) => {
     stubGoogle(email, verified);
     const response = await signInWithGoogle();

@@ -7,7 +7,7 @@ import type { VerifiedIdentity } from "./auth.types";
 function matchesDomain({ email }: VerifiedIdentity) {
   const domains = (
     process.env.ALLOWED_EMAIL_DOMAINS ??
-    "vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn,gdscptit.dev"
+    "vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn,gdscptit.dev,hsb.edu.vn,uet.edu.vn,ueb.edu.vn,ulis.vnu.edu.vn,vnuis.edu.vn"
   )
     .toLowerCase()
     .split(",")
