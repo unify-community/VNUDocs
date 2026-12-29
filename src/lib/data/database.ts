@@ -131,7 +131,7 @@ export async function getCourseBySlug(slug: string): Promise<Course | null> {
 }
 
 async function readDocumentCounts(): Promise<Record<string, number>> {
-  "use cache";
+  "use cache: remote";
   cacheLife(SHORT);
   const rows = await db
     .select({
@@ -248,10 +248,30 @@ async function readDocuments({
   return toViews(await (limit === undefined ? rows : rows.limit(limit)));
 }
 
+// Share the bounded homepage result without persisting arbitrary search terms.
+async function readNewest(limit: number) {
+  "use cache: remote";
+  cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
+  return toViews(
+    await selectDocuments()
+      .where(isPublished)
+      .orderBy(...newestFirst)
+      .limit(limit),
+  );
+}
+
 export async function getDocuments(
   filters: DocumentFilters = {},
 ): Promise<DocumentView[]> {
   await connection();
+  if (
+    filters.sort === "newest" &&
+    filters.limit &&
+    filters.limit <= 30 &&
+    Object.keys(filters).every((key) => key === "sort" || key === "limit")
+  )
+    return readNewest(filters.limit);
   return readDocuments(filters);
 }
 
@@ -298,7 +318,7 @@ export async function getDocumentGroups(
 async function readRecentDocuments(
   type: DocumentType | undefined,
 ): Promise<DocumentView[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife(SHORT);
   cacheTag(PUBLIC_IDENTITY_TAG);
   // Tháng được chọn từ mọi loại tài liệu, rồi mới lọc theo loại.
@@ -450,7 +470,7 @@ export async function getCurrentRankingTerm(): Promise<RankingTerm> {
 }
 
 async function readFirstApproval(): Promise<string | null> {
-  "use cache";
+  "use cache: remote";
   cacheLife(SHORT);
   const [row] = await db
     .select({ first: min(d.approvedAt) })
@@ -466,7 +486,7 @@ export async function getRankingTerms(): Promise<RankingTerm[]> {
 }
 
 async function readLeaderboard(term: string): Promise<LeaderboardEntry[]> {
-  "use cache";
+  "use cache: remote";
   cacheLife(SHORT);
   cacheTag(PUBLIC_IDENTITY_TAG);
   const search = new URLSearchParams({
@@ -496,7 +516,7 @@ export async function getLeaderboard({
 
 // Trang chủ chỉ cần 5 môn mỗi trường. Trang Tài liệu mới lấy đủ các môn đạt ngưỡng.
 export async function getDemand(view: "top" | "all" = "top") {
-  "use cache";
+  "use cache: remote";
   cacheTag("course-demand");
   cacheLife({ stale: 60, revalidate: 300, expire: 600 });
   const result = await db.execute<{

@@ -6,17 +6,9 @@ import {
 } from "@/db/projections";
 import { and, eq, desc, sql, or } from "drizzle-orm";
 import { db } from "@/db";
-import {
-  documents as d,
-  courses,
-  aliases,
-  requests,
-  votes,
-  user,
-  documentTags,
-} from "@/db/schema";
+import { documents as d, courses, aliases, requests } from "@/db/schema";
 import type { SearchQuery } from "./search.types";
-import { voteCount, effectiveVote } from "@/modules/interaction/vote-count";
+import { voteCount } from "@/modules/interaction/vote-count";
 
 export async function publishedDetail(id: string) {
   const [item] = await db
@@ -92,34 +84,6 @@ export function findDocuments({
   courseSlug,
 }: SearchQuery) {
   const term = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
-  const voteTotals = db
-    .select({
-      documentId: votes.documentId,
-      upvotes: sql<number>`count(*) filter (where ${votes.value} = 1)::int`.as(
-        "upvotes",
-      ),
-      downvotes:
-        sql<number>`count(*) filter (where ${votes.value} = -1)::int`.as(
-          "downvotes",
-        ),
-    })
-    .from(votes)
-    .innerJoin(d, eq(votes.documentId, d.id))
-    .innerJoin(user, eq(votes.userId, user.id))
-    .where(effectiveVote)
-    .groupBy(votes.documentId)
-    .as("vote_totals");
-  const tagTotals = db
-    .select({
-      documentId: documentTags.documentId,
-      tags: sql<
-        string[]
-      >`array_agg(${documentTags.tag} order by ${documentTags.tag})`.as("tags"),
-    })
-    .from(documentTags)
-    .groupBy(documentTags.documentId)
-    .as("tag_totals");
-
   return db
     .select({
       id: d.id,
@@ -134,19 +98,18 @@ export function findDocuments({
       pageCount: d.pageCount,
       sizeBytes: d.sizeBytes,
       downloadCount: d.downloadCount,
-      upvotes: sql<number>`coalesce(${voteTotals.upvotes}, 0)::int`,
-      downvotes: sql<number>`coalesce(${voteTotals.downvotes}, 0)::int`,
+      upvotes: voteCount(1),
+      downvotes: voteCount(-1),
       uploadedAt: d.uploadedAt,
       approvedAt: d.approvedAt,
       rejectedAt: d.rejectedAt,
       rejectionReason: d.rejectionReason,
-      tags: sql<string[]>`coalesce(${tagTotals.tags}, '{}')`,
+      tags: sql<
+        string[]
+      >`array(select t.tag from document_tags t where t.document_id=${d.id} order by t.tag)`,
     })
     .from(d)
-    .innerJoin(courses, eq(d.courseSlug, courses.slug))
     .leftJoin(uploader, eq(uploader.id, d.uploaderId))
-    .leftJoin(voteTotals, eq(voteTotals.documentId, d.id))
-    .leftJoin(tagTotals, eq(tagTotals.documentId, d.id))
     .where(
       and(
         eq(d.status, status),
@@ -154,8 +117,7 @@ export function findDocuments({
         q
           ? or(
               sql`vnu_fold(${d.title}) like vnu_fold(${term})`,
-              sql`vnu_fold(${courses.name}) like vnu_fold(${term})`,
-              sql`${courses.code} ilike ${term}`,
+              sql`exists(select 1 from course_listing c where c.slug=${d.courseSlug} and (vnu_fold(c.name) like vnu_fold(${term}) or c.code ilike ${term}))`,
               sql`exists(select 1 from course_aliases a where a.course_slug=${d.courseSlug} and vnu_fold(a.alias) like vnu_fold(${term}))`,
               sql`exists(select 1 from document_tags t where t.document_id=${d.id} and vnu_fold(t.tag) like vnu_fold(${term}))`,
             )

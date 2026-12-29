@@ -403,10 +403,18 @@ it.runIf(process.env.VNU_TEST_URL)(
         {},
       );
     expect((await queue("student")).status).toBe(403);
-    expect(await (await queue("admin")).json()).toMatchObject([
-      { id, status: "pending" },
-    ]);
-    expect(await (await search(req(), {})).json()).toEqual([]);
+    const pending = await queue("admin");
+    expect(pending.headers.get("cache-control")).toBe("private, no-store");
+    expect(pending.headers.has("vercel-cdn-cache-control")).toBe(false);
+    expect(await pending.json()).toMatchObject([{ id, status: "pending" }]);
+    const latest = await search(
+      new Request(origin + "/api/documents?limit=10"),
+      {},
+    );
+    expect(latest.headers.get("vercel-cdn-cache-control")).toContain(
+      "s-maxage=10",
+    );
+    expect(await latest.json()).toEqual([]);
     expect((await download(req(), ctx)).status).not.toBe(200);
     expect((await detail(req(), ctx)).status).toBe(404);
     expect((await view(req(), ctx)).status).toBe(401);
