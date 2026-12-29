@@ -100,7 +100,17 @@ async function send<T>(
     ).humanToken("download", signal);
     return send<T>(method, path, { signal, token: challenge });
   }
-  if (!response.ok) throw new ApiError(response.status, getErrorCode(body));
+  if (!response.ok)
+    throw new ApiError(
+      response.status,
+      getErrorCode(body),
+      body &&
+        typeof body === "object" &&
+        "publicDocumentId" in body &&
+        typeof body.publicDocumentId === "string"
+        ? body.publicDocumentId
+        : undefined,
+    );
   return body as T;
 }
 
@@ -244,7 +254,11 @@ export const getDownloadUrl = (id: string) =>
   api.get<SignedFile>(`${toDocumentPath(id)}/download`);
 
 export const startUpload = (
-  metadata: UploadMetadata & { filename: string; sizeBytes: number },
+  metadata: UploadMetadata & {
+    filename: string;
+    sizeBytes: number;
+    sha256?: string;
+  },
   signal?: AbortSignal,
 ) =>
   api.post<{ id: string; url: string; mime: string }>(
@@ -253,9 +267,7 @@ export const startUpload = (
     signal,
   );
 export const confirmUpload = (id: string) =>
-  api.post<{ id: string; duplicateWarning?: boolean }>(
-    `upload/${encodeURIComponent(id)}/confirm`,
-  );
+  api.post<{ id: string }>(`upload/${encodeURIComponent(id)}/confirm`);
 export type ResubmitMetadata = Omit<UploadMetadata, "lecturer">;
 export const resubmitDocument = (id: string, metadata: ResubmitMetadata) =>
   api.post(`${toDocumentPath(id)}/resubmit`, metadata);

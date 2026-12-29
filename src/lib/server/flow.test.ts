@@ -1,3 +1,5 @@
+import { copyAndCheck, remove as removeObject } from "./storage";
+import { createHash } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { it, expect, vi, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
@@ -89,7 +91,9 @@ vi.mock("./storage", async (importOriginal) => {
   vi.stubEnv("R2_SECRET_ACCESS_KEY", "test");
   return {
     ...(await importOriginal<typeof import("./storage")>()),
-    copyAndCheck: vi.fn(async () => ({ fileHash: "a".repeat(64) })),
+    copyAndCheck: vi.fn(async () => ({
+      fileHash: crypto.randomUUID().replaceAll("-", "").repeat(2),
+    })),
     copyObjectAndCheck: vi.fn(async () => ({ fileHash: "b".repeat(64) })),
     remove: vi.fn(async () => {}),
   };
@@ -154,6 +158,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     await db.$client.query(
       readFileSync("src/db/migrations/0010_nickname_changed_at.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0011_unique_document_hash.sql", "utf8"),
     );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
@@ -676,7 +683,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(healthRes.status).toBe(200);
     expect(await healthRes.json()).toEqual({ status: "ok", db: "ok" });
 
-    // My documents & resubmit rejected + duplicate fileHash warning
+    // My documents & resubmit rejected
     const dupInit = await upload(
       req("student", {
         courseSlug: "test",
@@ -690,13 +697,52 @@ it.runIf(process.env.VNU_TEST_URL)(
       {},
     );
     expect(dupInit.status).toBe(201);
-    const { id: dupId } = await dupInit.json();
+    let { id: dupId } = await dupInit.json();
+    const hash = createHash("sha256").update("identical").digest("hex");
+    const twin = crypto.randomUUID();
+    await db.$client.query(
+      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension) values($1,'Second','test','note','student',10,'md')",
+      [twin],
+    );
+    vi.mocked(copyAndCheck)
+      .mockResolvedValueOnce({ fileHash: hash })
+      .mockResolvedValueOnce({ fileHash: hash });
+    const confirmResults = await Promise.all(
+      [dupId, twin].map((id) =>
+        confirm(req("student", {}), { params: Promise.resolve({ id }) }),
+      ),
+    );
+    expect(confirmResults.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = confirmResults[0].status === 409 ? dupId : twin;
+    expect(removeObject).toHaveBeenCalledWith("tmp/" + loser);
+    expect(removeObject).toHaveBeenCalledWith(
+      expect.stringContaining("documents/" + loser + "/"),
+    );
+    expect(await confirmResults.find((r) => r.status === 409)!.json()).toEqual({
+      error: "FILE_PENDING",
+    });
+    const preflight = await upload(
+      req("student", {
+        courseSlug: "test",
+        type: "note",
+        filename: "renamed.md",
+        sizeBytes: 10,
+        title: "Same",
+        copyright: true,
+        sha256: hash,
+      }),
+      {},
+    );
+    expect(preflight.status).toBe(409);
+    expect(await preflight.json()).toEqual({ error: "FILE_PENDING" });
+    const dupConfirm = await confirmResults
+      .find((r) => r.status === 200)!
+      .json();
+    dupId = dupConfirm.id;
     const dupCtx = { params: Promise.resolve({ id: dupId }) };
-    const dupConfirm = await (await confirm(req("student", {}), dupCtx)).json();
     expect(dupConfirm).toMatchObject({
       id: dupId,
       status: "pending",
-      duplicateWarning: true,
     });
     expect(
       (

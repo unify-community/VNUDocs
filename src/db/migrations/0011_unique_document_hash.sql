@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX IF NOT EXISTS "documents_active_hash_unique" ON "documents" USING btree ("file_hash") WHERE "documents"."file_hash" is not null and "documents"."status" in ('pending', 'published', 'hidden', 'removed');

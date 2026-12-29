@@ -42,6 +42,7 @@ function setUp() {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.stubGlobal("crypto", {});
   vi.resetAllMocks();
   api.startUpload.mockImplementation(async () => ({
     id: `tai-lieu-${api.startUpload.mock.calls.length}`,
@@ -52,17 +53,24 @@ beforeEach(() => {
   api.confirmUpload.mockResolvedValue({ id: "tai-lieu-1" });
   api.getOwnDocuments.mockResolvedValue([]);
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 it("xin lượt, gửi tệp rồi xác nhận, không gửi tên giảng viên", async () => {
-  api.confirmUpload.mockResolvedValue({ duplicateWarning: true });
+  vi.unstubAllGlobals();
   const { send, steps } = setUp();
   await expect(send()).resolves.toEqual({
     id: "tai-lieu-1",
-    isDuplicate: true,
   });
   const [body] = api.startUpload.mock.calls[0];
-  expect(body).toEqual({ ...metadata, filename: "de.pdf", sizeBytes: 5 });
+  expect(body).toEqual({
+    ...metadata,
+    sha256: "38523c087796e5d5dd1cf9bad1fb026781a838dd9dd2cf8af58b9f6502a46778",
+    filename: "de.pdf",
+    sizeBytes: 5,
+  });
   expect(steps).toEqual(["sending", "sending", "checking"]);
 });
 
@@ -114,7 +122,6 @@ it("câu trả lời bị mất nhưng máy chủ đã nhận thì tính là xon
   await vi.runAllTimersAsync();
   await expect(result).resolves.toEqual({
     id: "tai-lieu-1",
-    isDuplicate: false,
   });
 });
 
@@ -136,4 +143,12 @@ it("gửi tệp lỗi vì mạng thì thử lại bằng đúng địa chỉ cũ
   expect(api.confirmUpload).not.toHaveBeenCalled();
   await send();
   expect(api.startUpload).toHaveBeenCalledTimes(1);
+});
+
+it("không PUT tệp đã có khi máy chủ từ chối cấp lượt", async () => {
+  const conflict = new ApiError(409, "FILE_PUBLISHED");
+  api.startUpload.mockRejectedValueOnce(conflict);
+  await expect(setUp().send()).rejects.toBe(conflict);
+  expect(putFile).not.toHaveBeenCalled();
+  expect(api.confirmUpload).not.toHaveBeenCalled();
 });

@@ -33,8 +33,6 @@ interface SentDocument {
   title: string;
   /** Địa chỉ tạm của PDF vừa ghép, chỉ mở được ở tab này. */
   mergedUrl: string | null;
-  /** Kho đã có một tệp giống hệt. */
-  isDuplicate: boolean;
 }
 
 const emptyDraft: UploadFormProps["initial"] = {
@@ -102,7 +100,6 @@ function UploadFlow({
     options: UploadOptions,
     keptTags: readonly string[] = [],
   ) => {
-    let isDuplicate = false;
     if (isMockMode) submitDocument(userId, input, file, editId ?? undefined);
     else {
       const { title, type, courseSlug, studyTerm, pageCount } = input;
@@ -118,16 +115,10 @@ function UploadFlow({
         // Máy chủ thay cả bộ từ khóa, nên phải gửi lại những từ đang có.
         await resubmitDocument(editId, { ...metadata, tags: [...keptTags] });
       } else if (file !== null) {
-        ({ isDuplicate } = await upload(
-          file.source,
-          file.fileName,
-          metadata,
-          options,
-        ));
+        await upload(file.source, file.fileName, metadata, options);
       }
     }
     setSent({
-      isDuplicate,
       title: input.title,
       mergedUrl: file?.isMerged ? URL.createObjectURL(file.source) : null,
     });
@@ -270,12 +261,6 @@ function SentMessage({
       <Text as="p" display="block" wordBreak="break-word" className="mt-2">
         “{sent.title}” sẽ hiện công khai và có điểm sau khi được duyệt.
       </Text>
-      {sent.isDuplicate && (
-        <Text as="p" display="block" color="secondary" className="mt-2">
-          VNUDocs đã có một tệp giống hệt, nên bài này có thể bị từ chối vì
-          trùng.
-        </Text>
-      )}
       <HStack gap={2} wrap="wrap" hAlign="center" className="mt-6">
         <Button
           variant="primary"

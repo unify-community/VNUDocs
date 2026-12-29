@@ -21,12 +21,13 @@ import { useCallback } from "react";
 import { useLoaded } from "@/components/use-loaded";
 import { LoadError } from "@/components/load-error";
 import { schoolCodes } from "@/lib/labels";
-import { getErrorMessage } from "@/lib/api-error";
+import { getErrorMessage, isApiError } from "@/lib/api-error";
 import type { UploadOptions, UploadProgress } from "@/lib/document-upload";
 import type { SubmissionInput } from "@/lib/session/own-documents";
 import {
   getSubmissionErrors,
   submissionFields,
+  suggestedTitle,
   type SubmissionDraft,
   type SubmissionField,
 } from "@/lib/submission";
@@ -140,7 +141,7 @@ function ReadyForm({
   onSubmit,
 }: UploadFormProps & { selected: CourseItem | null }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState<SubmissionDraft>({
+  const [fields, setDraft] = useState<SubmissionDraft>({
     ...initial,
     hasRights: false,
     followsRules: false,
@@ -148,9 +149,10 @@ function ReadyForm({
   const [file, setFile] = useState<PickedFile | null>(null);
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [existingId, setExistingId] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const [asksConsent, setAsksConsent] = useState(false);
-  const hasConsents = draft.hasRights && draft.followsRules;
+  const hasConsents = fields.hasRights && fields.followsRules;
   /** Số ảnh đã ghép xong, null khi không ghép. */
   const [mergedCount, setMergedCount] = useState<number | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -167,6 +169,13 @@ function ReadyForm({
   const isBusy = isMerging || progress !== null;
   const imageCount = file?.kind === "images" ? file.images.length : 0;
   const [course, setCourse] = useState(selected);
+  const [manual, setManual] = useState(Boolean(initial.title));
+  const automatic = suggestedTitle(
+    fields.type,
+    course?.label,
+    fields.studyTerm,
+  );
+  const draft = { ...fields, title: manual ? fields.title : automatic };
   const errors = getSubmissionErrors(draft, {
     hasFile: keptFile !== null || file !== null,
   });
@@ -228,6 +237,7 @@ function ReadyForm({
   const submit = async () => {
     if (isBusy) return;
     setNotice(undefined);
+    setExistingId(undefined);
     // Chưa đồng ý đủ hai điều thì nhắc việc này trước mọi lỗi khác.
     if (!hasConsents) {
       setAsksConsent(true);
@@ -284,6 +294,8 @@ function ReadyForm({
       );
       setIsDirty(false);
     } catch (error) {
+      if (isApiError(error, "FILE_PUBLISHED"))
+        setExistingId(error.publicDocumentId);
       setNotice(
         signal.aborted
           ? "Đã hủy. Tệp và phần bạn nhập vẫn còn đây."
@@ -330,17 +342,6 @@ function ReadyForm({
           Mô tả
         </StepHeading>
         <div className="upload-fields">
-          <div data-field="title">
-            <TextInput
-              aria-required
-              label="Tên tài liệu"
-              size="lg"
-              value={draft.title}
-              onChange={(title) => change({ title })}
-              autoComplete="off"
-              status={toStatus(getError("title"))}
-            />
-          </div>
           <div data-field="type">
             <RadioList
               aria-required
@@ -399,6 +400,31 @@ function ReadyForm({
               onChange={(studyTerm) => change({ studyTerm })}
             />
           </div>
+          <div data-field="title">
+            <TextInput
+              aria-required
+              label="Tên tài liệu"
+              size="lg"
+              value={draft.title}
+              description="Tên được điền theo loại tài liệu, môn và kỳ học. Bạn có thể sửa lại."
+              onChange={(title) => {
+                setManual(true);
+                change({ title });
+              }}
+              autoComplete="off"
+              status={toStatus(getError("title"))}
+            />
+            {manual && automatic && automatic !== draft.title && (
+              <Button
+                label="Dùng tên tự động"
+                variant="secondary"
+                onClick={() => {
+                  setManual(false);
+                  setIsDirty(true);
+                }}
+              />
+            )}
+          </div>
         </div>
       </section>
 
@@ -453,6 +479,11 @@ function ReadyForm({
         )}
         {progress !== null && <SendProgress progress={progress} />}
         <div role="alert">
+          {existingId && (
+            <Link href={`/documents/${encodeURIComponent(existingId)}`}>
+              Xem tài liệu đã đăng
+            </Link>
+          )}
           {asksConsent && !hasConsents ? (
             <Banner
               status="warning"

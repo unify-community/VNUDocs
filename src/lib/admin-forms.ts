@@ -38,6 +38,7 @@ function getReasonError(
 /* Từ chối tài liệu */
 
 export const rejectionReasons = [
+  "Trùng tài liệu đã đăng",
   "Mờ, thiếu trang hoặc không đọc được",
   "Chưa được phép chia sẻ công khai",
   "Sai môn hoặc sai loại",

@@ -77,6 +77,16 @@ Tài liệu và avatar dùng chung 10 lượt cấp URL mỗi ngày theo giờ V
 
 Dùng courseSlug lấy từ danh mục. type nhận exam, slide, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, Markdown (md, markdown) và mã nguồn phải là UTF-8. Danh sách đuôi mã nguồn lấy từ [upload-files.ts](../src/lib/upload-files.ts), dùng chung với ô chọn tệp. Ảnh cần ghép thành PDF trước khi gửi. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
 
+Có thể gửi thêm `sha256` (64 ký tự hex viết thường) khi xin URL để kiểm tra trùng trước khi PUT. Server luôn tự tính lại từ bản sao khi xác nhận. Cả hai bước trả HTTP 409 nếu trùng tệp đã đăng (`FILE_PUBLISHED` kèm `publicDocumentId`), đang chờ duyệt (`FILE_PENDING`) hoặc đã ẩn/gỡ (`FILE_DUPLICATE`). Chỉ bài công khai trả ID. Bài bị từ chối có thể gửi lại nếu chưa có bản trùng đang được giữ. Kiểm tra áp dụng trên mọi môn.
+
+Trước khi chạy migration 0011 trên Neon, kiểm tra bằng SQL sau. Nếu có kết quả, cần xem xét các bản trùng trước khi tạo chỉ mục. Migration không xóa tài liệu. Tệp cũ chưa có hash cần được tính bổ sung từ kho lưu trữ để tham gia đối chiếu.
+
+```sql
+SELECT file_hash, count(*) FROM documents
+WHERE file_hash IS NOT NULL AND status IN ('pending','published','hidden','removed')
+GROUP BY file_hash HAVING count(*) > 1;
+```
+
 Trong 300 giây, PUT trực tiếp File tới url với Content-Type bằng mime trả về. Trình duyệt tự đặt Content-Length. Sau PUT thành công gọi confirm để server copy, kiểm tra file (và tính SHA-256 `file_hash`) rồi ghi consent trong giao dịch cùng trạng thái pending. Admin duyệt trước khi khách tìm thấy. GET /documents mặc định published, offset 0, limit 20 (1–100). q tối đa 100 ký tự, tìm không dấu theo tiêu đề, tên môn, alias, tag và hỗ trợ mã môn. Chỉ admin được dùng status=pending. `GET /documents/{id}/download` tăng `downloadCount` cho bài `published`.
 
 Các API nghiệp vụ trả lỗi dạng {"error":"ACCESS_DENIED"}. Mã 400 dữ liệu sai, 401 thiếu phiên, 403 sai origin hoặc thiếu quyền, 404 không khả dụng, 409 xung đột, 415 sai nội dung file, 429 vượt giới hạn, 500 lỗi dịch vụ. Rate limit mỗi phút là 10 lần khởi tạo upload mỗi tài khoản và 60 lượt cấp URL tải, 120 lượt cấp URL xem mỗi tài khoản hoặc IP khách trên Vercel. Lượt tải và lượt xem đếm riêng. Ngoài Vercel khách dùng chung bộ đếm.

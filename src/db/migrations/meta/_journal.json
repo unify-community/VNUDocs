@@ -78,6 +78,13 @@
       "when": 1798535442943,
       "tag": "0010_nickname_changed_at",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798536068331,
+      "tag": "0011_unique_document_hash",
+      "breakpoints": true
     }
   ]
 }

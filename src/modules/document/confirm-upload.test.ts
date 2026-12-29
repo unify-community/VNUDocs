@@ -4,6 +4,8 @@ const mocks = vi.hoisted(() => ({
   findUpload: vi.fn(async () => ({ sizeBytes: 10, format: "pdf" })),
   confirmUpload: vi.fn(),
   findDuplicateHash: vi.fn(),
+  isHashConflict: vi.fn(() => false),
+  discardUpload: vi.fn(),
   remove: vi.fn(async (key: string) => void key),
 }));
 vi.mock("./document.repository", () => mocks);
@@ -25,16 +27,21 @@ beforeEach(() => {
   mocks.findDuplicateHash.mockResolvedValue(null);
 });
 
-it("tra trùng bị lỗi thì vẫn giữ tệp của bài vừa nhận", async () => {
-  mocks.findDuplicateHash.mockRejectedValue(new Error("mất kết nối"));
+it("nhận bài xong thì chỉ xóa tệp tạm", async () => {
   expect(await send()).toEqual({ id: "bai", status: "pending" });
   expect(mocks.remove.mock.calls).toEqual([["tmp/bai"]]);
 });
 
-it("báo khi tệp trùng với bài khác", async () => {
-  expect(await send()).not.toHaveProperty("duplicateWarning");
+it("tệp trùng với bài khác thì từ chối và dọn cả hai bản", async () => {
+  mocks.confirmUpload.mockRejectedValue(new Error("trùng"));
+  mocks.isHashConflict.mockReturnValueOnce(true);
   mocks.findDuplicateHash.mockResolvedValue({ id: "khac", status: "pending" });
-  expect(await send()).toMatchObject({ duplicateWarning: true });
+  await expect(send()).rejects.toThrow("FILE_PENDING");
+  expect(mocks.remove.mock.calls).toEqual([
+    [expect.stringMatching(/^documents\/bai\//)],
+    ["tmp/bai"],
+  ]);
+  expect(mocks.discardUpload).toHaveBeenCalledWith("bai", "an");
 });
 
 it("bài đã được xác nhận rồi thì bỏ bản sao vừa tạo", async () => {

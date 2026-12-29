@@ -250,6 +250,11 @@ export const documents = pgTable(
     index().on(t.courseSlug),
     index().on(t.uploaderId),
     index().on(t.fileHash),
+    uniqueIndex("documents_active_hash_unique")
+      .on(t.fileHash)
+      .where(
+        sql`${t.fileHash} is not null and ${t.status} in ('pending', 'published', 'hidden', 'removed')`,
+      ),
     index("documents_object_key_not_null_idx")
       .on(t.uploaderId)
       .where(sql`${t.objectKey} is not null`),

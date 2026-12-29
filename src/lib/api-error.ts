@@ -3,6 +3,7 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    readonly publicDocumentId?: string,
   ) {
     super(code);
     this.name = "ApiError";
@@ -49,6 +50,10 @@ const messages: Record<string, string> = {
   PDF: "Tệp này không phải PDF hợp lệ. Mở thử tệp rồi xuất lại PDF.",
   IMAGE: "Ảnh này không đọc được. Chọn ảnh JPG, PNG hoặc WebP khác.",
   UTF8: "Tệp chữ phải lưu ở dạng UTF-8. Lưu lại tệp rồi gửi lại.",
+  FILE_PUBLISHED:
+    "Tệp này đã được đăng. Nếu tài liệu dùng chung cho môn khác, hãy đề nghị quản trị viên liên kết bản đã có.",
+  FILE_PENDING: "Tệp này đang chờ duyệt. Bạn không cần gửi lại.",
+  FILE_DUPLICATE: "Tệp này đã có trong hệ thống và không thể gửi lại.",
   UPLOAD: "Lượt tải lên này đã hết hạn. Chọn lại tệp và gửi từ đầu.",
   R2_UPLOAD_FAILED: "Chưa tải được tệp lên. Kiểm tra mạng rồi gửi lại.",
   ALREADY_CONFIRMED: `Tài liệu này đã được gửi rồi. ${reload}`,

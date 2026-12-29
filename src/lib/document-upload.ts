@@ -21,8 +21,14 @@ export interface UploadOptions {
 
 export interface UploadResult {
   id: string;
-  /** Kho đã có một tệp giống hệt. */
-  isDuplicate: boolean;
+}
+
+async function digestFile(file: Blob) {
+  if (!globalThis.crypto?.subtle) return undefined;
+  const hash = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+  return Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 interface Attempt {
@@ -56,13 +62,13 @@ async function confirm(id: string, isRepeated: boolean): Promise<UploadResult> {
   let mayBeSent = isRepeated;
   for (let index = 0; ; index += 1) {
     try {
-      const { duplicateWarning } = await confirmUpload(id);
-      return { id, isDuplicate: duplicateWarning === true };
+      await confirmUpload(id);
+      return { id };
     } catch (error) {
       const isGone =
         isApiError(error, "UPLOAD") || isApiError(error, "ALREADY_CONFIRMED");
       if (isGone && mayBeSent && (await isAlreadySent(id))) {
-        return { id, isDuplicate: false };
+        return { id };
       }
       const delay = RETRY_DELAYS_MS[index];
       if (!isUncertain(error) || delay === undefined) throw error;
@@ -97,13 +103,15 @@ export function createDocumentUploader() {
     if (!isReusable || attempt === null) {
       onProgress({ step: "sending", fraction: 0 });
       hasConfirmFailed = false;
+      // Optional early check only. The server always hashes the stored copy.
+      const sha256 = await digestFile(file).catch(() => undefined);
       attempt = {
         file,
         metadataKey,
         startedAt: Date.now(),
         isStored: false,
         ...(await startUpload(
-          { ...metadata, filename: fileName, sizeBytes: file.size },
+          { ...metadata, sha256, filename: fileName, sizeBytes: file.size },
           signal,
         )),
       };

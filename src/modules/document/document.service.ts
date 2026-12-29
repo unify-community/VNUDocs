@@ -16,10 +16,22 @@ import {
 import { getStoredFormat } from "@/lib/upload-files";
 import * as repository from "./document.repository";
 import { uploadSchema, resubmitSchema } from "./document.schema";
+async function duplicateError(hash: string) {
+  const match = await repository.findDuplicateHash(hash);
+  if (!match) return null;
+  if (match.status === "published")
+    return new Failure(409, "FILE_PUBLISHED", match.id);
+  return new Failure(
+    409,
+    match.status === "pending" ? "FILE_PENDING" : "FILE_DUPLICATE",
+  );
+}
+
 export async function beginUpload(req: Request) {
   const owner = await member(req);
   const {
     filename,
+    sha256,
     tags: input,
     copyright,
     ...data
@@ -33,6 +45,10 @@ export async function beginUpload(req: Request) {
   if (format === null) throw new Failure(400, "FILE_TYPE");
   const mime = format === "pdf" ? "application/pdf" : "text/plain";
   const id = crypto.randomUUID();
+  if (sha256) {
+    const conflict = await duplicateError(sha256);
+    if (conflict) throw conflict;
+  }
   const url = await put(id, mime, data.sizeBytes);
 
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
@@ -48,10 +64,11 @@ export async function confirm(req: Request, id: string) {
   if (!doc) throw new Failure(404, "UPLOAD");
   // Concurrent confirmations never overwrite each other's validated copy.
   const key = "documents/" + id + "/" + crypto.randomUUID();
-  let fileHash: string | null;
+  let fileHash: string | undefined;
   try {
     const checked = await copyAndCheck(id, key, doc.sizeBytes, doc.format);
-    fileHash = checked?.fileHash ?? null;
+    fileHash = checked.fileHash;
+    if (!fileHash) throw new Error("Missing validated file hash");
 
     if (
       !(await repository.confirmUpload(
@@ -65,19 +82,20 @@ export async function confirm(req: Request, id: string) {
       throw new Failure(409, "ALREADY_CONFIRMED");
   } catch (err) {
     await remove(key).catch(() => {});
+    if (fileHash && repository.isHashConflict(err)) {
+      await remove("tmp/" + id).catch(() => {});
+      await repository.discardUpload(id, owner.id);
+      throw (
+        (await duplicateError(fileHash)) ?? new Failure(409, "FILE_DUPLICATE")
+      );
+    }
     throw err;
   }
   await remove("tmp/" + id).catch(() => {});
-  // Bài đã nhận xong: tra trùng lỗi thì bỏ cảnh báo, không được xóa tệp.
-  const duplicateWarning =
-    fileHash !== null &&
-    (await repository.findDuplicateHash(id, fileHash).catch(() => null)) !==
-      null;
 
   return {
     id,
     status: "pending",
-    ...(duplicateWarning ? { duplicateWarning: true } : {}),
   };
 }
 export async function listMyDocuments(req: Request) {
@@ -111,13 +129,13 @@ export async function resubmit(req: Request, id: string) {
   if (!copyright || !(await repository.courseExists(data.courseSlug)))
     throw new Failure(400, "COURSE");
   const names = [...new Set(input.map((t) => t.toLowerCase()))].sort();
-  const updated = await repository.resubmitDocument(
-    id,
-    actor.id,
-    data,
-    names,
-    TERMS_VERSION,
-  );
+  const updated = await repository
+    .resubmitDocument(id, actor.id, data, names, TERMS_VERSION)
+    .catch((err: unknown) => {
+      if (repository.isHashConflict(err))
+        throw new Failure(409, "FILE_DUPLICATE");
+      throw err;
+    });
   if (!updated) throw new Failure(409, "RESUBMIT_CONFLICT");
   return updated;
 }
