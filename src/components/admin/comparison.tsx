@@ -7,7 +7,12 @@ import { DocumentViewer } from "@/components/documents/document-viewer";
 import { useLoaded } from "@/components/use-loaded";
 import { api, getAllPages } from "@/lib/client-api";
 import { formatDate, stripSamplePrefix } from "@/lib/format";
-import { matchingDocuments, type Candidate } from "@/lib/comparison";
+import {
+  comparisonTerm,
+  comparisonTermLabel,
+  matchingDocuments,
+  type Candidate,
+} from "@/lib/comparison";
 import type { DocumentView } from "@/lib/data";
 import { schoolCodes } from "@/lib/labels";
 
@@ -39,7 +44,8 @@ export function Comparison(props: Props) {
     [source.courseSlug],
   );
   const data = useLoaded(load);
-  const [same, setSame] = useState(Boolean(source.studyTerm));
+  const term = comparisonTerm(source.studyTerm);
+  const [same, setSame] = useState(Boolean(term.text));
   const [index, setIndex] = useState<number | null>(null);
   const [expanded, setExpanded] = useState(false);
   const rows =
@@ -57,15 +63,18 @@ export function Comparison(props: Props) {
       <p>
         {schoolCodes[source.course.school]} · {source.course.code}
       </p>
-      {source.studyTerm && (
+      {term.text && (
         <CheckboxInput
-          label="Chỉ xem cùng kỳ học"
+          label={term.yearOnly ? "Chỉ xem cùng năm học" : "Chỉ xem cùng kỳ học"}
           value={same}
           onChange={(v) => {
             setSame(v);
             setExpanded(false);
           }}
         />
+      )}
+      {same && term.year && !term.yearOnly && (
+        <small>Bài cùng năm chưa rõ học kỳ được xếp sau bài trùng kỳ.</small>
       )}
       {data.status === "loading" && <p role="status">Đang tìm tài liệu…</p>}
       {data.status === "failed" && (
@@ -74,7 +83,7 @@ export function Comparison(props: Props) {
       {data.status === "ready" && !rows.length && (
         <p>
           {same
-            ? "Chưa có bài cùng kỳ. Bỏ chọn bộ lọc để xem các kỳ khác."
+            ? "Chưa có bài phù hợp. Bỏ chọn bộ lọc để xem tất cả các kỳ."
             : "Chưa có tài liệu khác cùng loại."}
         </p>
       )}
@@ -83,7 +92,7 @@ export function Comparison(props: Props) {
           <li key={row.id} className="grid gap-1 break-words">
             <strong>{stripSamplePrefix(row.title)}</strong>
             <small>
-              {statusLabel(row)} · {row.studyTerm || "Chưa ghi kỳ"} ·{" "}
+              {statusLabel(row)} · {comparisonTermLabel(row.studyTerm)} ·{" "}
               {formatDate(row.uploadedAt)}
             </small>
             <Button
@@ -210,7 +219,8 @@ function CompareDialog({
           >
             <small>
               {i === 0 ? "Bài đang duyệt" : statusLabel(item)} ·{" "}
-              {item.studyTerm || "Chưa ghi kỳ"} · {formatDate(item.uploadedAt)}
+              {comparisonTermLabel(item.studyTerm)} ·{" "}
+              {formatDate(item.uploadedAt)}
             </small>
             <Heading level={3} className="admin-card-title">
               {stripSamplePrefix(item.title)}
