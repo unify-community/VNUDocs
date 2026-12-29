@@ -265,6 +265,18 @@ export function updateCourse(
       ) {
         if (existing.scope !== "SCHOOL_SPECIFIC")
           throw new Failure(409, "SHARED_COURSE");
+        if (fields.code !== undefined && fields.code !== existing.code) {
+          const [taken] = await tx
+            .select({ slug: courses.slug })
+            .from(courses)
+            .where(
+              and(
+                eq(courses.school, existing.school),
+                eq(courses.code, fields.code),
+              ),
+            );
+          if (taken) throw new Failure(409, "COURSE_EXISTS");
+        }
         await tx
           .update(courseDefinitions)
           .set({ name: fields.name, code: fields.code })

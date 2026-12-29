@@ -163,6 +163,13 @@ export async function deleteAccountData(
     if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
     const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
     // Always preserve disputed documents, hidden from public view.
+    // Bài đã gỡ hẳn thì giữ nguyên là đã gỡ.
+    await tx
+      .update(d)
+      .set({ uploaderId: null })
+      .where(
+        and(eq(d.uploaderId, id), eq(d.status, "removed"), hasOpenTakedown),
+      );
     await tx
       .update(d)
       .set({

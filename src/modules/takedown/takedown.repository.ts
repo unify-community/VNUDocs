@@ -36,15 +36,13 @@ export function createTakedown(input: {
       receivedAt: takedowns.receivedAt,
     });
     if (evidence.length)
-      await tx
-        .insert(takedownEvidence)
-        .values(
-          evidence.map((item, index) => ({
-            takedownId: created.id,
-            position: index + 1,
-            evidence: item,
-          })),
-        );
+      await tx.insert(takedownEvidence).values(
+        evidence.map((item, index) => ({
+          takedownId: created.id,
+          position: index + 1,
+          evidence: item,
+        })),
+      );
     return created;
   });
 }
@@ -173,7 +171,8 @@ export function applyTakedownAction(
           hiddenAt: now,
           hiddenReason: resolutionNote ?? existing.reason,
         })
-        .where(eq(d.id, existing.documentId));
+        // Bài đã gỡ hẳn theo hồ sơ khác thì không quay về tạm ẩn.
+        .where(and(eq(d.id, existing.documentId), ne(d.status, "removed")));
       const [updated] = await tx
         .update(takedowns)
         .set({

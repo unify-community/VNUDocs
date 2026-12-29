@@ -47,10 +47,10 @@ export async function confirm(req: Request, id: string) {
   if (!doc) throw new Failure(404, "UPLOAD");
   // Concurrent confirmations never overwrite each other's validated copy.
   const key = "documents/" + id + "/" + crypto.randomUUID();
-  let duplicateWarning = false;
+  let fileHash: string | null;
   try {
     const checked = await copyAndCheck(id, key, doc.sizeBytes, doc.format);
-    const fileHash = checked?.fileHash ?? null;
+    fileHash = checked?.fileHash ?? null;
 
     if (
       !(await repository.confirmUpload(
@@ -62,14 +62,16 @@ export async function confirm(req: Request, id: string) {
       ))
     )
       throw new Failure(409, "ALREADY_CONFIRMED");
-    if (fileHash) {
-      duplicateWarning = !!(await repository.findDuplicateHash(id, fileHash));
-    }
   } catch (err) {
     await remove(key).catch(() => {});
     throw err;
   }
   await remove("tmp/" + id).catch(() => {});
+  // Bài đã nhận xong: tra trùng lỗi thì bỏ cảnh báo, không được xóa tệp.
+  const duplicateWarning =
+    fileHash !== null &&
+    (await repository.findDuplicateHash(id, fileHash).catch(() => null)) !==
+      null;
 
   return {
     id,

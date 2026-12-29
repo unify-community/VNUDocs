@@ -102,6 +102,11 @@ export function attachDeck(row: HTMLElement): Deck {
   };
   const handleMove = (event: PointerEvent) => {
     if (drag?.id !== event.pointerId) return;
+    // Nút chuột đã nhả ở ngoài dãy sách nên không có pointerup nào tới đây.
+    if (event.buttons === 0) {
+      handleUp(event);
+      return;
+    }
     const moved = event.clientX - drag.x;
     if (!isDragging) {
       if (Math.abs(moved) < DRAG_SLOP) return;
@@ -159,6 +164,10 @@ export function attachDeck(row: HTMLElement): Deck {
   const move = (step: 1 | -1) => goTo(Math.round(goal) + step);
   const handleKey = (event: KeyboardEvent) => {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    // Alt + mũi tên là lệnh lùi, tiến trang của trình duyệt.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
     event.preventDefault();
     move(event.key === "ArrowRight" ? 1 : -1);
   };
