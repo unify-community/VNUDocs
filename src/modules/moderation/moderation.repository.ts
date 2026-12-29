@@ -8,6 +8,11 @@ import {
 
 import type { Review } from "./moderation.types";
 const clear = sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
+/**
+ * Ai cũng gửi được yêu cầu gỡ, nên yêu cầu chưa ai xét không khóa bài. Hồ sơ đã
+ * tạm ẩn bài hoặc đang có phản đối thì phải giải quyết xong mới gỡ được.
+ */
+const undisputed = sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('hidden','countered'))`;
 
 /** Bài gửi trước đứng trước. */
 export function pendingQueue(
@@ -54,7 +59,7 @@ export async function decide(id: string, reviewerId: string, input: Review) {
         hiddenAt: new Date(),
         hiddenReason: input.reason,
       })
-      .where(and(eq(d.id, id), eq(d.status, "published"), clear))
+      .where(and(eq(d.id, id), eq(d.status, "published")))
       .returning({ id: d.id, status: d.status });
     return hidden;
   }
@@ -86,7 +91,7 @@ export async function markRemoved(
         ownerId === null ? undefined : eq(d.uploaderId, ownerId),
         ne(d.status, "removed"),
         ne(d.status, "uploading"),
-        clear,
+        undisputed,
       ),
     )
     .returning({ id: d.id });

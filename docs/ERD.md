@@ -88,4 +88,4 @@ Một học kỳ chỉ xuất hiện một lần trong mỗi môn. Cặp (course
 
 Các phụ thuộc trên có vế trái là siêu khóa trong quan hệ mới. Trạng thái khóa hiện tại trong users.lock và lịch sử user_sanctions có vòng đời riêng. Hồ sơ yêu cầu và phản đối là bản chụp JSONB tại lúc gửi. Việc lưu JSONB tự nó không chứng minh vi phạm BCNF.
 
-verifications dùng cho xác thực. rate_limits lưu khóa HMAC của đối tượng giới hạn và thao tác. Hai bảng độc lập với khóa ngoại người dùng. consent_logs giữ lịch sử theo phiên bản, đặt user_id thành NULL khi xóa tài khoản. Khóa ghép ngăn trùng vote, bookmark, tag và yêu cầu môn cho cùng cặp đối tượng.
+verifications dùng cho xác thực. rate_limits lưu khóa HMAC của đối tượng giới hạn và thao tác. Hai bảng độc lập với khóa ngoại người dùng. consent_logs giữ lịch sử theo phiên bản, đặt user_id thành NULL khi xóa tài khoản. Khóa ghép ngăn trùng vote, bookmark, tag và yêu cầu môn cho cùng cặp đối tượng. document_downloads có khóa ghép (user_id, document_id) nên một tài khoản chỉ được tính một lượt tải cho mỗi tài liệu; xóa tài khoản thì xóa theo, documents.download_count giữ nguyên.

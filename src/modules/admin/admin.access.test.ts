@@ -24,8 +24,12 @@ vi.mock("@/db", () => {
     return { rows: [] };
   });
   const execute = async (query: SQL) => {
-    queries.push(new PgDialect().sqlToQuery(query).sql);
-    return { rows: [{ pendingDocuments: 0 }] };
+    const text = new PgDialect().sqlToQuery(query).sql;
+    queries.push(text);
+    const charts = { weeks: [], statuses: [], types: [], schools: [], top: [] };
+    return {
+      rows: [text.includes("json_agg") ? charts : { pendingDocuments: 0 }],
+    };
   };
   return { db: Object.assign(db, { execute }) };
 });
@@ -141,7 +145,8 @@ describe("dữ liệu trả cho quản trị viên", () => {
     signInAs({ role: "admin" });
     const [method, path, handler] = row;
     expect((await call(handler, method)).status).toBe(200);
-    const sql = queries.join("\n");
+    // Tổng dung lượng chỉ hỏi còn tệp hay không, không lấy khóa tệp ra.
+    const sql = queries.join("\n").replace("object_key is not null", "");
     expect(sql).not.toMatch(/object_key|"(users|uploader|reporter)"\."name"/);
     // Chỉ trang gỡ bỏ cần email, để soạn thư báo cho người đăng.
     if (path !== "/admin/takedown") expect(sql).not.toContain('"email"');

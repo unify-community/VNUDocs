@@ -12,10 +12,29 @@ const RESTORE_HOURS = 72;
 const COUNTER_WORKING_DAYS = 10;
 
 /**
- * Ngày nghỉ lễ theo giờ Việt Nam, dạng "2027-09-02". Đang để trống: cần bổ sung
- * theo lịch nghỉ chính thức từng năm, nếu không hạn phản đối bị tính ngắn hơn.
+ * Ngày nghỉ lễ rơi vào ngày trong tuần, theo giờ Việt Nam. Tết và Quốc khánh
+ * theo Thông báo 11483/TB-BNV. Cuối mỗi năm phải thêm lịch của năm sau, nếu
+ * không hạn phản đối bị tính ngắn hơn.
  */
-export const publicHolidays: readonly string[] = [];
+export const publicHolidays: readonly string[] = [
+  "2027-01-01",
+  // Tết Đinh Mùi, gồm hai ngày nghỉ bù.
+  "2027-02-04",
+  "2027-02-05",
+  "2027-02-08",
+  "2027-02-09",
+  "2027-02-10",
+  // Giỗ Tổ Hùng Vương.
+  "2027-04-16",
+  "2027-04-30",
+  // Nghỉ bù ngày 1/5 rơi vào thứ Bảy.
+  "2027-05-03",
+  "2027-07-27",
+  "2027-09-02",
+  "2027-09-03",
+  // Ngày Văn hóa Việt Nam.
+  "2027-11-24",
+];
 
 /** Giờ Việt Nam, không có phần lẻ của giây. */
 function toVietnamIso(timestamp: number): IsoDateTime {

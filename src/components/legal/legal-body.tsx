@@ -92,11 +92,42 @@ const components: Components = {
   ),
 };
 
+interface MarkdownNode {
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: MarkdownNode[];
+}
+
+const getNodeText = ({ value, children = [] }: MarkdownNode): string =>
+  value ?? children.map(getNodeText).join("");
+
+const findAll = (node: MarkdownNode, tagName: string): MarkdownNode[] => [
+  ...(node.tagName === tagName ? [node] : []),
+  ...(node.children ?? []).flatMap((child) => findAll(child, tagName)),
+];
+
+/** Ghi tên cột vào từng ô, để điện thoại xếp mỗi hàng thành một khối dọc. */
+const labelTableCells = () => (tree: MarkdownNode) => {
+  for (const table of findAll(tree, "table")) {
+    const labels = findAll(table, "th").map(getNodeText);
+    for (const row of findAll(table, "tr")) {
+      findAll(row, "td").forEach((cell, index) => {
+        cell.properties = { ...cell.properties, dataLabel: labels[index] };
+      });
+    }
+  }
+};
+
 /** Không bật HTML trong Markdown, nên văn bản không chèn được thẻ lạ. */
 export function LegalBody({ children }: { children: string }) {
   return (
     <div className="legal-body">
-      <Markdown remarkPlugins={[remarkGfm]} components={components}>
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[labelTableCells]}
+        components={components}
+      >
         {children}
       </Markdown>
     </div>

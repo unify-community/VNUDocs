@@ -151,6 +151,8 @@ function ReadyForm({
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [existingId, setExistingId] = useState<string>();
   const [notice, setNotice] = useState<string>();
+  const [asksConsent, setAsksConsent] = useState(false);
+  const hasConsents = fields.hasRights && fields.followsRules;
   /** Số ảnh đã ghép xong, null khi không ghép. */
   const [mergedCount, setMergedCount] = useState<number | null>(null);
   const [isDirty, setIsDirty] = useState(false);
@@ -236,6 +238,16 @@ function ReadyForm({
     if (isBusy) return;
     setNotice(undefined);
     setExistingId(undefined);
+    // Chưa đồng ý đủ hai điều thì nhắc việc này trước mọi lỗi khác.
+    if (!hasConsents) {
+      setAsksConsent(true);
+      focusField(
+        formRef.current,
+        draft.hasRights ? "followsRules" : "hasRights",
+        () => setHasSubmitted(true),
+      );
+      return;
+    }
     const firstError = submissionFields.find(
       (name) => errors[name] !== undefined,
     );
@@ -422,7 +434,8 @@ function ReadyForm({
         </StepHeading>
         <Text as="p" display="block">
           Slide và đề thi chỉ đăng được khi giảng viên hoặc trường đã cho phép
-          chia sẻ công khai. Ghi chú bạn tự viết thì không cần xin phép.
+          chia sẻ công khai. Ghi chú bạn tự viết thì không cần xin phép. VNUDocs
+          không nhận tài liệu do AI tạo ra.
         </Text>
         <div className="setup-consents mt-5">
           <div data-field="hasRights">
@@ -437,7 +450,7 @@ function ReadyForm({
           <div data-field="followsRules">
             <CheckboxInput
               aria-required
-              label="Tài liệu không vi phạm bản quyền, không phải đề thi bảo mật. Tôi chịu trách nhiệm nếu có tranh chấp."
+              label="Tài liệu không vi phạm bản quyền, không phải đề thi bảo mật và không do AI tạo ra. Tôi chịu trách nhiệm nếu có tranh chấp."
               value={draft.followsRules}
               onChange={(followsRules) => change({ followsRules })}
               status={toStatus(getError("followsRules"))}
@@ -471,8 +484,16 @@ function ReadyForm({
               Xem tài liệu đã đăng
             </Link>
           )}
-          {notice !== undefined && (
-            <Banner status="warning" title={notice} className="mt-5" />
+          {asksConsent && !hasConsents ? (
+            <Banner
+              status="warning"
+              title="Bạn cần đồng ý với cả 2 điều trên thì mới gửi duyệt được."
+              className="mt-5"
+            />
+          ) : (
+            notice !== undefined && (
+              <Banner status="warning" title={notice} className="mt-5" />
+            )
           )}
         </div>
         <Button
@@ -481,7 +502,7 @@ function ReadyForm({
           size="lg"
           label="Gửi duyệt"
           isLoading={isBusy}
-          className="mt-5 h-13.5 px-7.5 text-lg"
+          className={`mt-5 h-13.5 px-7.5 text-lg ${hasConsents ? "" : "opacity-50"}`}
         />
         {(isMerging || progress?.step === "sending") && (
           <Button

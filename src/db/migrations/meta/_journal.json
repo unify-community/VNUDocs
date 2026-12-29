@@ -61,8 +61,29 @@
     {
       "idx": 8,
       "version": "7",
-      "when": 1798468416694,
-      "tag": "0008_unique_document_hash",
+      "when": 1798528969264,
+      "tag": "0008_retained_locks",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798531829758,
+      "tag": "0009_download_dedupe_nicknames",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798535442943,
+      "tag": "0010_nickname_changed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798536068331,
+      "tag": "0011_unique_document_hash",
       "breakpoints": true
     }
   ]

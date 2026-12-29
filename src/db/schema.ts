@@ -30,27 +30,37 @@ export const schools = pgTable("schools", {
   code: text().primaryKey(),
   name: text().notNull().default(""),
 });
-export const user = pgTable("users", {
-  id: text().primaryKey(),
-  name: text().notNull(),
-  email: text().notNull().unique(),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  image: text(),
-  createdAt: created(),
-  updatedAt: updated(),
-  school: text().references(() => schools.code),
-  faculty: text(),
-  cohort: text(),
-  nickname: text(),
-  avatarUrl: text("avatar_url"),
-  avatarKey: text("avatar_key"),
-  avatarBytes: integer("avatar_bytes").notNull().default(0),
-  role: text({ enum: ["student", "admin"] })
-    .notNull()
-    .default("student"),
-  showOnLeaderboard: boolean("show_on_leaderboard").notNull().default(false),
-  lock: jsonb().$type<AccountLock>(),
-});
+export const NICKNAME_INDEX = "users_nickname_key";
+export const user = pgTable(
+  "users",
+  {
+    id: text().primaryKey(),
+    name: text().notNull(),
+    email: text().notNull().unique(),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    image: text(),
+    createdAt: created(),
+    updatedAt: updated(),
+    school: text().references(() => schools.code),
+    faculty: text(),
+    cohort: text(),
+    nickname: text(),
+    /** Lần đổi gần nhất. Lần đặt đầu tiên không tính, nên vẫn là null. */
+    nicknameChangedAt: timestamp("nickname_changed_at", { withTimezone: true }),
+    avatarUrl: text("avatar_url"),
+    avatarKey: text("avatar_key"),
+    avatarBytes: integer("avatar_bytes").notNull().default(0),
+    role: text({ enum: ["student", "admin"] })
+      .notNull()
+      .default("student"),
+    showOnLeaderboard: boolean("show_on_leaderboard").notNull().default(false),
+    lock: jsonb().$type<AccountLock>(),
+  },
+  // "An.K70" và "an.k70" là một nickname. Chưa lập hồ sơ thì là null, không tính.
+  (t) => [
+    uniqueIndex(NICKNAME_INDEX).on(sql`lower(normalize(${t.nickname}, NFKC))`),
+  ],
+);
 export const avatarUploads = pgTable(
   "avatar_uploads",
   {
@@ -335,6 +345,15 @@ export const votes = pgTable(
     index().on(t.documentId),
   ],
 );
+/** Tài khoản nào đã được tính lượt tải cho tài liệu nào. */
+export const documentDownloads = pgTable(
+  "document_downloads",
+  { userId: uid(), documentId: doc(), createdAt: created() },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.documentId] }),
+    index().on(t.documentId),
+  ],
+);
 export const bookmarks = pgTable(
   "bookmarks",
   { userId: uid(), documentId: doc(), createdAt: created() },
@@ -401,6 +420,12 @@ export const userSanctions = pgTable(
   },
   (t) => [index().on(t.userId, t.createdAt)],
 );
+/** Lệnh khóa của tài khoản đã xóa, chờ áp lại nếu email đó đăng ký lần nữa. */
+export const retainedLocks = pgTable("retained_locks", {
+  emailHash: text("email_hash").primaryKey(),
+  lock: jsonb().$type<AccountLock>().notNull(),
+  createdAt: created(),
+});
 export const limits = pgTable(
   "rate_limits",
   {

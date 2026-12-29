@@ -78,11 +78,12 @@ export function DownloadButton({
 }) {
   const { download, isDownloading, isDone } = useDownload(document);
   const name = stripSamplePrefix(document.title);
+  const label = isDone ? "Đã tải" : "Tải xuống";
   return (
     <Button
       size="lg"
       variant={variant}
-      label={isDone ? "Đã tải" : "Tải xuống"}
+      label={label}
       icon={
         isDone ? (
           <span className="download-done">
@@ -91,7 +92,7 @@ export function DownloadButton({
         ) : undefined
       }
       className={className}
-      aria-label={`Tải xuống ${name}${courseName ? `, môn ${courseName}` : ""}`}
+      aria-label={`${label} ${name}${courseName ? `, môn ${courseName}` : ""}`}
       isLoading={isDownloading}
       onClick={() => void download()}
     />

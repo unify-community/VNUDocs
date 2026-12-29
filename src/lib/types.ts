@@ -75,6 +75,8 @@ export interface AccountLock {
 export interface User {
   id: string;
   nickname: string;
+  /** Vừa đổi nickname thì đây là lúc được đổi tiếp. Chỉ có ở tài khoản của mình. */
+  nicknameUnlockAt?: IsoDateTime | null;
   /** Ảnh vuông 256 x 256 do người dùng tự tải lên. null thì hiện ký tự. */
   avatarUrl: string | null;
   school: School;

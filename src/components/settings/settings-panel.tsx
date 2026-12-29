@@ -31,7 +31,7 @@ const sections = {
   },
   consents: {
     title: "Những gì bạn đã đồng ý",
-    description: "Rút đồng ý thì các tính năng cần tài khoản sẽ dừng lại.",
+    description: "Các văn bản và ngày bạn đã đồng ý.",
   },
   data: {
     title: "Dữ liệu của tôi",

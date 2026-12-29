@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import type { Loaded } from "@/components/use-loaded";
+import type { AdminStats } from "@/lib/admin-stats";
 import { isMockMode } from "@/lib/session/mock-mode";
 import { mockNow } from "@/lib/session/takedown-store";
 import { AdminContext } from "./admin-context";
@@ -68,6 +70,9 @@ function RealProvider({ children }: ProviderProps) {
 /** Chỉ dựng khi đã biết người xem là quản trị viên, nên luôn ở trình duyệt. */
 export const AdminDataProvider = isMockMode ? MockProvider : RealProvider;
 
+export const useStats: () => Loaded<AdminStats> = isMockMode
+  ? mock.useStats
+  : real.useStats;
 export const usePendingDocuments: (id: string | null) => PendingDocuments =
   isMockMode ? mock.usePendingDocuments : real.usePendingDocuments;
 export const useAdminCases: (id: string | null) => AdminCases = isMockMode

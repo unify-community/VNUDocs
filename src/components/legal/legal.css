@@ -87,20 +87,8 @@
     box-decoration-break: clone;
   }
 
-  .legal-summary {
-    display: grid;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
-    padding: 1.25rem clamp(1.125rem, 2.4vw, 1.75rem);
-    border-radius: 1.5rem;
-    background: var(--vnudocs-butter);
-  }
-
-  .legal-summary-title {
-    font-size: 1.25rem;
-  }
-
   .legal-action {
+    margin-top: 1rem;
     display: inline-flex;
     align-items: center;
     justify-self: start;
@@ -143,6 +131,47 @@
     .legal-contents-list a:hover {
       text-decoration: underline;
     }
+  }
+
+  /* Màn hình hẹp: mục lục gập lại, không chiếm hết màn hình đầu. */
+  .legal-contents-fold {
+    display: none;
+    padding-inline: 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--color-background-card);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .legal-contents-fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .legal-contents-fold > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .legal-contents-fold > summary::after {
+    content: "";
+    width: 0.5rem;
+    aspect-ratio: 1;
+    margin-right: 0.25rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  .legal-contents-fold[open] > summary::after {
+    rotate: 225deg;
+  }
+
+  .legal-contents-fold .legal-contents-list {
+    margin-top: 0;
+    padding-bottom: 0.75rem;
   }
 
   .legal-paper {
@@ -298,8 +327,74 @@
     }
 
     .legal-contents {
-      position: static;
-      max-height: none;
+      display: none;
+    }
+
+    .legal-contents-fold {
+      display: block;
+    }
+  }
+
+  /* Điện thoại: mỗi hàng của bảng thành một khối, khỏi phải cuộn ngang. */
+  @media screen and (max-width: 45rem) {
+    .legal-layout {
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .legal-body h2 {
+      font-size: 1.4375rem;
+    }
+
+    .legal-body h3 {
+      font-size: 1.1875rem;
+    }
+
+    .legal-scroll:has(table) {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .legal-scroll table {
+      min-width: 0;
+    }
+
+    .legal-scroll thead {
+      display: none;
+    }
+
+    .legal-scroll :is(table, tbody, tr, td) {
+      display: block;
+    }
+
+    .legal-scroll tr {
+      padding: 1rem;
+      border-radius: 1rem;
+      background: var(--color-background-body);
+    }
+
+    .legal-scroll tr + tr {
+      margin-top: 0.75rem;
+    }
+
+    .legal-scroll td {
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .legal-scroll td + td {
+      margin-top: 0.75rem;
+    }
+
+    .legal-scroll td::before {
+      content: attr(data-label);
+      display: block;
+      color: var(--color-text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
     }
   }
 
@@ -314,6 +409,7 @@
     .site-footer,
     .tab-bar,
     .legal-contents,
+    .legal-contents-fold,
     .legal-action,
     .dev-tools,
     header {
@@ -321,8 +417,7 @@
     }
 
     .legal-page,
-    .legal-paper,
-    .legal-summary {
+    .legal-paper {
       max-width: none;
       padding: 0;
       background: none;

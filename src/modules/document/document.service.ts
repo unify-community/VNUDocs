@@ -4,7 +4,8 @@ import { session } from "@/modules/auth/auth.service";
 import { TERMS_VERSION } from "@/lib/legal";
 import { Failure } from "@/lib/server/http";
 import { verifyHuman } from "@/lib/server/turnstile";
-import { rate } from "@/lib/server/rate-limit";
+import { toIpCaller } from "@/lib/server/caller";
+import { consume, rate } from "@/lib/server/rate-limit";
 import {
   put,
   copyAndCheck,
@@ -119,6 +120,7 @@ export async function listMyDocuments(req: Request) {
 }
 export async function resubmit(req: Request, id: string) {
   const actor = await member(req);
+  await rate("resubmit", actor.id, 10);
   const {
     copyright,
     tags: input,
@@ -137,14 +139,8 @@ export async function resubmit(req: Request, id: string) {
   if (!updated) throw new Failure(409, "RESUBMIT_CONFLICT");
   return updated;
 }
-/** Khách ngoài Vercel dùng chung một bộ đếm. */
-function toCaller(req: Request, uid: string | null) {
-  if (uid) return "user:" + uid;
-  const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-    : null;
-  return "ip:" + (ip || "local");
-}
+const toCaller = (req: Request, uid: string | null) =>
+  uid ? "user:" + uid : toIpCaller(req);
 async function isAdmin(req: Request) {
   try {
     await member(req, "admin");
@@ -157,7 +153,9 @@ async function isAdmin(req: Request) {
 /** Đường dẫn để mở trong trình xem, không tính là một lượt tải. */
 export async function getView(req: Request, id: string) {
   const doc = await repository.findFile(id);
-  if (!doc?.objectKey) throw new Failure(404, "DOCUMENT");
+  // Bài đã gỡ thì người đăng cũng không mở lại được.
+  if (!doc?.objectKey || doc.status === "removed")
+    throw new Failure(404, "DOCUMENT");
   const uid = await session(req);
   const isOwn = uid !== null && uid === doc.uploaderId;
   if (doc.status !== "published" && !isOwn) {
@@ -169,6 +167,21 @@ export async function getView(req: Request, id: string) {
   await rate("view", toCaller(req, uid), 120);
   return { url: await inlineFile(doc.objectKey, doc.mime), expiresIn: 60 };
 }
+const GUEST_COUNT_SECONDS = 30 * 24 * 60 * 60;
+/**
+ * Mỗi tài khoản chỉ tính một lượt cho mỗi tài liệu. Khách không có tài khoản
+ * nên tính theo địa chỉ mạng, một lượt trong 30 ngày.
+ */
+async function countDownload(req: Request, uid: string | null, id: string) {
+  if (uid) return repository.recordDownload(id, uid);
+  const { allowed } = await consume(
+    "download-count",
+    toIpCaller(req) + ":" + id,
+    1,
+    GUEST_COUNT_SECONDS,
+  );
+  if (allowed) await repository.incrementDownload(id);
+}
 export async function getDownload(req: Request, id: string) {
   const doc = await repository.findDownload(id);
   if (!doc?.objectKey) throw new Failure(404, "DOCUMENT");
@@ -176,7 +189,7 @@ export async function getDownload(req: Request, id: string) {
   const uid = await session(req);
   const count = await rate("download", toCaller(req, uid), 60);
   if (count > 15) await verifyHuman(req, "download");
-  if (doc.status === "published") await repository.incrementDownload(id);
+  if (doc.status === "published") await countDownload(req, uid, id);
 
   return {
     url: await download(doc.objectKey, id + "." + doc.extension),
@@ -202,22 +215,58 @@ export async function cleanupUploads() {
   }
   return { cleaned, ...(failed ? { failed } : {}) };
 }
-export async function cleanupRejected() {
-  const batch = await repository.expiredRejected();
-  let rejectedCleaned = 0;
-  let rejectedFailed = 0;
+/** Xóa từng tệp rồi mới bỏ khóa tệp, để lượt sau thử lại khi kho bị lỗi. */
+async function deleteFiles(
+  job: string,
+  batch: { id: string; objectKey: string | null }[],
+  clear: (id: string) => PromiseLike<unknown>,
+) {
+  let cleaned = 0;
+  let failed = 0;
   for (const { id, objectKey } of batch) {
     try {
       if (objectKey) await remove(objectKey);
-      await repository.clearRejectedFiles(id);
-      rejectedCleaned += 1;
+      await clear(id);
+      cleaned += 1;
     } catch (err) {
-      rejectedFailed += 1;
+      failed += 1;
       console.error(
-        "cleanupRejected error",
+        job + " error",
         err instanceof Error ? err.name : "unknown",
       );
     }
   }
-  return { rejectedCleaned, ...(rejectedFailed ? { rejectedFailed } : {}) };
+  return { cleaned, failed };
+}
+export async function cleanupRejected() {
+  const { cleaned, failed } = await deleteFiles(
+    "cleanupRejected",
+    await repository.expiredRejected(),
+    repository.clearRejectedFiles,
+  );
+  return {
+    rejectedCleaned: cleaned,
+    ...(failed ? { rejectedFailed: failed } : {}),
+  };
+}
+/** Xóa tệp của bài đã gỡ. Bài còn hồ sơ mở thì giữ tệp để giải quyết. */
+export async function cleanupRemoved(id?: string) {
+  const { cleaned, failed } = await deleteFiles(
+    "cleanupRemoved",
+    await repository.removedFiles(id),
+    repository.clearRemovedFile,
+  );
+  return {
+    removedCleaned: cleaned,
+    ...(failed ? { removedFailed: failed } : {}),
+  };
+}
+/** Bài đã gỡ xong nên không báo lỗi ở đây, lượt dọn hằng ngày sẽ làm tiếp. */
+export async function purgeRemoved(id: string) {
+  await cleanupRemoved(id).catch((err: unknown) =>
+    console.error(
+      "purgeRemoved error",
+      err instanceof Error ? err.name : "unknown",
+    ),
+  );
 }

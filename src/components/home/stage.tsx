@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CatPeek } from "@/components/illustrations/cats";
-import { DocumentIllustration } from "@/components/illustrations/document-illustration";
+import { HeroScene } from "@/components/illustrations/hero-scenes";
 import { Laptop } from "@/components/illustrations/laptop";
 import { documentTypeLabels } from "@/lib/labels";
 import type { DocumentType } from "@/lib/types";
@@ -108,7 +108,7 @@ export function Stage() {
           className={`type-card type-card-${type}`}
         >
           <span className="type-card-face">
-            <DocumentIllustration name={type} />
+            <HeroScene type={type} />
             <span className="type-card-title">{documentTypeLabels[type]}</span>
             <span className="type-card-text">{description}</span>
           </span>

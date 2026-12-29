@@ -2,9 +2,16 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { schoolOptions } from "@/components/school-options";
 import type { toStatus } from "@/components/to-status";
+import { formatDateTime } from "@/lib/format";
 import { schools } from "@/lib/labels";
+import type { IsoDateTime } from "@/lib/types";
 import { getFaculties } from "@/lib/faculties";
-import { changeSchool, hasStudentId, type ProfileDraft } from "@/lib/profile";
+import {
+  NICKNAME_COOLDOWN_DAYS,
+  changeSchool,
+  hasStudentId,
+  type ProfileDraft,
+} from "@/lib/profile";
 
 export const emptyDraft: ProfileDraft = {
   school: null,
@@ -127,7 +134,11 @@ export function NicknameField({
   draft,
   onChange,
   status,
-}: ProfileFieldProps) {
+  unlockAt = null,
+}: ProfileFieldProps & {
+  /** Vừa đổi nickname thì khóa ô này tới lúc đó. */
+  unlockAt?: IsoDateTime | null;
+}) {
   const warning = hasStudentId(draft.nickname)
     ? {
         type: "warning" as const,
@@ -140,7 +151,12 @@ export function NicknameField({
       aria-required
       id={id}
       label="Nickname"
-      description="Tên này hiện công khai. Đừng dùng họ tên thật hay mã sinh viên. Từ 3 đến 24 ký tự."
+      description={
+        unlockAt === null
+          ? `Tên này hiện công khai. Đừng dùng họ tên thật hay mã sinh viên. Từ 3 đến 24 ký tự, đổi được ${NICKNAME_COOLDOWN_DAYS} ngày một lần.`
+          : `Bạn vừa đổi nickname. Đổi lại được từ ${formatDateTime(unlockAt)}.`
+      }
+      isDisabled={unlockAt !== null}
       size="lg"
       value={draft.nickname}
       onChange={(nickname) => onChange({ ...draft, nickname })}

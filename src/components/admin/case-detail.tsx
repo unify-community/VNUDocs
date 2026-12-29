@@ -13,6 +13,7 @@ import { getCaseUrgency } from "@/lib/admin-queue";
 import { formatDate, formatDateTime, stripSamplePrefix } from "@/lib/format";
 import {
   deletedUserLabel,
+  officialUserLabel,
   documentStatusLabels,
   schoolLabels,
   takedownRequesterTypeLabels,
@@ -112,7 +113,10 @@ function PartyFacts({ party }: { party: TakedownParty }) {
   );
 }
 
-function Uploader({ uploader }: Pick<AdminCase, "uploader">) {
+function Uploader({
+  uploader,
+  isOfficial,
+}: Pick<AdminCase, "uploader" | "isOfficial">) {
   const { now } = useAdminData();
   return (
     <section aria-labelledby="case-uploader" className="admin-card">
@@ -121,7 +125,10 @@ function Uploader({ uploader }: Pick<AdminCase, "uploader">) {
       </Heading>
       <dl className="fact-list">
         {uploader === null ? (
-          <Fact term="Nickname" detail={deletedUserLabel} />
+          <Fact
+            term="Nickname"
+            detail={isOfficial ? officialUserLabel : deletedUserLabel}
+          />
         ) : (
           <>
             <Fact term="Nickname" detail={uploader.nickname} />
@@ -362,7 +369,7 @@ export function CaseDetail({
             {details !== null && <PartyFacts party={details.requester} />}
           </dl>
         </section>
-        <Uploader uploader={item.uploader} />
+        <Uploader uploader={item.uploader} isOfficial={item.isOfficial} />
       </div>
     </div>
   );

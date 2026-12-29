@@ -1,10 +1,6 @@
-<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
-Đã điền email liên hệ. Xóa khối ghi chú này và điền [Ngày/Tháng/Năm] trước khi đăng lên web chính thức.
--->
-
 # Quy Chuẩn Nội Dung Cộng Đồng (Content Guidelines)
 
-**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
 
 Tài liệu này là một phần không tách rời của [Điều khoản sử dụng](/terms). Mọi tài liệu tải lên **VNUDocs** phải tuân thủ đầy đủ các quy chuẩn dưới đây.
 
@@ -42,13 +38,19 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
    - Cấm đăng mã độc, phần mềm bẻ khóa (crack), liên kết lừa đảo hoặc nội dung vi phạm pháp luật Việt Nam.
    - Cấm dùng ảnh đại diện phản cảm, mạo danh người hoặc tổ chức khác, hoặc dùng ảnh của người khác khi chưa được họ đồng ý.
 
+6. **Tài liệu do AI tạo ra:**
+   - VNUDocs **không nhận** tài liệu do công cụ trí tuệ nhân tạo (ví dụ ChatGPT, Gemini, Claude) tạo ra, kể cả khi đã sửa lại câu chữ. Quy định này áp dụng cho mọi loại tài liệu: ghi chú, đề cương, bài giải, slide, đề thi và code.
+   - Tài liệu bị phát hiện do AI tạo ra sẽ bị từ chối khi duyệt, hoặc bị gỡ nếu đã đăng.
+
 ## 3. Chế tài xử lý vi phạm (Thống nhất 3 mức)
 
 | Mức độ | Hành vi điển hình | Hình thức xử lý |
 | :--- | :--- | :--- |
-| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, thiếu quyền chia sẻ ở slide/đề, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
+| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, thiếu quyền chia sẻ ở slide/đề, đăng tài liệu do AI tạo ra, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
 | **Mức 2 — Tái phạm** | Tái phạm các lỗi trên sau khi đã bị cảnh cáo | Xóa tài liệu + **Khóa tài khoản tạm thời (7–30 ngày)** |
 | **Mức 3 — Nghiêm trọng** | Đăng đề thi bảo mật (HSA...), phát tán mã độc, lộ dữ liệu cá nhân, hoặc tiếp tục tái phạm sau khóa tạm thời | Xóa tài liệu + **Khóa tài khoản vĩnh viễn** |
+
+*(Tài khoản bị khóa vì lý do không phải vi phạm về tài liệu thì các tài liệu đã được duyệt vẫn tiếp tục hiển thị, theo Mục 3.3 của [Điều khoản sử dụng](/terms).)*
 
 *(Tài khoản bị khóa có quyền gửi email khiếu nại tới `Sovereignos.contact@gmail.com` trong vòng 15 ngày để được xem xét lại trong 5 ngày làm việc).*
 
@@ -58,4 +60,4 @@ Nếu phát hiện tài liệu vi phạm Quy chuẩn này:
 - **Người dùng đã đăng nhập:** Bấm nút **Báo cáo (Report)** ngay trên trang tài liệu.
 - **Khách truy cập / Giảng viên / Tổ chức / Người không có tài khoản:** Gửi thông báo qua biểu mẫu công khai tại `/takedown` hoặc email `Sovereignos.contact@gmail.com`.
 
-Mọi yêu cầu liên quan đến đề thi bảo mật, lộ dữ liệu cá nhân hoặc mã độc sẽ được **ẩn ngay lập tức** mà không chờ quy trình phản đối bản quyền. Các yêu cầu bản quyền khác được xử lý theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+Mọi yêu cầu liên quan đến đề thi bảo mật, lộ dữ liệu cá nhân hoặc mã độc sẽ được **ẩn ngay lập tức** mà không chờ quy trình phản đối bản quyền. Các yêu cầu bản quyền khác được xử lý theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).

@@ -26,6 +26,7 @@ import { GET as myDisputes } from "@/app/api/account/disputes/route";
 import { GET as myDisputeDetail } from "@/app/api/account/disputes/[id]/route";
 import { POST as counterDispute } from "@/app/api/account/disputes/[id]/counter/route";
 import { GET as adminOverview } from "@/app/api/admin/overview/route";
+import { GET as adminStats } from "@/app/api/admin/stats/route";
 import { GET as adminQueue } from "@/app/api/admin/documents/route";
 import { GET as adminRequests } from "@/app/api/admin/requests/route";
 import { GET as adminUsers } from "@/app/api/admin/users/route";
@@ -59,6 +60,7 @@ import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { GET as maintenance } from "@/app/api/maintenance/route";
 import { insertOfferings } from "@/db/offerings";
+import { pruneRetainedLocks } from "@/modules/user/retained-lock";
 import { db } from "@/db";
 import * as vote from "@/app/api/documents/[id]/vote/route";
 import * as bookmark from "@/app/api/documents/[id]/bookmark/route";
@@ -146,7 +148,19 @@ it.runIf(process.env.VNU_TEST_URL)(
       readFileSync("src/db/migrations/0006_shared_courses.sql", "utf8"),
     );
     await db.$client.query(
-      readFileSync("src/db/migrations/0008_unique_document_hash.sql", "utf8"),
+      readFileSync("src/db/migrations/0008_retained_locks.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync(
+        "src/db/migrations/0009_download_dedupe_nicknames.sql",
+        "utf8",
+      ),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0010_nickname_changed_at.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0011_unique_document_hash.sql", "utf8"),
     );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
@@ -202,7 +216,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       const result = await onboard(
         req(role, {
           school: "UET",
-          nickname: role,
+          nickname: role === "admin" ? "quan.ly" : role,
           faculty: "Khoa Công nghệ thông tin",
           cohort: "K70",
           terms: true,
@@ -238,6 +252,55 @@ it.runIf(process.env.VNU_TEST_URL)(
       ready: true,
     });
     expect(await consentCount()).toBe(consentsBefore);
+    const rename = (nickname: string) =>
+      patchAccount(req("admin", { nickname }, "PATCH"), {});
+    const taken = await rename("STUDENT");
+    expect(taken.status).toBe(409);
+    expect(await taken.json()).toEqual({ error: "NICKNAME_TAKEN" });
+    // Lần đặt đầu tiên không tính, đổi rồi thì phải đủ 7 ngày mới đổi tiếp.
+    const renamed = await (await rename("quan.ly2")).json();
+    expect(renamed.nickname).toBe("quan.ly2");
+    expect(Date.parse(renamed.nicknameUnlockAt)).toBeGreaterThan(
+      Date.now() + 6 * 86_400_000,
+    );
+    const early = await rename("quan.ly");
+    expect(early.status).toBe(409);
+    expect(await early.json()).toEqual({ error: "NICKNAME_COOLDOWN" });
+    // Lưu lại hồ sơ mà giữ nguyên nickname thì được, và không tính lại ngày.
+    const unchanged = await patchAccount(
+      req("admin", { nickname: "quan.ly2", cohort: "K70" }, "PATCH"),
+      {},
+    );
+    expect(await unchanged.json()).toMatchObject({
+      nicknameUnlockAt: renamed.nicknameUnlockAt,
+    });
+    // Không lách được qua biểu mẫu thiết lập lần đầu.
+    const setupAgain = await onboard(
+      req("admin", {
+        school: "UET",
+        nickname: "quan.ly",
+        faculty: "Khoa Công nghệ thông tin",
+        cohort: "K70",
+        terms: true,
+        privacy: true,
+      }),
+      {},
+    );
+    expect(setupAgain.status).toBe(409);
+    await db.$client.query(
+      "update users set nickname_changed_at = now() - interval '7 days' where id = 'admin'",
+    );
+    // Hai yêu cầu cùng lúc cũng chỉ một cái đổi được.
+    const race = await Promise.all([rename("quan.ly3"), rename("quan.ly4")]);
+    expect(race.map(({ status }) => status).toSorted()).toEqual([200, 409]);
+    await db.$client.query(
+      "update users set nickname = 'quan.ly', nickname_changed_at = null where id = 'admin'",
+    );
+    // PostgreSQL không lưu được ký tự NUL, phải báo dữ liệu sai chứ không phải 500.
+    expect(
+      (await patchAccount(req("admin", { cohort: "K\u0000" }, "PATCH"), {}))
+        .status,
+    ).toBe(400);
     const created = await upload(
       req("student", {
         courseSlug: "test",
@@ -450,6 +513,23 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await download(req(), ctx)).status).toBe(200);
     const afterDownload = await (await search(req(), {})).json();
     expect(afterDownload[0]).toHaveProperty("downloadCount", 1);
+    // Khách tải lại không tăng, mỗi tài khoản chỉ thêm đúng một lượt.
+    const downloads = async () =>
+      (
+        await db.$client.query(
+          "select download_count as n from documents where id=$1",
+          [id],
+        )
+      ).rows[0].n;
+    expect((await download(req(), ctx)).status).toBe(200);
+    expect(await downloads()).toBe(1);
+    await Promise.all(
+      Array.from({ length: 5 }, () => download(req("student"), ctx)),
+    );
+    expect(await downloads()).toBe(2);
+    await download(req("admin"), ctx);
+    await download(req("student"), ctx);
+    expect(await downloads()).toBe(3);
     expect(
       (
         await report(
@@ -493,6 +573,14 @@ it.runIf(process.env.VNU_TEST_URL)(
     ).toBe(204);
     expect((await download(req(), ctx)).status).toBe(404);
     expect((await detail(req(), ctx)).status).toBe(404);
+    expect((await view(req("student"), ctx)).status).toBe(404);
+    const keyOf = async (documentId: string) =>
+      (
+        await db.$client.query("select object_key from documents where id=$1", [
+          documentId,
+        ])
+      ).rows[0].object_key;
+    expect(await keyOf(id)).toBeNull();
     expect(await board()).toEqual([]);
     const attempt = (sizeBytes: number) =>
       upload(
@@ -611,21 +699,21 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(dupInit.status).toBe(201);
     let { id: dupId } = await dupInit.json();
     const hash = createHash("sha256").update("identical").digest("hex");
-    const second = crypto.randomUUID();
+    const twin = crypto.randomUUID();
     await db.$client.query(
       "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension) values($1,'Second','test','note','student',10,'md')",
-      [second],
+      [twin],
     );
     vi.mocked(copyAndCheck)
       .mockResolvedValueOnce({ fileHash: hash })
       .mockResolvedValueOnce({ fileHash: hash });
     const confirmResults = await Promise.all(
-      [dupId, second].map((id) =>
+      [dupId, twin].map((id) =>
         confirm(req("student", {}), { params: Promise.resolve({ id }) }),
       ),
     );
     expect(confirmResults.map((r) => r.status).sort()).toEqual([200, 409]);
-    const loser = confirmResults[0].status === 409 ? dupId : second;
+    const loser = confirmResults[0].status === 409 ? dupId : twin;
     expect(removeObject).toHaveBeenCalledWith("tmp/" + loser);
     expect(removeObject).toHaveBeenCalledWith(
       expect.stringContaining("documents/" + loser + "/"),
@@ -795,7 +883,7 @@ it.runIf(process.env.VNU_TEST_URL)(
           body: JSON.stringify({
             track: "A",
             documentId: dupId,
-            reason: "Emergency leak",
+            reason: `Emergency leak ${i}`,
           }),
         }),
         {},
@@ -839,6 +927,18 @@ it.runIf(process.env.VNU_TEST_URL)(
       openTakedowns: 0,
       queue: { cases: [] },
     });
+    expect((await adminStats(req("student"), {})).status).toBe(403);
+    expect((await adminStats(req(), {})).status).toBe(401);
+    const numbers = await (await adminStats(req("admin"), {})).json();
+    expect(numbers).toMatchObject({ documents: 1, courses: 1 });
+    expect(numbers.weeks).toHaveLength(12);
+    expect(numbers.weeks[11]).toMatchObject({ total: 1 });
+    expect(numbers.schools).toEqual([{ school: "UET", count: 1 }]);
+    expect(numbers.types).toHaveLength(1);
+    expect(numbers.members).toBeGreaterThan(0);
+    expect(numbers.weeks[11].members).toBe(numbers.members);
+    expect(numbers.statuses).toContainEqual({ status: "published", count: 1 });
+    expect(JSON.stringify(numbers)).not.toContain("@");
     expect((await adminQueue(req("student"), {})).status).toBe(403);
     expect((await adminQueue(req("admin"), {})).status).toBe(200);
     expect(
@@ -964,6 +1064,142 @@ it.runIf(process.env.VNU_TEST_URL)(
       "select count(*)::int as c from consent_logs where user_id is null",
     );
     expect(retainedConsents.rows[0].c).toBeGreaterThan(0);
+
+    // Yêu cầu gỡ chưa ai xét không khóa bài, nhưng tệp phải còn tới khi đóng hồ sơ.
+    const claimed = crypto.randomUUID();
+    await db.$client.query(
+      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension,object_key,status,approved_at) values($1,'Bai bi bao','test','note','other',1,'md','documents/bai-bi-bao','published',now())",
+      [claimed],
+    );
+    const claimCtx = { params: Promise.resolve({ id: claimed }) };
+    const claim = async (reason: string) => {
+      const response = await submitTakedown(
+        req("", { track: "A", documentId: claimed, reason }),
+        {},
+      );
+      expect(response.status).toBe(201);
+      return (await response.json()).id as string;
+    };
+    const claimId = await claim("Yêu cầu một");
+    expect(await claim("Yêu cầu một")).toBe(claimId);
+    expect(await claim("Yêu cầu hai")).not.toBe(claimId);
+    expect(
+      (
+        await review(
+          req("admin", { status: "hidden", reason: "Kiểm tra" }, "PATCH"),
+          claimCtx,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await remove(req("admin", undefined, "DELETE"), claimCtx)).status,
+    ).toBe(204);
+    expect(await keyOf(claimed)).toBe("documents/bai-bi-bao");
+    const { rows: waiting } = await db.$client.query(
+      "select id from takedown_requests where document_id=$1",
+      [claimed],
+    );
+    expect(waiting).toHaveLength(2);
+    for (const { id: caseId } of waiting) {
+      const closed = await actTakedown(
+        req("admin", { action: "dismiss" }, "PATCH"),
+        { params: Promise.resolve({ id: caseId }) },
+      );
+      expect(closed.status).toBe(200);
+      expect(await closed.json()).not.toHaveProperty("documentId");
+    }
+    expect(await keyOf(claimed)).toBeNull();
+
+    // Bị khóa rồi xóa tài khoản và đăng ký lại bằng email cũ thì vẫn bị khóa.
+    const signUp = async (email: string) => {
+      const token = crypto.randomUUID();
+      const id = crypto.randomUUID();
+      await db
+        .insert(user)
+        .values({ id, name: "An", email, emailVerified: true });
+      await db.insert(session).values({
+        id: token,
+        userId: id,
+        token,
+        expiresAt: new Date(Date.now() + 3600000),
+      });
+      cookies[id] =
+        "better-auth.session_token=" +
+        encodeURIComponent(token + "." + (await makeSignature(token, secret)));
+      const result = await onboard(
+        req(id, {
+          school: "UET",
+          nickname: `an.${id.slice(0, 8)}`,
+          faculty: "Khoa Công nghệ thông tin",
+          cohort: "K70",
+          terms: true,
+          privacy: true,
+        }),
+        {},
+      );
+      expect(result.status).toBe(200);
+      return { id, lock: (await result.json()).lock };
+    };
+    const sanction = async (id: string, body: object) =>
+      expect(
+        (
+          await applySanction(req("admin", body), {
+            params: Promise.resolve({ id }),
+          })
+        ).status,
+      ).toBe(201);
+    const leave = async (id: string) =>
+      expect(
+        (await deleteAccount(req(id, { documents: "anonymize" }, "DELETE"), {}))
+          .status,
+      ).toBe(204);
+    const retained = async () =>
+      (await db.$client.query("select * from retained_locks")).rows;
+    const first = await signUp("an@vnu.edu.vn");
+    expect(first.lock).toBeNull();
+    await leave(first.id);
+    expect(await retained()).toEqual([]);
+
+    const second = await signUp("an@vnu.edu.vn");
+    await sanction(second.id, { level: "permanent", reason: "Mã độc" });
+    await leave(second.id);
+    const [kept] = await retained();
+    expect(JSON.stringify(kept)).not.toContain("an@vnu");
+
+    // Email khác không bị ảnh hưởng, xóa đi xóa lại vẫn không thoát.
+    expect((await signUp("binh@vnu.edu.vn")).lock).toBeNull();
+    const third = await signUp("An@VNU.edu.vn");
+    expect(third.lock).toMatchObject({ level: "permanent", reason: "Mã độc" });
+    expect(await retained()).toEqual([]);
+    expect((await upload(req(third.id, {}), {})).status).toBe(403);
+    await leave(third.id);
+    const fourth = await signUp("an@vnu.edu.vn");
+    expect(fourth.lock).toMatchObject({ level: "permanent" });
+
+    // Được gỡ khóa thì lần sau đăng ký lại bình thường.
+    await sanction(fourth.id, { level: "lifted", reason: "Khiếu nại đúng" });
+    await leave(fourth.id);
+    const fifth = await signUp("an@vnu.edu.vn");
+    expect(fifth.lock).toBeNull();
+
+    // Khóa tạm hết hạn thì không áp lại, và bị dọn hằng ngày.
+    await sanction(fifth.id, {
+      level: "temporary",
+      reason: "Tái phạm",
+      unlockAt: new Date(Date.now() + 86400000).toISOString(),
+    });
+    await leave(fifth.id);
+    await pruneRetainedLocks();
+    expect(await retained()).toHaveLength(1);
+    await db.$client.query(
+      `update retained_locks set lock=jsonb_set(lock,'{unlockAt}','"2026-01-01T00:00:00Z"')`,
+    );
+    expect((await signUp("an@vnu.edu.vn")).lock).toBeNull();
+    await db.$client.query(
+      `insert into retained_locks(email_hash,lock) values ('x','{"level":"temporary","reason":"x","unlockAt":"2026-01-01T00:00:00Z"}')`,
+    );
+    await pruneRetainedLocks();
+    expect(await retained()).toEqual([]);
   },
   30000,
 );

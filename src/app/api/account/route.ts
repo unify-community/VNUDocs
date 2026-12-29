@@ -10,7 +10,11 @@ import {
 export const GET = api(async (req) =>
   Response.json(await member(req, "profile")),
 );
-export const POST = api(async (req) => Response.json(await onboard(req)));
+export const POST = api(async (req) => {
+  const result = await onboard(req);
+  revalidateTag(PUBLIC_IDENTITY_TAG, { expire: 0 });
+  return Response.json(result);
+});
 export const PATCH = api(async (req) => {
   const result = await patchAccount(req);
   revalidateTag(PUBLIC_IDENTITY_TAG, { expire: 0 });

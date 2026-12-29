@@ -5,9 +5,11 @@ import {
   pruneAvatarTickets,
   pruneExpiredAuthRecords,
 } from "@/modules/user/user.repository";
+import { pruneRetainedLocks } from "@/modules/user/retained-lock";
 import {
   cleanupUploads,
   cleanupRejected,
+  cleanupRemoved,
 } from "@/modules/document/document.service";
 function isCronAuthorized(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -25,7 +27,9 @@ export const GET = api(async (req) => {
   await clearExpiredLimits();
   await pruneAvatarTickets();
   await pruneExpiredAuthRecords();
+  await pruneRetainedLocks();
   const uploads = await cleanupUploads();
   const rejected = await cleanupRejected();
-  return Response.json({ ...uploads, ...rejected });
+  const removed = await cleanupRemoved();
+  return Response.json({ ...uploads, ...rejected, ...removed });
 });

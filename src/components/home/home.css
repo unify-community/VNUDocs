@@ -610,6 +610,7 @@
   }
 
   .laptop-scene {
+    overflow: hidden;
     width: 74%;
     margin-inline: auto;
     aspect-ratio: 260 / 150;
@@ -1356,39 +1357,71 @@
 
   /* Footer */
 
-  /* Cùng nền sáng với cả trang, chỉ ngăn bằng tấm ván của kệ sách. */
+  /* Tấm thẻ sáng nổi trên nền chung, sách và mèo ngồi trên mép thẻ. */
   .site-footer {
     padding: 2.5rem var(--gutter-right)
-      calc(env(safe-area-inset-bottom, 0px) + 2.5rem) var(--gutter-left);
+      calc(env(safe-area-inset-bottom, 0px) + 2rem) var(--gutter-left);
+  }
+
+  .site-footer-stage {
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  .site-footer-card {
+    position: relative;
+    overflow: clip;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1.25rem, 4vw, 3rem);
+    border-radius: 2rem;
+    background:
+      radial-gradient(
+        60% 90% at 0% 100%,
+        color-mix(in srgb, var(--vnudocs-sky) 45%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        55% 90% at 100% 100%,
+        color-mix(in srgb, var(--vnudocs-blush) 60%, transparent),
+        transparent
+      ),
+      var(--color-background-card);
+    box-shadow: var(--shadow-med);
   }
 
   .site-footer-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1.5rem 3rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+    gap: 2rem 2.5rem;
   }
 
   .site-footer-row > * {
     min-width: 0;
   }
 
+  .site-footer-about {
+    max-width: 22rem;
+  }
+
   .site-footer-brand {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
     font-family: var(--font-family-heading);
-    font-size: 1.5rem;
+    font-size: 1.625rem;
     font-weight: 800;
     letter-spacing: -0.02em;
   }
 
-  .site-footer-links {
+  .site-footer-group {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.75rem;
-    margin-top: -0.625rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-footer-title {
+    margin-bottom: 0.25rem;
+    font-weight: 700;
   }
 
   .site-footer-link {
@@ -1397,6 +1430,17 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+
+  /* Gạch chân chạy ra từ trái khi rê chuột hay bấm Tab tới. */
+  .site-footer-label {
+    padding-bottom: 0.125rem;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px
+      no-repeat;
+  }
+
+  .site-footer-link:is(:hover, :focus-visible) .site-footer-label {
+    background-size: 100% 2px;
   }
 
   /* Chuyển động. Tắt hết khi người dùng chọn giảm chuyển động. */
@@ -1444,6 +1488,20 @@
     }
     .hero-mark:hover .hero-stroke path {
       animation: stroke-again 700ms var(--ease-glide);
+    }
+
+    /* Vật thể trong hình trồi lên theo lớp, lớp gần đi xa hơn. */
+    .type-card :is(.scene-far, .scene-mid, .scene-near) {
+      transition: translate 520ms var(--ease-pop);
+    }
+    .type-card:hover .scene-far {
+      translate: 0 3px;
+    }
+    .type-card:hover .scene-mid {
+      translate: 0 -2px;
+    }
+    .type-card:hover .scene-near {
+      translate: 0 -7px;
     }
 
     .type-card:hover .type-card-face,
@@ -1641,6 +1699,15 @@
 
     .laptop-page[data-active="true"] .tree-search {
       animation: draw-path 3.2s var(--ease-enter) 1.2s 2;
+    }
+
+    /* Gạch chân của liên kết ở chân trang. */
+    .site-footer-label {
+      transition: background-size 260ms var(--ease-enter);
+    }
+
+    .site-footer-stage[data-reveal="shown"] {
+      animation: rise 700ms var(--ease-enter) backwards;
     }
 
     .reveal[data-reveal="hidden"] {
@@ -2030,9 +2097,19 @@
       border-radius: 1.375rem;
     }
 
-    .site-footer-links {
-      display: grid;
-      grid-template-columns: repeat(2, auto);
+    .site-footer-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem 1rem;
+    }
+
+    .site-footer-about,
+    .site-footer-group:last-child {
+      grid-column: 1 / -1;
+      max-width: none;
+    }
+
+    .site-footer-card {
+      border-radius: 1.5rem;
     }
   }
 
@@ -2052,10 +2129,6 @@
     .podium li:nth-child(1) .podium-points {
       font-size: 1.1875rem;
     }
-
-    .site-footer-links {
-      column-gap: 1rem;
-    }
   }
 
   @media (max-width: 24.3rem) {
@@ -2066,7 +2139,7 @@
   }
 
   @media (max-width: 22rem) {
-    .site-footer-links {
+    .site-footer-row {
       grid-template-columns: minmax(0, 1fr);
     }
   }

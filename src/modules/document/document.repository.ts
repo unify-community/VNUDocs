@@ -3,6 +3,7 @@ import { and, desc, eq, gt, lt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { reserve } from "@/lib/server/quota";
 import {
+  documentDownloads,
   documents as d,
   courses,
   documentTags,
@@ -99,11 +100,25 @@ export async function confirmUpload(
     return true;
   });
 }
-export function incrementDownload(id: string) {
-  return db
+export function incrementDownload(
+  id: string,
+  tx: Pick<typeof db, "update"> = db,
+) {
+  return tx
     .update(d)
     .set({ downloadCount: sql`${d.downloadCount}+1` })
     .where(and(eq(d.id, id), eq(d.status, "published")));
+}
+/** Khóa chính của bảng chặn lượt thứ hai, kể cả khi bấm nhiều lần cùng lúc. */
+export function recordDownload(documentId: string, userId: string) {
+  return db.transaction(async (tx) => {
+    const added = await tx
+      .insert(documentDownloads)
+      .values({ documentId, userId })
+      .onConflictDoNothing()
+      .returning({ documentId: documentDownloads.documentId });
+    if (added.length) await incrementDownload(documentId, tx);
+  });
 }
 /** Bài ở mọi trạng thái, nơi gọi tự kiểm tra quyền xem. */
 export async function findFile(id: string) {
@@ -137,11 +152,12 @@ export function expiredUploads() {
 export function deleteExpired(id: string) {
   return db.delete(d).where(and(eq(d.id, id), expired));
 }
+const noOpenCase = sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
 const rejectedExpired = and(
   eq(d.status, "rejected"),
   lt(d.rejectedAt, sql`now()-interval '30 days'`),
   isNotNull(d.objectKey),
-  sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+  noOpenCase,
 );
 export function expiredRejected() {
   return db
@@ -149,6 +165,24 @@ export function expiredRejected() {
     .from(d)
     .where(rejectedExpired)
     .limit(100);
+}
+const removedWithFile = and(
+  eq(d.status, "removed"),
+  isNotNull(d.objectKey),
+  noOpenCase,
+);
+export function removedFiles(id?: string) {
+  return db
+    .select({ id: d.id, objectKey: d.objectKey })
+    .from(d)
+    .where(and(removedWithFile, id === undefined ? undefined : eq(d.id, id)))
+    .limit(100);
+}
+export function clearRemovedFile(id: string) {
+  return db
+    .update(d)
+    .set({ objectKey: null })
+    .where(and(eq(d.id, id), removedWithFile));
 }
 export async function findDuplicateHash(fileHash: string) {
   const [dup] = await db
@@ -189,7 +223,8 @@ export function myDocuments(
       hiddenAt: d.hiddenAt,
       hiddenReason: d.hiddenReason,
       hasFile: sql<boolean>`${d.objectKey} is not null`,
-      hasOpenTakedown: sql<boolean>`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+      // Yêu cầu mới nhận, chưa ai xét thì người đăng vẫn xóa được bài.
+      hasOpenTakedown: sql<boolean>`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('hidden','countered'))`,
       tags: sql<
         string[]
       >`array(select tag from document_tags where document_id=${d.id} order by tag)`,
@@ -242,7 +277,7 @@ export async function resubmitDocument(
           eq(d.status, "rejected"),
           isNotNull(d.objectKey),
           gt(d.rejectedAt, sql`now()-interval '30 days'`),
-          sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+          noOpenCase,
         ),
       )
       .returning({ id: d.id, status: d.status });

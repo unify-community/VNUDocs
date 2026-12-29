@@ -139,6 +139,29 @@ it("POST ghi đúng phiên bản điều khoản đang dùng", async () => {
   );
 });
 
+it("POST khi đang bị khóa chỉ để đồng ý lại, không đổi được hồ sơ", async () => {
+  const profile = {
+    school: "UET",
+    nickname: "an.k70",
+    faculty: "Khoa Công nghệ thông tin",
+    cohort: "K70",
+  };
+  signInAs({ ...profile, lock: locked, showOnLeaderboard: false }, []);
+  const status = async (change: object) =>
+    (
+      await POST(
+        send("POST", { ...profile, terms: true, privacy: true, ...change }),
+        {},
+      )
+    ).status;
+  expect(await status({ nickname: "ten.moi" })).toBe(403);
+  expect(await status({ cohort: "K71" })).toBe(403);
+  expect(await status({ showOnLeaderboard: true })).toBe(403);
+  expect(repository.saveProfile).not.toHaveBeenCalled();
+  expect(await status({})).toBe(200);
+  expect(repository.saveProfile).toHaveBeenCalledOnce();
+});
+
 describe("danh sách đã lưu và yêu cầu", () => {
   it.each([
     ["đang bị khóa", { lock: locked }, accepted, 200],

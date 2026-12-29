@@ -9,6 +9,7 @@ import {
   getOverview,
   getPendingPage,
   getReportPage,
+  getStats,
   getRequestedCourses,
   getTakedownPage,
   openUrgentCase,
@@ -54,6 +55,8 @@ async function loadSummary(signal: AbortSignal): Promise<AdminSummary> {
 }
 export const useSummary = (): Loaded<AdminSummary> => useLoaded(loadSummary);
 
+export const useStats = () => useLoaded(getStats);
+
 export function usePendingDocuments(id: string | null): PendingDocuments {
   const { reloadSummary } = useAdminData();
   const list = useLinkedList(getPendingPage, id);
@@ -84,6 +87,7 @@ const getCasePage = async (
     title: row.documentTitle,
     documentStatus: row.documentStatus,
     uploader: row.uploader,
+    isOfficial: row.isOfficial,
     details: row,
     isFromReport: false,
     notifiedAt: row.notifiedAt,

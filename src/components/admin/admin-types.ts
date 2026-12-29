@@ -35,6 +35,8 @@ export interface AdminCase extends TakedownRecord {
   /** null khi người đăng đã xóa tài liệu. */
   documentStatus: DocumentStatus | null;
   uploader: CaseUploader | null;
+  /** Tài liệu do nhóm VNUDocs tự đưa lên. */
+  isOfficial: boolean;
   /** Chữ thay cho nội dung khi bản mẫu không lưu nó. */
   details:
     | Pick<

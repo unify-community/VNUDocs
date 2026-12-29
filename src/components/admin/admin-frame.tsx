@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { notFound, usePathname } from "next/navigation";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Link } from "@astryxdesign/core/Link";
@@ -8,6 +8,12 @@ import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { attachCurrentTab } from "@/components/site/attach-current-tab";
 import { ErrorMessage } from "@/components/site/error-message";
+import {
+  MembersArt,
+  ReportArt,
+  ReviewArt,
+  ShieldArt,
+} from "@/components/illustrations/admin-art";
 import { useSession } from "@/lib/session/session-provider";
 import { useAdminData } from "./admin-context";
 import { AdminDataProvider } from "./admin-data";
@@ -100,6 +106,14 @@ export function AdminFrame({
   );
 }
 
+const headerArt: Record<string, ComponentType | undefined> = {
+  "/admin/moderation": ReviewArt,
+  "/admin/takedown": ShieldArt,
+  "/admin/users": MembersArt,
+  "/admin/courses": ReviewArt,
+  "/admin/requests": ReportArt,
+};
+
 /** Tiêu đề trang, kèm một lần ghi "Dữ liệu mẫu". */
 export function AdminHeader({
   title,
@@ -109,6 +123,7 @@ export function AdminHeader({
   children?: ReactNode;
 }) {
   const { isSample } = useAdminData();
+  const Art = headerArt[usePathname()];
   return (
     <div className="admin-header">
       <Heading level={1} type="display-2">
@@ -120,6 +135,7 @@ export function AdminHeader({
           Dữ liệu mẫu
         </Text>
       )}
+      {Art !== undefined && <Art />}
     </div>
   );
 }

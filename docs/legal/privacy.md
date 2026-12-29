@@ -1,14 +1,6 @@
-<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
-CHECKLIST TRƯỚC KHI CÔNG BỐ:
-1. Điền thông tin thật vào toàn bộ các chỗ [...].
-2. Nghĩa vụ pháp lý theo Luật BVDLCN 91/2025/QH15 & NĐ 356/2025/NĐ-CP:
-   - Lập và nộp Hồ sơ đánh giá tác động xử lý dữ liệu cá nhân (DPIA) và Hồ sơ đánh giá tác động chuyển dữ liệu cá nhân ra nước ngoài trong vòng 60 ngày kể từ ngày đầu tiên xử lý/chuyển dữ liệu (có mẫu dành cho cá nhân — hỏi luật sư để nộp đúng).
-3. Kiểm tra kỹ thuật thực tế: Đảm bảo Sentry tắt PII (sendDefaultPii: false, filter IP/email/cookie ở beforeSend) đúng như cam kết ở Mục 4.
--->
-
 # Chính Sách Bảo Mật & Xử Lý Dữ Liệu Cá Nhân
 
-**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
 
 Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu trữ, bảo vệ và xử lý dữ liệu cá nhân của bạn theo quy định của **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** và **Nghị định số 356/2025/NĐ-CP**.
 
@@ -21,7 +13,6 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 | **Người vận hành** | Tổ chức **Unify** |
 | **Tư cách vận hành** | Tổ chức vận hành độc lập, phi thương mại |
 | **Email liên hệ về dữ liệu cá nhân** | `Sovereignos.contact@gmail.com` |
-| **Địa chỉ liên hệ** | `[Địa chỉ liên hệ]` |
 
 ## 2. Phạm vi độ tuổi & Nguyên tắc thu thập
 
@@ -31,7 +22,7 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 ### 2.1. Nhóm A — Thành viên có tài khoản VNU (Tải tài liệu lên, vote, lưu, yêu cầu tài liệu, báo cáo)
 | Loại dữ liệu | Chi tiết | Mục đích |
 | :--- | :--- | :--- |
-| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh), Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
+| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh) và thời điểm đổi nickname gần nhất, Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
 | **Ảnh đại diện (tùy chọn)** | Ảnh bạn tự tải lên, đã cắt vuông, thu nhỏ và xóa metadata (gồm vị trí GPS) ngay trên trình duyệt trước khi gửi. Chúng tôi không lấy ảnh từ tài khoản Google của bạn | Hiển thị cạnh nickname của bạn |
 | **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log) | Bảo vệ an ninh hệ thống, chống tấn công/spam |
 | **Cookie** | Cookie phiên đăng nhập (session) | Duy trì trạng thái đăng nhập (không dùng cookie quảng cáo) |
@@ -64,7 +55,7 @@ Khi một cá nhân/tổ chức nộp hồ sơ yêu cầu gỡ bỏ nội dung v
 Chúng tôi xử lý dữ liệu cá nhân dựa trên các căn cứ sau:
 1. **Sự đồng ý rõ ràng của chủ thể dữ liệu:** Được xác nhận tự nguyện thông qua ô checkbox tách biệt khi đăng nhập lần đầu, khi đổi phiên bản chính sách và khi tải lên từng tài liệu.
 2. **Thực hiện nghĩa vụ pháp lý:** Lưu giữ bằng chứng giải quyết tranh chấp bản quyền, xử lý yêu cầu của cơ quan nhà nước có thẩm quyền và báo cáo sự cố an toàn dữ liệu theo luật định.
-3. **Đối với dữ liệu của khách truy cập (Nhóm C):** `[xác nhận với luật sư]`.
+3. **Đối với dữ liệu của khách truy cập (Nhóm C):** Bảo vệ an ninh, an toàn hệ thống, kiểm soát tần suất truy cập (rate limit) và ngăn chặn hành vi lạm dụng hoặc tấn công tự động để duy trì dịch vụ.
 
 Mục đích xử lý dữ liệu (bắt buộc để cung cấp dịch vụ):
 - Xác thực email VNU khi tạo tài khoản và vận hành các tính năng cốt lõi của kho tài liệu.
@@ -81,7 +72,7 @@ Chúng tôi **KHÔNG** bán, cho thuê hoặc chia sẻ dữ liệu cá nhân ch
 | :--- | :--- | :--- | :--- |
 | **Google LLC** (Google OAuth) | Xác thực tài khoản email | Email VNU, tên hiển thị Google | Hoa Kỳ / Toàn cầu |
 | **Vercel Inc.** | Máy chủ chạy ứng dụng web | Địa chỉ IP, session, request log | Hoa Kỳ / Edge toàn cầu |
-| **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, vote, yêu cầu tài liệu, `consent_logs`, `takedown_requests` | `[Khu vực máy chủ đã chọn khi tạo Neon]` |
+| **Neon Inc.** | Lưu trữ cơ sở dữ liệu PostgreSQL | Dữ liệu tài khoản, metadata, vote, yêu cầu tài liệu, `consent_logs`, `takedown_requests` | Singapore (AWS ap-southeast-1) |
 | **Cloudflare Inc.** (R2 & DNS) | Lưu trữ tệp tài liệu và ảnh đại diện (Private Bucket), DNS | Tệp tài liệu đã tải lên, ảnh đại diện (nếu có), truy vấn DNS, địa chỉ IP | Toàn cầu |
 | **Sentry** (Functional Software Inc.) | Theo dõi lỗi kỹ thuật ứng dụng | Stack trace lỗi kỹ thuật (**đã tắt gửi PII** — không gửi email, tên, IP, cookie) | Hoa Kỳ |
 
@@ -94,12 +85,14 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 | **Địa chỉ IP & Access log / Rate limit log** (gồm lượt tải của khách truy cập) | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa hoặc ẩn danh hóa |
 | **Thông tin tài khoản đang hoạt động** | Lưu giữ trong suốt thời gian tài khoản tồn tại |
 | **Tệp tài liệu bị từ chối (`rejected`)** | Giữ **30 ngày** để người đăng sửa và gửi lại, quá hạn thì tự động xóa tệp |
-| **Bằng chứng đồng ý (`consent_logs`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** sau khi rút đồng ý/xóa tài khoản để chứng minh tính hợp pháp của quá trình xử lý trước đó |
-| **Hồ sơ Takedown (`takedown_requests`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** để đối chiếu pháp lý khi có tranh chấp bản quyền |
+| **Bằng chứng đồng ý (`consent_logs`)** | Lưu giữ **5 năm** sau khi rút đồng ý/xóa tài khoản (hoặc lâu hơn nếu cần thiết để giải quyết tranh chấp và bảo vệ quyền, lợi ích hợp pháp của hệ thống) |
+| **Hồ sơ Takedown (`takedown_requests`)** | Lưu giữ **5 năm** (hoặc lâu hơn nếu đang có tranh chấp chưa kết thúc) để đối chiếu pháp lý khi có tranh chấp bản quyền |
+| **Lệnh khóa của tài khoản đã xóa** (mã băm email, mức khóa, lý do, ngày mở khóa) | Chỉ giữ khi tài khoản bị xóa lúc đang bị khóa: khóa tạm thời giữ đến ngày mở khóa, khóa vĩnh viễn giữ trong thời gian lệnh khóa còn hiệu lực |
 | **Bản sao lưu dự phòng (Database Backup)** | Tự động hết hạn và bị ghi đè/xóa theo chu kỳ **`30 ngày`** |
 
 **Khi bạn bấm Xóa tài khoản tại trang Cài đặt:**
 - Email, tên hiển thị, ảnh đại diện, liên kết Google OAuth và toàn bộ session đăng nhập được **xóa ngay lập tức**.
+- Nếu tài khoản đang bị khóa, chúng tôi giữ lại **mã băm** của email (không đọc ngược ra email) cùng lệnh khóa, chỉ để áp lại lệnh khóa khi email đó đăng ký lại. Bạn vẫn có quyền khiếu nại theo Mục 3.3 của Điều khoản sử dụng.
 - Đối với tài liệu bạn đã đăng (không đang trong tranh chấp Takedown): bạn được quyền chọn **Xóa hẳn** hoặc **Ẩn danh hóa** (gắn nhãn `"Người dùng đã xóa tài khoản"`). Tài liệu đang có tranh chấp sẽ được ẩn khỏi người dùng khác và giữ lại cho đến khi xử lý xong tranh chấp.
 
 ## 6. Quy trình thông báo sự cố vi phạm dữ liệu cá nhân
@@ -125,9 +118,9 @@ Theo **Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15** và **Điều 5 Ng
 | :--- | :--- | :--- |
 | **Phản hồi xác nhận đã tiếp nhận yêu cầu** | **2 ngày làm việc** | — |
 | **Xem / Chỉnh sửa dữ liệu cá nhân** | **10 ngày** | Được gia hạn **tối đa 01 lần** (có thông báo lý do) nếu trường hợp phức tạp |
-| **Cung cấp dữ liệu cá nhân** | **10 ngày** *(xác nhận lại thời hạn cụ thể theo NĐ 356/2025 với luật sư)* | Được gia hạn **tối đa 01 lần** |
+| **Cung cấp dữ liệu cá nhân** | **10 ngày** | Được gia hạn **tối đa 01 lần** |
 | **Rút lại sự đồng ý / Hạn chế / Phản đối xử lý** | **15 ngày** | Được gia hạn **tối đa 01 lần** |
 | **Xóa dữ liệu cá nhân** | **20 ngày** (hoặc **30 ngày** nếu có liên quan đến bên thứ ba lưu trữ) | Được gia hạn **tối đa 01 lần** |
 
-- **Cách thực hiện quyền:** Sử dụng chức năng tại trang **Cài đặt tài khoản** hoặc gửi yêu cầu tới email `Sovereignos.contact@gmail.com`.
+- **Cách thực hiện quyền:** Sử dụng chức năng tại trang **Cài đặt tài khoản** hoặc gửi yêu cầu tới email `Sovereignos.contact@gmail.com`. Riêng việc rút lại sự đồng ý được thực hiện bằng cách gửi email.
 - **Cơ quan tiếp nhận khiếu nại, tố cáo:** Nếu không hài lòng với cách giải quyết của VNUDocs, bạn có quyền khiếu nại, tố cáo tới **Cơ quan chuyên trách bảo vệ dữ liệu cá nhân — Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao (A05), Bộ Công an**, hoặc khởi kiện tại Tòa án có thẩm quyền và yêu cầu bồi thường thiệt hại theo quy định pháp luật Việt Nam.

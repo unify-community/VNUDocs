@@ -1,10 +1,15 @@
 import { storedFormat, consentPurpose } from "@/db/projections";
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { NICKNAME_COOLDOWN_DAYS } from "@/lib/profile";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
+import { getPgError } from "@/lib/server/pg-error";
+import { restoreLock, retainLock } from "./retained-lock";
 import { db } from "@/db";
 import {
+  NICKNAME_INDEX,
   consents,
+  documentDownloads,
   user,
   avatarUploads,
   documents as d,
@@ -67,6 +72,7 @@ export async function exportAccountData(id: string) {
       faculty: user.faculty,
       cohort: user.cohort,
       nickname: user.nickname,
+      nicknameChangedAt: user.nicknameChangedAt,
       avatarUrl: user.avatarUrl,
       role: user.role,
       showOnLeaderboard: user.showOnLeaderboard,
@@ -75,68 +81,82 @@ export async function exportAccountData(id: string) {
     })
     .from(user)
     .where(eq(user.id, id));
-  const [consentLogs, myDocs, myVotes, myBookmarks, myReqs, myReports] =
-    await Promise.all([
-      db
-        .select({
-          documentId: consents.documentId,
-          docType: consents.docType,
-          version: consents.version,
-          purpose: consentPurpose,
-          action: consents.action,
-          createdAt: consents.createdAt,
-        })
-        .from(consents)
-        .where(eq(consents.userId, id))
-        .orderBy(desc(consents.createdAt)),
-      db
-        .select({
-          id: d.id,
-          title: d.title,
-          courseSlug: d.courseSlug,
-          type: d.type,
-          format: storedFormat,
-          status: d.status,
-          uploadedAt: d.uploadedAt,
-          approvedAt: d.approvedAt,
-          rejectedAt: d.rejectedAt,
-        })
-        .from(d)
-        .where(eq(d.uploaderId, id))
-        .orderBy(desc(d.uploadedAt)),
-      db
-        .select({
-          documentId: votes.documentId,
-          value: votes.value,
-          votedAt: votes.votedAt,
-        })
-        .from(votes)
-        .where(eq(votes.userId, id)),
-      db
-        .select({
-          documentId: bookmarks.documentId,
-          createdAt: bookmarks.createdAt,
-        })
-        .from(bookmarks)
-        .where(eq(bookmarks.userId, id)),
-      db
-        .select({
-          courseSlug: requests.courseSlug,
-          createdAt: requests.createdAt,
-        })
-        .from(requests)
-        .where(eq(requests.userId, id)),
-      db
-        .select({
-          documentId: reports.documentId,
-          reason: reports.reason,
-          details: reports.details,
-          status: reports.status,
-          createdAt: reports.createdAt,
-        })
-        .from(reports)
-        .where(eq(reports.reporterId, id)),
-    ]);
+  const [
+    consentLogs,
+    myDocs,
+    myVotes,
+    myBookmarks,
+    myReqs,
+    myReports,
+    downloads,
+  ] = await Promise.all([
+    db
+      .select({
+        documentId: consents.documentId,
+        docType: consents.docType,
+        version: consents.version,
+        purpose: consentPurpose,
+        action: consents.action,
+        createdAt: consents.createdAt,
+      })
+      .from(consents)
+      .where(eq(consents.userId, id))
+      .orderBy(desc(consents.createdAt)),
+    db
+      .select({
+        id: d.id,
+        title: d.title,
+        courseSlug: d.courseSlug,
+        type: d.type,
+        format: storedFormat,
+        status: d.status,
+        uploadedAt: d.uploadedAt,
+        approvedAt: d.approvedAt,
+        rejectedAt: d.rejectedAt,
+      })
+      .from(d)
+      .where(eq(d.uploaderId, id))
+      .orderBy(desc(d.uploadedAt)),
+    db
+      .select({
+        documentId: votes.documentId,
+        value: votes.value,
+        votedAt: votes.votedAt,
+      })
+      .from(votes)
+      .where(eq(votes.userId, id)),
+    db
+      .select({
+        documentId: bookmarks.documentId,
+        createdAt: bookmarks.createdAt,
+      })
+      .from(bookmarks)
+      .where(eq(bookmarks.userId, id)),
+    db
+      .select({
+        courseSlug: requests.courseSlug,
+        createdAt: requests.createdAt,
+      })
+      .from(requests)
+      .where(eq(requests.userId, id)),
+    db
+      .select({
+        documentId: reports.documentId,
+        reason: reports.reason,
+        details: reports.details,
+        status: reports.status,
+        createdAt: reports.createdAt,
+      })
+      .from(reports)
+      .where(eq(reports.reporterId, id)),
+    db
+      .select({
+        documentId: documentDownloads.documentId,
+        createdAt: documentDownloads.createdAt,
+      })
+      .from(documentDownloads)
+      .where(eq(documentDownloads.userId, id)),
+  ]);
   return {
     exportedAt: new Date().toISOString(),
     profile,
@@ -146,6 +166,7 @@ export async function exportAccountData(id: string) {
     bookmarks: myBookmarks,
     documentRequests: myReqs,
     reports: myReports,
+    downloads,
   };
 }
 export async function deleteAccountData(
@@ -154,15 +175,27 @@ export async function deleteAccountData(
 ) {
   return db.transaction(async (tx) => {
     const [existing] = await tx
-      .select({ avatarKey: user.avatarKey })
+      .select({
+        avatarKey: user.avatarKey,
+        email: user.email,
+        lock: user.lock,
+      })
       .from(user)
       .where(eq(user.id, id))
       .for("update");
     if (!existing) throw new Failure(404, "ACCOUNT");
+    await retainLock(tx, existing);
     const keysToDelete: string[] = [];
     if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
     const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
     // Always preserve disputed documents, hidden from public view.
+    // Bài đã gỡ hẳn thì giữ nguyên là đã gỡ.
+    await tx
+      .update(d)
+      .set({ uploaderId: null })
+      .where(
+        and(eq(d.uploaderId, id), eq(d.status, "removed"), hasOpenTakedown),
+      );
     await tx
       .update(d)
       .set({
@@ -209,8 +242,56 @@ export async function deleteAccountData(
 }
 
 import type { Onboarding, ProfilePatch } from "./user.types";
+/** Hai người gửi cùng lúc cũng chỉ một người giữ được nickname. */
+async function rejectTakenNickname<T>(save: PromiseLike<T>) {
+  try {
+    return await save;
+  } catch (err) {
+    if (getPgError(err)?.constraint === NICKNAME_INDEX)
+      throw new Failure(409, "NICKNAME_TAKEN");
+    throw err;
+  }
+}
+/**
+ * Lưu hồ sơ. Đổi sang nickname khác thì ghi lại lúc đổi, và chỉ lưu khi đã đủ
+ * ngày kể từ lần đổi trước. Kiểm tra ngay trong lệnh ghi nên hai yêu cầu gửi
+ * cùng lúc cũng chỉ một cái đổi được.
+ */
+async function writeProfile(
+  tx: Pick<typeof db, "update">,
+  id: string,
+  patch: ProfilePatch,
+) {
+  const { nickname } = patch;
+  if (nickname === undefined) {
+    await tx.update(user).set(patch).where(eq(user.id, id));
+    return;
+  }
+  const saved = await tx
+    .update(user)
+    .set({
+      ...patch,
+      nicknameChangedAt: sql`case when ${user.nickname} <> ${nickname} then now() else ${user.nicknameChangedAt} end`,
+    })
+    .where(
+      and(
+        eq(user.id, id),
+        or(
+          isNull(user.nickname),
+          eq(user.nickname, nickname),
+          isNull(user.nicknameChangedAt),
+          lte(
+            user.nicknameChangedAt,
+            sql`now() - ${NICKNAME_COOLDOWN_DAYS} * interval '1 day'`,
+          ),
+        ),
+      ),
+    )
+    .returning({ id: user.id });
+  if (saved.length === 0) throw new Failure(409, "NICKNAME_COOLDOWN");
+}
 export function updateProfile(id: string, patch: ProfilePatch) {
-  return db.update(user).set(patch).where(eq(user.id, id));
+  return rejectTakenNickname(writeProfile(db, id, patch));
 }
 export async function findUser(id: string) {
   const [u] = await db.select().from(user).where(eq(user.id, id));
@@ -267,8 +348,11 @@ export async function updateAvatar(
     return prev.avatarKey;
   });
 }
-export async function latestConsent(id: string) {
-  return db
+export async function latestConsent(
+  id: string,
+  tx: Pick<typeof db, "selectDistinctOn"> = db,
+) {
+  return tx
     .selectDistinctOn([consents.docType])
     .from(consents)
     .where(
@@ -308,19 +392,29 @@ export async function saveProfile(
   input: Onboarding,
   version: string,
 ) {
-  return db.transaction(async (tx) => {
-    await tx
-      .update(user)
-      .set({
-        school: input.school,
-        nickname: input.nickname,
-        faculty: input.faculty,
-        cohort: input.cohort,
-        showOnLeaderboard: input.showOnLeaderboard,
-      })
-      .where(eq(user.id, id));
+  const save = db.transaction(async (tx) => {
+    await restoreLock(tx, id);
+    await writeProfile(tx, id, {
+      school: input.school,
+      nickname: input.nickname,
+      faculty: input.faculty,
+      cohort: input.cohort,
+      showOnLeaderboard: input.showOnLeaderboard,
+    });
+    // Đã đồng ý bản này rồi thì không ghi thêm dòng nào.
+    const logs = await latestConsent(id, tx);
+    const missing = ["terms", "privacy"].filter(
+      (docType) =>
+        !logs.some(
+          (log) =>
+            log.docType === docType &&
+            log.version === version &&
+            log.action === "accepted",
+        ),
+    );
+    if (missing.length === 0) return;
     await tx.insert(consents).values(
-      ["terms", "privacy"].map((docType) => ({
+      missing.map((docType) => ({
         userId: id,
         docType,
         version,
@@ -329,4 +423,5 @@ export async function saveProfile(
       })),
     );
   });
+  return rejectTakenNickname(save);
 }

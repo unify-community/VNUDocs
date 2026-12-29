@@ -7,6 +7,7 @@ import { db } from "@/db";
 import {
   aliases,
   categories,
+  consents,
   courseSemesters,
   documents,
   schools,
@@ -246,10 +247,29 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db
       .insert(votes)
       .values({ userId: "binh", documentId: toId(2), value: 1 });
+    // Bài của người đã xóa tài khoản còn bản ghi cam kết, bài của nhóm thì không.
+    await db.insert(consents).values({
+      documentId: toId(3),
+      docType: "upload_commitment",
+      version: "v1.0",
+      action: "accepted",
+    });
 
     const all = await data.getDocuments();
     expect(getIds(all)).toEqual([1, 2, 3, 4, 400].map(toId));
     expect(all[2].uploaderNickname).toBeNull();
+    await db
+      .update(documents)
+      .set({ uploaderId: null })
+      .where(eq(documents.id, toId(400)));
+    expect(await data.getDocumentById(toId(400))).toMatchObject({
+      uploaderId: null,
+      uploaderNickname: "Admin VNUDocs",
+    });
+    await db
+      .update(documents)
+      .set({ uploaderId: "an" })
+      .where(eq(documents.id, toId(400)));
     expect(all[0]).toMatchObject({ uploaderNickname: "An", extension: "pdf" });
     expect(JSON.stringify(all)).not.toMatch(/Tên Google|@vnu|bi-mat/);
     // Trường chưa có tên trên giao diện nằm ở mục trường khác.

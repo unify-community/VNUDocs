@@ -42,6 +42,7 @@ export const rejectionReasons = [
   "Mờ, thiếu trang hoặc không đọc được",
   "Chưa được phép chia sẻ công khai",
   "Sai môn hoặc sai loại",
+  "Tài liệu do AI tạo ra",
   "Nội dung không được phép đăng",
 ] as const;
 

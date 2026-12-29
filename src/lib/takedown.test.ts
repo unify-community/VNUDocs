@@ -13,6 +13,7 @@ import {
   getRemaining,
   getRestoreDeadline,
   needsRejectionReason,
+  publicHolidays,
 } from "./takedown";
 
 const request = {
@@ -71,6 +72,18 @@ describe("getCounterDeadline", () => {
         "2027-09-03",
       ]),
     ).toBe("2027-09-09T23:59:59+07:00");
+  });
+
+  it("lịch có sẵn bỏ qua Tết và ngày nghỉ bù", () => {
+    expect(getCounterDeadline("2027-02-01T09:00:00+07:00")).toBe(
+      "2027-02-22T23:59:59+07:00",
+    );
+  });
+
+  it("ngày nghỉ trong lịch đều là ngày trong tuần", () => {
+    for (const day of publicHolidays) {
+      expect([1, 2, 3, 4, 5]).toContain(new Date(day).getUTCDay());
+    }
   });
 
   it("ưu tiên hạn đã ghi, và chỉ có ở luồng B", () => {

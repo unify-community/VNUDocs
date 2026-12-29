@@ -87,7 +87,10 @@ export function ProfileForm({ user }: { user: User }) {
       onSubmit={(event) => void handleSubmit(event)}
       className="settings-form"
     >
-      <NicknameField {...getFieldProps("nickname")} />
+      <NicknameField
+        {...getFieldProps("nickname")}
+        unlockAt={user.nicknameUnlockAt}
+      />
       <div className="setup-pair">
         <SchoolField {...getFieldProps("school")} />
         <FacultyField {...getFieldProps("faculty")} />

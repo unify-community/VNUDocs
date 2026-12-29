@@ -3,6 +3,7 @@ import {
   changeSchool,
   getConsentErrors,
   getNicknameError,
+  getNicknameUnlockAt,
   getProfileErrors,
   hasStudentId,
   toProfile,
@@ -18,12 +19,17 @@ const draft: ProfileDraft = {
 };
 
 describe("getNicknameError", () => {
-  it.each(["abc", "sinhvien.mau_01", "Bình", "a".repeat(24), "21020001"])(
-    "nhận %s",
-    (nickname) => {
-      expect(getNicknameError(nickname)).toBeUndefined();
-    },
-  );
+  it.each([
+    "abc",
+    "sinhvien.mau_01",
+    "Bình",
+    "a".repeat(24),
+    "21020001",
+    "badminton",
+    "Đăng.K70",
+  ])("nhận %s", (nickname) => {
+    expect(getNicknameError(nickname)).toBeUndefined();
+  });
 
   it("tính chữ có dấu tổ hợp là một ký tự", () => {
     expect(getNicknameError("ế".normalize("NFD").repeat(24))).toBeUndefined();
@@ -38,8 +44,31 @@ describe("getNicknameError", () => {
     "a-b-c",
     "ten@vnu",
     "abc!",
+    "аdmin", // chữ "а" Kirin
+    "admin",
+    "Admin.K70",
+    "a_d_m_i_n",
+    "quản.trị.viên",
+    "VNUDocs_hotro",
   ])("báo lỗi với %j", (nickname) => {
     expect(getNicknameError(nickname)).toBeTypeOf("string");
+  });
+});
+
+describe("getNicknameUnlockAt", () => {
+  const now = Date.parse("2027-01-10T00:00:00Z");
+
+  it("chưa đổi lần nào hoặc đã đủ 7 ngày thì đổi được ngay", () => {
+    expect(getNicknameUnlockAt(null, now)).toBeNull();
+    expect(getNicknameUnlockAt(new Date("2027-01-03T00:00:00Z"), now)).toBe(
+      null,
+    );
+  });
+
+  it("chưa đủ 7 ngày thì trả lúc được đổi tiếp", () => {
+    expect(getNicknameUnlockAt(new Date("2027-01-09T00:00:00Z"), now)).toBe(
+      "2027-01-16T00:00:00.000Z",
+    );
   });
 });
 

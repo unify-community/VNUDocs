@@ -1,13 +1,6 @@
-<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
-CHECKLIST TRƯỚC KHI CÔNG BỐ:
-1. Điền thông tin thật vào các chỗ [...].
-2. Form báo cáo tại /takedown PHẢI mở công khai (không bắt buộc đăng nhập VNU) để giảng viên, nhà xuất bản hoặc cơ quan chức năng có thể gửi yêu cầu.
-3. Lưu ý kỹ thuật: Mọi thông báo tạm ẩn (kèm chứng cứ bên yêu cầu) và chuyển tiếp phản đối phải được gửi qua email cho các bên và lưu vết trong bảng `takedown_requests`.
--->
-
 # Chính Sách Gỡ Bỏ Nội Dung & Bản Quyền (Takedown Policy)
 
-**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
 
 ---
 

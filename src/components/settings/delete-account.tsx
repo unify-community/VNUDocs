@@ -17,6 +17,7 @@ import { deletedUserLabel } from "@/lib/labels";
 import { matchesNickname } from "@/lib/profile";
 import { getErrorMessage } from "@/lib/api-error";
 import { useAccountActions } from "@/lib/session/account-actions";
+import { useSession } from "@/lib/session/session-context";
 import type { DeletionMode } from "@/lib/session/account-setup";
 
 const modeLabels: Record<DeletionMode, string> = {
@@ -27,10 +28,12 @@ const modes = Object.keys(modeLabels) as DeletionMode[];
 
 function DeleteAccountForm({
   nickname,
+  isLocked,
   onDelete,
   onCancel,
 }: {
   nickname: string;
+  isLocked: boolean;
   /** Ném lỗi khi máy chủ chưa xóa được. */
   onDelete: (mode: DeletionMode) => Promise<void>;
   onCancel: () => void;
@@ -99,6 +102,13 @@ function DeleteAccountForm({
           </Link>
           .
         </Text>
+        {isLocked && (
+          <Text as="p" className="settings-note">
+            Tài khoản đang bị khóa. Xóa tài khoản không gỡ lệnh khóa: VNUDocs
+            giữ lại mã băm của email, và đăng ký lại bằng email này thì vẫn bị
+            khóa.
+          </Text>
+        )}
         <TextInput
           ref={nicknameRef}
           aria-required
@@ -139,6 +149,7 @@ function DeleteAccountForm({
 
 export function DeleteAccount({ user }: Pick<AccountPageProps, "user">) {
   const { deleteAccount } = useAccountActions(user);
+  const { status } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   // Mở lại thì bắt đầu từ đầu, không giữ lựa chọn của lần trước.
   const [attempt, setAttempt] = useState(0);
@@ -170,6 +181,7 @@ export function DeleteAccount({ user }: Pick<AccountPageProps, "user">) {
           <DeleteAccountForm
             key={attempt}
             nickname={user.nickname}
+            isLocked={status === "locked"}
             onCancel={() => setIsOpen(false)}
             onDelete={async (mode) => {
               // Trang này tự về trang chủ khi không còn ai đăng nhập.

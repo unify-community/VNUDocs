@@ -4,15 +4,15 @@
 
 ## Tinh thần
 
-Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; các trang tài khoản và tủ tài liệu theo `upload.html`, `library.html`, `settings.html`, `dialogs.html`; tài liệu mới theo `new-documents.html`, hình trang trí theo `decoration.html`; trang pháp lý, gỡ bỏ, tranh chấp và quản trị theo `legal.html`, `takedown.html`, `dispute.html`, `admin-*.html`. Khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không có giảng viên, cỡ chữ và hình nhỏ hơn, bảng xếp hạng gộp bục với danh sách, footer tự chuyển màu, nền gradient chung cho cả trang, thẻ trắng bo lớn thay cho giấy dán và dây phơi. Chỉ có giao diện sáng.
+Vui, sáng, dễ đọc. Mực tím than cho chữ và nút, tím cho điểm nhấn, màu pastel cho hình minh họa. Trang chủ, danh sách môn học, trang môn học, trang tìm kiếm và bảng xếp hạng theo bản vẽ đã duyệt `home.html`, `courses.html`, `course.html`, `search.html`, `leaderboard.html` trong `docs/design/`; các trang tài khoản và tủ tài liệu theo `upload.html`, `library.html`, `settings.html`, `dialogs.html`; tài liệu mới theo `new-documents.html`, hình trang trí theo `decoration.html`; trang pháp lý, gỡ bỏ, tranh chấp và quản trị theo `legal.html`, `takedown.html`, `dispute.html`, `admin-*.html`. Khi file này lệch với bản vẽ thì theo bản vẽ, trừ các chỗ đã đổi sau khi duyệt: không có giảng viên, cỡ chữ và hình nhỏ hơn, bảng xếp hạng gộp bục với danh sách, footer là thẻ sáng bo lớn, nền gradient chung cho cả trang, thẻ trắng bo lớn thay cho giấy dán và dây phơi. Chỉ có giao diện sáng.
 
-Cả trang nằm trên một nền lụa màu nhạt chảy chậm, nội dung là thẻ trắng hơi trong, bo lớn, bóng mềm. Trang chủ được dùng hình nghiêng và hình minh họa. Trang đọc tài liệu, upload, cài đặt, pháp lý và quản trị không nghiêng, không hình trang trí; ở trang đọc tài liệu nền gradient lùi lại và đứng yên.
+Cả trang nằm trên một nền lụa màu nhạt chảy chậm, nội dung là thẻ trắng hơi trong, bo lớn, bóng mềm. Trang chủ được dùng hình nghiêng và hình minh họa. Trang đọc tài liệu, upload, cài đặt và pháp lý không nghiêng, không hình trang trí; trang tổng quan quản trị có dải chào, hình nhỏ ở thẻ số liệu và biểu đồ; ở trang đọc tài liệu nền gradient lùi lại và đứng yên.
 
 ## Màu và vai trò
 
 | Token | Giá trị | Dùng cho |
 | --- | --- | --- |
-| `--color-text-primary`, `--color-accent` | #1c1628 | Chữ chính, nút chính, vòng focus, footer |
+| `--color-text-primary`, `--color-accent` | #1c1628 | Chữ chính, nút chính, vòng focus |
 | `--vnudocs-violet` | #5549c4 | Nút tìm kiếm, điểm nhấn |
 | `--color-background-body` | #f5f4fb | Nền trang |
 | `--color-background-card`, `--color-background-surface` | #ffffff | Thẻ, bảng, ô nhập |
@@ -81,7 +81,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 | Mọi trang | `SoftGradient` `aurora`, phủ cả màn hình, đứng yên khi cuộn (`site-backdrop` trong `SiteShell`) |
 | Bảng xếp hạng ở trang chủ | Phần này nằm trên nền chung; riêng thẻ bục là `SoftGradient` `dusk`, chữ trắng, bo góc và có bóng |
 | Cả bảng ở `/leaderboard`, khung bên trái ở `/login` | `SoftGradient` `dusk`, chữ trắng |
-| Footer | Mực, chữ trắng, tự chuyển từ trong suốt qua tím rồi mới tới mực |
+| Footer | Thẻ trắng bo lớn, ánh xanh và san hô rất nhạt ở góc, chữ mực |
 
 - Trang và từng phần để nền trong suốt, không tự đặt nền riêng. Nhờ vậy không có chỗ hai mảng màu gặp nhau.
 - `aurora` chỉ gồm xanh trời, tím và hồng nhạt cùng tông với logo, không thêm màu khác. `SoftGradient` là một lớp ảnh đứng yên. Trên đó `SilkCanvas` vẽ các nếp lụa chảy chậm bằng WebGL (`attach-silk.ts`): vẽ ở cỡ 320px rồi phóng lên, sáng nhẹ quanh con trỏ. Máy không có WebGL thì còn lớp đứng yên; `prefers-reduced-motion` thì không chảy.
@@ -136,7 +136,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 
 - Hình đầu trang đặt qua `art` của `PageBanner`, nằm góc phải và ẩn dưới 67.5rem, trừ mèo ở trang tài liệu mới thì thu nhỏ và đi dưới bộ lọc. Hình không được che chữ, bộ lọc hay ô tìm kiếm: phần nào vướng thì xuống dòng, không thu hình đè lên.
 - Sách trang trí dùng `ShelfBooks`, đổi cỡ bằng `--book-scale`. Khối cong của gáy là `--spine-light` trong `courses.css`.
-- Chân trang cùng nền sáng với cả trang, ngăn bằng tấm ván của kệ sách, không có dải chuyển sang màu tối. Sách và mèo trên kệ ẩn ở trang chủ, `/login`, `/upload`, `/settings`, trang xem tài liệu, trang pháp lý, hồ sơ tranh chấp và khu quản trị; ở đó chỉ còn tấm ván.
+- Chân trang cùng nền sáng với cả trang, là một thẻ trắng bo lớn, sách và mèo đứng trên mép thẻ, không có dải chuyển sang màu tối, không có chữ VNUDocs cỡ lớn. Sách và mèo trên kệ ẩn ở trang chủ, `/login`, `/upload`, `/settings`, trang xem tài liệu, trang pháp lý, hồ sơ tranh chấp và khu quản trị; trang chủ còn hàng sách.
 
 ## Dãy bìa sách và các phần của trang chủ
 
@@ -198,7 +198,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 
 - `/terms`, `/privacy`, `/guidelines`, `/takedown-policy` đọc `docs/legal/*.md` lúc build (`legal-documents.ts`), không chép chữ sang TSX. Khối ghi chú nội bộ trong comment HTML bị bỏ trước khi hiện, có test giữ quy tắc này.
 - Chỗ chưa điền dạng `[...]` hiện nguyên văn và tô vàng. Không tự điền; `listPlaceholders` liệt kê.
-- Mục lục, neo theo từng mục, thanh thẻ chuyển giữa 4 văn bản. Khối tóm tắt luôn ghi văn bản đầy đủ mới có hiệu lực.
+- Mục lục, neo theo từng mục, thanh thẻ chuyển giữa 4 văn bản. Không có khối tóm tắt. Màn hình hẹp thì mục lục gập lại, và mỗi hàng của bảng thành một khối dọc có ghi tên cột.
 - Bảng rộng cuộn trong khung của nó. Khi in chỉ còn chữ của văn bản.
 - `TERMS_VERSION` phải khớp phiên bản ghi trong văn bản, có test.
 
@@ -216,6 +216,8 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 
 - Lề trái, lề phải thẳng với chân trang và các trang khác (nội dung rộng nhất 72rem). Khung chờ giữ sẵn một màn để chân trang không nhảy.
 - Giữ trơn: thẻ trắng, không hình, không nghiêng, không chuyển động trang trí.
+- Trang tổng quan: dải chào, ba thẻ việc cần làm, danh sách theo độ gấp, rồi số liệu của kho (`src/components/admin/stats.tsx`, `charts.tsx`). Chỉ hiện số đếm thật từ `/api/admin/stats`, không ước tính.
+- Màu loại tài liệu trong biểu đồ đi theo thứ tự Lab/Code tím, Đề thi san hô, Slide PDF xanh, Ghi chú nâu vàng; đã kiểm cho người mù màu theo đúng thứ tự này. Màu luôn kèm chữ và số. Biểu đồ theo tuần có bảng số liệu và dùng được bằng phím mũi tên.
 - `AdminTabs` là thanh thẻ chung, ghi số việc đang chờ. Trên điện thoại thanh cuộn ngang và tự đưa mục đang mở vào tầm nhìn.
 - `admin-chip` nói trạng thái bằng chữ, màu chỉ nhấn thêm: đỏ là quá hạn, san hô là gấp, vàng là sắp tới hạn, xám là chờ.
 - Nút chỉ hiện khi trạng thái cho phép (`getAllowedActions`). Riêng "Gỡ hẳn" khi còn hạn phản đối thì khóa và ghi lý do bên dưới.
@@ -267,7 +269,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` nhấc lên quanh chuột mà không bị kéo giãn. Hai thứ này chỉ chạy với chuột thật. Sách ở chân trang được đặt xuống kệ từng cuốn, mèo giật mình rồi ngủ tiếp.
 - Chuyển động lặp mãi chỉ có ở nền lụa, khối 3D bồng bềnh và hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Thứ gì lớn mà lặp mãi thì chạy theo nhịp chung 30 khung hình mỗi giây (`ticker.ts`), không dùng hoạt ảnh CSS vô hạn. Chữ và nút không tự chuyển động.
 - Nét bút san hô vẽ ra dưới tiêu đề đầu trang và tiêu đề các phần ở trang chủ, một lần. Trang pháp lý không có.
-- Trang đọc tài liệu, pháp lý và quản trị không có chuyển động trang trí.
+- Trang đọc tài liệu và pháp lý không có chuyển động trang trí. Ở quản trị, thẻ và cột biểu đồ chỉ dâng lên một lần khi mở trang.
 - Mọi chuyển động tắt khi `prefers-reduced-motion`.
 
 | Trang | Trò riêng |

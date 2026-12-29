@@ -4,7 +4,7 @@ import { useErrorToast } from "@/components/use-error-toast";
 import { ApiError } from "@/lib/api-error";
 
 /** Lỗi 409 mà mục vẫn như cũ, tải lại cũng không khác. */
-const ownRules = ["COUNTER_OPEN", "COURSE_EXISTS"];
+const ownRules = ["COUNTER_OPEN", "COURSE_EXISTS", "SHARED_COURSE"];
 
 const isStale = (error: unknown) =>
   error instanceof ApiError &&
