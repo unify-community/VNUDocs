@@ -395,6 +395,12 @@ export const userSanctions = pgTable(
   },
   (t) => [index().on(t.userId, t.createdAt)],
 );
+/** Lệnh khóa của tài khoản đã xóa, chờ áp lại nếu email đó đăng ký lần nữa. */
+export const retainedLocks = pgTable("retained_locks", {
+  emailHash: text("email_hash").primaryKey(),
+  lock: jsonb().$type<AccountLock>().notNull(),
+  createdAt: created(),
+});
 export const limits = pgTable(
   "rate_limits",
   {

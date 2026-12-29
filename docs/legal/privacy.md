@@ -96,10 +96,12 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 | **Tệp tài liệu bị từ chối (`rejected`)** | Giữ **30 ngày** để người đăng sửa và gửi lại, quá hạn thì tự động xóa tệp |
 | **Bằng chứng đồng ý (`consent_logs`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** sau khi rút đồng ý/xóa tài khoản để chứng minh tính hợp pháp của quá trình xử lý trước đó |
 | **Hồ sơ Takedown (`takedown_requests`)** | Giữ tối thiểu **`[X năm — xác nhận với luật sư]`** để đối chiếu pháp lý khi có tranh chấp bản quyền |
+| **Lệnh khóa của tài khoản đã xóa** (mã băm email, mức khóa, lý do, ngày mở khóa) | Chỉ giữ khi tài khoản bị xóa lúc đang bị khóa: khóa tạm thời giữ đến ngày mở khóa, khóa vĩnh viễn giữ trong thời gian lệnh khóa còn hiệu lực |
 | **Bản sao lưu dự phòng (Database Backup)** | Tự động hết hạn và bị ghi đè/xóa theo chu kỳ **`30 ngày`** |
 
 **Khi bạn bấm Xóa tài khoản tại trang Cài đặt:**
 - Email, tên hiển thị, ảnh đại diện, liên kết Google OAuth và toàn bộ session đăng nhập được **xóa ngay lập tức**.
+- Nếu tài khoản đang bị khóa, chúng tôi giữ lại **mã băm** của email (không đọc ngược ra email) cùng lệnh khóa, chỉ để áp lại lệnh khóa khi email đó đăng ký lại. Bạn vẫn có quyền khiếu nại theo Mục 3.3 của Điều khoản sử dụng.
 - Đối với tài liệu bạn đã đăng (không đang trong tranh chấp Takedown): bạn được quyền chọn **Xóa hẳn** hoặc **Ẩn danh hóa** (gắn nhãn `"Người dùng đã xóa tài khoản"`). Tài liệu đang có tranh chấp sẽ được ẩn khỏi người dùng khác và giữ lại cho đến khi xử lý xong tranh chấp.
 
 ## 6. Quy trình thông báo sự cố vi phạm dữ liệu cá nhân

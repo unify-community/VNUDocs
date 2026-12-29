@@ -5,6 +5,7 @@ import {
   pruneAvatarTickets,
   pruneExpiredAuthRecords,
 } from "@/modules/user/user.repository";
+import { pruneRetainedLocks } from "@/modules/user/retained-lock";
 import {
   cleanupUploads,
   cleanupRejected,
@@ -25,6 +26,7 @@ export const GET = api(async (req) => {
   await clearExpiredLimits();
   await pruneAvatarTickets();
   await pruneExpiredAuthRecords();
+  await pruneRetainedLocks();
   const uploads = await cleanupUploads();
   const rejected = await cleanupRejected();
   return Response.json({ ...uploads, ...rejected });

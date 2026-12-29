@@ -55,7 +55,7 @@ it("tạm ẩn theo hồ sơ thứ hai không đụng tới bài đã gỡ hẳn
 it.each(["delete", "anonymize"] as const)(
   "xóa tài khoản kiểu %s không đưa bài đã gỡ hẳn về tạm ẩn",
   async (mode) => {
-    answers.set('select "avatar_key"', [[null]]);
+    answers.set('select "avatar_key"', [[null, "an@vnu.edu.vn", null]]);
     await deleteAccountData("an", mode);
     const [detach, hide] = documentUpdates();
     // Bài đã gỡ được tách khỏi người đăng trước, nên lệnh ẩn không còn gặp nó.

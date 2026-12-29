@@ -57,6 +57,7 @@ import { POST as confirmAvatar } from "@/app/api/account/avatar/confirm/route";
 import { GET as getAvatar } from "@/app/api/users/[id]/avatar/route";
 import { GET as maintenance } from "@/app/api/maintenance/route";
 import { insertOfferings } from "@/db/offerings";
+import { pruneRetainedLocks } from "@/modules/user/retained-lock";
 import { db } from "@/db";
 import * as vote from "@/app/api/documents/[id]/vote/route";
 import * as bookmark from "@/app/api/documents/[id]/bookmark/route";
@@ -140,6 +141,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     await db.$client.query(
       readFileSync("src/db/migrations/0006_shared_courses.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0008_retained_locks.sql", "utf8"),
     );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
@@ -918,6 +922,97 @@ it.runIf(process.env.VNU_TEST_URL)(
       "select count(*)::int as c from consent_logs where user_id is null",
     );
     expect(retainedConsents.rows[0].c).toBeGreaterThan(0);
+
+    // Bị khóa rồi xóa tài khoản và đăng ký lại bằng email cũ thì vẫn bị khóa.
+    const signUp = async (email: string) => {
+      const token = crypto.randomUUID();
+      const id = crypto.randomUUID();
+      await db
+        .insert(user)
+        .values({ id, name: "An", email, emailVerified: true });
+      await db.insert(session).values({
+        id: token,
+        userId: id,
+        token,
+        expiresAt: new Date(Date.now() + 3600000),
+      });
+      cookies[id] =
+        "better-auth.session_token=" +
+        encodeURIComponent(token + "." + (await makeSignature(token, secret)));
+      const result = await onboard(
+        req(id, {
+          school: "UET",
+          nickname: "an.moi",
+          faculty: "Khoa Công nghệ thông tin",
+          cohort: "K70",
+          terms: true,
+          privacy: true,
+        }),
+        {},
+      );
+      expect(result.status).toBe(200);
+      return { id, lock: (await result.json()).lock };
+    };
+    const sanction = async (id: string, body: object) =>
+      expect(
+        (
+          await applySanction(req("admin", body), {
+            params: Promise.resolve({ id }),
+          })
+        ).status,
+      ).toBe(201);
+    const leave = async (id: string) =>
+      expect(
+        (await deleteAccount(req(id, { documents: "anonymize" }, "DELETE"), {}))
+          .status,
+      ).toBe(204);
+    const retained = async () =>
+      (await db.$client.query("select * from retained_locks")).rows;
+    const first = await signUp("an@vnu.edu.vn");
+    expect(first.lock).toBeNull();
+    await leave(first.id);
+    expect(await retained()).toEqual([]);
+
+    const second = await signUp("an@vnu.edu.vn");
+    await sanction(second.id, { level: "permanent", reason: "Mã độc" });
+    await leave(second.id);
+    const [kept] = await retained();
+    expect(JSON.stringify(kept)).not.toContain("an@vnu");
+
+    // Email khác không bị ảnh hưởng, xóa đi xóa lại vẫn không thoát.
+    expect((await signUp("binh@vnu.edu.vn")).lock).toBeNull();
+    const third = await signUp("An@VNU.edu.vn");
+    expect(third.lock).toMatchObject({ level: "permanent", reason: "Mã độc" });
+    expect(await retained()).toEqual([]);
+    expect((await upload(req(third.id, {}), {})).status).toBe(403);
+    await leave(third.id);
+    const fourth = await signUp("an@vnu.edu.vn");
+    expect(fourth.lock).toMatchObject({ level: "permanent" });
+
+    // Được gỡ khóa thì lần sau đăng ký lại bình thường.
+    await sanction(fourth.id, { level: "lifted", reason: "Khiếu nại đúng" });
+    await leave(fourth.id);
+    const fifth = await signUp("an@vnu.edu.vn");
+    expect(fifth.lock).toBeNull();
+
+    // Khóa tạm hết hạn thì không áp lại, và bị dọn hằng ngày.
+    await sanction(fifth.id, {
+      level: "temporary",
+      reason: "Tái phạm",
+      unlockAt: new Date(Date.now() + 86400000).toISOString(),
+    });
+    await leave(fifth.id);
+    await pruneRetainedLocks();
+    expect(await retained()).toHaveLength(1);
+    await db.$client.query(
+      `update retained_locks set lock=jsonb_set(lock,'{unlockAt}','"2026-01-01T00:00:00Z"')`,
+    );
+    expect((await signUp("an@vnu.edu.vn")).lock).toBeNull();
+    await db.$client.query(
+      `insert into retained_locks(email_hash,lock) values ('x','{"level":"temporary","reason":"x","unlockAt":"2026-01-01T00:00:00Z"}')`,
+    );
+    await pruneRetainedLocks();
+    expect(await retained()).toEqual([]);
   },
   30000,
 );

@@ -45,6 +45,7 @@
   1. **Vi phạm lần đầu (mức độ nhẹ):** Ẩn/xóa tài liệu vi phạm + Gửi cảnh cáo.
   2. **Tái phạm:** Xóa tài liệu + **Khóa tài khoản tạm thời** (từ 7 đến 30 ngày tùy mức độ).
   3. **Vi phạm nghiêm trọng hoặc tiếp tục tái phạm sau khi đã bị khóa tạm thời:** Xóa tài liệu + **Khóa tài khoản vĩnh viễn** (áp dụng ngay cho hành vi đăng đề thi bảo mật, phát tán mã độc, lộ dữ liệu cá nhân, hoặc tấn công hệ thống).
+- **Xóa tài khoản khi đang bị khóa:** Lệnh khóa vẫn còn hiệu lực. Đăng ký lại bằng cùng email thì tài khoản mới tiếp tục bị khóa cho đến hết thời hạn hoặc đến khi khiếu nại được chấp nhận.
 - **Quyền khiếu nại:** Nếu cho rằng việc khóa tài khoản hoặc xử lý tài liệu là nhầm lẫn, người dùng có quyền gửi khiếu nại qua email `Sovereignos.contact@gmail.com` trong vòng 15 ngày kể từ ngày nhận thông báo. Ban quản trị sẽ xem xét và phản hồi trong vòng **5 ngày làm việc**.
 
 ### 3.4. Điểm đóng góp & Bảng xếp hạng

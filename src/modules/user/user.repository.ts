@@ -2,6 +2,7 @@ import { storedFormat, consentPurpose } from "@/db/projections";
 import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
+import { restoreLock, retainLock } from "./retained-lock";
 import { db } from "@/db";
 import {
   consents,
@@ -154,11 +155,16 @@ export async function deleteAccountData(
 ) {
   return db.transaction(async (tx) => {
     const [existing] = await tx
-      .select({ avatarKey: user.avatarKey })
+      .select({
+        avatarKey: user.avatarKey,
+        email: user.email,
+        lock: user.lock,
+      })
       .from(user)
       .where(eq(user.id, id))
       .for("update");
     if (!existing) throw new Failure(404, "ACCOUNT");
+    await retainLock(tx, existing);
     const keysToDelete: string[] = [];
     if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
     const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
@@ -316,6 +322,7 @@ export async function saveProfile(
   version: string,
 ) {
   return db.transaction(async (tx) => {
+    await restoreLock(tx, id);
     await tx
       .update(user)
       .set({
