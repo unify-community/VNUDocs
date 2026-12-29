@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { APIError, getOAuthState } from "better-auth/api";
-import { authAdapter } from "./auth.repository";
+import { authAdapter, authRateLimitStorage } from "./auth.repository";
 import { identitySchema } from "./auth.schema";
 import type { VerifiedIdentity } from "./auth.types";
 
@@ -11,9 +11,11 @@ function matchesDomain({ email }: VerifiedIdentity) {
   )
     .toLowerCase()
     .split(",")
-    .map((s) => s.trim());
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  return domains.includes(email.toLowerCase().split("@")[1]);
+  const domain = email.toLowerCase().split("@")[1];
+  return Boolean(domain) && domains.includes(domain);
 }
 export function allowed(email: string, verified: boolean) {
   const result = identitySchema.safeParse({ email, verified });
@@ -41,9 +43,15 @@ async function rejectDomain(): Promise<never> {
   });
 }
 function createAuth() {
+  const baseURL = process.env.BETTER_AUTH_URL;
   return betterAuth({
-    baseURL: process.env.BETTER_AUTH_URL,
+    baseURL,
+    trustedOrigins: baseURL ? [new URL(baseURL).origin] : undefined,
     database: authAdapter(),
+    rateLimit: { customStorage: authRateLimitStorage() },
+    advanced: process.env.VERCEL
+      ? { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } }
+      : undefined,
     onAPIError: { errorURL: LOGIN_PATH },
     socialProviders: {
       google: {

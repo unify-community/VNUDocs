@@ -26,7 +26,10 @@ const { queries, connection, respond } = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection }));
-vi.mock("next/cache", () => ({ cacheLife: () => undefined }));
+vi.mock("next/cache", () => ({
+  cacheLife: () => undefined,
+  cacheTag: () => undefined,
+}));
 vi.mock("@/db", () => {
   const db = drizzle(async (sql, params) => {
     queries.push({ sql, params });

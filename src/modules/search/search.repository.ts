@@ -9,6 +9,7 @@ import {
   documents as d,
   courses,
   aliases,
+  requests,
   votes,
   user,
   documentTags,
@@ -51,6 +52,12 @@ export async function publishedDetail(id: string) {
     .where(and(eq(d.id, id), eq(d.status, "published")));
   return item;
 }
+export function listRequestCounts() {
+  return db
+    .select({ slug: requests.courseSlug, count: sql<number>`count(*)::int` })
+    .from(requests)
+    .groupBy(requests.courseSlug);
+}
 export function listCourses() {
   return db
     .select({
@@ -61,7 +68,6 @@ export function listCourses() {
       school: courses.school,
       credits: courses.credits,
       semesters: semestersOfCourse,
-      requestCount: sql<number>`(select count(*)::int from document_requests where course_slug=${courses.slug})`,
       aliases: sql`coalesce(array_agg(${aliases.alias}) filter(where ${aliases.alias} is not null),'{}')`,
     })
     .from(courses)
@@ -74,7 +80,7 @@ export function listCourses() {
       courses.credits,
       courses.scope,
     )
-    .orderBy(courses.code);
+    .orderBy(courses.code, courses.slug);
 }
 export function findDocuments({
   q,

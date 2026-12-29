@@ -12,9 +12,9 @@ import {
 
 export async function submitTakedown(req: Request) {
   const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]
+    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
     : null;
-  await rate("takedown", "ip:" + (ip ?? "local"), 10);
+  await rate("takedown", "ip:" + (ip || "local"), 10);
   const input = takedownSubmitSchema.parse(await req.json());
   const requester = {
     name: input.requester?.name ?? null,

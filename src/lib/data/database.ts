@@ -4,7 +4,6 @@ import {
   asc,
   desc,
   eq,
-  inArray,
   isNotNull,
   min,
   ne,
@@ -24,7 +23,8 @@ import {
 } from "@/modules/document/document.view";
 import { voteCount } from "@/modules/interaction/vote-count";
 import { leaderboard } from "@/modules/interaction/leaderboard";
-import { listCourses } from "@/modules/search/search.repository";
+import { readCatalog } from "@/modules/search/catalog";
+import { cache } from "react";
 import { filterCourses, type CourseFilters } from "../course-filters";
 import type { DocumentGroup } from "../document-filters";
 import { schools } from "../labels";
@@ -75,7 +75,7 @@ const newestFirst = [
 
 const getNow = () => new Date().toISOString();
 
-type CourseRow = Awaited<ReturnType<typeof listCourses>>[number];
+type CourseRow = Awaited<ReturnType<typeof readCatalog>>[number];
 
 const toCourse = (row: CourseRow): Course => ({
   scope: row.scope,
@@ -90,17 +90,26 @@ const toCourse = (row: CourseRow): Course => ({
   aliases: row.aliases as string[],
 });
 
-async function readCourses(): Promise<Course[]> {
-  "use cache";
-  cacheLife(SHORT);
-  return (await listCourses()).map(toCourse);
-}
+const readCourses = cache(async (): Promise<Course[]> =>
+  (await readCatalog()).map(toCourse),
+);
+const coursesBySlug = cache(
+  async () =>
+    new Map((await readCourses()).map((course) => [course.slug, course])),
+);
+const matchingCourses = cache(async (query: string) =>
+  filterCourses(await readCourses(), { query }),
+);
 
 export async function getCourses(
   filters: CourseFilters = {},
 ): Promise<Course[]> {
   await connection();
-  return filterCourses(await readCourses(), filters);
+  const { query, ...rest } = filters;
+  const courses = query?.trim()
+    ? await matchingCourses(query)
+    : await readCourses();
+  return rest.school ? filterCourses(courses, rest) : courses;
 }
 
 export async function getSchoolsWithCourses(): Promise<School[]> {
@@ -109,7 +118,8 @@ export async function getSchoolsWithCourses(): Promise<School[]> {
 }
 
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
-  return (await getCourses()).find((course) => course.slug === slug) ?? null;
+  await connection();
+  return (await coursesBySlug()).get(slug) ?? null;
 }
 
 async function readDocumentCounts(): Promise<Record<string, number>> {
@@ -154,9 +164,7 @@ function selectDocuments() {
 type DocumentRow = Awaited<ReturnType<typeof selectDocuments>>[number];
 
 async function toViews(rows: readonly DocumentRow[]): Promise<DocumentView[]> {
-  const bySlug = new Map(
-    (await readCourses()).map((course) => [course.slug, course]),
-  );
+  const bySlug = await coursesBySlug();
   return rows.flatMap((row) => {
     const course = bySlug.get(row.courseSlug);
     // Môn vừa thêm có thể chưa có trong danh sách môn đang giữ tạm.
@@ -182,13 +190,14 @@ async function toViews(rows: readonly DocumentRow[]): Promise<DocumentView[]> {
 async function matchQuery(query: string) {
   const needle = normalizeText(query);
   if (needle === "") return null;
-  const slugs = filterCourses(await readCourses(), { query }).map(
-    ({ slug }) => slug,
-  );
+  const slugs = (await matchingCourses(query)).map(({ slug }) => slug);
   // `needle` chỉ còn a-z, 0-9 và dấu cách nên không có ký tự đại diện của LIKE.
   const inTitle = sql`' ' || regexp_replace(vnu_fold(normalize(${d.title})), '[^a-z0-9]+', ' ', 'g') like ${`% ${needle}%`}`;
   return {
-    where: slugs.length === 0 ? inTitle : or(inTitle, inArray(c.slug, slugs)),
+    where:
+      slugs.length === 0
+        ? inTitle
+        : or(inTitle, sql`${c.slug} = any(${sql.param(slugs)}::text[])`),
     order: sql`case when ${inTitle} then 0 else 1 end`,
   };
 }

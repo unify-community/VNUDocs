@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { it, expect, vi, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
@@ -67,6 +68,11 @@ import { GET as ranking } from "@/app/api/leaderboard/route";
 import { GET as catalog } from "@/app/api/courses/route";
 import { user, session, schools, categories, documents } from "@/db/schema";
 
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+  revalidateTag: vi.fn(),
+}));
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
   const { Pool } = await import("pg");
@@ -429,6 +435,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     const viewed = await view(req(), ctx);
     expect(viewed.status).toBe(200);
     const viewUrl = new URL((await viewed.json()).url).searchParams;
+    expect(viewUrl.get("response-cache-control")).toBe("private, no-store");
     expect(viewUrl.get("X-Amz-Expires")).toBe("60");
     expect(viewUrl.get("response-content-disposition")).toBe("inline");
     expect((await download(req(), ctx)).status).toBe(200);
@@ -822,6 +829,8 @@ it.runIf(process.env.VNU_TEST_URL)(
         )
       ).status,
     ).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledWith("course-catalog", { expire: 0 });
+    expect(revalidateTag).toHaveBeenCalledTimes(2);
     expect((await adminRequests(req("admin"), {})).status).toBe(200);
     expect((await adminUsers(req("admin"), {})).status).toBe(200);
     // Admin cannot lock themselves

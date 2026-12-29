@@ -18,18 +18,37 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
           origin !== new URL(process.env.BETTER_AUTH_URL).origin)
       )
         throw new Failure(403, "ORIGIN");
-      return await handler(req, ctx);
+      const response = await handler(req, ctx);
+      // Only explicitly public reads can opt into shared caching.
+      if (
+        req.method !== "GET" ||
+        !response.ok ||
+        response.headers.has("set-cookie") ||
+        !response.headers.has("cache-control")
+      ) {
+        response.headers.set("Cache-Control", "private, no-store");
+        response.headers.delete("CDN-Cache-Control");
+        response.headers.delete("Vercel-CDN-Cache-Control");
+      }
+      return response;
     } catch (err) {
+      const headers = { "Cache-Control": "private, no-store" };
       if (err instanceof Failure)
-        return Response.json({ error: err.message }, { status: err.status });
+        return Response.json(
+          { error: err.message },
+          { status: err.status, headers },
+        );
       if (err instanceof z.ZodError || err instanceof SyntaxError)
-        return Response.json({ error: "INVALID_INPUT" }, { status: 400 });
+        return Response.json(
+          { error: "INVALID_INPUT" },
+          { status: 400, headers },
+        );
       if (process.env.SENTRY_DSN) {
         const { captureException } = await import("@sentry/nextjs");
         captureException(err);
       }
       console.error("API error", err instanceof Error ? err.name : "unknown");
-      return Response.json({ error: "INTERNAL" }, { status: 500 });
+      return Response.json({ error: "INTERNAL" }, { status: 500, headers });
     }
   };
 }

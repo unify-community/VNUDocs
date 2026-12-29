@@ -7,7 +7,7 @@ import {
   UploadPanel,
   UploadPanelFallback,
 } from "@/components/upload/upload-panel";
-import { getCourses, getStudyTerms } from "@/lib/data";
+import { getStudyTerms } from "@/lib/data";
 import { APPROVED_DOCUMENT_POINTS } from "@/lib/scoring";
 
 export const metadata: Metadata = {
@@ -26,11 +26,7 @@ const forbidden = [
 ];
 
 export default async function UploadPage() {
-  const [courses, studyTerms] = await Promise.all([
-    getCourses(),
-    getStudyTerms(),
-  ]);
-  const form = { courses, studyTerms };
+  const form = { studyTerms: await getStudyTerms() };
   return (
     <>
       <PageBanner>

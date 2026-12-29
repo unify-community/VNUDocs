@@ -27,6 +27,7 @@ import {
   parsePage,
   toDocumentGroups,
 } from "@/lib/document-filters";
+import { filterCourses, mergeCommonCourses } from "@/lib/course-filters";
 import { parseQuery } from "@/lib/quick-search";
 import { createPageMetadata } from "@/lib/site";
 import { toParamsReader } from "@/lib/url-filters";
@@ -68,7 +69,9 @@ async function loadResults(
   const [courses, groups, documentCounts, schools] = await Promise.all([
     query === "" ? [] : getCourses(match),
     getDocumentGroups(match),
-    getPublishedDocumentCounts(),
+    query === ""
+      ? ({} as Record<string, number>)
+      : getPublishedDocumentCounts(),
     getSchoolsWithCourses(),
   ]);
   const page = parsePage(params);
@@ -77,9 +80,14 @@ async function loadResults(
     getSearchOptions({ groups, schools }),
     getSearchList(query !== ""),
   );
+  const matched = mergeCommonCourses(
+    filterCourses(courses, { school: filters.school }),
+  );
+  const visible = matched.slice(0, 5);
   return {
     query,
-    courses,
+    courses: visible,
+    courseCount: matched.length,
     documents: await getDocuments({
       ...match,
       ...filters,
@@ -88,7 +96,9 @@ async function loadResults(
     groups,
     filters,
     page,
-    documentCounts,
+    documentCounts: Object.fromEntries(
+      visible.map((c) => [c.slug, documentCounts[c.slug] ?? 0]),
+    ),
     schools,
     isSample: isSampleData,
   };
@@ -139,6 +149,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             <SearchResults
               query=""
               courses={[]}
+              courseCount={0}
               documents={preview}
               groups={toDocumentGroups(preview)}
               filters={{ sort: getSearchList(false).defaultSort }}

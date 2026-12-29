@@ -23,6 +23,8 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface RequestOptions {
   data?: unknown;
   signal?: AbortSignal;
+  publicCatalog?: boolean;
+  token?: string;
 }
 
 const expiryListeners = new Set<() => void>();
@@ -41,17 +43,35 @@ function getErrorCode(body: unknown): string {
 async function send<T>(
   method: Method,
   path: string,
-  { data, signal }: RequestOptions = {},
+  { data, signal, publicCatalog, token }: RequestOptions = {},
 ): Promise<T> {
+  const action =
+    method === "POST"
+      ? path === "upload" || path === "takedown"
+        ? path
+        : /^documents\/[^/]+\/reports$/.test(path)
+          ? "report"
+          : undefined
+      : undefined;
+  if (action && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
+    token = await (
+      await import("./turnstile-client")
+    ).humanToken(action, signal);
   let response: Response;
   let text: string;
   try {
     response = await fetch(`/api/${path}`, {
       method,
       signal,
-      cache: "no-store",
+      cache: publicCatalog ? "default" : "no-store",
+      credentials: publicCatalog ? "omit" : "same-origin",
+      ...(token &&
+        data === undefined && { headers: { "x-turnstile-token": token } }),
       ...(data !== undefined && {
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(token && { "x-turnstile-token": token }),
+        },
         body: JSON.stringify(data),
       }),
     });
@@ -67,6 +87,18 @@ async function send<T>(
   } catch {
     // Trang lỗi HTML của máy chủ hoặc của mạng đang dùng.
     throw new ApiError(response.ok ? 502 : response.status, "BAD_RESPONSE");
+  }
+  if (
+    !token &&
+    method === "GET" &&
+    /^documents\/[^/]+\/download$/.test(path) &&
+    response.status === 403 &&
+    getErrorCode(body) === "HUMAN_REQUIRED"
+  ) {
+    const challenge = await (
+      await import("./turnstile-client")
+    ).humanToken("download", signal);
+    return send<T>(method, path, { signal, token: challenge });
   }
   if (!response.ok) throw new ApiError(response.status, getErrorCode(body));
   return body as T;
@@ -85,6 +117,8 @@ async function request<T>(...args: Parameters<typeof send>): Promise<T> {
 }
 
 export const api = {
+  getCatalog: <T>(path: string, signal?: AbortSignal) =>
+    send<T>("GET", path, { signal, publicCatalog: true }),
   get: <T>(path: string, signal?: AbortSignal) =>
     request<T>("GET", path, { signal }),
   post: <T>(path: string, data: unknown = {}, signal?: AbortSignal) =>
