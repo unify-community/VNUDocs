@@ -5,6 +5,10 @@ export const uploadSchema = z.object({
   title: z.string().trim().min(1).max(200),
   courseSlug: label,
   type: z.enum(["note", "slide", "exam", "lab"]),
+  sha256: z
+    .string()
+    .regex(/^[a-f0-9]{64}$/)
+    .optional(),
   filename: z.string().max(255).refine(isUploadName),
   sizeBytes: z
     .int()

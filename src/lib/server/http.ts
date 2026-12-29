@@ -3,6 +3,7 @@ export class Failure extends Error {
   constructor(
     public status: number,
     code: string,
+    public publicDocumentId?: string,
   ) {
     super(code);
   }
@@ -35,7 +36,7 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
       const headers = { "Cache-Control": "private, no-store" };
       if (err instanceof Failure)
         return Response.json(
-          { error: err.message },
+          { error: err.message, publicDocumentId: err.publicDocumentId },
           { status: err.status, headers },
         );
       if (err instanceof z.ZodError || err instanceof SyntaxError)

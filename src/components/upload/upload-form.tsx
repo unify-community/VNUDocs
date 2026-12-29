@@ -21,7 +21,7 @@ import { useCallback } from "react";
 import { useLoaded } from "@/components/use-loaded";
 import { LoadError } from "@/components/load-error";
 import { schoolCodes } from "@/lib/labels";
-import { getErrorMessage } from "@/lib/api-error";
+import { getErrorMessage, isApiError } from "@/lib/api-error";
 import type { UploadOptions, UploadProgress } from "@/lib/document-upload";
 import type { SubmissionInput } from "@/lib/session/own-documents";
 import {
@@ -148,6 +148,7 @@ function ReadyForm({
   const [file, setFile] = useState<PickedFile | null>(null);
   // Chỉ báo lỗi sau lần gửi đầu tiên, từ đó lỗi đổi theo từng lần sửa.
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [existingId, setExistingId] = useState<string>();
   const [notice, setNotice] = useState<string>();
   /** Số ảnh đã ghép xong, null khi không ghép. */
   const [mergedCount, setMergedCount] = useState<number | null>(null);
@@ -226,6 +227,7 @@ function ReadyForm({
   const submit = async () => {
     if (isBusy) return;
     setNotice(undefined);
+    setExistingId(undefined);
     const firstError = submissionFields.find(
       (name) => errors[name] !== undefined,
     );
@@ -272,6 +274,8 @@ function ReadyForm({
       );
       setIsDirty(false);
     } catch (error) {
+      if (isApiError(error, "FILE_PUBLISHED"))
+        setExistingId(error.publicDocumentId);
       setNotice(
         signal.aborted
           ? "Đã hủy. Tệp và phần bạn nhập vẫn còn đây."
@@ -440,6 +444,11 @@ function ReadyForm({
         )}
         {progress !== null && <SendProgress progress={progress} />}
         <div role="alert">
+          {existingId && (
+            <Link href={`/documents/${encodeURIComponent(existingId)}`}>
+              Xem tài liệu đã đăng
+            </Link>
+          )}
           {notice !== undefined && (
             <Banner status="warning" title={notice} className="mt-5" />
           )}
