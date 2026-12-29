@@ -77,13 +77,23 @@ jobs:
       - name: Verify production and database
         run: |
           set -euo pipefail
+          headers="$RUNNER_TEMP/health.headers"
+          body="$RUNNER_TEMP/health.body"
+          status=000
           for attempt in 1 2 3; do
-            if curl --fail --silent --show-error --max-time 15 https://vnudocs.id.vn/api/health |
-              jq -e '.status == "ok" and .db == "ok"'; then
+            status=$(curl --silent --show-error --max-time 15 \
+              --dump-header "$headers" --output "$body" \
+              --write-out '%{http_code}' https://vnudocs.id.vn/api/health) || status=000
+            if [[ "$status" == "200" ]] && jq -e '.status == "ok" and .db == "ok"' < "$body"; then
               echo "Health and Neon OK" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [[ "$status" == "429" ]] && grep -qi '^x-vercel-mitigated:[[:space:]]*challenge' "$headers"; then
+              echo "::warning::Bot Protection challenged curl on /api/health. Deployment completed; open https://vnudocs.id.vn/api/health in a browser to confirm app and Neon status."
+              echo "Health check: challenged by Vercel Bot Protection (verify in browser: https://vnudocs.id.vn/api/health)" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 5
           done
-          echo "::error::Deployment completed but health was not verified. Check Vercel Firewall, logs and Sentry before rollback."
+          echo "::error::Deployment completed but health was not verified (last HTTP status: $status). Check Vercel Firewall, logs and Sentry before rollback."
           exit 1
