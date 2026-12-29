@@ -20,13 +20,12 @@ import {
 } from "@/lib/document-upload";
 import { isMockMode } from "@/lib/session/mock-mode";
 import { submitDocument } from "@/lib/session/own-documents";
-import type { Course } from "@/lib/types";
+
 import { UploadForm, type UploadFormProps } from "./upload-form";
 import { useRejectedContribution } from "./use-own-contribution";
 import { pokeConfetti } from "@/components/motion/play-props";
 
 interface UploadPanelProps {
-  courses: readonly Course[];
   studyTerms: readonly string[];
 }
 
@@ -80,7 +79,6 @@ export function UploadPanel(props: UploadPanelProps) {
 }
 
 function UploadFlow({
-  courses,
   studyTerms,
   userId,
   editId,
@@ -148,23 +146,16 @@ function UploadFlow({
     );
   }
 
-  const form = { courses, studyTerms, onSubmit: send };
+  const form = { studyTerms, onSubmit: send };
   if (editId !== null) {
     return (
-      <EditForm
-        courses={courses}
-        studyTerms={studyTerms}
-        onSubmit={send}
-        documentId={editId}
-      />
+      <EditForm studyTerms={studyTerms} onSubmit={send} documentId={editId} />
     );
   }
-  // Chỉ nhận slug có thật.
-  const course = courses.find(({ slug }) => slug === courseSlug);
   return (
     <UploadForm
       {...form}
-      initial={{ ...emptyDraft, courseSlug: course?.slug ?? null }}
+      initial={{ ...emptyDraft, courseSlug }}
       keptFile={null}
     />
   );
@@ -175,7 +166,7 @@ function EditForm({
   documentId,
   onSubmit,
   ...form
-}: Pick<UploadFormProps, "courses" | "studyTerms"> & {
+}: Pick<UploadFormProps, "studyTerms"> & {
   documentId: string;
   onSubmit: (
     ...args: [

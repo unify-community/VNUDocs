@@ -16,7 +16,10 @@ import * as data from "./database";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
-vi.mock("next/cache", () => ({ cacheLife: () => undefined }));
+vi.mock("next/cache", () => ({
+  cacheLife: () => undefined,
+  cacheTag: () => undefined,
+}));
 vi.mock("@/db", async () => {
   const { drizzle } = await import("drizzle-orm/node-postgres");
   const { Pool } = await import("pg");

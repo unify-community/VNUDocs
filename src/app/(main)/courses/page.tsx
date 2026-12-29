@@ -30,7 +30,12 @@ export const metadata = createPageMetadata({
 // Dữ liệu đọc lúc mở trang, nên không có khung dựng sẵn.
 export const instant = false;
 
-export default async function CoursesPage() {
+import { coursePage } from "@/lib/course-page";
+import { toParamsReader } from "@/lib/url-filters";
+import { parseCourseFilters } from "@/lib/course-filters";
+export default async function CoursesPage({
+  searchParams,
+}: PageProps<"/courses">) {
   const [courses, documentCounts] = await Promise.all([
     getCourses(),
     getPublishedDocumentCounts(),
@@ -38,7 +43,15 @@ export default async function CoursesPage() {
   const shelves = getSchoolShelves(courses);
   const schools = shelves.map(({ school }) => school);
   const search = { shelves, courseCount: mergeCommonCourses(courses).length };
-  const list = { courses, documentCounts, isSample: isSampleData };
+  const filters = parseCourseFilters(
+    toParamsReader(await searchParams),
+    schools,
+  );
+  const list = {
+    initial: coursePage(courses, documentCounts, filters),
+    filters,
+    isSample: isSampleData,
+  };
 
   return (
     <>
@@ -62,7 +75,7 @@ export default async function CoursesPage() {
       <Suspense
         fallback={
           <LoadingCopy>
-            <CourseGroupList {...list} filters={{}} />
+            <CourseGroupList {...list} />
           </LoadingCopy>
         }
       >

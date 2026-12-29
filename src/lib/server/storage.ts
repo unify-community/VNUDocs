@@ -56,6 +56,7 @@ export function download(Key: string, name: string) {
     new GetObjectCommand({
       Bucket,
       Key,
+      ResponseCacheControl: "private, no-store",
       ResponseContentType: "application/octet-stream",
       ResponseContentDisposition: 'attachment; filename="' + name + '"',
     }),
@@ -78,6 +79,7 @@ function inline(Key: string, mime: string, expiresIn: number) {
     new GetObjectCommand({
       Bucket,
       Key,
+      ResponseCacheControl: "private, no-store",
       ResponseContentType: mime,
       ResponseContentDisposition: "inline",
     }),

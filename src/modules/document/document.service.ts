@@ -3,6 +3,7 @@ import { member } from "@/modules/user/user.service";
 import { session } from "@/modules/auth/auth.service";
 import { TERMS_VERSION } from "@/lib/legal";
 import { Failure } from "@/lib/server/http";
+import { verifyHuman } from "@/lib/server/turnstile";
 import { rate } from "@/lib/server/rate-limit";
 import {
   put,
@@ -153,7 +154,8 @@ export async function getDownload(req: Request, id: string) {
   if (!doc?.objectKey) throw new Failure(404, "DOCUMENT");
   if (doc.status === "pending") await member(req, "admin");
   const uid = await session(req);
-  await rate("download", toCaller(req, uid), 60);
+  const count = await rate("download", toCaller(req, uid), 60);
+  if (count > 15) await verifyHuman(req, "download");
   if (doc.status === "published") await repository.incrementDownload(id);
 
   return {

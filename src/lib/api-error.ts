@@ -18,6 +18,10 @@ const missingDocument =
   "Tài liệu này không còn trên VNUDocs. Bạn tìm tài liệu khác nhé.";
 
 const messages: Record<string, string> = {
+  HUMAN_INVALID: "Chưa xác minh được. Vui lòng thử lại.",
+  HUMAN_REQUIRED: "Vui lòng xác minh trước khi tiếp tục.",
+  HUMAN_UNAVAILABLE:
+    "Chưa kết nối được dịch vụ xác minh. Vui lòng thử lại sau.",
   NETWORK: "Chưa kết nối được. Kiểm tra mạng rồi thử lại.",
   LOGIN_REQUIRED: signInAgain,
   UNAUTHORIZED: signInAgain,

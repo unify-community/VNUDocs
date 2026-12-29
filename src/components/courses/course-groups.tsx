@@ -7,28 +7,41 @@ import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import {
-  filterCourses,
-  groupCourses,
-  mergeCommonCourses,
+  toCourseSearch,
   parseCourseFilters,
   type CourseFilters,
 } from "@/lib/course-filters";
-import { useShowMore } from "@/components/show-more";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { api } from "@/lib/client-api";
+import { useLoaded } from "@/components/use-loaded";
+import { LoadError } from "@/components/load-error";
+import type { CoursePage, Section } from "@/lib/course-page";
 import { schoolLabels, studyYearLabels } from "@/lib/labels";
-import type { Course, School } from "@/lib/types";
+import type { School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { BookCover } from "./book-cover";
 import { BookPile } from "./book-pile";
 import { COURSE_RESULTS_ID, COURSE_SEARCH_ID } from "./element-ids";
 
-/** Số môn thấy ngay ở mỗi nhóm, vừa một hàng bìa sách trên màn hình rộng. */
-const FIRST_COUNT = 6;
-
 interface CourseGroupsProps {
-  courses: Course[];
-  documentCounts: Record<string, number>;
+  initial: CoursePage;
+  filters: CourseFilters;
   schools: School[];
   isSample: boolean;
+}
+type ListProps = Omit<CourseGroupsProps, "schools">;
+function readPage(
+  filters: CourseFilters,
+  signal: AbortSignal,
+  section?: Section,
+  offset = 0,
+) {
+  const params = new URLSearchParams(toCourseSearch(filters));
+  if (section) {
+    params.set("section", section);
+    params.set("offset", String(offset));
+  }
+  return api.getCatalog<CoursePage>("courses/browse?" + params, signal);
 }
 
 /** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" ở năm 2. */
@@ -45,20 +58,23 @@ function describeFilters({ query = "", year, school }: CourseFilters) {
     .join(" ");
 }
 
-function ShowAllButton({
-  count,
-  onClick,
+function More({
+  remaining,
+  load,
+  busy,
 }: {
-  count: number;
-  onClick: () => void;
+  remaining: number;
+  load: () => void;
+  busy: boolean;
 }) {
   return (
     <div className="show-more">
       <Button
         size="lg"
-        label={`Xem tất cả ${count} môn`}
+        label={busy ? "Đang tải…" : `Xem thêm (còn ${remaining} môn)`}
         className="px-6"
-        onClick={onClick}
+        isDisabled={busy}
+        onClick={load}
       />
     </div>
   );
@@ -70,29 +86,55 @@ function clearFilters() {
   document.getElementById(COURSE_SEARCH_ID)?.focus();
 }
 
-export function CourseGroupList({
-  courses,
-  documentCounts,
-  isSample,
-  filters,
-}: Omit<CourseGroupsProps, "schools"> & { filters: CourseFilters }) {
-  const { documented, pending } = groupCourses(
-    mergeCommonCourses(filterCourses(courses, filters)),
-    documentCounts,
-  );
-  // Đang gõ tìm thì hiện đủ, vì môn cần tìm có thể nằm ở phần bị rút gọn.
-  const firstCount = filters.query ? Infinity : FIRST_COUNT;
-  const resetKey = JSON.stringify(filters);
-  const { listRef: coversRef, ...covers } = useShowMore(
-    firstCount,
-    Infinity,
-    resetKey,
-  );
-  const { listRef: pileRef, ...pile } = useShowMore(
-    firstCount,
-    Infinity,
-    resetKey,
-  );
+export function CourseGroupList({ initial, isSample, filters }: ListProps) {
+  const [page, setPage] = useState(initial);
+  const [error, setError] = useState<{
+    reason: unknown;
+    section: Section;
+  } | null>(null);
+  const [busy, setBusy] = useState<Section | null>(null);
+  const controller = useRef<AbortController | null>(null);
+  const coversRef = useRef<HTMLUListElement>(null);
+  const pileRef = useRef<HTMLUListElement>(null);
+  const focus = useRef<{ section: Section; index: number } | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    const target = focus.current;
+    if (!target) return;
+    const ref = target.section === "pending" ? pileRef : coversRef;
+    ref.current?.children[target.index]?.querySelector("a")?.focus();
+    focus.current = null;
+  }, [page]);
+  async function more(section: Section) {
+    if (controller.current) return;
+    const request = new AbortController();
+    controller.current = request;
+    setBusy(section);
+    setError(null);
+    const index = page[section].length;
+    try {
+      const next = await readPage(filters, request.signal, section, index);
+      if (request.signal.aborted) return;
+      focus.current = { section, index };
+      setPage({
+        ...next,
+        documented:
+          section === "documented"
+            ? [...page.documented, ...next.documented]
+            : page.documented,
+        pending:
+          section === "pending"
+            ? [...page.pending, ...next.pending]
+            : page.pending,
+      });
+    } catch (reason) {
+      if (!request.signal.aborted) setError({ reason, section });
+    } finally {
+      controller.current = null;
+      if (!request.signal.aborted) setBusy(null);
+    }
+  }
+  const { documented, pending, totalDocumented, totalPending } = page;
   if (documented.length + pending.length === 0) {
     return (
       <div className="course-group home-container">
@@ -122,22 +164,27 @@ export function CourseGroupList({
               Đã có tài liệu
             </Heading>
             <Text as="p" display="block" className="mt-1">
-              {documented.length} môn, xếp theo số tài liệu.
+              {totalDocumented} môn, xếp theo số tài liệu.
               {isSample && " Dữ liệu mẫu."}
             </Text>
             <ul ref={coversRef} className="book-covers">
-              {documented
-                .slice(0, covers.limit)
-                .map(({ course, documentCount }) => (
-                  <li key={course.slug}>
-                    <BookCover course={course} documentCount={documentCount} />
-                  </li>
-                ))}
+              {documented.map(({ course, documentCount }) => (
+                <li key={course.slug}>
+                  <BookCover course={course} documentCount={documentCount} />
+                </li>
+              ))}
             </ul>
-            {documented.length > covers.limit && (
-              <ShowAllButton
-                count={documented.length}
-                onClick={covers.showMore}
+            {documented.length < totalDocumented && (
+              <More
+                remaining={totalDocumented - documented.length}
+                busy={busy !== null}
+                load={() => more("documented")}
+              />
+            )}
+            {error?.section === "documented" && (
+              <LoadError
+                error={error.reason}
+                onRetry={() => more("documented")}
               />
             )}
           </div>
@@ -150,14 +197,18 @@ export function CourseGroupList({
               Chưa có tài liệu
             </Heading>
             <Text as="p" display="block" className="mt-1">
-              {pending.length} môn đang chờ người góp đầu tiên.
+              {totalPending} môn đang chờ người góp đầu tiên.
             </Text>
-            <BookPile
-              courses={pending.slice(0, pile.limit)}
-              listRef={pileRef}
-            />
-            {pending.length > pile.limit && (
-              <ShowAllButton count={pending.length} onClick={pile.showMore} />
+            <BookPile courses={pending} listRef={pileRef} />
+            {pending.length < totalPending && (
+              <More
+                remaining={totalPending - pending.length}
+                busy={busy !== null}
+                load={() => more("pending")}
+              />
+            )}
+            {error?.section === "pending" && (
+              <LoadError error={error.reason} onRetry={() => more("pending")} />
             )}
           </div>
         </section>
@@ -166,11 +217,47 @@ export function CourseGroupList({
   );
 }
 
+function Results(props: ListProps) {
+  const count = props.initial.totalDocumented + props.initial.totalPending;
+  return (
+    <>
+      <VisuallyHidden>
+        <span role="status">Đang hiện {count} môn học</span>
+      </VisuallyHidden>
+      <CourseGroupList {...props} />
+    </>
+  );
+}
+function Filtered({
+  filters,
+  isSample,
+}: {
+  filters: CourseFilters;
+  isSample: boolean;
+}) {
+  const { school, year, query } = filters;
+  const loaded = useLoaded(
+    useCallback(
+      async (signal: AbortSignal) => {
+        if (query)
+          await new Promise<void>((resolve) => setTimeout(resolve, 250));
+        signal.throwIfAborted();
+        return readPage({ school, year, query }, signal);
+      },
+      [school, year, query],
+    ),
+  );
+  if (loaded.status === "loading")
+    return <Text role="status">Đang tìm môn học…</Text>;
+  if (loaded.status === "failed")
+    return <LoadError error={loaded.error} onRetry={loaded.retry} />;
+  return (
+    <Results filters={filters} initial={loaded.value} isSample={isSample} />
+  );
+}
 export function CourseGroups({ schools, ...props }: CourseGroupsProps) {
   const filters = parseCourseFilters(useSearchParams(), schools);
-  const count = mergeCommonCourses(
-    filterCourses(props.courses, filters),
-  ).length;
+  const key = toCourseSearch(filters);
   return (
     <div
       id={COURSE_RESULTS_ID}
@@ -179,10 +266,11 @@ export function CourseGroups({ schools, ...props }: CourseGroupsProps) {
       aria-label="Danh sách môn học"
       className="outline-none"
     >
-      <VisuallyHidden>
-        <span role="status">Đang hiện {count} môn học</span>
-      </VisuallyHidden>
-      <CourseGroupList {...props} filters={filters} />
+      {key === toCourseSearch(props.filters) ? (
+        <Results key={key} {...props} />
+      ) : (
+        <Filtered key={key} filters={filters} isSample={props.isSample} />
+      )}
     </div>
   );
 }

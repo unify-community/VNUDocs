@@ -16,7 +16,11 @@ import { ConfirmDialog } from "@/components/site/confirm-dialog";
 import { toStatus } from "@/components/to-status";
 import { formatFileSize } from "@/lib/format";
 import { documentFormatLabels, documentTypeLabels } from "@/lib/labels";
-import { searchCourses } from "@/lib/search";
+import { api } from "@/lib/client-api";
+import { useCallback } from "react";
+import { useLoaded } from "@/components/use-loaded";
+import { LoadError } from "@/components/load-error";
+import { schoolCodes } from "@/lib/labels";
 import { getErrorMessage } from "@/lib/api-error";
 import type { UploadOptions, UploadProgress } from "@/lib/document-upload";
 import type { SubmissionInput } from "@/lib/session/own-documents";
@@ -41,18 +45,29 @@ interface CourseItem {
   auxiliaryData: { code: string };
 }
 
-const toCourseItem = ({ slug, name, code }: Course): CourseItem => ({
+type Option = Pick<Course, "slug" | "code" | "name" | "school">;
+const toCourseItem = ({ slug, name, code, school }: Option): CourseItem => ({
   id: slug,
   label: name,
-  auxiliaryData: { code },
+  auxiliaryData: { code: code + " · " + schoolCodes[school] },
 });
-
-const createCourseSource = (
-  courses: readonly Course[],
-): SearchSource<CourseItem> => ({
-  bootstrap: () => [],
-  search: (query) => searchCourses(courses, query).map(toCourseItem),
-});
+function createCourseSource(): SearchSource<CourseItem> {
+  let controller: AbortController | undefined;
+  return {
+    bootstrap: () => [],
+    cancel: () => controller?.abort(),
+    async search(query) {
+      controller?.abort();
+      if (!query.trim()) return [];
+      controller = new AbortController();
+      const rows = await api.getCatalog<Option[]>(
+        "courses/options?q=" + encodeURIComponent(query),
+        controller.signal,
+      );
+      return rows.map(toCourseItem);
+    },
+  };
+}
 
 /** Tệp sẽ gửi, null khi gửi lại vì máy chủ giữ nguyên tệp cũ. */
 export interface SubmittedFile {
@@ -68,7 +83,6 @@ export type KeptFile = Pick<
 >;
 
 export interface UploadFormProps {
-  courses: readonly Course[];
   studyTerms: readonly string[];
   initial: Pick<SubmissionDraft, "title" | "type" | "courseSlug" | "studyTerm">;
   /** Tệp của lần gửi trước, null khi là tài liệu mới. */
@@ -81,13 +95,50 @@ export interface UploadFormProps {
   ) => Promise<void>;
 }
 
-export function UploadForm({
-  courses,
+export function UploadForm(props: UploadFormProps) {
+  const slug = props.initial.courseSlug;
+  return slug ? (
+    <SelectedCourse key={slug} slug={slug} form={props} />
+  ) : (
+    <ReadyForm {...props} selected={null} />
+  );
+}
+function SelectedCourse({
+  slug,
+  form,
+}: {
+  slug: string;
+  form: UploadFormProps;
+}) {
+  const loaded = useLoaded(
+    useCallback(
+      (signal: AbortSignal) =>
+        api.getCatalog<Option[]>(
+          "courses/options?slug=" + encodeURIComponent(slug),
+          signal,
+        ),
+      [slug],
+    ),
+  );
+  if (loaded.status === "loading") return <Text>Đang tải môn học…</Text>;
+  if (loaded.status === "failed")
+    return <LoadError error={loaded.error} onRetry={loaded.retry} />;
+  const selected = loaded.value[0];
+  return (
+    <ReadyForm
+      {...form}
+      initial={{ ...form.initial, courseSlug: selected?.slug ?? null }}
+      selected={selected ? toCourseItem(selected) : null}
+    />
+  );
+}
+function ReadyForm({
+  selected,
   studyTerms,
   initial,
   keptFile,
   onSubmit,
-}: UploadFormProps) {
+}: UploadFormProps & { selected: CourseItem | null }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [draft, setDraft] = useState<SubmissionDraft>({
     ...initial,
@@ -102,7 +153,7 @@ export function UploadForm({
   const [mergedCount, setMergedCount] = useState<number | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const guard = useLeaveGuard(isDirty);
-  const [courseSource] = useState(() => createCourseSource(courses));
+  const [courseSource] = useState(createCourseSource);
   /** null khi chưa gửi. */
   const [progress, setProgress] = useState<UploadProgress | null>(null);
   const sendRef = useRef<AbortController>(null);
@@ -113,7 +164,7 @@ export function UploadForm({
   const isMerging = mergedCount !== null;
   const isBusy = isMerging || progress !== null;
   const imageCount = file?.kind === "images" ? file.images.length : 0;
-  const course = courses.find(({ slug }) => slug === draft.courseSlug);
+  const [course, setCourse] = useState(selected);
   const errors = getSubmissionErrors(draft, {
     hasFile: keptFile !== null || file !== null,
   });
@@ -312,8 +363,12 @@ export function UploadForm({
                 width="100%"
                 placeholder="Mạng máy tính"
                 searchSource={courseSource}
-                value={course === undefined ? null : toCourseItem(course)}
-                onChange={(item) => change({ courseSlug: item?.id ?? null })}
+                value={course}
+                debounceMs={250}
+                onChange={(item) => {
+                  setCourse(item);
+                  change({ courseSlug: item?.id ?? null });
+                }}
                 emptySearchText="Không có môn nào khớp. Thử mã môn hoặc tên ngắn hơn."
                 renderItem={(item) => <CourseOption item={item} />}
                 status={toStatus(getError("course"))}

@@ -14,11 +14,7 @@ import { DocumentSelectors } from "@/components/documents/document-selectors";
 import { FilterSheet } from "@/components/documents/filter-sheet";
 import { MoreDocuments } from "@/components/documents/more-documents";
 import { useDocumentList } from "@/components/documents/use-document-list";
-import {
-  isTaughtAt,
-  mergeCommonCourses,
-  toCourseSearch,
-} from "@/lib/course-filters";
+import { toCourseSearch } from "@/lib/course-filters";
 import type { DocumentView } from "@/lib/data";
 import {
   countDocuments,
@@ -30,12 +26,12 @@ import {
 import { getSearchHeading, type SearchHeading } from "@/lib/search-heading";
 import type { Course, School } from "@/lib/types";
 
-const MAX_COURSES = 5;
 const noChoice = { type: undefined, studyTerm: undefined, school: undefined };
 
 export interface SearchResultsProps {
   query: string;
   courses: Course[];
+  courseCount: number;
   /** Đã lọc, đã sắp xếp và chỉ gồm những lượt đang xem. */
   documents: DocumentView[];
   /** Mọi tài liệu khớp từ khóa, để đếm số cạnh từng lựa chọn. */
@@ -47,19 +43,16 @@ export interface SearchResultsProps {
   isSample: boolean;
 }
 
-const filterBySchool = (courses: Course[], school?: School) =>
-  mergeCommonCourses(
-    courses.filter(
-      (course) => school === undefined || isTaughtAt(course, school),
-    ),
-  );
-
 function MatchedCourses({
   query,
   courses,
+  courseCount,
   documentCounts,
   school,
-}: Pick<SearchResultsProps, "query" | "courses" | "documentCounts"> & {
+}: Pick<
+  SearchResultsProps,
+  "query" | "courses" | "courseCount" | "documentCounts"
+> & {
   school?: School;
 }) {
   if (courses.length === 0) return null;
@@ -68,11 +61,8 @@ function MatchedCourses({
       <Heading level={2} type="display-3">
         Môn học
       </Heading>
-      <BookPile
-        courses={courses.slice(0, MAX_COURSES)}
-        documentCounts={documentCounts}
-      />
-      {courses.length > MAX_COURSES && (
+      <BookPile courses={courses} documentCounts={documentCounts} />
+      {courseCount > courses.length && (
         <Link
           href={`/courses${toCourseSearch({ query, school })}`}
           type="inherit"
@@ -80,7 +70,7 @@ function MatchedCourses({
           hasUnderline
           className="home-link"
         >
-          Xem cả {courses.length} môn
+          Xem cả {courseCount} môn
         </Link>
       )}
     </section>
@@ -115,6 +105,7 @@ function NoDocuments({ hasCourses }: { hasCourses: boolean }) {
 export function SearchResults({
   query,
   courses,
+  courseCount,
   documents,
   groups,
   documentCounts,
@@ -133,7 +124,7 @@ export function SearchResults({
   });
   const { type, studyTerm, school } = filters;
   const total = countDocuments(groups, filters);
-  const visibleCourses = filterBySchool(courses, school);
+  const visibleCourses = filters.school === current.school ? courses : [];
   const choices = {
     groups,
     options: getSearchOptions({ groups, schools }),
@@ -147,6 +138,7 @@ export function SearchResults({
           <MatchedCourses
             query={query}
             courses={visibleCourses}
+            courseCount={courseCount}
             documentCounts={documentCounts}
           />
           <NoDocuments hasCourses={visibleCourses.length > 0} />
@@ -176,6 +168,7 @@ export function SearchResults({
           <MatchedCourses
             query={query}
             courses={visibleCourses}
+            courseCount={courseCount}
             documentCounts={documentCounts}
             school={school}
           />
@@ -269,11 +262,11 @@ export function SearchTitle({ title, summary }: SearchHeading) {
 
 /** Tiêu đề và số kết quả của đúng danh sách bên dưới. */
 export function CurrentSearchTitle(props: SearchResultsProps) {
-  const { query, courses, groups, filters } = props;
+  const { query, courseCount, groups, filters } = props;
   const heading = getSearchHeading({
     query,
     filters,
-    courseCount: filterBySchool(courses, filters.school).length,
+    courseCount,
     documentCount: countDocuments(groups, filters),
     hasDocuments: groups.length > 0,
   });
