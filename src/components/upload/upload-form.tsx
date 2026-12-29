@@ -27,6 +27,7 @@ import type { SubmissionInput } from "@/lib/session/own-documents";
 import {
   getSubmissionErrors,
   submissionFields,
+  suggestedTitle,
   type SubmissionDraft,
   type SubmissionField,
 } from "@/lib/submission";
@@ -140,7 +141,7 @@ function ReadyForm({
   onSubmit,
 }: UploadFormProps & { selected: CourseItem | null }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [draft, setDraft] = useState<SubmissionDraft>({
+  const [fields, setDraft] = useState<SubmissionDraft>({
     ...initial,
     hasRights: false,
     followsRules: false,
@@ -165,6 +166,13 @@ function ReadyForm({
   const isBusy = isMerging || progress !== null;
   const imageCount = file?.kind === "images" ? file.images.length : 0;
   const [course, setCourse] = useState(selected);
+  const [manual, setManual] = useState(Boolean(initial.title));
+  const automatic = suggestedTitle(
+    fields.type,
+    course?.label,
+    fields.studyTerm,
+  );
+  const draft = { ...fields, title: manual ? fields.title : automatic };
   const errors = getSubmissionErrors(draft, {
     hasFile: keptFile !== null || file !== null,
   });
@@ -318,17 +326,6 @@ function ReadyForm({
           Mô tả
         </StepHeading>
         <div className="upload-fields">
-          <div data-field="title">
-            <TextInput
-              aria-required
-              label="Tên tài liệu"
-              size="lg"
-              value={draft.title}
-              onChange={(title) => change({ title })}
-              autoComplete="off"
-              status={toStatus(getError("title"))}
-            />
-          </div>
           <div data-field="type">
             <RadioList
               aria-required
@@ -386,6 +383,31 @@ function ReadyForm({
               value={draft.studyTerm}
               onChange={(studyTerm) => change({ studyTerm })}
             />
+          </div>
+          <div data-field="title">
+            <TextInput
+              aria-required
+              label="Tên tài liệu"
+              size="lg"
+              value={draft.title}
+              description="Tên được điền theo loại tài liệu, môn và kỳ học. Bạn có thể sửa lại."
+              onChange={(title) => {
+                setManual(true);
+                change({ title });
+              }}
+              autoComplete="off"
+              status={toStatus(getError("title"))}
+            />
+            {manual && automatic && automatic !== draft.title && (
+              <Button
+                label="Dùng tên tự động"
+                variant="secondary"
+                onClick={() => {
+                  setManual(false);
+                  setIsDirty(true);
+                }}
+              />
+            )}
           </div>
         </div>
       </section>

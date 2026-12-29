@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getSubmissionErrors,
+  suggestedTitle,
   TITLE_MAX,
   type SubmissionDraft,
 } from "./submission";
@@ -50,4 +51,14 @@ describe("getSubmissionErrors", () => {
       String(TITLE_MAX + 1),
     );
   });
+});
+
+it("điền tên theo môn, loại và kỳ nếu có", () => {
+  expect(suggestedTitle("exam", "Giải tích 1", "Kỳ 2, 2020-2021")).toBe(
+    "Đề thi Giải tích 1 – Kỳ 2, 2020-2021",
+  );
+  expect(suggestedTitle("note", "Toán", null)).toBe("Ghi chú Toán");
+  expect(suggestedTitle(null, "Toán", null)).toBe("");
+  expect(suggestedTitle("slide", undefined, null)).toBe("");
+  expect(suggestedTitle("lab", "A".repeat(180), "HK1")).toHaveLength(TITLE_MAX);
 });

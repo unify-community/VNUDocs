@@ -47,6 +47,8 @@ interface PdfViewProps {
 }
 
 interface OpenedPdf {
+  bytes: PdfViewProps["bytes"];
+  isActive: () => boolean;
   pdf: PDFDocumentProxy;
   drawer: PageDrawer;
 }
@@ -77,7 +79,7 @@ function usePdf(
       (pdf) => {
         if (!isActive) return;
         drawer = new PageDrawer(pdf);
-        handleOpen({ pdf, drawer });
+        handleOpen({ pdf, drawer, bytes, isActive: () => isActive });
       },
       (error: unknown) => {
         if (isActive) handleError(error);
@@ -89,7 +91,7 @@ function usePdf(
       void task.destroy();
     };
   }, [bytes]);
-  return opened;
+  return opened?.bytes === bytes ? opened : null;
 }
 
 /** Bề ngang thật của trang giấy, chờ cỡ cửa sổ đứng yên rồi mới báo. */
@@ -115,17 +117,20 @@ function useWidth(ref: RefObject<HTMLElement | null>) {
 }
 
 /** Chữ của trang đang xem. Mảng rỗng khi trang chỉ có ảnh. */
-function usePageText(pdf: PDFDocumentProxy | null, page: number) {
+function usePageText(opened: OpenedPdf | null, page: number) {
   const [text, setText] = useState<{ page: number; lines: string[] }>();
   useEffect(() => {
-    if (pdf === null) return;
+    if (!opened?.isActive()) return;
     let isActive = true;
-    pdf
+    opened.pdf
       .getPage(page)
-      .then((proxy) => proxy.getTextContent())
+      .then((proxy) =>
+        isActive && opened.isActive() ? proxy.getTextContent() : null,
+      )
       .then(
-        ({ items }) => {
-          if (!isActive) return;
+        (content) => {
+          if (!content || !isActive || !opened.isActive()) return;
+          const { items } = content;
           const parts = items.filter(
             (item): item is typeof item & PdfTextItem => "str" in item,
           );
@@ -138,7 +143,7 @@ function usePageText(pdf: PDFDocumentProxy | null, page: number) {
     return () => {
       isActive = false;
     };
-  }, [pdf, page]);
+  }, [opened, page]);
   return text?.page === page ? text.lines : null;
 }
 
@@ -156,9 +161,8 @@ export default function PdfView({
   const holderRef = useRef<HTMLDivElement>(null);
   const opened = usePdf(bytes, onOpen, onProblem);
   const pdf = opened?.pdf ?? null;
-  const drawer = opened?.drawer ?? null;
   const width = useWidth(paperRef);
-  const lines = usePageText(pdf, page);
+  const lines = usePageText(opened, page);
   usePageGestures({
     stageRef,
     paperRef,
@@ -175,9 +179,11 @@ export default function PdfView({
   });
   useEffect(() => {
     const holder = holderRef.current;
-    if (drawer === null || holder === null || width === 0) return;
-    return drawer.show(holder, page, width, (error) => handleDrawError(error));
-  }, [drawer, page, width]);
+    if (!opened?.isActive() || holder === null || width === 0) return;
+    return opened.drawer.show(holder, page, width, (error) =>
+      handleDrawError(error),
+    );
+  }, [opened, page, width]);
 
   return (
     <>
