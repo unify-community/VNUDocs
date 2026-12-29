@@ -33,6 +33,17 @@ export const instant = false;
 import { coursePage } from "@/lib/course-page";
 import { toParamsReader } from "@/lib/url-filters";
 import { parseCourseFilters } from "@/lib/course-filters";
+function describeCatalog(courses: Awaited<ReturnType<typeof getCourses>>) {
+  const shelves = getSchoolShelves(courses);
+  return {
+    schools: shelves.map(({ school }) => school),
+    search: { shelves, courseCount: mergeCommonCourses(courses).length },
+  };
+}
+const descriptions = new WeakMap<
+  Awaited<ReturnType<typeof getCourses>>,
+  ReturnType<typeof describeCatalog>
+>();
 export default async function CoursesPage({
   searchParams,
 }: PageProps<"/courses">) {
@@ -40,9 +51,9 @@ export default async function CoursesPage({
     getCourses(),
     getPublishedDocumentCounts(),
   ]);
-  const shelves = getSchoolShelves(courses);
-  const schools = shelves.map(({ school }) => school);
-  const search = { shelves, courseCount: mergeCommonCourses(courses).length };
+  const summary = descriptions.get(courses) ?? describeCatalog(courses);
+  descriptions.set(courses, summary);
+  const { schools, search } = summary;
   const filters = parseCourseFilters(
     toParamsReader(await searchParams),
     schools,

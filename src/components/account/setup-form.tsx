@@ -164,8 +164,8 @@ export function SetupForm({
       {draft !== null && (
         <div className="setup-optional">
           <CheckboxInput
-            label="Hiện tôi trên bảng xếp hạng"
-            description="Không bắt buộc. Mọi người sẽ thấy nickname, trường và điểm của bạn."
+            label="Hiển thị danh tính công khai"
+            description="Khi bật, nickname, ảnh và trường hiện trên tài liệu và bảng xếp hạng cùng điểm của bạn. Khi tắt, bạn vẫn tích lũy điểm."
             value={draft.showOnLeaderboard}
             onChange={(showOnLeaderboard) =>
               onDraftChange({ ...draft, showOnLeaderboard })

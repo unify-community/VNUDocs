@@ -1,3 +1,4 @@
+import { resetCourseSnapshot } from "../server/catalog-window";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/pg-proxy";
@@ -49,6 +50,7 @@ const getDocumentQuery = () =>
   queries.find(({ sql }) => isDocumentQuery(sql)) ?? { sql: "", params: [] };
 
 beforeEach(() => {
+  resetCourseSnapshot();
   queries.length = 0;
   connection.mockClear();
   respond.rows = () => [];

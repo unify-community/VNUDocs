@@ -60,6 +60,7 @@ function useMockVote({
   const saved: VoteChoice = key === null ? 0 : (mockVoteValues.get(key) ?? 0);
   const choice = key === null ? 0 : (stored[key] ?? (isRecreated ? 0 : saved));
   return {
+    isOwn: false,
     choice,
     ...countVotes({ upvotes, downvotes }, saved, choice),
     /** Bấm lại lựa chọn đang có thì bỏ vote. */

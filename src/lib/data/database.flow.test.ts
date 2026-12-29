@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { afterAll, expect, it, vi } from "vitest";
@@ -12,6 +13,7 @@ import {
   user,
   votes,
 } from "@/db/schema";
+import { resetCourseSnapshot } from "../server/catalog-window";
 import * as data from "./database";
 
 vi.mock("server-only", () => ({}));
@@ -183,6 +185,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       })),
     );
     await db.insert(aliases).values({ courseSlug: "uet-db", alias: "CSDL" });
+    resetCourseSnapshot();
     const account = { emailVerified: true, school: "UET" };
     await db.insert(user).values([
       {
@@ -297,6 +300,23 @@ it.runIf(process.env.VNU_TEST_URL)(
     const [first] = await data.getLeaderboard();
     expect(first).toMatchObject({ rank: 1, userId: "an", school: "UET" });
 
+    await db
+      .update(user)
+      .set({ showOnLeaderboard: false })
+      .where(eq(user.id, "an"));
+    expect(await data.getUploader({ uploaderId: "an" })).toBeNull();
+    expect(await data.getDocumentById(all[0].id)).toMatchObject({
+      uploaderId: null,
+      uploaderNickname: "Người dùng ẩn danh",
+    });
+    await db
+      .update(user)
+      .set({ showOnLeaderboard: true })
+      .where(eq(user.id, "an"));
+    expect(await data.getDocumentById(all[0].id)).toMatchObject({
+      uploaderId: "an",
+      uploaderNickname: "An",
+    });
     const common = {
       name: "Triết học Mác – Lênin",
       code: "PHI1006",
@@ -320,6 +340,7 @@ it.runIf(process.env.VNU_TEST_URL)(
           toDocument(500 + i, { courseSlug }),
         ),
       );
+    resetCourseSnapshot();
     expect(await data.getCourseBySlug("hus-phi1006")).toMatchObject({
       scope: "VNU_COMMON",
       credits: 4,

@@ -1,3 +1,4 @@
+import { publicUploaderId, uploader } from "@/modules/document/document.view";
 import {
   courseFamily,
   storedFormat,
@@ -25,7 +26,7 @@ export async function publishedDetail(id: string) {
       type: d.type,
       format: storedFormat,
       courseSlug: d.courseSlug,
-      uploaderId: d.uploaderId,
+      uploaderId: publicUploaderId,
       lecturer: d.lecturer,
       studyTerm: d.studyTerm,
       pageCount: d.pageCount,
@@ -49,6 +50,7 @@ export async function publishedDetail(id: string) {
     })
     .from(d)
     .innerJoin(courses, eq(d.courseSlug, courses.slug))
+    .leftJoin(uploader, eq(uploader.id, d.uploaderId))
     .where(and(eq(d.id, id), eq(d.status, "published")));
   return item;
 }
@@ -126,7 +128,7 @@ export function findDocuments({
       format: storedFormat,
       status: d.status,
       courseSlug: d.courseSlug,
-      uploaderId: d.uploaderId,
+      uploaderId: status === "pending" ? d.uploaderId : publicUploaderId,
       lecturer: d.lecturer,
       studyTerm: d.studyTerm,
       pageCount: d.pageCount,
@@ -142,6 +144,7 @@ export function findDocuments({
     })
     .from(d)
     .innerJoin(courses, eq(d.courseSlug, courses.slug))
+    .leftJoin(uploader, eq(uploader.id, d.uploaderId))
     .leftJoin(voteTotals, eq(voteTotals.documentId, d.id))
     .leftJoin(tagTotals, eq(tagTotals.documentId, d.id))
     .where(
