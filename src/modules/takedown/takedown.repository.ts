@@ -7,7 +7,7 @@ import {
   documents as d,
   takedowns,
 } from "@/db/schema";
-import { uploader } from "@/modules/document/document.view";
+import { isOfficialDocument, uploader } from "@/modules/document/document.view";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 import { getCounterDeadline } from "@/lib/takedown";
@@ -136,6 +136,7 @@ export function listTakedowns(
           lock: uploader.lock,
           email: uploader.email,
         },
+        isOfficial: isOfficialDocument,
         track: takedowns.track,
         requesterType: takedowns.requesterType,
         requester: takedowns.requester,

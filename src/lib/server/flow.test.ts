@@ -24,6 +24,7 @@ import { GET as myDisputes } from "@/app/api/account/disputes/route";
 import { GET as myDisputeDetail } from "@/app/api/account/disputes/[id]/route";
 import { POST as counterDispute } from "@/app/api/account/disputes/[id]/counter/route";
 import { GET as adminOverview } from "@/app/api/admin/overview/route";
+import { GET as adminStats } from "@/app/api/admin/stats/route";
 import { GET as adminQueue } from "@/app/api/admin/documents/route";
 import { GET as adminRequests } from "@/app/api/admin/requests/route";
 import { GET as adminUsers } from "@/app/api/admin/users/route";
@@ -151,6 +152,9 @@ it.runIf(process.env.VNU_TEST_URL)(
         "utf8",
       ),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0010_nickname_changed_at.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
@@ -246,6 +250,45 @@ it.runIf(process.env.VNU_TEST_URL)(
     const taken = await rename("STUDENT");
     expect(taken.status).toBe(409);
     expect(await taken.json()).toEqual({ error: "NICKNAME_TAKEN" });
+    // Lần đặt đầu tiên không tính, đổi rồi thì phải đủ 7 ngày mới đổi tiếp.
+    const renamed = await (await rename("quan.ly2")).json();
+    expect(renamed.nickname).toBe("quan.ly2");
+    expect(Date.parse(renamed.nicknameUnlockAt)).toBeGreaterThan(
+      Date.now() + 6 * 86_400_000,
+    );
+    const early = await rename("quan.ly");
+    expect(early.status).toBe(409);
+    expect(await early.json()).toEqual({ error: "NICKNAME_COOLDOWN" });
+    // Lưu lại hồ sơ mà giữ nguyên nickname thì được, và không tính lại ngày.
+    const unchanged = await patchAccount(
+      req("admin", { nickname: "quan.ly2", cohort: "K70" }, "PATCH"),
+      {},
+    );
+    expect(await unchanged.json()).toMatchObject({
+      nicknameUnlockAt: renamed.nicknameUnlockAt,
+    });
+    // Không lách được qua biểu mẫu thiết lập lần đầu.
+    const setupAgain = await onboard(
+      req("admin", {
+        school: "UET",
+        nickname: "quan.ly",
+        faculty: "Khoa Công nghệ thông tin",
+        cohort: "K70",
+        terms: true,
+        privacy: true,
+      }),
+      {},
+    );
+    expect(setupAgain.status).toBe(409);
+    await db.$client.query(
+      "update users set nickname_changed_at = now() - interval '7 days' where id = 'admin'",
+    );
+    // Hai yêu cầu cùng lúc cũng chỉ một cái đổi được.
+    const race = await Promise.all([rename("quan.ly3"), rename("quan.ly4")]);
+    expect(race.map(({ status }) => status).toSorted()).toEqual([200, 409]);
+    await db.$client.query(
+      "update users set nickname = 'quan.ly', nickname_changed_at = null where id = 'admin'",
+    );
     // PostgreSQL không lưu được ký tự NUL, phải báo dữ liệu sai chứ không phải 500.
     expect(
       (await patchAccount(req("admin", { cohort: "K\u0000" }, "PATCH"), {}))
@@ -838,6 +881,18 @@ it.runIf(process.env.VNU_TEST_URL)(
       openTakedowns: 0,
       queue: { cases: [] },
     });
+    expect((await adminStats(req("student"), {})).status).toBe(403);
+    expect((await adminStats(req(), {})).status).toBe(401);
+    const numbers = await (await adminStats(req("admin"), {})).json();
+    expect(numbers).toMatchObject({ documents: 1, courses: 1 });
+    expect(numbers.weeks).toHaveLength(12);
+    expect(numbers.weeks[11]).toMatchObject({ total: 1 });
+    expect(numbers.schools).toEqual([{ school: "UET", count: 1 }]);
+    expect(numbers.types).toHaveLength(1);
+    expect(numbers.members).toBeGreaterThan(0);
+    expect(numbers.weeks[11].members).toBe(numbers.members);
+    expect(numbers.statuses).toContainEqual({ status: "published", count: 1 });
+    expect(JSON.stringify(numbers)).not.toContain("@");
     expect((await adminQueue(req("student"), {})).status).toBe(403);
     expect((await adminQueue(req("admin"), {})).status).toBe(200);
     expect(

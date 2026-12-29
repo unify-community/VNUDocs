@@ -8,19 +8,13 @@ import {
   getConsentLogs,
   patchAccount,
   startAvatarUpload,
-  withdrawPrivacy,
 } from "@/lib/client-api";
 import { useLoaded, type Loaded } from "@/components/use-loaded";
-import type { Profile } from "@/lib/profile";
+import { getNicknameUnlockAt, type Profile } from "@/lib/profile";
 import { putFile } from "@/lib/put-file";
 import type { ConsentLog, User } from "@/lib/types";
 import { deleteAccount } from "./account-deletion";
-import {
-  saveAvatar,
-  saveProfile,
-  withdrawConsent,
-  type DeletionMode,
-} from "./account-setup";
+import { saveAvatar, saveProfile, type DeletionMode } from "./account-setup";
 import { useConsentLogs } from "./consent-logs";
 import { isMockMode } from "./mock-mode";
 import { useAccountExport } from "./own-data";
@@ -32,7 +26,6 @@ export interface AccountActions {
   saveProfile: (patch: Partial<Profile>) => Promise<void>;
   /** Nhận ảnh JPEG đã cắt dạng data URL, null là xóa ảnh. */
   saveAvatar: (dataUrl: string | null) => Promise<void>;
-  withdrawConsent: () => Promise<void>;
   /** Xóa xong thì đăng xuất. */
   deleteAccount: (mode: DeletionMode) => Promise<void>;
 }
@@ -63,10 +56,6 @@ function useRealActions(): AccountActions {
       else await uploadAvatar(toImageFile(dataUrl));
       await refresh();
     },
-    withdrawConsent: async () => {
-      await withdrawPrivacy();
-      await refresh();
-    },
     deleteAccount: async (mode) => {
       await sendAccountDeletion(mode);
       await leave();
@@ -79,10 +68,18 @@ function useMockActions(user: User): AccountActions {
   const { nickname, school, faculty, cohort, showOnLeaderboard } = user;
   const profile = { nickname, school, faculty, cohort, showOnLeaderboard };
   return {
-    saveProfile: async (patch) =>
-      saveProfile(user.id, { ...profile, ...patch }),
+    saveProfile: async (patch) => {
+      const isRenamed =
+        patch.nickname !== undefined && patch.nickname !== nickname;
+      saveProfile(user.id, {
+        ...profile,
+        ...patch,
+        nicknameUnlockAt: isRenamed
+          ? getNicknameUnlockAt(new Date(), Date.now())
+          : user.nicknameUnlockAt,
+      });
+    },
     saveAvatar: async (dataUrl) => saveAvatar(user.id, dataUrl),
-    withdrawConsent: async () => withdrawConsent(user.id),
     deleteAccount: async (mode) => {
       deleteAccount(user.id, mode);
       signOut();

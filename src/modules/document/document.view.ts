@@ -2,16 +2,26 @@ import { storedFormat, semestersOfCourse } from "@/db/projections";
 import { sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { courses, documents as d, user } from "@/db/schema";
-import { anonymousUserLabel, schoolLabels } from "@/lib/labels";
+import {
+  anonymousUserLabel,
+  officialUserLabel,
+  schoolLabels,
+} from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { voteCount } from "@/modules/interaction/vote-count";
 
 export const uploader = alias(user, "uploader");
 
-/** Các cột một dòng tài liệu cần, đọc kèm bảng `uploader`. */
 export const publicUploaderId = sql<
   string | null
 >`case when ${uploader.showOnLeaderboard} then ${d.uploaderId} end`;
+/**
+ * Tài liệu do nhóm VNUDocs đưa thẳng vào database. Bài đăng qua web luôn có bản
+ * ghi cam kết, và bản ghi đó còn lại cả khi người đăng đã xóa tài khoản.
+ */
+export const isOfficialDocument = sql<boolean>`(${d.uploaderId} is null and ${d.id} not in (select l.document_id from consent_logs l where l.document_id is not null))`;
+
+/** Các cột một dòng tài liệu cần, đọc kèm bảng `uploader`. */
 export const documentColumns = {
   id: d.id,
   title: d.title,
@@ -27,7 +37,7 @@ export const documentColumns = {
   approvedAt: d.approvedAt,
   uploaderNickname: sql<
     string | null
-  >`case when ${uploader.showOnLeaderboard} then ${uploader.nickname} when ${d.uploaderId} is not null then ${anonymousUserLabel} end`,
+  >`case when ${uploader.showOnLeaderboard} then ${uploader.nickname} when ${d.uploaderId} is not null then ${anonymousUserLabel} when ${isOfficialDocument} then ${officialUserLabel} end`,
   upvotes: voteCount(1),
   downvotes: voteCount(-1),
 };

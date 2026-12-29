@@ -1,5 +1,6 @@
 import { storedFormat, consentPurpose } from "@/db/projections";
-import { and, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { NICKNAME_COOLDOWN_DAYS } from "@/lib/profile";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
 import { getPgError } from "@/lib/server/pg-error";
@@ -71,6 +72,7 @@ export async function exportAccountData(id: string) {
       faculty: user.faculty,
       cohort: user.cohort,
       nickname: user.nickname,
+      nicknameChangedAt: user.nicknameChangedAt,
       avatarUrl: user.avatarUrl,
       role: user.role,
       showOnLeaderboard: user.showOnLeaderboard,
@@ -250,8 +252,46 @@ async function rejectTakenNickname<T>(save: PromiseLike<T>) {
     throw err;
   }
 }
+/**
+ * Lưu hồ sơ. Đổi sang nickname khác thì ghi lại lúc đổi, và chỉ lưu khi đã đủ
+ * ngày kể từ lần đổi trước. Kiểm tra ngay trong lệnh ghi nên hai yêu cầu gửi
+ * cùng lúc cũng chỉ một cái đổi được.
+ */
+async function writeProfile(
+  tx: Pick<typeof db, "update">,
+  id: string,
+  patch: ProfilePatch,
+) {
+  const { nickname } = patch;
+  if (nickname === undefined) {
+    await tx.update(user).set(patch).where(eq(user.id, id));
+    return;
+  }
+  const saved = await tx
+    .update(user)
+    .set({
+      ...patch,
+      nicknameChangedAt: sql`case when ${user.nickname} <> ${nickname} then now() else ${user.nicknameChangedAt} end`,
+    })
+    .where(
+      and(
+        eq(user.id, id),
+        or(
+          isNull(user.nickname),
+          eq(user.nickname, nickname),
+          isNull(user.nicknameChangedAt),
+          lte(
+            user.nicknameChangedAt,
+            sql`now() - ${NICKNAME_COOLDOWN_DAYS} * interval '1 day'`,
+          ),
+        ),
+      ),
+    )
+    .returning({ id: user.id });
+  if (saved.length === 0) throw new Failure(409, "NICKNAME_COOLDOWN");
+}
 export function updateProfile(id: string, patch: ProfilePatch) {
-  return rejectTakenNickname(db.update(user).set(patch).where(eq(user.id, id)));
+  return rejectTakenNickname(writeProfile(db, id, patch));
 }
 export async function findUser(id: string) {
   const [u] = await db.select().from(user).where(eq(user.id, id));
@@ -354,16 +394,13 @@ export async function saveProfile(
 ) {
   const save = db.transaction(async (tx) => {
     await restoreLock(tx, id);
-    await tx
-      .update(user)
-      .set({
-        school: input.school,
-        nickname: input.nickname,
-        faculty: input.faculty,
-        cohort: input.cohort,
-        showOnLeaderboard: input.showOnLeaderboard,
-      })
-      .where(eq(user.id, id));
+    await writeProfile(tx, id, {
+      school: input.school,
+      nickname: input.nickname,
+      faculty: input.faculty,
+      cohort: input.cohort,
+      showOnLeaderboard: input.showOnLeaderboard,
+    });
     // Đã đồng ý bản này rồi thì không ghi thêm dòng nào.
     const logs = await latestConsent(id, tx);
     const missing = ["terms", "privacy"].filter(

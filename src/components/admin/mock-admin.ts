@@ -1,5 +1,6 @@
 import type { Loaded } from "@/components/use-loaded";
 import { isUrgentReason, toLockChange } from "@/lib/admin-forms";
+import { buildWeeks, type AdminStats } from "@/lib/admin-stats";
 import { compareCases, isOpenCase } from "@/lib/admin-queue";
 import type { DocumentView, MissingCourse } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
@@ -114,6 +115,7 @@ export function useMockAdmin(source: AdminSource) {
         ...item,
         ...getDocumentFacts(item.documentId),
         uploader: uploader === null ? null : { ...uploader, email: null },
+        isOfficial: false,
         isFromReport,
         details:
           item.details ??
@@ -172,6 +174,53 @@ export function toMockSummary({
     cases: openCases,
   });
 }
+
+/** Bản mẫu không ghi lượt tải; ngày vào lấy theo bài đầu tiên đã gửi. */
+function toMockStats({ documents, users, courses }: MockAdmin): AdminStats {
+  const published = documents.filter(({ status }) => status === "published");
+  const schoolOf = new Map(courses.map(({ slug, school }) => [slug, school]));
+  const countBy = <T extends string>(items: readonly T[]) => {
+    const counts = new Map<T, number>();
+    for (const item of items) counts.set(item, (counts.get(item) ?? 0) + 1);
+    return [...counts].toSorted((a, b) => b[1] - a[1]);
+  };
+  const firstUploads = users.flatMap(({ id }) => {
+    const [first] = documents
+      .filter(({ uploaderId }) => uploaderId === id)
+      .map(({ uploadedAt }) => uploadedAt)
+      .toSorted(byTime);
+    return first === undefined ? [] : [first];
+  });
+  return {
+    documents: published.length,
+    downloads: 0,
+    members: users.length,
+    courses: new Set(published.map(({ courseSlug }) => courseSlug)).size,
+    storageBytes: documents.reduce((sum, item) => sum + item.sizeBytes, 0),
+    storageLimit: 9_000_000_000,
+    weeks: buildWeeks(
+      {
+        published: published.map((item) => item.approvedAt ?? item.uploadedAt),
+        submitted: documents.map((item) => item.uploadedAt),
+        members: firstUploads,
+      },
+      mockNow,
+    ),
+    statuses: countBy(documents.map((item) => item.status)).map(
+      ([status, count]) => ({ status, count }),
+    ),
+    types: countBy(published.map((item) => item.type)).map(([type, count]) => ({
+      type,
+      count,
+    })),
+    schools: countBy(
+      published.map((item) => schoolOf.get(item.courseSlug) ?? "OTHER"),
+    ).map(([school, count]) => ({ school, count })),
+    top: [],
+  };
+}
+export const useStats = (): Loaded<AdminStats> =>
+  toReady(toMockStats(useMock()));
 
 const doNothing = () => undefined;
 const toReady = <T>(value: T): Loaded<T> => ({

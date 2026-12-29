@@ -88,8 +88,10 @@ export function useAccountSetup(
 
 export const useAvatarChanges = avatarStore.useValue;
 
-export const saveProfile = (userId: string, profile: Profile) =>
-  profileStore.setItem(userId, profile);
+export const saveProfile = (
+  userId: string,
+  profile: Profile & Pick<User, "nicknameUnlockAt">,
+) => profileStore.setItem(userId, profile);
 
 /** null là xóa ảnh, về ảnh mặc định. */
 export const saveAvatar = (userId: string, avatarUrl: string | null) =>

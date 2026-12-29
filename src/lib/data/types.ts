@@ -12,7 +12,7 @@ import type {
 
 export interface DocumentView extends Document {
   course: Course;
-  /** null khi tài liệu đã được ẩn danh hóa. */
+  /** null khi tài liệu đã được ẩn danh hóa. Bài của nhóm là `officialUserLabel`. */
   uploaderNickname: string | null;
   upvotes: number;
   downvotes: number;

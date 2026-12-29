@@ -22,7 +22,7 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 ### 2.1. Nhóm A — Thành viên có tài khoản VNU (Tải tài liệu lên, vote, lưu, yêu cầu tài liệu, báo cáo)
 | Loại dữ liệu | Chi tiết | Mục đích |
 | :--- | :--- | :--- |
-| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh), Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
+| **Thông tin định danh** | Email VNU, tên hiển thị (hoặc nickname ẩn danh) và thời điểm đổi nickname gần nhất, Trường thành viên / Khoa / Khóa | Xác thực email VNU khi tạo tài khoản, hiển thị hồ sơ và bảng xếp hạng (trường không giới hạn tài liệu được xem) |
 | **Ảnh đại diện (tùy chọn)** | Ảnh bạn tự tải lên, đã cắt vuông, thu nhỏ và xóa metadata (gồm vị trí GPS) ngay trên trình duyệt trước khi gửi. Chúng tôi không lấy ảnh từ tài khoản Google của bạn | Hiển thị cạnh nickname của bạn |
 | **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log) | Bảo vệ an ninh hệ thống, chống tấn công/spam |
 | **Cookie** | Cookie phiên đăng nhập (session) | Duy trì trạng thái đăng nhập (không dùng cookie quảng cáo) |
@@ -122,5 +122,5 @@ Theo **Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15** và **Điều 5 Ng
 | **Rút lại sự đồng ý / Hạn chế / Phản đối xử lý** | **15 ngày** | Được gia hạn **tối đa 01 lần** |
 | **Xóa dữ liệu cá nhân** | **20 ngày** (hoặc **30 ngày** nếu có liên quan đến bên thứ ba lưu trữ) | Được gia hạn **tối đa 01 lần** |
 
-- **Cách thực hiện quyền:** Sử dụng chức năng tại trang **Cài đặt tài khoản** hoặc gửi yêu cầu tới email `Sovereignos.contact@gmail.com`.
+- **Cách thực hiện quyền:** Sử dụng chức năng tại trang **Cài đặt tài khoản** hoặc gửi yêu cầu tới email `Sovereignos.contact@gmail.com`. Riêng việc rút lại sự đồng ý được thực hiện bằng cách gửi email.
 - **Cơ quan tiếp nhận khiếu nại, tố cáo:** Nếu không hài lòng với cách giải quyết của VNUDocs, bạn có quyền khiếu nại, tố cáo tới **Cơ quan chuyên trách bảo vệ dữ liệu cá nhân — Cục An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao (A05), Bộ Công an**, hoặc khởi kiện tại Tòa án có thẩm quyền và yêu cầu bồi thường thiệt hại theo quy định pháp luật Việt Nam.

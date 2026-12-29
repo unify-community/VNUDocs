@@ -31,7 +31,7 @@ function Contents({ sections }: { sections: readonly LegalSection[] }) {
 
 /** Một văn bản pháp lý, dựng từ docs/legal lúc build. */
 export function LegalPage({ id }: { id: LegalPageId }) {
-  const { href, label, summary } = legalPages[id];
+  const { href, label } = legalPages[id];
   const { version, updatedAt, effectiveAt, sections, body } = readLegalText(id);
   const facts = [
     ["Phiên bản", version],
@@ -55,29 +55,18 @@ export function LegalPage({ id }: { id: LegalPageId }) {
           </div>
         ))}
       </dl>
-      <aside aria-label="Tóm tắt" className="legal-summary">
-        <Heading level={2} className="legal-summary-title">
-          Tóm tắt
-        </Heading>
-        <Text as="p" display="block">
-          {summary}
-        </Text>
-        <Text as="p" display="block" type="supporting" color="primary">
-          Phần này chỉ để đọc nhanh, văn bản đầy đủ bên dưới mới có hiệu lực.
-        </Text>
-        {id === "takedown" && (
-          <Link
-            href="/takedown"
-            type="inherit"
-            color="inherit"
-            weight="semibold"
-            hasUnderline
-            className="legal-action"
-          >
-            Gửi yêu cầu gỡ bỏ
-          </Link>
-        )}
-      </aside>
+      {id === "takedown" && (
+        <Link
+          href="/takedown"
+          type="inherit"
+          color="inherit"
+          weight="semibold"
+          hasUnderline
+          className="legal-action"
+        >
+          Gửi yêu cầu gỡ bỏ
+        </Link>
+      )}
       <div className="legal-layout">
         <nav aria-label="Mục lục" className="legal-contents">
           <Text as="p" display="block" weight="semibold">
@@ -85,6 +74,10 @@ export function LegalPage({ id }: { id: LegalPageId }) {
           </Text>
           <Contents sections={sections} />
         </nav>
+        <details className="legal-contents-fold">
+          <summary>Mục lục</summary>
+          <Contents sections={sections} />
+        </details>
         <article className="legal-paper">
           <LegalBody>{body}</LegalBody>
         </article>

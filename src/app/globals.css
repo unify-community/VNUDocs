@@ -24,6 +24,7 @@
 @import "../components/upload/upload.css";
 @import "../components/takedown/takedown.css";
 @import "../components/admin/admin.css";
+@import "../components/admin/stats.css";
 @import "../components/search/search.css";
 @import "../components/leaderboard/leaderboard.css";
 @import "tailwindcss/utilities.css" layer(utilities);

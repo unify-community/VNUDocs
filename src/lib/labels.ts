@@ -167,3 +167,5 @@ export const consentActionLabels: Record<ConsentAction, string> = {
 
 export const anonymousUserLabel = "Người dùng ẩn danh";
 export const deletedUserLabel = "Người dùng đã xóa tài khoản";
+/** Tên người đăng của tài liệu do nhóm VNUDocs tự đưa lên. */
+export const officialUserLabel = "Admin VNUDocs";

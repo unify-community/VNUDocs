@@ -528,19 +528,14 @@
     margin-inline: calc(1rem * var(--book-scale, 1));
   }
 
-  /* Mặt kệ trải hết bề ngang nội dung, sách và mèo dồn về bên phải. */
+  /* Sách và mèo ngồi trên mép thẻ chân trang, dồn về bên phải. */
   .footer-shelf {
-    max-width: 72rem;
-    margin: 0 auto 2.25rem;
+    margin-inline: 1.5rem;
   }
 
   .footer-shelf .shelf-row {
     justify-content: flex-end;
     padding-inline: 1.5rem;
-  }
-
-  .footer-shelf .shelf-board {
-    height: calc(0.75rem * var(--book-scale, 1));
   }
 
   .footer-cat {
@@ -550,9 +545,13 @@
     transform-origin: 50% 100%;
   }
 
-  /* Trang đã có hình riêng, hoặc cần yên tĩnh, thì chỉ còn mặt kệ. */
+  /* Trang chủ đã có mèo ngủ ngay phía trên nên chỉ để sách. */
+  main:has(> .contributors:last-child) + .site-footer .footer-cat {
+    display: none;
+  }
+
+  /* Trang đã có hình riêng, hoặc cần yên tĩnh, thì chỉ còn tấm thẻ. */
   main:has(
-      > .contributors:last-child,
       .login-scene,
       .upload-grid,
       .settings-page,

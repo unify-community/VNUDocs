@@ -45,6 +45,8 @@ export const user = pgTable(
     faculty: text(),
     cohort: text(),
     nickname: text(),
+    /** Lần đổi gần nhất. Lần đặt đầu tiên không tính, nên vẫn là null. */
+    nicknameChangedAt: timestamp("nickname_changed_at", { withTimezone: true }),
     avatarUrl: text("avatar_url"),
     avatarKey: text("avatar_key"),
     avatarBytes: integer("avatar_bytes").notNull().default(0),

@@ -71,6 +71,13 @@
       "when": 1798531829758,
       "tag": "0009_download_dedupe_nicknames",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798535442943,
+      "tag": "0010_nickname_changed_at",
+      "breakpoints": true
     }
   ]
 }

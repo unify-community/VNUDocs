@@ -4,6 +4,7 @@ import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
 import { isFacultyOf } from "@/lib/faculties";
 import { TERMS_VERSION } from "@/lib/legal";
+import { getNicknameUnlockAt } from "@/lib/profile";
 import type { AccountLock, School } from "@/lib/types";
 import {
   putObject,
@@ -122,6 +123,10 @@ export async function member(req: Request, mode: Access = "active") {
   return {
     id,
     nickname: u.nickname,
+    nicknameUnlockAt: getNicknameUnlockAt(
+      u.nicknameChangedAt ?? null,
+      Date.now(),
+    ),
     school: u.school,
     faculty: u.faculty,
     cohort: u.cohort,

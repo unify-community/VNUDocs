@@ -4,7 +4,8 @@ import { Failure } from "./http";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 const warning = 7_000_000_000;
-const stop = 9_000_000_000;
+/** Quá mức này thì ngừng nhận tệp. */
+export const STORAGE_LIMIT = 9_000_000_000;
 
 // All issuers take the same transaction lock before reading committed reservations.
 export async function reserve(tx: Tx, owner: string, size: number) {
@@ -41,7 +42,7 @@ export async function reserve(tx: Tx, owner: string, size: number) {
     throw new Failure(409, "ACCOUNT_STORAGE_LIMIT");
   // Allow space for both tmp/ and the verified copy during confirmation.
   const projected = Number(row.total) + size * 2;
-  if (projected > stop) throw new Failure(507, "STORAGE_FULL");
+  if (projected > STORAGE_LIMIT) throw new Failure(507, "STORAGE_FULL");
   if (projected >= warning) {
     console.warn("R2_STORAGE_WARNING", { projectedBytes: projected });
     return true;

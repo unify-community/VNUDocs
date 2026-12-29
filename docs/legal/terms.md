@@ -8,6 +8,7 @@
 
 - **VNUDocs** là nền tảng lưu trữ và chia sẻ tài liệu học tập phi thương mại, do tổ chức **Unify** phát triển và vận hành độc lập nhằm hỗ trợ việc học tập. Tài liệu do sinh viên Đại học Quốc gia Hà Nội (ĐHQGHN — VNU) đóng góp và mở cho mọi người truy cập.
 - **Tuyên bố độc lập:** VNUDocs **KHÔNG** phải là trang web, dịch vụ hay kênh thông tin chính thức của ĐHQGHN (VNU) hoặc bất kỳ trường thành viên, viện, khoa nào trực thuộc ĐHQGHN. Mọi nội dung do người dùng đóng góp không đại diện cho quan điểm hay chính sách của ĐHQGHN.
+- **Vai trò trung gian:** VNUDocs chỉ đứng ra tiếp nhận, lưu trữ và đưa tài liệu do người dùng đóng góp đến với cộng đồng VNU. VNUDocs không phải là tác giả hay chủ sở hữu của những tài liệu đó.
 
 ## 2. Điều kiện sử dụng & Độ tuổi
 
@@ -34,9 +35,11 @@
 ### 3.2. Cam kết bản quyền & Chứng cứ được phép
 - Với **mỗi** tài liệu tải lên, người dùng phải xác nhận cam kết rằng:
   - Tài liệu tuân thủ [Quy chuẩn nội dung](/guidelines), không vi phạm quyền sở hữu trí tuệ, không thuộc danh mục đề thi/tài liệu bảo mật.
+  - Tài liệu **không do công cụ trí tuệ nhân tạo (AI) tạo ra**.
   - Người đăng có đầy đủ quyền hợp pháp để cấp phép hiển thị và tải xuống theo Mục 3.1.
   - Đối với **slide bài giảng** hoặc **đề thi các kỳ cũ**, giảng viên hoặc đơn vị đào tạo phải đã cho phép chia sẻ công khai trên internet hoặc đã tự công bố công khai tài liệu đó.
-- **Người đăng tự chịu hoàn toàn trách nhiệm pháp lý** nếu phát sinh tranh chấp bản quyền hoặc vi phạm quy chế đào tạo liên quan đến tài liệu mình đăng tải.
+- **Trách nhiệm thuộc về người đăng:** Người đăng chịu hoàn toàn trách nhiệm về tài liệu mình đưa lên, gồm nguồn gốc, nội dung, quyền chia sẻ và mọi hậu quả phát sinh. Nếu có khiếu nại, tranh chấp bản quyền, vi phạm quy chế đào tạo hoặc vi phạm pháp luật liên quan đến tài liệu, người đăng là bên trực tiếp giải quyết và bồi thường thiệt hại (nếu có).
+- **Việc duyệt bài không chuyển trách nhiệm:** Ban quản trị chỉ kiểm tra sơ bộ trước khi cho hiển thị. Tài liệu được duyệt không có nghĩa là VNUDocs xác nhận tài liệu đúng, đủ hay hợp pháp, và người đăng vẫn chịu trách nhiệm như trên.
 
 ### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản
 - Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do. Tệp bị từ chối được giữ 30 ngày để người đăng sửa và gửi lại, quá hạn sẽ tự động bị xóa.
@@ -46,6 +49,7 @@
   2. **Tái phạm:** Xóa tài liệu + **Khóa tài khoản tạm thời** (từ 7 đến 30 ngày tùy mức độ).
   3. **Vi phạm nghiêm trọng hoặc tiếp tục tái phạm sau khi đã bị khóa tạm thời:** Xóa tài liệu + **Khóa tài khoản vĩnh viễn** (áp dụng ngay cho hành vi đăng đề thi bảo mật, phát tán mã độc, lộ dữ liệu cá nhân, hoặc tấn công hệ thống).
 - **Xóa tài khoản khi đang bị khóa:** Lệnh khóa vẫn còn hiệu lực. Đăng ký lại bằng cùng email thì tài khoản mới tiếp tục bị khóa cho đến hết thời hạn hoặc đến khi khiếu nại được chấp nhận.
+- **Tài liệu của tài khoản bị khóa:** Nếu tài khoản bị khóa vì lý do **không phải vi phạm về tài liệu** (ví dụ: gian lận vote, spam, quấy rối, lạm dụng chức năng Báo cáo), VNUDocs được tiếp tục lưu trữ, hiển thị công khai và cho tải xuống những tài liệu đã được duyệt của tài khoản đó theo giấy phép tại Mục 3.1. Nếu bị khóa vì vi phạm về tài liệu, tài liệu vi phạm bị gỡ theo chế tài ở trên. Trong thời gian bị khóa, người dùng vẫn được xóa tài khoản kèm toàn bộ tài liệu, gửi email yêu cầu xóa từng tài liệu và gửi khiếu nại.
 - **Quyền khiếu nại:** Nếu cho rằng việc khóa tài khoản hoặc xử lý tài liệu là nhầm lẫn, người dùng có quyền gửi khiếu nại qua email `Sovereignos.contact@gmail.com` trong vòng 15 ngày kể từ ngày nhận thông báo. Ban quản trị sẽ xem xét và phản hồi trong vòng **5 ngày làm việc**.
 
 ### 3.4. Điểm đóng góp & Bảng xếp hạng
@@ -63,13 +67,15 @@ Ngoài các loại tài liệu bị cấm nêu tại [Quy chuẩn nội dung](/g
 
 ## 5. Miễn trừ trách nhiệm
 
-- VNUDocs là nền tảng lưu trữ trung gian cho nội dung do người dùng tự đóng góp, không bảo đảm tính chính xác, đầy đủ hay cập nhật của mọi tài liệu, bài giải hay ghi chú trên hệ thống.
+- VNUDocs là bên trung gian cho nội dung do người dùng tự đóng góp. **Trong phạm vi tối đa pháp luật cho phép**, VNUDocs không chịu trách nhiệm thay cho người đăng về nội dung, bản quyền hay hậu quả phát sinh từ tài liệu họ đưa lên.
+- VNUDocs không bảo đảm tính chính xác, đầy đủ hay cập nhật của mọi tài liệu, bài giải hay ghi chú trên hệ thống.
 - Người dùng tự chịu rủi ro khi tham khảo và sử dụng tài liệu học tập trên VNUDocs. **Trong phạm vi tối đa pháp luật cho phép**, người vận hành VNUDocs không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp hay gián tiếp nào phát sinh từ việc sử dụng hoặc không thể sử dụng tài liệu trên nền tảng.
-- VNUDocs tiếp nhận và xử lý yêu cầu gỡ bỏ nội dung vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).
+- VNUDocs không bảo đảm dịch vụ luôn hoạt động liên tục hoặc không có lỗi kỹ thuật.
+- Khi nhận được thông báo hợp lệ về nội dung vi phạm, VNUDocs tiếp nhận và xử lý yêu cầu gỡ bỏ theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).
 
 ## 6. Thay đổi điều khoản & Ngừng hoạt động nền tảng
 
-- **Thay đổi điều khoản:** Khi có sửa đổi, VNUDocs sẽ thông báo rõ nội dung thay đổi, cập nhật số phiên bản (`terms_version`), ngày hiệu lực và yêu cầu người dùng xác nhận lại trước khi tiếp tục sử dụng các tính năng cần tài khoản. Người dùng không đồng ý có thể đăng xuất, rút đồng ý hoặc xóa tài khoản ngay trên hệ thống.
+- **Thay đổi điều khoản:** Khi có sửa đổi, VNUDocs sẽ thông báo rõ nội dung thay đổi, cập nhật số phiên bản (`terms_version`), ngày hiệu lực và yêu cầu người dùng xác nhận lại trước khi tiếp tục sử dụng các tính năng cần tài khoản. Người dùng không đồng ý có thể đăng xuất, xóa tài khoản ngay trên hệ thống, hoặc gửi email để rút đồng ý.
 - **Ngừng hoạt động nền tảng:** Trường hợp VNUDocs ngừng vận hành vĩnh viễn, ban quản trị sẽ thông báo trên trang chủ và qua email tối thiểu **30 ngày** trước ngày đóng cửa để thành viên chủ động tải về tài liệu của mình. Sau khi ngừng hoạt động, toàn bộ dữ liệu tài khoản và tài liệu sẽ được xóa bỏ (chỉ giữ lại hồ sơ pháp lý bắt buộc trong thời hạn luật định nếu có).
 
 ## 7. Giải quyết tranh chấp

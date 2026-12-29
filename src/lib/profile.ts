@@ -20,6 +20,19 @@ export interface Consents {
 export type SetupField = "school" | "faculty" | "cohort" | "nickname";
 export type SetupErrors<Field extends string> = Partial<Record<Field, string>>;
 
+/** Đổi nickname xong phải chờ từng này ngày mới đổi được tiếp. */
+export const NICKNAME_COOLDOWN_DAYS = 7;
+
+/** Ngày được đổi lại, null là đổi được ngay. */
+export function getNicknameUnlockAt(
+  changedAt: Date | null,
+  now: number,
+): string | null {
+  if (changedAt === null) return null;
+  const unlockAt = changedAt.getTime() + NICKNAME_COOLDOWN_DAYS * 86_400_000;
+  return unlockAt > now ? new Date(unlockAt).toISOString() : null;
+}
+
 const NICKNAME_MIN = 3;
 const NICKNAME_MAX = 24;
 

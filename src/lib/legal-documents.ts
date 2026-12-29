@@ -6,7 +6,7 @@ export interface LegalPage {
   href: string;
   label: string;
   file: string;
-  /** Chỉ để đọc nhanh, không thay văn bản. */
+  /** Mô tả cho máy tìm kiếm và khi chia sẻ link, không hiện trên trang. */
   summary: string;
 }
 
@@ -16,21 +16,21 @@ export const legalPages = {
     label: "Điều khoản sử dụng",
     file: "terms.md",
     summary:
-      "Xem và tải thì không cần tài khoản. Đăng tài liệu thì bạn phải có quyền chia sẻ, và tài liệu sẽ mở cho mọi người. Vi phạm có thể bị khóa tài khoản.",
+      "Xem và tải thì không cần tài khoản. Người đăng phải có quyền chia sẻ và chịu trách nhiệm về tài liệu của mình; VNUDocs chỉ là bên trung gian. Vi phạm có thể bị khóa tài khoản; bị khóa vì lý do ngoài tài liệu thì bài đã duyệt vẫn được giữ lại.",
   },
   privacy: {
     href: "/privacy",
     label: "Chính sách bảo mật",
     file: "privacy.md",
     summary:
-      "VNUDocs chỉ lấy dữ liệu cần để chạy trang, không bán và không dùng để quảng cáo. Bạn xem, sửa, rút đồng ý hoặc xóa tài khoản được trong Cài đặt.",
+      "VNUDocs chỉ lấy dữ liệu cần để chạy trang, không bán và không dùng để quảng cáo. Bạn xem, sửa hoặc xóa tài khoản được trong Cài đặt; muốn rút đồng ý thì gửi email cho VNUDocs.",
   },
   guidelines: {
     href: "/guidelines",
     label: "Quy tắc cộng đồng",
     file: "guidelines.md",
     summary:
-      "Đăng bài bạn tự viết, hoặc tài liệu đã được phép chia sẻ công khai. Slide và đề thi cần giảng viên hoặc trường cho phép. Không đăng đề bảo mật hay thông tin của người khác.",
+      "Đăng bài bạn tự viết, hoặc tài liệu đã được phép chia sẻ công khai. Slide và đề thi cần giảng viên hoặc trường cho phép. Không nhận tài liệu do AI tạo ra, đề bảo mật hay thông tin của người khác.",
   },
   takedown: {
     href: "/takedown-policy",

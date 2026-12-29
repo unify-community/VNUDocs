@@ -23,6 +23,7 @@ describe("format", () => {
     expect(formatFileSize(2150400)).toBe("2,1 MB");
     expect(formatFileSize(1024 * 1024 - 1)).toBe("1 MB");
     expect(formatFileSize(20 * 1024 * 1024)).toBe("20 MB");
+    expect(formatFileSize(9e9)).toBe("8,4 GB");
   });
 
   it("nối danh sách bằng chữ hoặc", () => {

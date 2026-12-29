@@ -27,11 +27,13 @@ export function formatDateTime(value: IsoDateTime): string {
 const sizeFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 const KILOBYTE = 1024;
 const MEGABYTE = KILOBYTE ** 2;
+const GIGABYTE = KILOBYTE ** 3;
 
-/** "14 KB" hoặc "2,1 MB". */
+/** "14 KB", "2,1 MB" hoặc "8,4 GB". */
 export function formatFileSize(bytes: number): string {
   // Làm tròn trước khi so, để không ra "1.024 KB".
   const kilobytes = Math.max(1, Math.round(bytes / KILOBYTE));
+  if (bytes >= GIGABYTE) return `${sizeFormat.format(bytes / GIGABYTE)} GB`;
   return kilobytes < KILOBYTE
     ? `${kilobytes} KB`
     : `${sizeFormat.format(bytes / MEGABYTE)} MB`;

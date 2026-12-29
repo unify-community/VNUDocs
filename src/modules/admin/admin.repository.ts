@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
 import { semesterRows } from "@/db/projections";
 import { insertOfferings } from "@/db/offerings";
 import { schoolCourses, courseDefinitions, courseSemesters } from "@/db/schema";
@@ -13,6 +13,7 @@ import {
   reports,
   takedowns,
 } from "@/db/schema";
+import { STATS_WEEKS, type AdminStats } from "@/lib/admin-stats";
 import type { AccountLock } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 
@@ -36,6 +37,69 @@ export async function getOverviewCounts() {
       (select count(*)::int from users) as "totalUsers"
   `);
   return row;
+}
+
+type StatsRow = Omit<AdminStats, "schools" | "storageLimit"> & {
+  schools: { school: string; count: number }[];
+};
+
+/** Gộp vào một câu để chỉ đi một lượt tới database. Tuần theo giờ Việt Nam. */
+export async function getStats(): Promise<StatsRow> {
+  const list = (query: SQL) =>
+    sql`(select coalesce(json_agg(item), '[]'::json) from (${query}) item)`;
+  const day = (column: SQL) => sql`(${column} at time zone 'Asia/Ho_Chi_Minh')`;
+  const approved = day(sql`coalesce(p.approved_at, p.uploaded_at)`);
+  const weekEnd = sql`w.start + interval '1 week'`;
+  const {
+    rows: [row],
+  } = await db.execute(sql`
+    with p as materialized (
+      select d.id, d.title, d.type, d.course_slug, d.download_count,
+        d.approved_at, d.uploaded_at
+      from documents d where d.status = 'published'
+    ),
+    w as (
+      select generate_series(
+        last - ${STATS_WEEKS - 1} * interval '1 week', last, interval '1 week'
+      ) as start
+      from (select date_trunc('week', ${day(sql`now()`)}) as last) this_week
+    )
+    select
+      (select count(*)::int from p) as documents,
+      (select coalesce(sum(download_count), 0)::int from p) as downloads,
+      (select count(*)::int from users where nickname is not null) as members,
+      (select count(distinct course_slug)::int from p) as courses,
+      (select coalesce(sum(size_bytes), 0)::float8 from documents
+        where object_key is not null) as "storageBytes",
+      ${list(sql`
+        select to_char(w.start, 'YYYY-MM-DD') as start,
+          (select count(*)::int from p where ${approved} < ${weekEnd}) as total,
+          (select count(*)::int from documents d where d.status <> 'uploading'
+            and ${day(sql`d.uploaded_at`)} >= w.start
+            and ${day(sql`d.uploaded_at`)} < ${weekEnd}) as submitted,
+          (select count(*)::int from users u where u.nickname is not null
+            and ${day(sql`u.created_at`)} >= w.start
+            and ${day(sql`u.created_at`)} < ${weekEnd}) as members
+        from w order by w.start
+      `)} as weeks,
+      ${list(sql`
+        select status, count(*)::int as count from documents
+        where status <> 'uploading' group by status
+      `)} as statuses,
+      ${list(sql`
+        select type, count(*)::int as count from p group by type
+      `)} as types,
+      ${list(sql`
+        select c.school, count(*)::int as count
+        from p join ${courses} c on c.slug = p.course_slug group by c.school
+      `)} as schools,
+      ${list(sql`
+        select id, title, download_count as downloads from p
+        where download_count > 0
+        order by download_count desc, title limit 5
+      `)} as top
+  `);
+  return row as unknown as StatsRow;
 }
 
 export function listCourseRequests(

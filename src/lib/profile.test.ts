@@ -3,6 +3,7 @@ import {
   changeSchool,
   getConsentErrors,
   getNicknameError,
+  getNicknameUnlockAt,
   getProfileErrors,
   hasStudentId,
   toProfile,
@@ -51,6 +52,23 @@ describe("getNicknameError", () => {
     "VNUDocs_hotro",
   ])("báo lỗi với %j", (nickname) => {
     expect(getNicknameError(nickname)).toBeTypeOf("string");
+  });
+});
+
+describe("getNicknameUnlockAt", () => {
+  const now = Date.parse("2027-01-10T00:00:00Z");
+
+  it("chưa đổi lần nào hoặc đã đủ 7 ngày thì đổi được ngay", () => {
+    expect(getNicknameUnlockAt(null, now)).toBeNull();
+    expect(getNicknameUnlockAt(new Date("2027-01-03T00:00:00Z"), now)).toBe(
+      null,
+    );
+  });
+
+  it("chưa đủ 7 ngày thì trả lúc được đổi tiếp", () => {
+    expect(getNicknameUnlockAt(new Date("2027-01-09T00:00:00Z"), now)).toBe(
+      "2027-01-16T00:00:00.000Z",
+    );
   });
 });
 

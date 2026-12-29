@@ -1,6 +1,10 @@
 import { member } from "@/modules/user/user.service";
 import { updateAvatar } from "@/modules/user/user.repository";
 import { remove } from "@/lib/server/storage";
+import { STORAGE_LIMIT } from "@/lib/server/quota";
+import { toSchool } from "@/modules/document/document.view";
+import type { AdminStats } from "@/lib/admin-stats";
+import type { School } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 import { pendingQueue } from "@/modules/moderation/moderation.repository";
 import { reportQueue } from "@/modules/report/report.repository";
@@ -47,6 +51,25 @@ export async function overview(req: Request) {
       })),
       cases,
     },
+  };
+}
+
+/** Số liệu của cả kho cho biểu đồ, không có thông tin cá nhân. */
+export async function stats(req: Request): Promise<AdminStats> {
+  await member(req, "admin");
+  const { schools, ...rest } = await repo.getStats();
+  // Trường giao diện chưa có tên thì gộp vào trường khác.
+  const counts = new Map<School, number>();
+  for (const { school, count } of schools) {
+    const code = toSchool(school);
+    counts.set(code, (counts.get(code) ?? 0) + count);
+  }
+  return {
+    ...rest,
+    storageLimit: STORAGE_LIMIT,
+    schools: [...counts]
+      .map(([school, count]) => ({ school, count }))
+      .toSorted((a, b) => b.count - a.count),
   };
 }
 

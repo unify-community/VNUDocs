@@ -24,6 +24,8 @@ const messages: Record<string, string> = {
     "Chưa kết nối được dịch vụ xác minh. Vui lòng thử lại sau.",
   INVALID_FACULTY: "Khoa này không thuộc trường đã chọn. Chọn lại khoa.",
   NICKNAME_TAKEN: "Nickname này đã có người dùng. Chọn tên khác nhé.",
+  NICKNAME_COOLDOWN:
+    "Nickname chỉ đổi được 7 ngày một lần. Các thay đổi chưa được lưu, tải lại trang để xem ngày đổi tiếp theo.",
   NETWORK: "Chưa kết nối được. Kiểm tra mạng rồi thử lại.",
   LOGIN_REQUIRED: signInAgain,
   UNAUTHORIZED: signInAgain,

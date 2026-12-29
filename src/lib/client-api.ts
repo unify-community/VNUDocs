@@ -320,7 +320,6 @@ export const sendTakedown = (input: TakedownInput) =>
 /** Gửi phần nào thì đổi phần đó. Trả về cả tài khoản sau khi đổi. */
 export const patchAccount = (patch: Partial<Profile>) =>
   api.patch<AccountResponse>("account", patch);
-export const withdrawPrivacy = () => api.delete("account/consent");
 export const exportAccount = () => api.get<unknown>("account/export");
 export const deleteAccount = (documents: DeletionMode) =>
   api.delete("account", { documents });

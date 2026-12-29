@@ -1,3 +1,4 @@
+import type { AdminStats } from "@/lib/admin-stats";
 import { api, getAllPages, sendTakedown } from "./client-api";
 import type { DocumentView } from "./data";
 import { reportReasonLabels, reportStatusLabels, schoolLabels } from "./labels";
@@ -44,6 +45,10 @@ export interface OverviewResponse {
 }
 export const getOverview = (signal?: AbortSignal) =>
   api.get<OverviewResponse>("admin/overview", signal);
+
+/** Số liệu của cả kho cho biểu đồ, không có thông tin cá nhân. */
+export const getStats = (signal?: AbortSignal) =>
+  api.get<AdminStats>("admin/stats", signal);
 
 export const getPendingPage = (query: string, signal?: AbortSignal) =>
   api.get<DocumentView[]>(`admin/documents?${query}`, signal);
@@ -105,6 +110,8 @@ export type TakedownRow = TakedownRequest & {
   documentTitle: string;
   documentStatus: DocumentStatus;
   uploader: CaseUploader | null;
+  /** Tài liệu do nhóm VNUDocs tự đưa lên. */
+  isOfficial: boolean;
   notifiedAt: IsoDateTime | null;
   resolutionNote: string | null;
 };

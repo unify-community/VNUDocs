@@ -1,10 +1,16 @@
 import { Avatar } from "@astryxdesign/core/Avatar";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
+import { Logo } from "@/components/site/logo";
 import { UserAvatar } from "@/components/user-avatar";
 import type { DocumentView, PublicProfile } from "@/lib/data";
 import { formatDate } from "@/lib/format";
-import { deletedUserLabel, schoolCodes, schoolLabels } from "@/lib/labels";
+import {
+  deletedUserLabel,
+  officialUserLabel,
+  schoolCodes,
+  schoolLabels,
+} from "@/lib/labels";
 
 function getFacts({
   course,
@@ -28,6 +34,10 @@ export function DocumentInfo({
   /** null khi ẩn danh hoặc đã xóa tài khoản. */
   uploader: PublicProfile | null;
 }) {
+  // Nickname không có dấu cách nên không ai tự đặt được tên này.
+  const isOfficial =
+    document.uploaderId === null &&
+    document.uploaderNickname === officialUserLabel;
   return (
     <section aria-label="Thông tin tài liệu" className="side-card">
       <DocumentTypeTag type={document.type} />
@@ -40,7 +50,11 @@ export function DocumentInfo({
         ))}
       </dl>
       <div className="uploader">
-        {uploader === null ? (
+        {isOfficial ? (
+          <span aria-hidden className="official-avatar">
+            <Logo />
+          </span>
+        ) : uploader === null ? (
           <Avatar size={48} tooltip={false} aria-hidden />
         ) : (
           <UserAvatar

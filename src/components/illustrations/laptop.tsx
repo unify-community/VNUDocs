@@ -1,6 +1,6 @@
 import type { DocumentType } from "@/lib/types";
 import { BinaryTree } from "./binary-tree";
-import { DocumentIllustration } from "./document-illustration";
+import { HeroScene } from "./hero-scenes";
 import { LaptopDeck } from "./laptop-deck";
 
 const pages: {
@@ -65,7 +65,7 @@ export function Laptop({ active }: { active: DocumentType }) {
             <div className="laptop-thumbs">
               {pages.map(({ type }) => (
                 <span key={type} data-active={type === active}>
-                  <DocumentIllustration name={type} />
+                  <HeroScene type={type} />
                 </span>
               ))}
             </div>
@@ -80,10 +80,9 @@ export function Laptop({ active }: { active: DocumentType }) {
                   {type === "note" ? (
                     <BinaryTree className="laptop-picture" />
                   ) : (
-                    <DocumentIllustration
-                      name={type}
-                      className="laptop-picture laptop-scene"
-                    />
+                    <span className="laptop-picture laptop-scene">
+                      <HeroScene type={type} />
+                    </span>
                   )}
                   <span className="laptop-note">{note}</span>
                 </div>
