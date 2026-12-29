@@ -12,6 +12,7 @@ import {
   user,
   votes,
 } from "@/db/schema";
+import { resetCourseSnapshot } from "../server/catalog-window";
 import * as data from "./database";
 
 vi.mock("server-only", () => ({}));
@@ -183,6 +184,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       })),
     );
     await db.insert(aliases).values({ courseSlug: "uet-db", alias: "CSDL" });
+    resetCourseSnapshot();
     const account = { emailVerified: true, school: "UET" };
     await db.insert(user).values([
       {
@@ -320,6 +322,7 @@ it.runIf(process.env.VNU_TEST_URL)(
           toDocument(500 + i, { courseSlug }),
         ),
       );
+    resetCourseSnapshot();
     expect(await data.getCourseBySlug("hus-phi1006")).toMatchObject({
       scope: "VNU_COMMON",
       credits: 4,

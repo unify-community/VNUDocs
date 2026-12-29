@@ -16,6 +16,10 @@ describe("danh mục công khai", () => {
     );
     const first = coursePage(courses, counts, {});
     expect(first.totalDocumented).toBe(26);
+    expect(
+      coursePage(courses, { ...counts, [courses[0].slug]: 80 }, {})
+        .documented[0].documentCount,
+    ).toBe(80);
     expect(first.documented).toHaveLength(6);
     expect(first.pending).toHaveLength(6);
     expect(first.documented[0].documentCount).toBe(26);

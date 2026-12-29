@@ -23,6 +23,7 @@ import {
 } from "@/modules/document/document.view";
 import { voteCount } from "@/modules/interaction/vote-count";
 import { leaderboard } from "@/modules/interaction/leaderboard";
+import { catalogWindow, snapshots } from "../server/catalog-window";
 import { readCatalog } from "@/modules/search/catalog";
 import { cache } from "react";
 import { filterCourses, type CourseFilters } from "../course-filters";
@@ -90,16 +91,22 @@ const toCourse = (row: CourseRow): Course => ({
   aliases: row.aliases as string[],
 });
 
-const readCourses = cache(async (): Promise<Course[]> =>
-  (await readCatalog()).map(toCourse),
-);
-const coursesBySlug = cache(
-  async () =>
-    new Map((await readCourses()).map((course) => [course.slug, course])),
-);
-const matchingCourses = cache(async (query: string) =>
-  filterCourses(await readCourses(), { query }),
-);
+async function loadSnapshot() {
+  const courses = (await readCatalog()).map(toCourse);
+  return {
+    courses,
+    bySlug: new Map(courses.map((course) => [course.slug, course])),
+    matches: catalogWindow<Course[]>(64, 10000),
+  };
+}
+const snapshot = cache(() => snapshots.get("catalog", loadSnapshot));
+const readCourses = async () => (await snapshot()).courses;
+const coursesBySlug = async () => (await snapshot()).bySlug;
+const matchingCourses = cache(async (query: string) => {
+  const { courses, matches } = await snapshot();
+  const load = async () => filterCourses(courses, { query });
+  return query.length > 100 ? load() : matches.get(query, load);
+});
 
 export async function getCourses(
   filters: CourseFilters = {},
