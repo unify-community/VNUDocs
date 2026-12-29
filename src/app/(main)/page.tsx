@@ -1,8 +1,10 @@
 import { CourseDeck } from "@/components/home/course-deck";
 import { Contributors } from "@/components/home/contributors";
+import { DemandBoard } from "@/components/demand-board";
 import { Hero } from "@/components/home/hero";
 import { NoticeBoard } from "@/components/home/notice-board";
 import {
+  getDemand,
   getCourses,
   getCurrentRankingTerm,
   getDocuments,
@@ -51,12 +53,14 @@ const pickDeck = (courses: Course[], documentCounts: Record<string, number>) =>
 
 export default async function HomePage() {
   const term = await getCurrentRankingTerm();
-  const [allCourses, documentCounts, documents, entries] = await Promise.all([
-    getCourses(),
-    getPublishedDocumentCounts(),
-    getDocuments({ sort: "newest", limit: NOTICE_COUNT }),
-    getLeaderboard({ term }),
-  ]);
+  const [allCourses, documentCounts, documents, entries, demand] =
+    await Promise.all([
+      getCourses(),
+      getPublishedDocumentCounts(),
+      getDocuments({ sort: "newest", limit: NOTICE_COUNT }),
+      getLeaderboard({ term }),
+      getDemand(),
+    ]);
   const courses = mergeCommonCourses(allCourses);
   const termLabel = getRankingTermLabel(term);
 
@@ -68,6 +72,7 @@ export default async function HomePage() {
         totalCount={courses.length}
       />
       <NoticeBoard documents={documents} isSample={isSampleData} />
+      <DemandBoard rows={demand} compact />
       <Contributors
         entries={entries.slice(0, CONTRIBUTOR_COUNT)}
         rewards={getRankingRewards(term)}

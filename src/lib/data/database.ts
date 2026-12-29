@@ -493,3 +493,37 @@ export async function getLeaderboard({
   await connection();
   return readLeaderboard(getRankingTermKey(term ?? getRankingTerm(getNow())));
 }
+
+// Trang chủ chỉ cần 5 môn mỗi trường. Trang Tài liệu mới lấy đủ các môn đạt ngưỡng.
+export async function getDemand(view: "top" | "all" = "top") {
+  "use cache";
+  cacheLife({ stale: 60, revalidate: 300, expire: 600 });
+  const result = await db.execute<{
+    slug: string;
+    name: string;
+    school: string;
+    code: string;
+    count: number;
+  }>(sql`
+    WITH totals AS (
+      SELECT CASE WHEN c.scope='VNU_COMMON' THEN 'VNU' ELSE c.school END AS school,
+             c.code, CASE WHEN c.scope='VNU_COMMON' THEN NULL ELSE c.slug END AS origin,
+             min(c.slug) AS fallback, count(distinct r.user_id)::int AS count,
+             max(r.created_at) AS latest
+      FROM document_requests r JOIN course_listing c ON c.slug=r.course_slug
+      WHERE r.created_at >= now() - interval '30 days'
+      GROUP BY 1,2,3
+      HAVING count(distinct r.user_id) >= 10
+    ), ranked AS (
+      SELECT *,row_number() OVER (PARTITION BY school ORDER BY count DESC,latest DESC,code,fallback) AS position
+      FROM totals
+    )
+    SELECT c.slug,c.name,t.school,t.code,t.count
+    FROM ranked t
+    JOIN course_listing c ON c.slug=coalesce(t.origin,
+      (SELECT v.slug FROM course_listing v WHERE v.school='VNU' AND v.code=t.code AND v.scope='VNU_COMMON' ORDER BY v.slug LIMIT 1),t.fallback)
+    ${view === "top" ? sql`WHERE position <= 5` : sql.empty()}
+    ORDER BY t.count DESC,t.latest DESC,t.code,c.slug
+  `);
+  return result.rows.map((row) => ({ ...row, school: toSchool(row.school) }));
+}

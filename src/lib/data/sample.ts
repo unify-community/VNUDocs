@@ -391,3 +391,7 @@ export async function getAdminMissingCourses(
     })
     .toSorted((a, b) => b.requestCount - a.requestCount);
 }
+
+export async function getDemand() {
+  return [];
+}

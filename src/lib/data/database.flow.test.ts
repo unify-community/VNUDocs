@@ -9,6 +9,7 @@ import {
   categories,
   courseSemesters,
   documents,
+  requests,
   schools,
   user,
   votes,
@@ -360,6 +361,74 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(
       await data.getDocumentGroups({ courseSlug: "phi1006" }),
     ).toHaveLength(2);
+
+    const students = Array.from({ length: 12 }, (_, i) => ({
+      id: "demand" + i,
+      name: "Student",
+      email: "demand" + i + "@vnu.edu.vn",
+      emailVerified: true,
+    }));
+    await db.insert(user).values(students);
+    await db.insert(requests).values(
+      students.flatMap(({ id }, i) => [
+        { userId: id, courseSlug: "uet-db" },
+        {
+          userId: id,
+          courseSlug: "hus-db",
+          createdAt: i < 9 ? new Date() : new Date(now - 31 * day),
+        },
+        { userId: id, courseSlug: i < 6 ? "phi1006" : "hus-phi1006" },
+        ...(i === 0 ? [{ userId: id, courseSlug: "hus-phi1006" }] : []),
+      ]),
+    );
+    const board = await data.getDemand();
+    expect(board).toHaveLength(2);
+    expect(board).toContainEqual(
+      expect.objectContaining({ school: "VNU", count: 12 }),
+    );
+    expect(board).toContainEqual(
+      expect.objectContaining({ slug: "uet-db", count: 12 }),
+    );
+    await db.insert(requests).values({ userId: "an", courseSlug: "hus-db" });
+    expect(await data.getDemand()).toContainEqual(
+      expect.objectContaining({ slug: "hus-db", count: 10 }),
+    );
+    const extra = Array.from({ length: 5 }, (_, i) => ({
+      ...course,
+      slug: "demand-" + i,
+      code: "DEM" + i,
+      name: "Demand " + i,
+      school: "UET",
+    }));
+    await db.transaction((tx) => insertOfferings(tx, extra));
+    await db.insert(requests).values(
+      extra.flatMap(({ slug }, i) =>
+        students.slice(0, 11).map(({ id }) => ({
+          userId: id,
+          courseSlug: slug,
+          createdAt: new Date(now - (i + 1) * day),
+        })),
+      ),
+    );
+    const ranked = await data.getDemand();
+    expect(ranked.filter((x) => x.school === "UET").map((x) => x.slug)).toEqual(
+      ["uet-db", "demand-0", "demand-1", "demand-2", "demand-3"],
+    );
+    expect(ranked.some((x) => x.school === "HUS")).toBe(true);
+    const fullBoard = await data.getDemand("all");
+    expect(fullBoard).toContainEqual(
+      expect.objectContaining({ slug: "hus-db", count: 10 }),
+    );
+    expect(
+      fullBoard.filter((x) => x.school === "UET").map((x) => x.slug),
+    ).toEqual([
+      "uet-db",
+      "demand-0",
+      "demand-1",
+      "demand-2",
+      "demand-3",
+      "demand-4",
+    ]);
   },
   60_000,
 );

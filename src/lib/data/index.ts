@@ -4,6 +4,7 @@ import type { DataSource } from "./types";
 export type {
   ContributedDocument,
   Contribution,
+  DemandCourse,
   DocumentFilters,
   DocumentView,
   Library,
@@ -25,6 +26,7 @@ const source: DataSource =
     : await import("./database");
 
 export const {
+  getDemand,
   getSchoolsWithCourses,
   getCourses,
   getCourseBySlug,

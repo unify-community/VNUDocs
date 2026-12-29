@@ -10,6 +10,10 @@ import type {
   User,
 } from "../types";
 
+export type DemandCourse = Pick<Course, "slug" | "code" | "name" | "school"> & {
+  count: number;
+};
+
 export interface DocumentView extends Document {
   course: Course;
   /** null khi tài liệu đã được ẩn danh hóa. */
@@ -40,6 +44,7 @@ export interface SearchResults {
 
 /** Hàm công khai: khách cũng gọi được, chỉ trả tài liệu published. */
 export interface DataSource {
+  getDemand(view?: "top" | "all"): Promise<DemandCourse[]>;
   getSchoolsWithCourses(): Promise<School[]>;
   getCourses(filters?: CourseFilters): Promise<Course[]>;
   getCourseBySlug(slug: string): Promise<Course | null>;
