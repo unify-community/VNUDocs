@@ -1,0 +1,89 @@
+name: Production
+run-name: "Production · ${{ github.sha }} · @${{ github.actor }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "SHA đầy đủ 40 ký tự của main đã qua CI"
+        type: string
+        required: true
+      migrations_ready:
+        description: "Đã kiểm tra migration, Neon production sẵn sàng cho commit này"
+        type: boolean
+        default: false
+        required: true
+      approve:
+        description: "Tôi xác nhận phát hành commit này lên https://vnudocs.id.vn"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: vnudocs-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require a new manual confirmation on main
+        env:
+          COMMIT: ${{ inputs.commit }}
+          CONFIRMED: ${{ inputs.approve && inputs.migrations_ready }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main ]]
+          [[ "$GITHUB_RUN_ATTEMPT" == 1 && "$CONFIRMED" == true ]]
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ && "$COMMIT" == "$GITHUB_SHA" ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Install Vercel CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --no-audit --no-fund --prefix tools vercel@69.10.0
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Verify the latest main push passed CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1")
+          jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .conclusion == "success"' <<< "$runs"
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+      - name: Deploy approved commit
+        env:
+          VERCEL_ORG_ID: team_hgamLBBI44cVa7CCG6ERlrul
+          VERCEL_PROJECT_ID: prj_WFvSRKiWASfxp0VdO7ILG33xaF6F
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$VERCEL_TOKEN"
+          vercel deploy --prod --yes --token "$VERCEL_TOKEN" \
+            --meta gitCommitSha="$GITHUB_SHA" --meta gitCommitRef=main
+          echo "Production: https://vnudocs.id.vn · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify production and database
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if curl --fail --silent --show-error --max-time 15 https://vnudocs.id.vn/api/health |
+              jq -e '.status == "ok" and .db == "ok"'; then
+              echo "Health and Neon OK" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Deployment completed but health was not verified. Check Vercel Firewall, logs and Sentry before rollback."
+          exit 1

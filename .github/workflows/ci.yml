@@ -5,12 +5,13 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,12 +42,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: "24"
+          node-version: "26"
           cache: npm
 
       - name: Install dependencies
@@ -66,3 +69,85 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Record tested revision
+        run: |
+          printf 'Commit: `%s`\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Migration tree: `%s`\n' "$(git rev-parse HEAD:src/db/migrations)" >> "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    needs: check
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       github.actor != 'dependabot[bot]') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      VERCEL_ORG_ID: team_hgamLBBI44cVa7CCG6ERlrul
+      VERCEL_PROJECT_ID: prj_WFvSRKiWASfxp0VdO7ILG33xaF6F
+      NEON_PROJECT_ID: rough-wildflower-54331825
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Install deployment tools outside the checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --no-audit --no-fund --prefix tools vercel@69.10.0 neonctl@9.25.2 drizzle-orm@0.45.4 pg@8.23.1
+          echo "$RUNNER_TEMP/tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check deployment credentials
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: test -n "$VERCEL_TOKEN"
+      - name: Create an isolated branch for 24 hours
+        working-directory: ${{ runner.temp }}
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY"
+          branch="ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          expires=$(date -u -d '+24 hours' +%FT%TZ)
+          neonctl branches create --project-id "$NEON_PROJECT_ID" --parent br-orange-sunset-brlkl30d \
+            --name "$branch" --expires-at "$expires" > /dev/null
+          for mode in direct pooled; do
+            args=()
+            name=DATABASE_URL_DIRECT
+            if [[ $mode == pooled ]]; then args+=(--pooled); name=DATABASE_URL; fi
+            url=$(neonctl connection-string "$branch" --project-id "$NEON_PROJECT_ID" "${args[@]}")
+            [[ "$url" == postgres*://* && "$url" != *$'\n'* ]]
+            echo "::add-mask::$url"
+            echo "$name=$url" >> "$GITHUB_ENV"
+          done
+          echo "Neon: $branch (expires $expires)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Apply migrations to the disposable branch only
+        working-directory: ${{ runner.temp }}/tools
+        run: |
+          node <<'NODE'
+          const { Pool } = require('pg');
+          const { drizzle } = require('drizzle-orm/node-postgres');
+          const { migrate } = require('drizzle-orm/node-postgres/migrator');
+          const pool = new Pool({ connectionString: process.env.DATABASE_URL_DIRECT });
+          migrate(drizzle(pool), { migrationsFolder: process.env.GITHUB_WORKSPACE + '/src/db/migrations' })
+            .catch(err => { console.error('Preview migration failed', err.cause?.code); process.exitCode = 1 })
+            .finally(() => pool.end());
+          NODE
+      - name: Deploy Preview
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          set -euo pipefail
+          export BETTER_AUTH_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$BETTER_AUTH_SECRET"
+          vercel deploy --yes --environment preview --token "$VERCEL_TOKEN" \
+            --env DATABASE_URL --build-env DATABASE_URL \
+            --env BETTER_AUTH_SECRET --build-env BETTER_AUTH_SECRET \
+            --meta gitCommitSha="$GITHUB_SHA" --json > "$RUNNER_TEMP/preview.json"
+          url=$(jq -er '.deployment.url // .url' "$RUNNER_TEMP/preview.json")
+          echo "Preview: https://${url#https://}" >> "$GITHUB_STEP_SUMMARY"
