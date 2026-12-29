@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
 import { useToast } from "@astryxdesign/core/Toast";
 import type { DocumentView } from "@/lib/data";
 import { getDownloadName } from "@/lib/download-name";
@@ -21,11 +22,21 @@ const mimeTypes = {
   code: "application/octet-stream",
 } as const;
 
+/** Nút báo đã tải xong trong chừng này rồi trở lại như cũ. */
+const DONE_MS = 2200;
+
 /** Nơi duy nhất xử lý tải xuống. */
 function useDownload(document: DownloadableDocument) {
   const { id, title, format } = document;
   const showToast = useToast();
   const [isDownloading, setIsDownloading] = useState(false);
+  const [isDone, setIsDone] = useState(false);
+
+  useEffect(() => {
+    if (!isDone) return;
+    const timer = window.setTimeout(() => setIsDone(false), DONE_MS);
+    return () => window.clearTimeout(timer);
+  }, [isDone]);
 
   const download = async () => {
     if (isDownloading) return;
@@ -36,6 +47,7 @@ function useDownload(document: DownloadableDocument) {
         new Blob([bytes], { type: mimeTypes[format] }),
         getDownloadName(title, fileName),
       );
+      setIsDone(true);
     } catch (error) {
       const isMissing =
         error instanceof FileError && error.problem === "missing";
@@ -51,7 +63,7 @@ function useDownload(document: DownloadableDocument) {
       setIsDownloading(false);
     }
   };
-  return { download, isDownloading };
+  return { download, isDownloading, isDone };
 }
 
 export function DownloadButton({
@@ -64,13 +76,20 @@ export function DownloadButton({
   /** Danh sách nhiều môn có tài liệu trùng tên, nên nhãn nút đọc thêm tên môn. */
   courseName?: string;
 }) {
-  const { download, isDownloading } = useDownload(document);
+  const { download, isDownloading, isDone } = useDownload(document);
   const name = stripSamplePrefix(document.title);
   return (
     <Button
       size="lg"
       variant={variant}
-      label="Tải xuống"
+      label={isDone ? "Đã tải" : "Tải xuống"}
+      icon={
+        isDone ? (
+          <span className="download-done">
+            <Icon icon="check" size="md" color="inherit" />
+          </span>
+        ) : undefined
+      }
       className={className}
       aria-label={`Tải xuống ${name}${courseName ? `, môn ${courseName}` : ""}`}
       isLoading={isDownloading}

@@ -34,6 +34,14 @@ function getCurrent(pathname: string, href: string) {
   return pathname.startsWith(`${href}/`) ? "true" : undefined;
 }
 
+/** Hai vạch, xoay thành dấu đóng khi menu đang mở. */
+const MenuGlyph = () => (
+  <svg viewBox="0 0 24 24" aria-hidden className="menu-glyph size-6">
+    <path d="M4 8.5H20" />
+    <path d="M4 15.5H20" />
+  </svg>
+);
+
 const isApplePlatform = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export function Navbar() {
@@ -82,7 +90,7 @@ export function Navbar() {
             aria-label="VNUDocs, về trang chủ"
             className="nav-logo mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
           >
-            <Logo className="h-8" />
+            <Logo hasLeaves className="h-8" />
           </Link>
 
           <HStack className="nav-tabs hidden lg:flex">
@@ -140,8 +148,8 @@ export function Navbar() {
                   variant="ghost"
                   size="lg"
                   label="Menu"
-                  icon={<Icon icon="menu" />}
-                  className="size-11.5"
+                  icon={<MenuGlyph />}
+                  className="menu-toggle size-11.5"
                   {...props}
                 />
               )}

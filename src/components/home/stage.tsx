@@ -17,6 +17,9 @@ const typeCards: { type: DocumentType; description: string; depth: number }[] =
     { type: "lab", description: "Code mẫu và bài thực hành", depth: 28 },
   ];
 
+/** Các trang sách xòe ra sau laptop, cùng dáng với hai trang của logo. */
+const fanPages = ["sky", "iris", "violet", "coral", "blush", "butter"];
+
 const FIRST_TYPE: DocumentType = "note";
 /** Thứ tự laptop tự đổi trang, kết thúc ở trang ban đầu rồi dừng hẳn. */
 const tour: DocumentType[] = ["slide", "lab", "exam", FIRST_TYPE];
@@ -56,26 +59,39 @@ function startTour(stage: HTMLElement, open: (type: DocumentType) => void) {
 
 export function Stage() {
   const [active, setActive] = useState<DocumentType>(FIRST_TYPE);
+  /** Chỉ thẻ vừa được mở mới bay một tờ giấy vào laptop, lúc vào trang thì không. */
+  const [sent, setSent] = useState<DocumentType>();
+  const show = (type: DocumentType) => {
+    setActive(type);
+    setSent(type);
+  };
   const stageRef = useRef<HTMLDivElement>(null);
   const stopTour = useRef<() => void>(undefined);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (stageRef.current === null) return;
-    const stop = startTour(stageRef.current, setActive);
+    const stop = startTour(stageRef.current, (type) => {
+      setActive(type);
+      setSent(type);
+    });
     stopTour.current = stop;
     return stop;
   }, []);
 
   const open = (type: DocumentType) => {
     stopTour.current?.();
-    setActive(type);
+    if (type !== active) show(type);
   };
 
   return (
     <div ref={stageRef} className="stage">
-      <span aria-hidden className="stage-rings" />
       <span aria-hidden className="stage-glow" />
+      <span aria-hidden data-depth={10} className="stage-fan">
+        {fanPages.map((tone) => (
+          <span key={tone} className={`fan-page fan-${tone}`} />
+        ))}
+      </span>
       <CatPeek className="stage-cat" />
       <Laptop active={active} />
       {typeCards.map(({ type, description, depth }) => (
@@ -96,6 +112,7 @@ export function Stage() {
             <span className="type-card-title">{documentTypeLabels[type]}</span>
             <span className="type-card-text">{description}</span>
           </span>
+          {sent === type && <span aria-hidden className="type-card-sheet" />}
         </Link>
       ))}
     </div>

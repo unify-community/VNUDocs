@@ -196,7 +196,7 @@ it.runIf(process.env.VNU_TEST_URL)(
         req(role, {
           school: "UET",
           nickname: role,
-          faculty: "CS",
+          faculty: "Khoa Công nghệ thông tin",
           cohort: "K70",
           terms: true,
           privacy: true,
@@ -217,11 +217,15 @@ it.runIf(process.env.VNU_TEST_URL)(
       ).rows[0].c;
     const consentsBefore = await consentCount();
     const patched = await patchAccount(
-      req("student", { faculty: "Khoa học máy tính", cohort: "K71" }, "PATCH"),
+      req(
+        "student",
+        { faculty: "Khoa Công nghệ nông nghiệp", cohort: "K71" },
+        "PATCH",
+      ),
       {},
     );
     expect(await patched.json()).toMatchObject({
-      faculty: "Khoa học máy tính",
+      faculty: "Khoa Công nghệ nông nghiệp",
       cohort: "K71",
       nickname: "student",
       ready: true,
@@ -566,7 +570,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       req("student", {
         school: "UET",
         nickname: "student",
-        faculty: "CS",
+        faculty: "Khoa Công nghệ thông tin",
         cohort: "K70",
         terms: true,
         privacy: true,

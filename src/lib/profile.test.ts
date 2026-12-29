@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  changeSchool,
   getConsentErrors,
   getNicknameError,
   getProfileErrors,
@@ -10,7 +11,7 @@ import {
 
 const draft: ProfileDraft = {
   school: "UET",
-  faculty: " Khoa mẫu A ",
+  faculty: " Khoa Công nghệ thông tin ",
   cohort: "K68",
   nickname: " sinhvien.mau_01 ",
   showOnLeaderboard: false,
@@ -81,6 +82,21 @@ describe("getProfileErrors", () => {
   });
 });
 
+describe("khoa theo trường", () => {
+  it("đổi trường thì bỏ khoa cũ, chọn lại đúng trường đó thì giữ", () => {
+    expect(changeSchool(draft, "HUS").faculty).toBe("");
+    expect(changeSchool(draft, "UET")).toBe(draft);
+  });
+
+  it("chỉ nhận khoa trong danh sách, đơn vị khác thì tự ghi", () => {
+    const errorOf = (changes: Partial<ProfileDraft>) =>
+      getProfileErrors({ ...draft, ...changes }).faculty;
+    expect(errorOf({ school: "HUS" })).toBeTypeOf("string");
+    expect(errorOf({ faculty: "CNTT" })).toBeTypeOf("string");
+    expect(errorOf({ school: "OTHER", faculty: "CNTT" })).toBeUndefined();
+  });
+});
+
 describe("getConsentErrors", () => {
   it("xét riêng từng ô đồng ý", () => {
     const errors = getConsentErrors({ terms: true, privacy: false });
@@ -93,7 +109,7 @@ describe("toProfile", () => {
   it("bỏ khoảng trắng thừa", () => {
     expect(toProfile(draft)).toEqual({
       school: "UET",
-      faculty: "Khoa mẫu A",
+      faculty: "Khoa Công nghệ thông tin",
       cohort: "K68",
       nickname: "sinhvien.mau_01",
       showOnLeaderboard: false,

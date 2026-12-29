@@ -115,7 +115,8 @@ export function FilePicker({
           <CatPeek />
         </div>
         <Heading level={3} className="dropzone-title">
-          Kéo tệp vào đây
+          <span className="drop-hint">Kéo tệp vào đây</span>
+          <span className="tap-hint">Tệp bạn muốn góp</span>
         </Heading>
         <Text as="p" display="block" id={hintId}>
           PDF, Markdown, code, hoặc nhiều ảnh JPG, PNG. Mỗi tệp tối đa{" "}

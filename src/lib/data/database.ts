@@ -109,7 +109,7 @@ export async function getCourses(
   const courses = query?.trim()
     ? await matchingCourses(query)
     : await readCourses();
-  return rest.school || rest.year ? filterCourses(courses, rest) : courses;
+  return rest.school ? filterCourses(courses, rest) : courses;
 }
 
 export async function getSchoolsWithCourses(): Promise<School[]> {

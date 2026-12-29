@@ -1,30 +1,14 @@
-import type { CSSProperties } from "react";
-import { Drift } from "./glass/drift";
-
-/** Một quầng màu: tâm, bán kính ngang x dọc, màu ở tâm rồi màu ở điểm giữa. */
+/** Một quầng màu: tâm, bán kính ngang x dọc, màu ở tâm rồi tan hết. */
 interface Glow {
   at: string;
   radius: string;
   core: string;
-  middle?: { color: string; stop: string };
 }
 
 const color = (name: string) => `var(--vnudocs-${name})`;
 
-/** Quầng tan hết trong khung của chính nó, nên trôi tới đâu cũng không lộ mép. */
-function getGlowStyle({ at, radius, core, middle }: Glow): CSSProperties {
-  const [x, y] = at.split(" ");
-  const [radiusX, radiusY] = radius.split(" ");
-  const stops = [`${color(core)} 0%`];
-  if (middle) stops.push(`${color(middle.color)} ${middle.stop}`);
-  return {
-    left: `calc(${x} - ${radiusX})`,
-    top: `calc(${y} - ${radiusY})`,
-    width: `calc(2 * ${radiusX})`,
-    height: `calc(2 * ${radiusY})`,
-    backgroundImage: `radial-gradient(closest-side, ${stops.join(", ")}, transparent)`,
-  };
-}
+const toLayer = ({ at, radius, core }: Glow) =>
+  `radial-gradient(${radius} at ${at}, ${color(core)}, transparent)`;
 
 // Ô nhiễu nhỏ được trình duyệt vẽ một lần rồi lặp lại, chỉ đủ che vệt dải màu.
 const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
@@ -38,8 +22,9 @@ const noiseTile = `url("data:image/svg+xml,${encodeURIComponent(
 // Quầng khai báo trước nằm trên.
 const layouts = {
   /**
-   * Nền chung của cả trang, đứng yên khi cuộn. Màu nhạt nhất định: chữ phụ nằm
-   * trực tiếp trên quầng nào cũng phải đạt 4.5:1.
+   * Nền chung của cả trang. Màu nhạt nhất định: chữ phụ nằm trực tiếp trên quầng
+   * nào cũng phải đạt 4.5:1. Dải lụa chuyển động vẽ chồng lên trên, xem
+   * `site/attach-silk.ts`.
    */
   aurora: {
     base: `linear-gradient(160deg, ${color("aurora-ice")}, ${color("haze")} 45%, ${color("aurora-cream")})`,
@@ -53,7 +38,7 @@ const layouts = {
   },
   /** Bảng xếp hạng: nền tím đậm, chữ trên nền này là trắng. */
   dusk: {
-    base: color("plum"),
+    base: `linear-gradient(${color("plum")}, ${color("plum")})`,
     glows: [
       { at: "12% 14%", radius: "56% 70%", core: "violet-soft" },
       { at: "96% 70%", radius: "44% 64%", core: "wine" },
@@ -66,21 +51,18 @@ export type SoftGradientLayout = keyof typeof layouts;
 
 /**
  * Nền trang trí, phủ kín phần tử cha có `relative` và `isolate`. Chữ trên aurora
- * là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha).
+ * là mực, trên dusk là trắng (đặt lớp `on-dark` ở cha). Mọi quầng nằm trong một
+ * phần tử đứng yên nên trình duyệt chỉ vẽ một lần.
  */
 export function SoftGradient({ layout }: { layout: SoftGradientLayout }) {
   const { base, glows } = layouts[layout];
   return (
-    <div aria-hidden className="soft-gradient" style={{ background: base }}>
-      <Drift className="absolute inset-0">
-        {glows.toReversed().map((glow) => (
-          <span key={glow.at} className="glow" style={getGlowStyle(glow)} />
-        ))}
-      </Drift>
-      <div
-        className="absolute inset-0"
-        style={{ backgroundImage: noiseTile }}
-      />
-    </div>
+    <div
+      aria-hidden
+      className="soft-gradient"
+      style={{
+        backgroundImage: [noiseTile, ...glows.map(toLayer), base].join(", "),
+      }}
+    />
   );
 }

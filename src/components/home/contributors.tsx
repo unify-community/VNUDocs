@@ -11,7 +11,7 @@ import { UploadButton } from "@/components/site/upload-button";
 import { SoftGradient } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import type { LeaderboardEntry } from "@/lib/scoring";
+import type { LeaderboardEntry, RankingReward } from "@/lib/scoring";
 
 function RunnersUp({
   entries,
@@ -42,10 +42,12 @@ function RunnersUp({
 
 export function Contributors({
   entries,
+  rewards,
   caption,
 }: {
   /** Năm người đầu của kỳ, xếp theo hạng. */
   entries: LeaderboardEntry[];
+  rewards: RankingReward[];
   caption: string;
 }) {
   const runnersUp = entries.slice(3);
@@ -58,7 +60,8 @@ export function Contributors({
               Ai góp nhiều nhất kỳ này?
             </Heading>
             <Text as="p" display="block" type="large" className="mt-2.5">
-              {caption}
+              {caption}.{" "}
+              {rewards.length > 0 && "Ba người đứng đầu lúc hết kỳ có thưởng."}
             </Text>
           </div>
           <div className="home-actions">
@@ -80,7 +83,7 @@ export function Contributors({
                 {emptyLeaderboardText}
               </Text>
             ) : (
-              <Podium entries={entries} />
+              <Podium entries={entries} rewards={rewards} />
             )}
             {runnersUp.length > 0 && (
               <RunnersUp
@@ -99,7 +102,7 @@ export function Contributors({
               <Text as="p" display="block" className="rules-note">
                 Bảng chỉ hiện người đã chọn tham gia.
               </Text>
-              <CatSleep className="invite-cat footer-cat-motion" />
+              <CatSleep className="invite-cat" />
             </div>
             <UploadButton size="lg" className="invite-button h-12" />
           </div>

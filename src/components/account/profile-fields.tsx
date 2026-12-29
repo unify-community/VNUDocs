@@ -3,7 +3,8 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { schoolOptions } from "@/components/school-options";
 import type { toStatus } from "@/components/to-status";
 import { schools } from "@/lib/labels";
-import { hasStudentId, type ProfileDraft } from "@/lib/profile";
+import { getFaculties } from "@/lib/faculties";
+import { changeSchool, hasStudentId, type ProfileDraft } from "@/lib/profile";
 
 export const emptyDraft: ProfileDraft = {
   school: null,
@@ -41,30 +42,59 @@ export function SchoolField({
       options={schoolOptions.filter(({ value }) => value !== "VNU")}
       value={draft.school ?? undefined}
       onChange={(value) =>
-        onChange({
-          ...draft,
-          school: schools.find((school) => school === value) ?? null,
-        })
+        onChange(
+          changeSchool(
+            draft,
+            schools.find((school) => school === value) ?? null,
+          ),
+        )
       }
       status={status}
     />
   );
 }
 
+/** Danh sách khoa đi theo trường. "Đơn vị khác" không có danh sách thì tự ghi. */
 export function FacultyField({
   id,
   draft,
   onChange,
   status,
 }: ProfileFieldProps) {
+  const { school, faculty } = draft;
+  const faculties = school === null ? [] : getFaculties(school);
+  if (faculties !== null) {
+    return (
+      <Selector
+        // Đổi trường thì danh sách mở lại từ đầu.
+        key={school}
+        aria-required
+        id={id}
+        label="Khoa"
+        placeholder={
+          school === null ? "Chọn trường trước" : "Chọn khoa của bạn"
+        }
+        size="lg"
+        width="100%"
+        presentation="adaptive"
+        isDisabled={school === null}
+        disabledMessage="Chọn trường trước để thấy các khoa của trường đó."
+        options={[...faculties]}
+        // Khoa tự ghi từ trước không có trong danh sách thì mời chọn lại.
+        value={faculties.includes(faculty) ? faculty : undefined}
+        onChange={(value) => onChange({ ...draft, faculty: value ?? "" })}
+        status={status}
+      />
+    );
+  }
   return (
     <TextInput
       aria-required
       id={id}
       label="Khoa"
       size="lg"
-      value={draft.faculty}
-      onChange={(faculty) => onChange({ ...draft, faculty })}
+      value={faculty}
+      onChange={(value) => onChange({ ...draft, faculty: value })}
       status={status}
     />
   );

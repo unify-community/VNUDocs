@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getFaculties } from "@/lib/faculties";
 import { schools } from "@/lib/labels";
 import { getStoredFormat } from "@/lib/upload-files";
 import { uploadSchema } from "./document/document.schema";
@@ -8,7 +9,7 @@ import { onboardingSchema, profilePatchSchema } from "./user/user.schema";
 const profile = {
   school: "UET",
   nickname: "tho_code",
-  faculty: "CNTT",
+  faculty: "Khoa Công nghệ thông tin",
   cohort: "K70",
   terms: true,
   privacy: true,
@@ -35,9 +36,18 @@ describe("đầu vào của máy chủ khớp với biểu mẫu", () => {
   it.each(schools.filter((s) => s !== "VNU"))(
     "hồ sơ nhận trường %s",
     (school) => {
-      expect(accepts(onboardingSchema, { ...profile, school })).toBe(true);
+      const faculty = getFaculties(school)?.[0] ?? "Khoa tự ghi";
+      expect(accepts(onboardingSchema, { ...profile, school, faculty })).toBe(
+        true,
+      );
     },
   );
+
+  it("hồ sơ chặn khoa của trường khác", () => {
+    expect(accepts(onboardingSchema, { ...profile, school: "HUS" })).toBe(
+      false,
+    );
+  });
 
   it("hồ sơ chặn trường lạ và nickname sai quy tắc", () => {
     expect(accepts(onboardingSchema, { ...profile, school: "ABC" })).toBe(

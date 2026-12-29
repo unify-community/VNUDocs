@@ -1,4 +1,11 @@
 /* Trang bảng xếp hạng: bục và danh sách nằm chung một bảng, đọc liền từ hạng 1. */
+/* Khai kiểu số nguyên để điểm chạy được bằng CSS. */
+@property --points {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+
 @layer components {
   .standings-body {
     padding: 0 var(--gutter-right) 3rem var(--gutter-left);
@@ -155,6 +162,111 @@
     line-height: 1.4;
   }
 
+  .next-step {
+    padding: 0.625rem 0.75rem 0;
+    text-align: center;
+  }
+
+  .board-side {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  /* Thưởng: thẻ trắng, ba huy chương cùng màu với ba bục. */
+  .reward-card {
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .rewards {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  /* Mỗi mức thưởng là một tấm vé: cuống vé ghi hạng, thân vé ghi số tiền. */
+  .rewards > div {
+    --medal: var(--vnudocs-coral);
+    --medal-edge: var(--vnudocs-coral-deep);
+    display: flex;
+    align-items: stretch;
+    min-height: 3.5rem;
+  }
+  .rewards > :nth-child(1) {
+    --medal: var(--vnudocs-butter);
+    --medal-edge: var(--vnudocs-butter-deep);
+  }
+  .rewards > :nth-child(2) {
+    --medal: var(--vnudocs-sky);
+    --medal-edge: var(--vnudocs-sky-deep);
+  }
+
+  .rewards dt {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
+
+  .rewards dd {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.875rem;
+    border-radius: 0 1rem 1rem 0;
+    background: color-mix(in srgb, var(--medal) 34%, transparent);
+    font-family: var(--font-family-heading);
+    font-size: 1.125rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .rewards > :nth-child(1) dd {
+    font-size: 1.375rem;
+  }
+
+  .reward-name {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding-left: 0.75rem;
+    border-radius: 0.5rem 0 0 0.5rem;
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--medal) 34%, transparent);
+  }
+
+  /* Hai khuyết tròn ở chỗ xé cuống vé, vẽ bằng mặt nạ nên nền nào cũng hợp. */
+  .reward-stub {
+    display: grid;
+    place-items: center;
+    width: 2.875rem;
+    height: 100%;
+    border-radius: 1rem 0.5rem 0.5rem 1rem;
+    background: linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-background-card) 55%, var(--medal)),
+      var(--medal) 60%
+    );
+    mask-image: radial-gradient(
+      circle at 100% 50%,
+      transparent 0.1875rem,
+      #000 calc(0.1875rem + 0.5px)
+    );
+    mask-size: 100% 0.75rem;
+    mask-position: 0 50%;
+    font-family: var(--font-family-heading);
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .reward-card .rules-note {
+    margin-block: 0.875rem 0;
+  }
+
   .rules-card {
     padding: 1.5rem;
     border-radius: 1.5rem;
@@ -165,7 +277,7 @@
   }
 
   @media (min-width: 60.01rem) {
-    .rules-card {
+    .board-side {
       position: sticky;
       top: calc(var(--navbar-top) + 4.5rem);
     }
@@ -224,10 +336,12 @@
     }
     .podium-wide li:nth-child(n + 4) .podium-step {
       padding-top: 0.875rem;
-      background: color-mix(in srgb, var(--color-on-accent) 16%, transparent);
-      box-shadow: inset 0 0.25rem 0
-        color-mix(in srgb, var(--color-on-accent) 24%, transparent);
+      background: color-mix(in srgb, var(--color-on-accent) 14%, transparent);
+      box-shadow: none;
       color: inherit;
+    }
+    .podium-wide li:nth-child(n + 4) .podium-lid {
+      background: color-mix(in srgb, var(--color-on-accent) 30%, transparent);
     }
 
     .standings > :nth-child(-n + 2),
@@ -305,6 +419,52 @@
     }
   }
 
+  /* Điện thoại nhỏ: thu ảnh và nhãn để tên không gãy giữa chừng. */
+  @media (max-width: 22.4rem) {
+    .podium .podium-avatar {
+      zoom: 0.8;
+    }
+
+    .podium li:nth-child(1) .podium-avatar {
+      zoom: 0.95;
+    }
+
+    .podium .podium-name {
+      font-size: 0.8125rem;
+      letter-spacing: -0.01em;
+    }
+
+    .podium .podium-points,
+    .podium li:nth-child(1) .podium-points {
+      padding-inline: 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    .podium .podium-reward,
+    .podium li:nth-child(1) .podium-reward {
+      padding-inline: 0.4375rem;
+      font-size: 0.875rem;
+    }
+
+    .standing {
+      grid-template-columns: 1.375rem 2.5rem minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+
+    .standing .astryx-avatar,
+    .runners .astryx-avatar {
+      zoom: 0.82;
+    }
+
+    .standing-name {
+      font-size: 0.875rem;
+    }
+
+    .runners li {
+      padding-inline: 0.5rem 0.75rem;
+    }
+  }
+
   /* Phóng chữ to: điểm xuống dưới tên để tên không bị bóp hẹp. */
   @media (max-width: 19.9rem) {
     .standing {
@@ -334,23 +494,46 @@
   }
 
   /*
-   * Các bục cùng trồi lên nên lúc nào hạng nhất cũng cao nhất, rồi người đứng
-   * xuống bục theo thứ tự hạng, cuối cùng vệt sáng quét qua.
+   * Mỗi cột cùng người đứng trên trồi lên từ dưới sàn, cùng một nhịp nên lúc nào
+   * hạng nhất cũng cao nhất. Lên tới nơi thì vương miện rơi xuống, điểm chạy từ
+   * 0, thẻ thưởng bật ra và vệt sáng quét qua mặt bục.
    */
   @media (prefers-reduced-motion: no-preference) {
-    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-step {
-      transform-origin: 50% 100%;
-      animation: step-rise 700ms var(--ease-enter) backwards;
+    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium li {
+      animation: column-rise 1100ms var(--ease-enter) backwards;
     }
 
-    :is(.rank-stage, .reveal[data-reveal="shown"])
-      :is(.podium-avatar, .podium-name, .podium-points) {
-      animation: step-land 560ms var(--ease-spring) calc(300ms + var(--turn))
+    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-crown {
+      animation:
+        crown-drop 720ms var(--ease-spring) 900ms backwards,
+        crown-sway 2.8s ease-in-out 1620ms infinite alternate;
+    }
+
+    :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-reward {
+      animation: reward-pop 620ms var(--ease-spring) calc(780ms + var(--turn))
         backwards;
     }
 
     :is(.rank-stage, .reveal[data-reveal="shown"]) .podium-step::after {
       animation: step-shine 1100ms ease-out calc(1000ms + var(--turn));
+    }
+
+    .podium .point-count {
+      animation: count-up 1300ms var(--ease-enter) 350ms backwards;
+    }
+
+    .standing .point-count {
+      animation: count-up 900ms var(--ease-enter) backwards;
+    }
+
+    .rewards > div {
+      animation: reward-in 620ms var(--ease-enter) backwards;
+    }
+    .rewards > :nth-child(2) {
+      animation-delay: 90ms;
+    }
+    .rewards > :nth-child(3) {
+      animation-delay: 180ms;
     }
 
     .podium li {
@@ -395,16 +578,68 @@
     }
   }
 
-  @keyframes step-rise {
-    from {
-      transform: scaleY(0);
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    /* Rê vào cột nào thì mặt bục cột đó sáng lên một lượt. */
+    .podium li:hover .podium-step::after {
+      animation: step-shine-again 900ms ease-out;
+    }
+
+    .standing {
+      transition: translate 260ms var(--ease-enter);
+    }
+    .standing:hover {
+      translate: 0.25rem 0;
+    }
+
+    /* Rê vào thì cuống vé được xé ra một chút. */
+    .reward-stub {
+      transform-origin: 100% 100%;
+      transition: transform 320ms var(--ease-enter);
+    }
+    .rewards > div:hover .reward-stub {
+      transform: translateX(-0.375rem) rotate(-4deg);
     }
   }
 
-  @keyframes step-land {
+  @keyframes column-rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes crown-drop {
     from {
       opacity: 0;
-      transform: translateY(-1.75rem);
+      transform: translateY(-2.5rem) rotate(-24deg);
+    }
+  }
+
+  @keyframes reward-pop {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.8);
+    }
+  }
+
+  @keyframes reward-in {
+    from {
+      opacity: 0;
+      transform: translateX(1.25rem);
+    }
+  }
+
+  @keyframes count-up {
+    from {
+      --points: 0;
+    }
+  }
+
+  @keyframes step-shine-again {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 

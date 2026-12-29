@@ -1,3 +1,4 @@
+import { getFaculties, isFacultyOf } from "./faculties";
 import type { User } from "./types";
 
 /** Phần hồ sơ người dùng tự điền. */
@@ -58,6 +59,24 @@ function getStudyError(value: string, missing: string): string | undefined {
   if (length > STUDY_MAX) return `Viết tối đa ${STUDY_MAX} ký tự.`;
 }
 
+function getFacultyError(
+  school: ProfileDraft["school"],
+  faculty: string,
+): string | undefined {
+  if (school === null) return "Chọn trường trước, rồi chọn khoa.";
+  if (getFaculties(school) === null) {
+    return getStudyError(faculty, "Ghi khoa của bạn.");
+  }
+  return isFacultyOf(school, faculty.trim()) ? undefined : "Chọn khoa của bạn.";
+}
+
+/** Đổi trường thì bỏ khoa cũ, vì mỗi trường có danh sách khoa riêng. */
+export const changeSchool = (
+  draft: ProfileDraft,
+  school: ProfileDraft["school"],
+): ProfileDraft =>
+  school === draft.school ? draft : { ...draft, school, faculty: "" };
+
 export function getProfileErrors({
   school,
   faculty,
@@ -66,7 +85,7 @@ export function getProfileErrors({
 }: ProfileDraft): SetupErrors<SetupField> {
   return {
     school: school === null ? "Chọn trường của bạn." : undefined,
-    faculty: getStudyError(faculty, "Ghi khoa của bạn."),
+    faculty: getFacultyError(school, faculty),
     cohort: getStudyError(cohort, "Ghi khóa của bạn, ví dụ K68."),
     nickname: getNicknameError(nickname),
   };

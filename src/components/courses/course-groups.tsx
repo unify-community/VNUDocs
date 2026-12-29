@@ -16,7 +16,7 @@ import { api } from "@/lib/client-api";
 import { useLoaded } from "@/components/use-loaded";
 import { LoadError } from "@/components/load-error";
 import type { CoursePage, Section } from "@/lib/course-page";
-import { schoolLabels, studyYearLabels } from "@/lib/labels";
+import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import { writeSearch } from "@/lib/url-filters";
 import { BookCover } from "./book-cover";
@@ -44,11 +44,10 @@ function readPage(
   return api.getCatalog<CoursePage>("courses/browse?" + params, signal);
 }
 
-/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" ở năm 2. */
-function describeFilters({ query = "", year, school }: CourseFilters) {
+/** Nói lại đúng những gì đang lọc, ví dụ: khớp "abc" của UET. */
+function describeFilters({ query = "", school }: CourseFilters) {
   return [
     query.trim() !== "" && `khớp "${query.trim()}"`,
-    year && `ở ${studyYearLabels[year].toLowerCase()}`,
     school &&
       (school === "VNU"
         ? "trong nhóm môn chung"
@@ -235,16 +234,16 @@ function Filtered({
   filters: CourseFilters;
   isSample: boolean;
 }) {
-  const { school, year, query } = filters;
+  const { school, query } = filters;
   const loaded = useLoaded(
     useCallback(
       async (signal: AbortSignal) => {
         if (query)
           await new Promise<void>((resolve) => setTimeout(resolve, 250));
         signal.throwIfAborted();
-        return readPage({ school, year, query }, signal);
+        return readPage({ school, query }, signal);
       },
-      [school, year, query],
+      [school, query],
     ),
   );
   if (loaded.status === "loading")

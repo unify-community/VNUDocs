@@ -103,15 +103,14 @@ const quietFill = "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)";
 const mix = (color: string, amount: number) =>
   `color-mix(in srgb, var(${color}) ${amount}%, transparent)`;
 
-// Nút có khối: sáng dần lên phía trên, một nét sáng ở mép trên và bóng cùng tông
-// màu nút. Bóng đậm và xa hơn khi rê chuột.
-const raised = (tint: string) => ({
+// Nút là một phím bấm: mặt sáng dần lên trên, cạnh dày phía dưới cùng tông màu
+// rồi tới bóng đổ. Bề dày của cạnh là `--key`, motion/controls.css đổi nó khi rê
+// và nhấn.
+const keyShadow = (edge: string, tint: string) =>
+  `inset 0 1px 0 ${mix("--color-on-accent", 30)}, 0 var(--key, 0.1875rem) 0 ${edge}, 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem ${mix(tint, 55)}`;
+const raised = (edge: string, tint: string) => ({
   backgroundImage: `linear-gradient(${mix("--color-on-accent", 20)}, transparent 70%)`,
-  boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 28)}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 24)}, 0 8px 16px -8px ${mix(tint, 60)}`,
-});
-const raisedHover = (tint: string) => ({
-  backgroundImage: `linear-gradient(${mix("--color-on-accent", 26)}, transparent 80%)`,
-  boxShadow: `inset 0 1px 0 ${mix("--color-on-accent", 36)}, 0 2px 4px ${mix("--vnudocs-shadow-tint", 20)}, 0 16px 26px -10px ${mix(tint, 70)}`,
+  boxShadow: keyShadow(edge, tint),
 });
 // Nút phụ là miếng kính tím nhạt có viền sáng.
 const glassRing = `inset 0 0 0 1px ${mix("--color-background-card", 60)}`;
@@ -234,6 +233,7 @@ export const vnudocsTheme = defineTheme({
     "--vnudocs-leaf-dark": "#2f7356",
     "--vnudocs-shelf-light": "#a29bdc",
     "--vnudocs-shelf-dark": "#776cb9",
+    "--vnudocs-metal-bright": "#f3f2fb",
     "--vnudocs-metal-light": "#cfcbea",
     "--vnudocs-metal-dark": "#9a94c4",
     // Viền đứt của ô kéo tệp.
@@ -313,42 +313,31 @@ export const vnudocsTheme = defineTheme({
       "variant:secondary": {
         backgroundColor: quietFill,
         backgroundImage: `linear-gradient(${mix("--color-background-card", 55)}, ${mix("--color-background-card", 10)})`,
-        boxShadow: `${glassRing}, 0 1px 2px ${mix("--vnudocs-shadow-tint", 10)}`,
-        ":hover": {
-          backgroundImage: `linear-gradient(${mix("--color-background-card", 85)}, ${mix("--color-background-card", 40)})`,
-          boxShadow: `${glassRing}, 0 12px 22px -12px ${mix("--vnudocs-shadow-tint", 45)}`,
-        },
+        boxShadow: `${glassRing}, ${keyShadow("var(--vnudocs-lilac)", "--vnudocs-shadow-tint")}`,
       },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {
         backgroundColor: "var(--vnudocs-violet)",
         color: "var(--color-on-accent)",
-        ...raised("--vnudocs-violet"),
-        ":hover": {
-          backgroundColor:
-            "color-mix(in srgb, var(--vnudocs-violet) 88%, var(--color-accent))",
-          ...raisedHover("--vnudocs-violet"),
-        },
+        ...raised("var(--vnudocs-plum)", "--vnudocs-violet"),
       },
       // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
       "variant:destructive": {
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
-        ...raised("--color-error"),
+        ...raised("var(--vnudocs-blood)", "--color-error"),
       },
       // Mở cửa sổ xác nhận của một việc như vậy.
       "variant:caution": {
         backgroundColor: "var(--vnudocs-blush)",
         color: "var(--vnudocs-blood)",
+        boxShadow: keyShadow(
+          "var(--vnudocs-blush-deep)",
+          "--vnudocs-shadow-warm",
+        ),
       },
-      // Lớp phủ hover mặc định là màu đen, không thấy được trên nút đen.
       "variant:primary": {
-        ...raised("--vnudocs-shadow-tint"),
-        ":hover": {
-          backgroundColor:
-            "color-mix(in srgb, var(--color-accent) 88%, var(--vnudocs-iris))",
-          ...raisedHover("--vnudocs-shadow-tint"),
-        },
+        ...raised("var(--vnudocs-violet)", "--vnudocs-shadow-tint"),
       },
     },
   },

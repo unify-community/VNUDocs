@@ -5,6 +5,7 @@ import { SoftGradient } from "@/components/soft-gradient";
 import { PagePlay } from "@/components/motion/page-play";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
+import { SilkCanvas } from "./silk-canvas";
 
 const CONTENT_ID = "noi-dung";
 
@@ -14,6 +15,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <VStack className="min-h-dvh">
       <div className="site-backdrop">
         <SoftGradient layout="aurora" />
+        <SilkCanvas />
       </div>
       {/* Thẻ a thường, vì Link của Next cuộn tới đích mà không chuyển focus. */}
       <Link

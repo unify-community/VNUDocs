@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type SVGProps } from "react";
-import { attachLens, getLensTransform, LENS } from "./attach-lens";
+import { attachLens, getLensTransform, LENS, LENS_VIEW } from "./attach-lens";
 
 function Papers() {
   return (
@@ -48,7 +48,12 @@ function Papers() {
 export function SearchBanner(props: SVGProps<SVGSVGElement>) {
   const clipId = useId();
   return (
-    <svg ref={attachLens} viewBox="0 0 260 180" aria-hidden {...props}>
+    <svg
+      ref={attachLens}
+      viewBox={`0 0 ${LENS_VIEW.width} ${LENS_VIEW.height}`}
+      aria-hidden
+      {...props}
+    >
       <defs>
         <clipPath id={clipId}>
           <circle cx={LENS.x} cy={LENS.y} r="42" />

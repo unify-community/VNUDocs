@@ -3,6 +3,7 @@ import {
   buildLeaderboard,
   calculateTermPoints,
   getEffectiveVotes,
+  getRankingRewards,
   getRankingTerm,
   getRankingTermKey,
   getRankingTermLabel,
@@ -97,6 +98,19 @@ describe("kỳ xếp hạng theo giờ Việt Nam", () => {
 
   it("báo lỗi khi thời điểm không hợp lệ", () => {
     expect(() => getRankingTerm("không phải ngày")).toThrow(RangeError);
+  });
+});
+
+describe("phần thưởng", () => {
+  it("ba hạng đầu của mỗi kỳ có thưởng, từ nửa cuối năm 2026", () => {
+    const expected = [
+      { rank: 1, amount: "100.000đ" },
+      { rank: 2, amount: "50.000đ" },
+      { rank: 3, amount: "10.000đ" },
+    ];
+    expect(getRankingRewards(H1)).toEqual([]);
+    expect(getRankingRewards(H2)).toEqual(expected);
+    expect(getRankingRewards({ year: 2027, half: 1 })).toEqual(expected);
   });
 });
 

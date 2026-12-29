@@ -1,8 +1,9 @@
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import type { LeaderboardEntry } from "@/lib/scoring";
+import type { LeaderboardEntry, RankingReward } from "@/lib/scoring";
 import { poke, pokeConfetti } from "@/components/motion/play-props";
+import { PointCount } from "./point-count";
 
 export const PODIUM_SIZE = 3;
 /** Màn hình rộng đủ chỗ cho năm bục, xem `.podium-wide`. */
@@ -42,10 +43,13 @@ function Stars() {
 /** Bục những người đầu, dùng ở trang chủ và trang bảng xếp hạng. */
 export function Podium({
   entries,
+  rewards,
   currentUserId,
   isWide = false,
 }: {
   entries: LeaderboardEntry[];
+  /** Thưởng của kỳ, ghi trên mặt bục. */
+  rewards: RankingReward[];
   /** Có thì đánh dấu "Bạn" cho người này. */
   currentUserId?: string;
   /** Thêm hạng 4 và 5, CSS chỉ hiện khi màn hình rộng. */
@@ -57,7 +61,11 @@ export function Podium({
       <ol className={isWide ? "podium podium-wide" : "podium"}>
         {entries
           .slice(0, isWide ? WIDE_PODIUM_SIZE : PODIUM_SIZE)
-          .map((entry) => (
+          .map((entry) => ({
+            entry,
+            reward: rewards.find(({ rank }) => rank === entry.rank),
+          }))
+          .map(({ entry, reward }) => (
             <li key={entry.userId}>
               {entry.rank === 1 && <span aria-hidden className="podium-rays" />}
               <span
@@ -74,10 +82,19 @@ export function Podium({
                 {entry.nickname}
                 <VisuallyHidden>, {schoolLabels[entry.school]}</VisuallyHidden>
               </span>
-              <span className="podium-points">{entry.points} điểm</span>
+              <span className="podium-points">
+                <PointCount points={entry.points} /> điểm
+              </span>
+              <span aria-hidden className="podium-lid" />
               <span className="podium-step">
                 <VisuallyHidden>Hạng </VisuallyHidden>
                 <span className="podium-rank">{entry.rank}</span>
+                {reward && (
+                  <span className="podium-reward">
+                    <VisuallyHidden>, thưởng </VisuallyHidden>
+                    {reward.amount}
+                  </span>
+                )}
               </span>
             </li>
           ))}

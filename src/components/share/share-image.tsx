@@ -70,6 +70,8 @@ interface ShareImageProps {
   /** Hình SVG có sẵn trong dự án. */
   illustration: ReactNode;
   illustrationSize?: PictureSize;
+  /** Hình là logo lớn: khung vuông, không lặp lại logo nhỏ ở góc. */
+  isLogo?: boolean;
 }
 
 /** Ảnh 1200 x 630 hiện khi gửi link. Bố cục chung cho mọi trang. */
@@ -79,6 +81,7 @@ export async function createShareImage({
   detail,
   illustration,
   illustrationSize = sceneSize,
+  isLogo = false,
 }: ShareImageProps) {
   const ink = getToken("--color-text-primary");
   const card = getToken("--color-background-card");
@@ -104,9 +107,11 @@ export async function createShareImage({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <Picture width={60} height={57}>
-            <Logo />
-          </Picture>
+          {!isLogo && (
+            <Picture width={60} height={57}>
+              <Logo />
+            </Picture>
+          )}
           <div
             style={{ display: "flex", fontFamily: headingFamily, fontSize: 38 }}
           >
@@ -155,7 +160,8 @@ export async function createShareImage({
         style={{
           display: "flex",
           alignSelf: "center",
-          borderRadius: 40,
+          borderRadius: isLogo ? 96 : 40,
+          padding: isLogo ? 72 : 0,
           overflow: "hidden",
           background: card,
         }}

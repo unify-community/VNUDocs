@@ -61,10 +61,10 @@ Danh sách cá nhân, báo cáo và bảng xếp hạng mặc định limit 20 (
 ## Onboarding
 
 ~~~json
-{"school":"UET","faculty":"CNTT","cohort":"K70","nickname":"an.k70","terms":true,"privacy":true,"showOnLeaderboard":false}
+{"school":"UET","faculty":"Khoa Công nghệ thông tin","cohort":"K70","nickname":"an.k70","terms":true,"privacy":true,"showOnLeaderboard":false}
 ~~~
 
-Hai ô terms và privacy bắt buộc, tách riêng và không tick sẵn. Ô showOnLeaderboard là tùy chọn độc lập, mặc định tắt với tài khoản mới. Bỏ qua trường này khi cập nhật sẽ giữ lựa chọn hiện có. faculty và cohort từ 1 đến 100 ký tự. nickname từ 3 đến 24 ký tự, chỉ gồm chữ, số, dấu chấm và gạch dưới. school nhận một trong 13 mã của `schools` trong [labels.ts](../src/lib/labels.ts): UET, HUS, USSH, ULIS, UEB, UED, VJU, UMP, UL, HSB, IS, SIS, OTHER. Bảng schools phải có đủ 13 mã, chạy lại seed nếu database tạo trước đó. Sau onboarding tải lại trang để cập nhật SessionProvider.
+Hai ô terms và privacy bắt buộc, tách riêng và không tick sẵn. Ô showOnLeaderboard là tùy chọn độc lập, mặc định tắt với tài khoản mới. Bỏ qua trường này khi cập nhật sẽ giữ lựa chọn hiện có. faculty phải đúng một tên trong danh sách khoa của trường đó ở [faculties.ts](../src/lib/faculties.ts); riêng OTHER không có danh sách nên tự ghi, từ 1 đến 100 ký tự. PATCH đổi school hoặc faculty mà hai giá trị không khớp thì trả 400. cohort từ 1 đến 100 ký tự. nickname từ 3 đến 24 ký tự, chỉ gồm chữ, số, dấu chấm và gạch dưới. school nhận một trong 13 mã của `schools` trong [labels.ts](../src/lib/labels.ts): UET, HUS, USSH, ULIS, UEB, UED, VJU, UMP, UL, HSB, IS, SIS, OTHER. Bảng schools phải có đủ 13 mã, chạy lại seed nếu database tạo trước đó. Sau onboarding tải lại trang để cập nhật SessionProvider.
 
 ## Upload
 

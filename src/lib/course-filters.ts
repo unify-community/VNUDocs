@@ -3,8 +3,6 @@ import { searchCourses } from "./search";
 import type { Course, School, Semester, StudyYear } from "./types";
 import { buildSearch, type SearchParamsReader } from "./url-filters";
 
-export const studyYears: readonly StudyYear[] = ["1", "2"];
-
 /** Mỗi năm có hai học kỳ. */
 const yearBySemester: Record<Semester, StudyYear> = {
   HK1: "1",
@@ -22,7 +20,6 @@ export function getStudyYears({
 
 export interface CourseFilters {
   school?: School;
-  year?: StudyYear;
   query?: string;
 }
 
@@ -79,41 +76,32 @@ export function getSchoolShelves(courses: readonly Course[]): SchoolShelf[] {
     .filter(({ courseCount }) => courseCount > 0);
 }
 
-/** Giá trị sai, ví dụ nam=9, coi như không lọc. */
+/** Giá trị sai, ví dụ school=abc, coi như không lọc. */
 export function parseCourseFilters(
   params: SearchParamsReader,
   schools: readonly School[],
 ): CourseFilters {
-  const year = params.get("nam");
   const school = params.get("school")?.toUpperCase();
   return {
     query: params.get("q") ?? "",
-    year: studyYears.find((item) => item === year),
     school: schools.find((item) => item === school),
   };
 }
 
-export function toCourseSearch({
-  query = "",
-  year,
-  school,
-}: CourseFilters): string {
+export function toCourseSearch({ query = "", school }: CourseFilters): string {
   return buildSearch({
     q: query.trim() === "" ? undefined : query,
-    nam: year,
     school,
   });
 }
 
 export function filterCourses(
   courses: readonly Course[],
-  { school, year, query = "" }: CourseFilters,
+  { school, query = "" }: CourseFilters,
 ): Course[] {
   const matched = query.trim() === "" ? courses : searchCourses(courses, query);
   return matched.filter(
-    (course) =>
-      (school === undefined || isTaughtAt(course, school)) &&
-      (year === undefined || getStudyYears(course).includes(year)),
+    (course) => school === undefined || isTaughtAt(course, school),
   );
 }
 
