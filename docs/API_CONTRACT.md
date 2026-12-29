@@ -6,7 +6,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 |---|---|---|
 | POST /auth/sign-in/social | Gọi signIn(next) để SDK chuyển đến Google | Quay lại trang next với cookie, tài khoản mới sang /onboarding. Email không thuộc VNU về /login?error=domain, lỗi khác về /login?error=failed, cả hai giữ nguyên next |
 | GET /account | Phiên đăng nhập | 200 hồ sơ có ready, trường hồ sơ có thể null trước onboarding |
-| POST /account | Hồ sơ và hai lựa chọn bên dưới. Dùng cho thiết lập lần đầu và đồng ý lại | 200 hồ sơ đã cập nhật |
+| POST /account | Hồ sơ và hai lựa chọn bên dưới. Dùng cho thiết lập lần đầu và đồng ý lại | 200 hồ sơ đã cập nhật. Đã đồng ý phiên bản hiện hành thì không ghi thêm `consent_logs`. Tài khoản bị khóa chỉ đồng ý lại được, gửi kèm hồ sơ khác hồ sơ đang có thì 403. 409 NICKNAME_TAKEN khi nickname đã có người dùng, không phân biệt hoa thường |
 | PATCH /account | Đã đồng ý điều khoản. Gửi một hoặc nhiều trong `school`, `faculty`, `cohort`, `nickname`, `showOnLeaderboard` | 200 hồ sơ đã cập nhật, không ghi `consent_logs`. Tài khoản bị khóa chỉ gửi được `{"showOnLeaderboard":false}`, còn lại 403 |
 | POST /account/avatar | `{filename, sizeBytes}` (png/jpg/webp, tối đa 5 MiB) | 201 `{url, mime, ticket}` |
 | POST /account/avatar/confirm | `{ticket}` sau khi PUT ảnh lên `url` | 200 `{avatarUrl}` |
@@ -24,7 +24,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /account/disputes | Có phiên | 200 danh sách hồ sơ tranh chấp trên tài liệu của người đăng, kèm `requesterType` |
 | GET /account/disputes/{id} | Chủ tài liệu | 200 chi tiết tranh chấp (gồm `requesterType` và `evidence` của bên yêu cầu, không có thông tin cá nhân của họ) |
 | POST /account/disputes/{id}/counter | Chủ tài liệu (luồng B, `hidden`, không phải yêu cầu của cơ quan nhà nước, còn hạn 10 ngày LV) | 200 `{id, status: "countered", counterNotice}` |
-| POST /takedown | Công khai (Luồng A hoặc B) | 201 `{id, track, status: "received", receivedAt}` |
+| POST /takedown | Công khai (Luồng A hoặc B) | 201 `{id, track, status: "received", receivedAt}`. Gửi lại y hệt khi hồ sơ cũ chưa được xét thì trả về hồ sơ cũ. Chỉ nhận bài published hoặc hidden, còn lại 404 |
 | POST /documents/{id}/resubmit | Chủ bài `rejected` (<= 30 ngày, còn file, không tranh chấp) | 200 `{id, status: "pending"}` |
 | GET /admin/overview | Admin | 200 `{pendingDocuments, publishedDocuments, openReports, openTakedowns, urgentTakedowns, totalUsers, queue: {documents, reports, cases}}`. `queue` là việc cần làm: 20 bài chờ duyệt và 20 báo cáo gửi trước đứng trước, 100 hồ sơ gỡ bỏ đang mở gấp hơn đứng trước. Không có thông tin cá nhân của bên yêu cầu |
 | GET /admin/documents | Admin, `id?`, `limit`, `offset` | 200 hàng chờ duyệt, bài gửi trước đứng trước, mỗi dòng như [DocumentView](../src/lib/data/types.ts) (kèm `course`, `uploaderNickname`, `extension`) |
@@ -49,12 +49,12 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | POST /documents/{id}/restore | Admin khôi phục bài đã duyệt đang ẩn, không có tranh chấp mở | 200 {id,status}, giữ nguyên ngày duyệt |
 | GET /admin/reports | Admin, `id?`, status (open, resolved, dismissed, all) mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung, kết quả xử lý, `courseCode`, `courseName`, `uploaderNickname` và `reporterNickname`. Đang mở đứng trước, gửi trước đứng đầu |
 | PATCH /admin/reports/{id} | Admin gửi status (resolved hoặc dismissed) và resolutionNote (1–1000 ký tự) | 200 {id,status,resolvedAt}, 409 nếu không còn mở. Không tự đổi trạng thái tài liệu |
-| GET /documents/{id}/download | Published công khai, pending dành cho admin | 200 {url,expiresIn:60} |
+| GET /documents/{id}/download | Published công khai, pending dành cho admin | 200 {url,expiresIn:60}. Mỗi tài khoản chỉ tính một lượt cho mỗi tài liệu, khách tính một lượt trong 30 ngày theo địa chỉ mạng |
 | GET /documents/{id}/view | Published công khai. Người đăng mở được bài của mình khi còn tệp. Admin mở được cả bài pending và hidden | 200 {url,expiresIn:60} để trình xem đọc, không cộng lượt tải |
 | POST /documents/{id}/reports | {"reason":"wrong_information","details":"Sai môn"}, details tối đa 500 ký tự và chỉ bắt buộc khi reason là other | 201 {id,status:"open"} |
-| DELETE /documents/{id} | Chủ bài hoặc admin | 204 rỗng |
+| DELETE /documents/{id} | Chủ bài hoặc admin | 204 rỗng, xóa luôn tệp. Còn hồ sơ gỡ bỏ đang mở thì tệp được giữ tới khi đóng hồ sơ. Hồ sơ đã tạm ẩn bài hoặc đang có phản đối thì 404 |
 
-Các thao tác ghi vote, bookmark và yêu cầu môn dùng chung 60 lượt/phút/tài khoản, gửi báo cáo có 10 lượt/phút/tài khoản. Gửi lại cùng giá trị vote giữ nguyên thời điểm. PUT và DELETE không cần body trừ PUT vote. Thành viên cần hoàn tất onboarding và không bị khóa. Sau khi rút đồng ý, có thể dùng POST /account để đồng ý lại. Phiên đăng nhập vẫn dùng được cho quản lý hồ sơ.
+Các thao tác ghi vote, bookmark và yêu cầu môn dùng chung 60 lượt/phút/tài khoản, gửi báo cáo có 10 lượt/phút/tài khoản. Gửi lại cùng giá trị vote giữ nguyên thời điểm. PUT và DELETE không cần body trừ PUT vote. Thành viên cần hoàn tất onboarding và không bị khóa. Sau khi rút đồng ý, có thể dùng POST /account để đồng ý lại. Phiên đăng nhập vẫn dùng được cho quản lý hồ sơ. Mỗi phút: `POST /account`, rút đồng ý, gửi lại bài và gửi phản đối 10 lượt/tài khoản, `PATCH /account` 20, xuất dữ liệu và xóa tài khoản 5. `GET /documents`, `/documents/{id}`, `/courses` và `/leaderboard` mỗi loại 120 lượt/địa chỉ mạng.
 
 Danh sách cá nhân, báo cáo và bảng xếp hạng mặc định limit 20 (1–100), offset 0 (0–100000). Bảng xếp hạng lấy kỳ hiện tại theo giờ Việt Nam nếu thiếu term, trả 400 nếu kỳ tương lai. Mỗi người một hạng, bằng điểm thì ai đạt số điểm đó trước đứng trên. Thứ hạng tính trước khi phân trang. Tài liệu được duyệt được +5.
 

@@ -145,6 +145,12 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0008_retained_locks.sql", "utf8"),
     );
+    await db.$client.query(
+      readFileSync(
+        "src/db/migrations/0009_download_dedupe_nicknames.sql",
+        "utf8",
+      ),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
@@ -199,7 +205,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       const result = await onboard(
         req(role, {
           school: "UET",
-          nickname: role,
+          nickname: role === "admin" ? "quan.ly" : role,
           faculty: "Khoa Công nghệ thông tin",
           cohort: "K70",
           terms: true,
@@ -235,6 +241,16 @@ it.runIf(process.env.VNU_TEST_URL)(
       ready: true,
     });
     expect(await consentCount()).toBe(consentsBefore);
+    const rename = (nickname: string) =>
+      patchAccount(req("admin", { nickname }, "PATCH"), {});
+    const taken = await rename("STUDENT");
+    expect(taken.status).toBe(409);
+    expect(await taken.json()).toEqual({ error: "NICKNAME_TAKEN" });
+    // PostgreSQL không lưu được ký tự NUL, phải báo dữ liệu sai chứ không phải 500.
+    expect(
+      (await patchAccount(req("admin", { cohort: "K\u0000" }, "PATCH"), {}))
+        .status,
+    ).toBe(400);
     const created = await upload(
       req("student", {
         courseSlug: "test",
@@ -447,6 +463,23 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await download(req(), ctx)).status).toBe(200);
     const afterDownload = await (await search(req(), {})).json();
     expect(afterDownload[0]).toHaveProperty("downloadCount", 1);
+    // Khách tải lại không tăng, mỗi tài khoản chỉ thêm đúng một lượt.
+    const downloads = async () =>
+      (
+        await db.$client.query(
+          "select download_count as n from documents where id=$1",
+          [id],
+        )
+      ).rows[0].n;
+    expect((await download(req(), ctx)).status).toBe(200);
+    expect(await downloads()).toBe(1);
+    await Promise.all(
+      Array.from({ length: 5 }, () => download(req("student"), ctx)),
+    );
+    expect(await downloads()).toBe(2);
+    await download(req("admin"), ctx);
+    await download(req("student"), ctx);
+    expect(await downloads()).toBe(3);
     expect(
       (
         await report(
@@ -490,6 +523,14 @@ it.runIf(process.env.VNU_TEST_URL)(
     ).toBe(204);
     expect((await download(req(), ctx)).status).toBe(404);
     expect((await detail(req(), ctx)).status).toBe(404);
+    expect((await view(req("student"), ctx)).status).toBe(404);
+    const keyOf = async (documentId: string) =>
+      (
+        await db.$client.query("select object_key from documents where id=$1", [
+          documentId,
+        ])
+      ).rows[0].object_key;
+    expect(await keyOf(id)).toBeNull();
     expect(await board()).toEqual([]);
     const attempt = (sizeBytes: number) =>
       upload(
@@ -753,7 +794,7 @@ it.runIf(process.env.VNU_TEST_URL)(
           body: JSON.stringify({
             track: "A",
             documentId: dupId,
-            reason: "Emergency leak",
+            reason: `Emergency leak ${i}`,
           }),
         }),
         {},
@@ -923,6 +964,51 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     expect(retainedConsents.rows[0].c).toBeGreaterThan(0);
 
+    // Yêu cầu gỡ chưa ai xét không khóa bài, nhưng tệp phải còn tới khi đóng hồ sơ.
+    const claimed = crypto.randomUUID();
+    await db.$client.query(
+      "insert into documents(id,title,course_slug,type,uploader_id,size_bytes,extension,object_key,status,approved_at) values($1,'Bai bi bao','test','note','other',1,'md','documents/bai-bi-bao','published',now())",
+      [claimed],
+    );
+    const claimCtx = { params: Promise.resolve({ id: claimed }) };
+    const claim = async (reason: string) => {
+      const response = await submitTakedown(
+        req("", { track: "A", documentId: claimed, reason }),
+        {},
+      );
+      expect(response.status).toBe(201);
+      return (await response.json()).id as string;
+    };
+    const claimId = await claim("Yêu cầu một");
+    expect(await claim("Yêu cầu một")).toBe(claimId);
+    expect(await claim("Yêu cầu hai")).not.toBe(claimId);
+    expect(
+      (
+        await review(
+          req("admin", { status: "hidden", reason: "Kiểm tra" }, "PATCH"),
+          claimCtx,
+        )
+      ).status,
+    ).toBe(200);
+    expect(
+      (await remove(req("admin", undefined, "DELETE"), claimCtx)).status,
+    ).toBe(204);
+    expect(await keyOf(claimed)).toBe("documents/bai-bi-bao");
+    const { rows: waiting } = await db.$client.query(
+      "select id from takedown_requests where document_id=$1",
+      [claimed],
+    );
+    expect(waiting).toHaveLength(2);
+    for (const { id: caseId } of waiting) {
+      const closed = await actTakedown(
+        req("admin", { action: "dismiss" }, "PATCH"),
+        { params: Promise.resolve({ id: caseId }) },
+      );
+      expect(closed.status).toBe(200);
+      expect(await closed.json()).not.toHaveProperty("documentId");
+    }
+    expect(await keyOf(claimed)).toBeNull();
+
     // Bị khóa rồi xóa tài khoản và đăng ký lại bằng email cũ thì vẫn bị khóa.
     const signUp = async (email: string) => {
       const token = crypto.randomUUID();
@@ -942,7 +1028,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       const result = await onboard(
         req(id, {
           school: "UET",
-          nickname: "an.moi",
+          nickname: `an.${id.slice(0, 8)}`,
           faculty: "Khoa Công nghệ thông tin",
           cohort: "K70",
           terms: true,

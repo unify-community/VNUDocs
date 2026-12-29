@@ -35,6 +35,7 @@ function stubGoogle(email: string | null, verified = true) {
         ? Response.json({ error: "invalid_grant" }, { status: 400 })
         : Response.json({
             access_token: "a",
+            refresh_token: "r",
             token_type: "Bearer",
             expires_in: 3600,
             id_token: [
@@ -99,6 +100,20 @@ describe("quay về từ Google", () => {
       expect(store.user[0]?.image ?? null).toBeNull();
     },
   );
+
+  it("không giữ token Google, kể cả ở lần đăng nhập sau", async () => {
+    stubGoogle("an@vnu.edu.vn");
+    for (let i = 0; i < 2; i++) {
+      await signInWithGoogle();
+      expect(store.account).toHaveLength(1);
+      expect(store.account[0]).toMatchObject({
+        accessToken: null,
+        refreshToken: null,
+        idToken: null,
+      });
+    }
+    expect(store.session).toHaveLength(2);
+  });
 
   it.each([
     ["ngoài VNU", "an@gmail.com", true],

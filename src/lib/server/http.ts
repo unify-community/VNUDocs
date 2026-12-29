@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isBadText } from "./pg-error";
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -18,6 +19,8 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
           origin !== new URL(process.env.BETTER_AUTH_URL).origin)
       )
         throw new Failure(403, "ORIGIN");
+      // PostgreSQL không nhận ký tự NUL ở bất kỳ ô chữ nào.
+      if (/%00/.test(req.url)) throw new Failure(400, "INVALID_INPUT");
       const response = await handler(req, ctx);
       // Only explicitly public reads can opt into shared caching.
       if (
@@ -38,7 +41,11 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
           { error: err.message },
           { status: err.status, headers },
         );
-      if (err instanceof z.ZodError || err instanceof SyntaxError)
+      if (
+        err instanceof z.ZodError ||
+        err instanceof SyntaxError ||
+        isBadText(err)
+      )
         return Response.json(
           { error: "INVALID_INPUT" },
           { status: 400, headers },

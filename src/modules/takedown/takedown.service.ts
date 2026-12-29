@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { member } from "@/modules/user/user.service";
+import { purgeRemoved } from "@/modules/document/document.service";
+import { toIpCaller } from "@/lib/server/caller";
 import { rate } from "@/lib/server/rate-limit";
 import { Failure } from "@/lib/server/http";
 import * as repo from "./takedown.repository";
@@ -11,10 +13,7 @@ import {
 } from "./takedown.schema";
 
 export async function submitTakedown(req: Request) {
-  const ip = process.env.VERCEL
-    ? req.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
-    : null;
-  await rate("takedown", "ip:" + (ip || "local"), 10);
+  await rate("takedown", toIpCaller(req), 10);
   const input = takedownSubmitSchema.parse(await req.json());
   const requester = {
     name: input.requester?.name ?? null,
@@ -47,13 +46,16 @@ export async function adminActTakedown(req: Request, id: string) {
   const { action, resolutionNote, notified } = takedownActionSchema.parse(
     await req.json(),
   );
-  return repo.applyTakedownAction(
+  const { documentId, ...result } = await repo.applyTakedownAction(
     id,
     admin.id,
     action,
     resolutionNote,
     notified,
   );
+  // Hồ sơ đóng rồi thì tệp của bài đã gỡ không còn lý do giữ lại.
+  if (action !== "hide") await purgeRemoved(documentId);
+  return result;
 }
 
 export async function myDisputes(req: Request) {
@@ -76,6 +78,7 @@ export async function getMyDispute(req: Request, id: string) {
 
 export async function counterDispute(req: Request, id: string) {
   const actor = await member(req, "profile");
+  await rate("counter", actor.id, 10);
   const { party, statement, evidence } = counterNoticeSchema.parse(
     await req.json(),
   );

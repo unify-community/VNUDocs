@@ -42,6 +42,13 @@ async function rejectDomain(): Promise<never> {
     Location: toLoginError(state?.errorURL, "domain"),
   });
 }
+/**
+ * Google chỉ dùng để xác nhận email lúc đăng nhập. Web không gọi Google thay
+ * người dùng nên không giữ token, đọc được database cũng không lấy được gì.
+ */
+const dropTokens = async () => ({
+  data: { accessToken: null, refreshToken: null, idToken: null },
+});
 function createAuth() {
   const baseURL = process.env.BETTER_AUTH_URL;
   return betterAuth({
@@ -65,6 +72,10 @@ function createAuth() {
       },
     },
     databaseHooks: {
+      account: {
+        create: { before: dropTokens },
+        update: { before: dropTokens },
+      },
       user: {
         create: {
           before: async (data) =>

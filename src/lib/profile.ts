@@ -30,6 +30,37 @@ const cleanNickname = (nickname: string) => nickname.trim().normalize("NFC");
 export const matchesNickname = (typed: string, nickname: string) =>
   cleanNickname(typed) === cleanNickname(nickname);
 
+/** Tên khiến người khác tưởng là ban quản trị. */
+const reservedNicknames = new Set([
+  "admin",
+  "administrator",
+  "bqt",
+  "banquantri",
+  "hethong",
+  "hotro",
+  "moderator",
+  "quantrivien",
+  "support",
+  "system",
+  "vnudocs",
+]);
+const reservedPattern = /administrator|banquantri|quantrivien|vnudocs/;
+
+function isReservedNickname(nickname: string): boolean {
+  const plain = nickname
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replaceAll("đ", "d");
+  const letters = plain.replace(/[^a-z]/g, "");
+  return (
+    reservedNicknames.has(letters) ||
+    reservedPattern.test(letters) ||
+    // "admin.k70" bị chặn, "badminton" thì không.
+    plain.split(/[^a-z]+/).some((word) => reservedNicknames.has(word))
+  );
+}
+
 export function getNicknameError(value: string): string | undefined {
   const nickname = cleanNickname(value);
   const length = [...nickname].length;
@@ -37,11 +68,18 @@ export function getNicknameError(value: string): string | undefined {
   if (!/^[\p{L}\p{N}._]+$/u.test(nickname)) {
     return "Nickname chỉ gồm chữ, số, dấu chấm và gạch dưới, không có khoảng trắng.";
   }
+  // Chữ Kirin hay Hy Lạp trông giống hệt chữ Latin nên dễ dùng để giả tên.
+  if (!/^[\p{Script=Latin}0-9._]+$/u.test(nickname)) {
+    return "Nickname chỉ dùng chữ cái Latin và chữ số thường.";
+  }
   if (length < NICKNAME_MIN) {
     return `Nickname cần ít nhất ${NICKNAME_MIN} ký tự.`;
   }
   if (length > NICKNAME_MAX) {
     return `Nickname dài tối đa ${NICKNAME_MAX} ký tự, đang có ${length}.`;
+  }
+  if (isReservedNickname(nickname)) {
+    return "Nickname này dành cho ban quản trị. Chọn tên khác nhé.";
   }
 }
 

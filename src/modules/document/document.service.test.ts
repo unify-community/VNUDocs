@@ -46,7 +46,7 @@ describe("GET /api/documents/{id}/view", () => {
     ["pending", 401, 403, 200, 200],
     ["hidden", 404, 404, 200, 200],
     ["rejected", 404, 404, 200, 404],
-    ["removed", 404, 404, 200, 404],
+    ["removed", 404, 404, 404, 404],
   ])("bài %s", async (status, guest, other, owner, admin) => {
     stub(status);
     expect((await open()).status).toBe(guest);

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getContentSecurityPolicy } from "./src/lib/content-security-policy";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -16,7 +17,16 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Content-Security-Policy",
-            value: "base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+            value: getContentSecurityPolicy({
+              isDev: process.env.NODE_ENV === "development",
+              r2AccountId: process.env.R2_ACCOUNT_ID,
+              sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+            }),
+          },
+          // Trình duyệt bỏ qua dòng này khi mở bằng http, như ở localhost.
+          {
+            key: "Strict-Transport-Security",
+            value: "max-age=63072000",
           },
         ],
       },

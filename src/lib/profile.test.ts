@@ -18,12 +18,17 @@ const draft: ProfileDraft = {
 };
 
 describe("getNicknameError", () => {
-  it.each(["abc", "sinhvien.mau_01", "Bình", "a".repeat(24), "21020001"])(
-    "nhận %s",
-    (nickname) => {
-      expect(getNicknameError(nickname)).toBeUndefined();
-    },
-  );
+  it.each([
+    "abc",
+    "sinhvien.mau_01",
+    "Bình",
+    "a".repeat(24),
+    "21020001",
+    "badminton",
+    "Đăng.K70",
+  ])("nhận %s", (nickname) => {
+    expect(getNicknameError(nickname)).toBeUndefined();
+  });
 
   it("tính chữ có dấu tổ hợp là một ký tự", () => {
     expect(getNicknameError("ế".normalize("NFD").repeat(24))).toBeUndefined();
@@ -38,6 +43,12 @@ describe("getNicknameError", () => {
     "a-b-c",
     "ten@vnu",
     "abc!",
+    "аdmin", // chữ "а" Kirin
+    "admin",
+    "Admin.K70",
+    "a_d_m_i_n",
+    "quản.trị.viên",
+    "VNUDocs_hotro",
   ])("báo lỗi với %j", (nickname) => {
     expect(getNicknameError(nickname)).toBeTypeOf("string");
   });

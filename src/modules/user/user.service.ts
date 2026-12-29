@@ -25,7 +25,7 @@ import {
   exportAccountData,
   deleteAccountData,
 } from "./user.repository";
-import type { Access, ProfilePatch } from "./user.types";
+import type { Access, Onboarding, ProfilePatch } from "./user.types";
 import {
   onboardingSchema,
   profilePatchSchema,
@@ -132,15 +132,33 @@ export async function member(req: Request, mode: Access = "active") {
     ready,
   };
 }
+/** Bị khóa vẫn được đồng ý lại với điều khoản mới, miễn giữ nguyên hồ sơ. */
+function keepsProfile(
+  current: Awaited<ReturnType<typeof member>>,
+  input: Onboarding,
+) {
+  return (
+    input.school === current.school &&
+    input.nickname === current.nickname &&
+    input.faculty === current.faculty &&
+    input.cohort === current.cohort &&
+    (!input.showOnLeaderboard || current.showOnLeaderboard)
+  );
+}
 export async function onboard(req: Request) {
-  const { id } = await member(req, "profile");
+  const current = await member(req, "profile");
+  const { id } = current;
+  await rate("onboard", id, 10);
   const input = onboardingSchema.parse(await req.json());
+  if (isLocked(current.lock) && !keepsProfile(current, input))
+    throw new Failure(403, "ACCESS_DENIED");
   await saveProfile(id, input, TERMS_VERSION);
   return member(req, "profile");
 }
 /** Sửa hồ sơ đã có, không ghi thêm lần đồng ý nào. */
 export async function patchAccount(req: Request) {
   const { id, lock, ...current } = await member(req, "reader");
+  await rate("profile", id, 20);
   const patch = profilePatchSchema.parse(await req.json());
   if (isLocked(lock) && !canPatchWhileLocked(patch))
     throw new Failure(403, "ACCESS_DENIED");
@@ -156,6 +174,7 @@ export async function patchAccount(req: Request) {
 }
 export async function withdraw(req: Request) {
   const { id } = await member(req, "profile");
+  await rate("withdraw", id, 10);
   await withdrawPrivacy(id);
 }
 export async function consentHistory(req: Request) {
@@ -170,10 +189,12 @@ export async function consentHistory(req: Request) {
 }
 export async function exportAccount(req: Request) {
   const { id } = await member(req, "profile");
+  await rate("export", id, 5);
   return exportAccountData(id);
 }
 export async function deleteAccount(req: Request) {
   const { id } = await member(req, "profile");
+  await rate("delete-account", id, 5);
   const { documents } = deleteAccountSchema.parse(await req.json());
   const keys = await deleteAccountData(id, documents);
   for (const key of keys) {

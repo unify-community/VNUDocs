@@ -1,5 +1,6 @@
 import { member } from "@/modules/user/user.service";
 import { Failure } from "@/lib/server/http";
+import { purgeRemoved } from "@/modules/document/document.service";
 import { withSchool } from "@/modules/document/document.view";
 import {
   decide,
@@ -34,4 +35,5 @@ export async function removeDocument(req: Request, id: string) {
     !(await markRemoved(id, actor.role === "admin" ? null : actor.id, actor.id))
   )
     throw new Failure(404, "DOCUMENT");
+  await purgeRemoved(id);
 }

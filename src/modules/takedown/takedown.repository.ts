@@ -13,6 +13,12 @@ import { Failure } from "@/lib/server/http";
 import { getCounterDeadline } from "@/lib/takedown";
 import { assertActionAllowed, assertCounterOpen } from "./takedown.rules";
 
+const receipt = {
+  id: takedowns.id,
+  track: takedowns.track,
+  status: takedowns.status,
+  receivedAt: takedowns.receivedAt,
+};
 export function createTakedown(input: {
   documentId: string;
   track: "A" | "B";
@@ -25,16 +31,41 @@ export function createTakedown(input: {
     const [doc] = await tx
       .select({ id: d.id })
       .from(d)
-      .where(and(eq(d.id, input.documentId), ne(d.status, "removed")))
-      .for("share");
+      .where(
+        and(
+          eq(d.id, input.documentId),
+          // Bài chưa duyệt không công khai nên không ai ngoài người đăng biết.
+          inArray(d.status, ["published", "hidden"]),
+        ),
+      )
+      .for("update");
     if (!doc) throw new Failure(404, "DOCUMENT");
     const { evidence, ...record } = input;
-    const [created] = await tx.insert(takedowns).values(record).returning({
-      id: takedowns.id,
-      track: takedowns.track,
-      status: takedowns.status,
-      receivedAt: takedowns.receivedAt,
-    });
+    // Gửi lại y hệt thì trả về hồ sơ đang chờ, không mở thêm hồ sơ trùng.
+    const waiting = await tx
+      .select({ ...receipt, evidence: evidenceOfCase })
+      .from(takedowns)
+      .where(
+        and(
+          eq(takedowns.documentId, record.documentId),
+          eq(takedowns.status, "received"),
+          eq(takedowns.track, record.track),
+          eq(takedowns.requesterType, record.requesterType),
+          eq(takedowns.requester, record.requester),
+          eq(takedowns.reason, record.reason),
+        ),
+      );
+    const same = waiting.find(
+      (row) => JSON.stringify(row.evidence) === JSON.stringify(evidence),
+    );
+    if (same) {
+      const { id, track, status, receivedAt } = same;
+      return { id, track, status, receivedAt };
+    }
+    const [created] = await tx
+      .insert(takedowns)
+      .values(record)
+      .returning(receipt);
     if (evidence.length)
       await tx.insert(takedownEvidence).values(
         evidence.map((item, index) => ({
@@ -186,6 +217,7 @@ export function applyTakedownAction(
         .where(eq(takedowns.id, id))
         .returning({
           id: takedowns.id,
+          documentId: takedowns.documentId,
           status: takedowns.status,
           hiddenAt: takedowns.hiddenAt,
           counterDeadlineAt: takedowns.counterDeadlineAt,
@@ -226,6 +258,7 @@ export function applyTakedownAction(
         .where(eq(takedowns.id, id))
         .returning({
           id: takedowns.id,
+          documentId: takedowns.documentId,
           status: takedowns.status,
           restoredAt: takedowns.restoredAt,
           resolvedAt: takedowns.resolvedAt,
@@ -248,6 +281,7 @@ export function applyTakedownAction(
         .where(eq(takedowns.id, id))
         .returning({
           id: takedowns.id,
+          documentId: takedowns.documentId,
           status: takedowns.status,
           resolvedAt: takedowns.resolvedAt,
         });
@@ -264,6 +298,7 @@ export function applyTakedownAction(
       .where(eq(takedowns.id, id))
       .returning({
         id: takedowns.id,
+        documentId: takedowns.documentId,
         status: takedowns.status,
         resolvedAt: takedowns.resolvedAt,
       });
