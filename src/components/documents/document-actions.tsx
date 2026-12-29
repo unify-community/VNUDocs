@@ -46,7 +46,13 @@ const popupProps = ({ isGuest }: AccountGate) =>
 
 function VoteButtons({ document }: { document: ActionsDocument }) {
   const { user } = useSession();
-  const { choice, upvotes, downvotes, toggleVote } = useVote(document);
+  const {
+    isOwn: ownsDocument,
+    choice,
+    upvotes,
+    downvotes,
+    toggleVote,
+  } = useVote(document);
   const gate = useAccountGate({
     title: "Đăng nhập để vote",
     reason:
@@ -61,7 +67,8 @@ function VoteButtons({ document }: { document: ActionsDocument }) {
       );
     });
   const reasonId = useId();
-  const isOwn = user !== null && user.id === document.uploaderId;
+  const isOwn =
+    ownsDocument || (user !== null && user.id === document.uploaderId);
   const shared = {
     isDisabled: isOwn,
     "aria-describedby": isOwn ? reasonId : undefined,

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { revalidateTag } from "next/cache";
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 import { TERMS_VERSION } from "@/lib/legal";
 
 const repository = vi.hoisted(() => ({
@@ -59,6 +61,9 @@ describe("PATCH /api/account", () => {
     signInAs({});
     const response = await PATCH(send("PATCH", { cohort: " K71 " }), {});
     expect(response.status).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledWith("public-identity", {
+      expire: 0,
+    });
     expect(repository.updateProfile).toHaveBeenCalledWith("an", {
       cohort: "K71",
     });

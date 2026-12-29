@@ -1,5 +1,6 @@
 import { drizzle } from "drizzle-orm/pg-proxy";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn() }));
 import { TERMS_VERSION } from "@/lib/legal";
 
 /** Người đang đăng nhập. Bài và hồ sơ trong mọi yêu cầu là của người khác. */

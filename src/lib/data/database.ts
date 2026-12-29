@@ -11,7 +11,8 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
-import { cacheLife } from "next/cache";
+import { PUBLIC_IDENTITY_TAG } from "../public-identity";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { db } from "@/db";
 import { courseFamily } from "@/db/projections";
@@ -226,6 +227,7 @@ async function readDocuments({
 }: DocumentFilters): Promise<DocumentView[]> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   const match = query === undefined ? undefined : await matchQuery(query);
   if (match === null) return [];
   const order: SQL[] = [];
@@ -298,6 +300,7 @@ async function readRecentDocuments(
 ): Promise<DocumentView[]> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   // Tháng được chọn từ mọi loại tài liệu, rồi mới lọc theo loại.
   const recent = sql`(
     with published as (
@@ -355,6 +358,7 @@ export async function getPublishedDocumentDates() {
 async function readDocument(id: string): Promise<DocumentView | null> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   const rows = await selectDocuments().where(and(isPublished, eq(d.id, id)));
   return (await toViews(rows))[0] ?? null;
 }
@@ -370,6 +374,7 @@ export async function getDocumentById(
 async function readProfile(id: string): Promise<PublicProfile | null> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   // Không đọc cột name và image: đó là tên và ảnh của tài khoản Google.
   const [row] = await db
     .select({
@@ -379,7 +384,7 @@ async function readProfile(id: string): Promise<PublicProfile | null> {
       school: user.school,
     })
     .from(user)
-    .where(eq(user.id, id));
+    .where(and(eq(user.id, id), eq(user.showOnLeaderboard, true)));
   if (!row?.nickname || row.school === null) return null;
   return { ...row, nickname: row.nickname, school: toSchool(row.school) };
 }
@@ -394,6 +399,7 @@ export async function getUploader({
 async function readRelated(id: string, limit: number): Promise<DocumentView[]> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   const current = await readDocument(id);
   if (current === null) return [];
   const { slug, name, school } = current.course;
@@ -462,6 +468,7 @@ export async function getRankingTerms(): Promise<RankingTerm[]> {
 async function readLeaderboard(term: string): Promise<LeaderboardEntry[]> {
   "use cache";
   cacheLife(SHORT);
+  cacheTag(PUBLIC_IDENTITY_TAG);
   const search = new URLSearchParams({
     term,
     limit: String(LEADERBOARD_SIZE),

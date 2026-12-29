@@ -16,6 +16,7 @@ import { createSyncedStore } from "./synced-store";
 const votes = createSyncedStore<VoteChoice>();
 /** Vote đã nằm trong số đếm của trang, theo tài liệu và số đếm đó. */
 const countedVotes = createSyncedStore<VoteChoice>();
+const ownership = createSyncedStore<boolean>();
 const bookmarks = createSyncedStore<boolean>();
 const reports = createSyncedStore<boolean>();
 const loading = new Map<string, Promise<VoteChoice>>();
@@ -27,10 +28,12 @@ export function loadInteraction(
 ): Promise<VoteChoice> {
   const running = loading.get(key);
   if (running !== undefined) return running;
+  const setOwner = ownership.startLoad(key);
   const setVote = votes.startLoad(key);
   const setBookmark = bookmarks.startLoad(key);
   const result = getInteraction(documentId)
-    .then(({ vote, bookmarked }) => {
+    .then(({ vote, bookmarked, isOwn }) => {
+      setOwner(isOwn);
       setVote(vote ?? 0);
       setBookmark(bookmarked);
       return vote ?? 0;
@@ -59,6 +62,7 @@ export function useAccountVote({
 }) {
   const key = useAccountKey(id);
   const countKey = key === null ? null : `${key}:${upvotes}:${downvotes}`;
+  const isOwn = ownership.useItem(key) ?? false;
   const choice = votes.useItem(key) ?? 0;
   const counted = countedVotes.useItem(countKey) ?? choice;
   useEffect(() => {
@@ -75,6 +79,7 @@ export function useAccountVote({
     );
   }, [key, countKey, id]);
   return {
+    isOwn,
     choice,
     ...countVotes({ upvotes, downvotes }, counted, choice),
     /** Bấm lại lựa chọn đang có thì bỏ vote. */

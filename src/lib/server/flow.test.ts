@@ -382,6 +382,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await saved(req("student"), {})).json()).toEqual([]);
     expect(await (await state(req("admin"), ctx)).json()).toEqual({
       vote: 1,
+      isOwn: false,
       bookmarked: true,
     });
     const board = async () => (await (await ranking(req(), {})).json()).entries;
@@ -430,6 +431,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     ).toBe(204);
     expect(await (await state(req("admin"), ctx)).json()).toEqual({
       vote: null,
+      isOwn: false,
       bookmarked: false,
     });
     const viewed = await view(req(), ctx);
@@ -830,7 +832,11 @@ it.runIf(process.env.VNU_TEST_URL)(
       ).status,
     ).toBe(200);
     expect(revalidateTag).toHaveBeenCalledWith("course-catalog", { expire: 0 });
-    expect(revalidateTag).toHaveBeenCalledTimes(2);
+    expect(
+      vi
+        .mocked(revalidateTag)
+        .mock.calls.filter(([tag]) => tag === "course-catalog"),
+    ).toHaveLength(2);
     expect((await adminRequests(req("admin"), {})).status).toBe(200);
     expect((await adminUsers(req("admin"), {})).status).toBe(200);
     // Admin cannot lock themselves

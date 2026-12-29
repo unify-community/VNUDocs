@@ -205,6 +205,7 @@ const toRequestPath = (slug: string) =>
   `courses/${encodeURIComponent(slug)}/request`;
 
 export interface Interaction {
+  isOwn: boolean;
   vote: VoteValue | null;
   bookmarked: boolean;
 }

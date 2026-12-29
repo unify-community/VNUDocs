@@ -165,4 +165,5 @@ export const consentActionLabels: Record<ConsentAction, string> = {
   withdrawn: "Đã rút đồng ý",
 };
 
+export const anonymousUserLabel = "Người dùng ẩn danh";
 export const deletedUserLabel = "Người dùng đã xóa tài khoản";

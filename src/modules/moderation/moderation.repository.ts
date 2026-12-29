@@ -16,7 +16,11 @@ export function pendingQueue(
   offset: number,
 ) {
   return db
-    .select(documentViewColumns)
+    .select({
+      ...documentViewColumns,
+      uploaderId: d.uploaderId,
+      uploaderNickname: uploader.nickname,
+    })
     .from(d)
     .innerJoin(courses, eq(courses.slug, d.courseSlug))
     .leftJoin(uploader, eq(uploader.id, d.uploaderId))

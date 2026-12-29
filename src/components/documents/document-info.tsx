@@ -25,7 +25,7 @@ export function DocumentInfo({
   uploader,
 }: {
   document: DocumentView;
-  /** null khi người đăng đã xóa tài khoản. */
+  /** null khi ẩn danh hoặc đã xóa tài khoản. */
   uploader: PublicProfile | null;
 }) {
   return (
@@ -57,7 +57,11 @@ export function DocumentInfo({
             weight="semibold"
             className="wrap-anywhere"
           >
-            {uploader?.nickname ?? deletedUserLabel}
+            {uploader?.nickname ??
+              (document.uploaderId === null
+                ? document.uploaderNickname
+                : null) ??
+              deletedUserLabel}
           </Text>
           <Text as="p" display="block" color="secondary">
             {uploader === null

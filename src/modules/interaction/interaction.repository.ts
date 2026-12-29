@@ -110,6 +110,7 @@ export function myInteraction(userId: string, id: string) {
   return db
     .select({
       vote: votes.value,
+      isOwn: sql<boolean>`${d.uploaderId} is not distinct from ${userId}`,
       bookmarked: sql<boolean>`${bookmarks.userId} is not null`,
     })
     .from(d)

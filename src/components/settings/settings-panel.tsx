@@ -22,11 +22,12 @@ import { ProfileForm } from "./profile-form";
 const sections = {
   profile: {
     title: "Hồ sơ",
-    description: "Mọi người thấy ảnh, nickname và trường của bạn.",
+    description: "Bạn có thể chọn hiển thị danh tính bên dưới.",
   },
   leaderboard: {
-    title: "Bảng xếp hạng",
-    description: "Tắt lúc nào cũng được, điểm của bạn vẫn giữ.",
+    title: "Quyền riêng tư",
+    description:
+      "Áp dụng cho cả tài liệu cũ và mới. Quản trị viên vẫn biết người đăng.",
   },
   consents: {
     title: "Những gì bạn đã đồng ý",
@@ -177,11 +178,11 @@ function LeaderboardSwitch({
 
   return (
     <Switch
-      label="Hiện tôi trên bảng xếp hạng"
+      label="Hiển thị danh tính công khai"
       description={
         isShown
-          ? "Mọi người thấy nickname, trường và điểm của bạn."
-          : "Tên bạn đang được ẩn. Điểm của bạn vẫn giữ và vẫn tăng."
+          ? "Nickname, ảnh và trường hiện trên mọi tài liệu bạn đã đăng và trên bảng xếp hạng cùng điểm của bạn."
+          : "Bạn đăng ẩn danh và không xuất hiện trên bảng xếp hạng. Điểm vẫn được tích lũy."
       }
       labelPosition="start"
       labelSpacing="spread"
