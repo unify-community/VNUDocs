@@ -36,8 +36,11 @@ export async function humanToken(action: string, signal?: AbortSignal) {
   const widget = await loadWidget();
   signal?.throwIfAborted();
   const modal = document.createElement("dialog");
+  modal.className = "turnstile-dialog";
   const target = document.createElement("section");
+  target.className = "turnstile-widget";
   const cancel = document.createElement("button");
+  cancel.className = "turnstile-cancel";
   cancel.type = "button";
   cancel.textContent = "Hủy xác minh";
   modal.setAttribute("aria-label", "Xác minh người dùng");
