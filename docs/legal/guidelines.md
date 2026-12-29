@@ -1,10 +1,6 @@
-<!-- [NỘI BỘ - XÓA KHỐI NÀY TRƯỚC KHI ĐĂNG LÊN WEB]
-Đã điền email liên hệ. Xóa khối ghi chú này và điền [Ngày/Tháng/Năm] trước khi đăng lên web chính thức.
--->
-
 # Quy Chuẩn Nội Dung Cộng Đồng (Content Guidelines)
 
-**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
 
 Tài liệu này là một phần không tách rời của [Điều khoản sử dụng](/terms). Mọi tài liệu tải lên **VNUDocs** phải tuân thủ đầy đủ các quy chuẩn dưới đây.
 
@@ -58,4 +54,4 @@ Nếu phát hiện tài liệu vi phạm Quy chuẩn này:
 - **Người dùng đã đăng nhập:** Bấm nút **Báo cáo (Report)** ngay trên trang tài liệu.
 - **Khách truy cập / Giảng viên / Tổ chức / Người không có tài khoản:** Gửi thông báo qua biểu mẫu công khai tại `/takedown` hoặc email `Sovereignos.contact@gmail.com`.
 
-Mọi yêu cầu liên quan đến đề thi bảo mật, lộ dữ liệu cá nhân hoặc mã độc sẽ được **ẩn ngay lập tức** mà không chờ quy trình phản đối bản quyền. Các yêu cầu bản quyền khác được xử lý theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+Mọi yêu cầu liên quan đến đề thi bảo mật, lộ dữ liệu cá nhân hoặc mã độc sẽ được **ẩn ngay lập tức** mà không chờ quy trình phản đối bản quyền. Các yêu cầu bản quyền khác được xử lý theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).

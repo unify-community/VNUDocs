@@ -1,6 +1,6 @@
 # Điều Khoản Sử Dụng (Terms of Service)
 
-**Ngày cập nhật:** `[Ngày/Tháng/Năm]` — **Ngày có hiệu lực:** `[Ngày/Tháng/Năm]` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
 
 ---
 
@@ -40,7 +40,7 @@
 
 ### 3.3. Kiểm duyệt, Xử lý vi phạm & Khiếu nại khi bị khóa tài khoản
 - Tài liệu mới tải lên sẽ ở trạng thái chờ duyệt (`pending`) và được ban quản trị kiểm tra sơ bộ trước khi hiển thị công khai (`published`). Tài liệu không đạt sẽ bị từ chối (`rejected`) kèm lý do. Tệp bị từ chối được giữ 30 ngày để người đăng sửa và gửi lại, quá hạn sẽ tự động bị xóa.
-- Ban quản trị có quyền tạm ẩn ngay hoặc gỡ bỏ tài liệu vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+- Ban quản trị có quyền tạm ẩn ngay hoặc gỡ bỏ tài liệu vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).
 - **Chế tài xử lý tài khoản (thống nhất 3 mức):**
   1. **Vi phạm lần đầu (mức độ nhẹ):** Ẩn/xóa tài liệu vi phạm + Gửi cảnh cáo.
   2. **Tái phạm:** Xóa tài liệu + **Khóa tài khoản tạm thời** (từ 7 đến 30 ngày tùy mức độ).
@@ -59,12 +59,13 @@ Ngoài các loại tài liệu bị cấm nêu tại [Quy chuẩn nội dung](/g
 - Sử dụng công cụ tự động (bot, script, crawler) để tải hàng loạt tài liệu hoặc spam yêu cầu lên hệ thống.
 - Lợi dụng chức năng Báo cáo (Report) hoặc quy trình Takedown để báo cáo sai sự thật, quấy rối người dùng khác.
 - Cố tình vượt qua giới hạn tải lên/tải xuống (rate limit), giả mạo loại tệp hoặc can thiệp trái phép vào hạ tầng lưu trữ.
+- Sao chép, thu thập hàng loạt hoặc sử dụng lại tài liệu tải từ VNUDocs cho mục đích thương mại (bán lại, đóng gói vào dịch vụ/khóa học trả phí hoặc phân phối lại thu lợi).
 
 ## 5. Miễn trừ trách nhiệm
 
 - VNUDocs là nền tảng lưu trữ trung gian cho nội dung do người dùng tự đóng góp, không bảo đảm tính chính xác, đầy đủ hay cập nhật của mọi tài liệu, bài giải hay ghi chú trên hệ thống.
 - Người dùng tự chịu rủi ro khi tham khảo và sử dụng tài liệu học tập trên VNUDocs. **Trong phạm vi tối đa pháp luật cho phép**, người vận hành VNUDocs không chịu trách nhiệm đối với bất kỳ thiệt hại trực tiếp hay gián tiếp nào phát sinh từ việc sử dụng hoặc không thể sử dụng tài liệu trên nền tảng.
-- VNUDocs tiếp nhận và xử lý yêu cầu gỡ bỏ nội dung vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown).
+- VNUDocs tiếp nhận và xử lý yêu cầu gỡ bỏ nội dung vi phạm theo [Chính sách Gỡ bỏ Nội dung](/takedown-policy).
 
 ## 6. Thay đổi điều khoản & Ngừng hoạt động nền tảng
 
