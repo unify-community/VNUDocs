@@ -42,6 +42,15 @@ import {
   performAction,
   useTakedownRecords,
 } from "@/lib/session/takedown-store";
+import {
+  changeMockFeedback,
+  deleteMockFeedback,
+  useMockFeedback,
+} from "@/lib/session/feedback-store";
+import { getSecuritySeed, visitSeeds } from "@/lib/session/mock-source";
+import { useSession } from "@/lib/session/session-provider";
+import type { FeedbackFilter } from "@/lib/feedback";
+import type { SecurityPeriod, SecurityReport } from "@/lib/security";
 import type { Course, Report, TakedownRequest, User } from "@/lib/types";
 import { useAdminData } from "./admin-context";
 import type {
@@ -50,6 +59,7 @@ import type {
   AdminCase,
   AdminCases,
   AdminCourseList,
+  AdminInbox,
   AdminReport,
   AdminReports,
   AdminSummary,
@@ -166,17 +176,17 @@ export function useMockAdmin(source: AdminSource) {
 }
 export type MockAdmin = ReturnType<typeof useMockAdmin>;
 
-export function toMockSummary({
-  pendingDocuments,
-  cases,
-  reports,
-}: MockAdmin): Loaded<AdminSummary> {
+export function toMockSummary(
+  { pendingDocuments, cases, reports }: MockAdmin,
+  feedbackCount: number,
+): Loaded<AdminSummary> {
   const openCases = cases.filter(isOpenCase);
   const openReports = reports.filter(({ status }) => status === "open");
   return toReady({
     documentCount: pendingDocuments.length,
     reportCount: openReports.length,
     caseCount: openCases.length,
+    feedbackCount,
     documents: pendingDocuments,
     reports: openReports,
     cases: openCases,
@@ -214,6 +224,8 @@ function toMockStats({ documents, users, courses }: MockAdmin): AdminStats {
       },
       mockNow,
     ),
+    visits: [...visitSeeds],
+    visitsSince: visitSeeds[0]?.day ?? null,
     statuses: countBy(documents.map((item) => item.status)).map(
       ([status, count]) => ({ status, count }),
     ),
@@ -252,6 +264,33 @@ function useMock(): MockAdmin {
   const { mock } = useAdminData();
   if (mock === null) throw new Error("Thiếu dữ liệu mẫu");
   return mock;
+}
+
+export function useSecurity(days: SecurityPeriod): Loaded<SecurityReport> {
+  if (getSecuritySeed === null) throw new Error("Thiếu dữ liệu mẫu");
+  return toReady(getSecuritySeed(days));
+}
+
+export const useNewFeedbackCount = () =>
+  useMockFeedback(null).filter(({ status }) => status === "new").length;
+
+export function useInbox(
+  id: string | null,
+  { status, kind }: FeedbackFilter,
+): AdminInbox {
+  const nickname = useSession().user?.nickname ?? null;
+  const items = useMockFeedback(nickname).filter(
+    (item) =>
+      item.id === id ||
+      ((status === null || item.status === status) &&
+        (kind === null || item.kind === kind)),
+  );
+  return {
+    list: toList(items),
+    change: async (feedbackId, change) =>
+      changeMockFeedback(feedbackId, change),
+    remove: async (feedbackId) => deleteMockFeedback(feedbackId),
+  };
 }
 
 export const usePendingDocuments = (): PendingDocuments => ({

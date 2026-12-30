@@ -1,4 +1,5 @@
 import type { AdminAnnouncement, AnnouncementDraft } from "@/lib/notices";
+import type { AdminFeedback, FeedbackChange } from "@/lib/feedback";
 import type { Loaded } from "@/components/use-loaded";
 import type {
   CaseUploader,
@@ -25,6 +26,8 @@ export interface AdminSummary {
   documentCount: number;
   reportCount: number;
   caseCount: number;
+  /** Thư góp ý chưa ai đọc. */
+  feedbackCount: number;
   documents: OverviewResponse["queue"]["documents"];
   reports: OverviewResponse["queue"]["reports"];
   cases: (TakedownRecord & { id: string; title: string })[];
@@ -74,6 +77,13 @@ export interface AdminCases {
     action: TakedownAction,
     options: { reason?: string; isNotified?: boolean },
   ) => Promise<void>;
+}
+
+export interface AdminInbox {
+  /** Mới gửi đứng trước. */
+  list: AdminList<AdminFeedback>;
+  change: (id: string, change: FeedbackChange) => Promise<void>;
+  remove: (id: string) => Promise<void>;
 }
 
 export interface AdminReports {

@@ -1,16 +1,20 @@
 import { useCallback, useState } from "react";
 import { useLoaded, type Loaded } from "@/components/use-loaded";
 import {
+  changeFeedback,
   closeReport,
   createCourse,
   deleteAnnouncement,
+  deleteFeedback,
   deleteUserAvatar,
   getAdminAnnouncements,
   getAllUsers,
+  getFeedbackPage,
   getOpenedCaseId,
   getOverview,
   getPendingPage,
   getReportPage,
+  getSecurityReport,
   getStats,
   getRequestedCourses,
   getTakedownPage,
@@ -25,6 +29,8 @@ import {
 } from "@/lib/admin-api";
 import { toLockChange } from "@/lib/admin-forms";
 import { toAnnouncementInput } from "@/lib/notices";
+import type { FeedbackFilter } from "@/lib/feedback";
+import type { SecurityPeriod } from "@/lib/security";
 import { applyCourseChanges } from "@/lib/session/admin-changes";
 import { getReceivedDeadline, toTakedownRecord } from "@/lib/takedown";
 import type { Course } from "@/lib/types";
@@ -35,6 +41,7 @@ import type {
   AdminCase,
   AdminCases,
   AdminCourseList,
+  AdminInbox,
   AdminReport,
   AdminReports,
   AdminSummary,
@@ -50,6 +57,7 @@ async function loadSummary(signal: AbortSignal): Promise<AdminSummary> {
     documentCount: counts.pendingDocuments,
     reportCount: counts.openReports,
     caseCount: counts.openTakedowns,
+    feedbackCount: counts.newFeedback,
     documents: queue.documents,
     reports: queue.reports,
     cases: queue.cases.map((item) => ({
@@ -62,6 +70,47 @@ async function loadSummary(signal: AbortSignal): Promise<AdminSummary> {
 export const useSummary = (): Loaded<AdminSummary> => useLoaded(loadSummary);
 
 export const useStats = () => useLoaded(getStats);
+
+export const useSecurity = (days: SecurityPeriod) =>
+  useLoaded(
+    useCallback(
+      (signal: AbortSignal) => getSecurityReport(days, signal),
+      [days],
+    ),
+  );
+
+export function useInbox(
+  id: string | null,
+  { status, kind }: FeedbackFilter,
+): AdminInbox {
+  const { reloadSummary } = useAdminData();
+  const getPage = useCallback(
+    (query: string, signal?: AbortSignal) => {
+      const params = new URLSearchParams(query);
+      // Mở thẳng một thư theo mã thì không lọc.
+      if (!params.has("id")) {
+        if (status !== null) params.set("status", status);
+        if (kind !== null) params.set("kind", kind);
+      }
+      return getFeedbackPage(params.toString(), signal);
+    },
+    [status, kind],
+  );
+  const list = useLinkedList(getPage, id);
+  return {
+    list,
+    change: async (feedbackId, change) => {
+      await changeFeedback(feedbackId, change);
+      await list.refresh(feedbackId);
+      reloadSummary();
+    },
+    remove: async (feedbackId) => {
+      await deleteFeedback(feedbackId);
+      list.remove(feedbackId);
+      reloadSummary();
+    },
+  };
+}
 
 export function usePendingDocuments(id: string | null): PendingDocuments {
   const { reloadSummary } = useAdminData();

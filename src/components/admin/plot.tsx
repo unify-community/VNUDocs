@@ -44,6 +44,8 @@ interface TipLine {
 }
 
 const MAX_LABELS = 5;
+/** Ít mốc thì mốc nào cũng có chữ. */
+const ALL_LABELS = 8;
 
 /**
  * Trục, đường kẻ và ô số khi rê chuột hoặc chạm. Bàn phím dùng phím mũi tên để
@@ -53,21 +55,20 @@ export function Plot({
   label,
   ticks,
   max,
-  isSmall = false,
   describe,
   children,
 }: {
   label: string;
   ticks: readonly Tick[];
   max: number;
-  isSmall?: boolean;
   /** Các dòng trong ô số của một mốc. */
   describe: (index: number) => TipLine[];
   children: (active: number | null) => ReactNode;
 }) {
   const [active, setActive] = useState<number | null>(null);
   const last = ticks.length - 1;
-  const labelStep = Math.ceil(ticks.length / (isSmall ? 3 : MAX_LABELS));
+  const labelStep =
+    ticks.length <= ALL_LABELS ? 1 : Math.ceil(ticks.length / MAX_LABELS);
 
   const pick = ({ clientX, currentTarget }: PointerEvent<HTMLDivElement>) => {
     const { left, width } = currentTarget.getBoundingClientRect();
@@ -94,7 +95,6 @@ export function Plot({
         role="group"
         aria-label={`${label}. Dùng phím mũi tên để xem từng mốc.`}
         tabIndex={0}
-        data-small={isSmall || undefined}
         onKeyDown={move}
         onFocus={() => setActive((current) => current ?? last)}
         onBlur={() => setActive(null)}
@@ -103,7 +103,7 @@ export function Plot({
         onPointerLeave={() => setActive(null)}
         className="week-plot"
       >
-        {(isSmall ? [1, 0] : [1, 0.5, 0]).map((level) => (
+        {[1, 0.5, 0].map((level) => (
           <span
             key={level}
             aria-hidden
@@ -170,58 +170,67 @@ const describeSeries = (series: readonly Series[]) => (index: number) =>
     tone: series.length > 1 ? tone : undefined,
   }));
 
-/** Cột chồng nhau. Một chuỗi thì thành cột thường. */
-export function StackedColumns({
+/**
+ * Mỗi mốc một cột, chỉ một màu. Cột cao nhất đậm hơn và có số ngay trên đầu,
+ * nên nhìn qua là biết lúc nào nhiều nhất và nhiều bao nhiêu.
+ */
+export function Columns({
   label,
   ticks,
-  series,
-  isSmall,
+  values,
+  describe,
 }: {
   label: string;
   ticks: readonly Tick[];
-  series: readonly Series[];
-  isSmall?: boolean;
+  values: readonly number[];
+  /** Các dòng trong ô số của một mốc. */
+  describe: (index: number) => string[];
 }) {
-  const totals = ticks.map((_, index) =>
-    series.reduce((total, { values }) => total + (values[index] ?? 0), 0),
-  );
-  const max = getAxisMax(totals);
+  const max = getAxisMax(values);
+  const top = Math.max(...values);
+  const peak = top > 0 ? values.lastIndexOf(top) : -1;
   return (
-    <>
-      {series.length > 1 && <Legend series={series} />}
-      <Plot
-        label={label}
-        ticks={ticks}
-        max={max}
-        isSmall={isSmall}
-        describe={describeSeries(series)}
-      >
-        {(active) => (
-          <div aria-hidden className="week-columns stack-columns">
+    <Plot
+      label={label}
+      ticks={ticks}
+      max={max}
+      describe={(index) => describe(index).map((text) => ({ text }))}
+    >
+      {(active) => (
+        <>
+          <div
+            aria-hidden
+            className="week-columns"
+            style={withVars({ "--count": ticks.length })}
+          >
             {ticks.map(({ key }, index) => (
               <span
                 key={key}
-                data-dim={active !== null && active !== index}
+                data-strong={
+                  active === null ? index === peak : index === active
+                }
                 style={withVars({
-                  "--level": totals[index] / max,
+                  "--level": values[index] / max,
                   "--i": (index / ticks.length) * 12,
                 })}
-              >
-                {series.map(({ label: name, tone, values }) =>
-                  values[index] > 0 ? (
-                    <span
-                      key={name}
-                      data-series={tone}
-                      style={withVars({ "--share": values[index] })}
-                    />
-                  ) : null,
-                )}
-              </span>
+              />
             ))}
           </div>
-        )}
-      </Plot>
-    </>
+          {active === null && peak >= 0 && (
+            <strong
+              aria-hidden
+              className="column-peak"
+              style={withVars({
+                "--at": (peak + 0.5) / ticks.length,
+                "--level": top / max,
+              })}
+            >
+              {formatNumber(top)}
+            </strong>
+          )}
+        </>
+      )}
+    </Plot>
   );
 }
 
@@ -295,29 +304,6 @@ export function LineChart({
   );
 }
 
-/** Đường nhỏ trong thẻ số, chỉ để nhìn chiều hướng. */
-export function Sparkline({ values }: { values: readonly number[] }) {
-  const max = Math.max(1, ...values);
-  const last = Math.max(1, values.length - 1);
-  return (
-    <svg
-      viewBox="0 0 100 24"
-      preserveAspectRatio="none"
-      aria-hidden
-      className="sparkline"
-    >
-      <path
-        d={values
-          .map(
-            (value, index) =>
-              `${index ? "L" : "M"}${(index / last) * 100} ${23 - (value / max) * 22}`,
-          )
-          .join("")}
-      />
-    </svg>
-  );
-}
-
 /** Thanh ngang, nhiều nhất đứng trước. */
 export function RankBars({
   items,
@@ -355,85 +341,157 @@ export function RankBars({
   );
 }
 
-const weekdays = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
-const weekdayNames = [
-  "Thứ hai",
-  "Thứ ba",
-  "Thứ tư",
-  "Thứ năm",
-  "Thứ sáu",
-  "Thứ bảy",
-  "Chủ nhật",
-];
-const SLOT_HOURS = 2;
-const slots = Array.from({ length: 24 / SLOT_HOURS }, (_, i) => i * SLOT_HOURS);
+const DONUT_GAP = 1.2;
 
-/** Bảng nhiệt theo thứ và giờ. Cũng là một bảng thật cho trình đọc màn hình. */
-export function HeatTable({
+/** Vòng tròn chia phần, tối đa bốn phần. Tổng nằm ở giữa, số nằm ở chú giải. */
+export function Donut({
   label,
-  hours,
+  unit,
+  items,
 }: {
   label: string;
-  hours: readonly { weekday: number; hour: number; count: number }[];
+  /** Chữ dưới con số ở giữa. */
+  unit: string;
+  items: readonly {
+    key: string;
+    label: string;
+    count: number;
+    tone: SeriesTone;
+  }[];
 }) {
   const [active, setActive] = useState<string | null>(null);
-  const counts = new Map<string, number>();
-  for (const { weekday, hour, count } of hours) {
-    const key = `${weekday - 1}-${hour - (hour % SLOT_HOURS)}`;
-    counts.set(key, (counts.get(key) ?? 0) + count);
-  }
-  const max = Math.max(1, ...counts.values());
-  const [busiest] = [...counts].toSorted((a, b) => b[1] - a[1]);
-  const shown = active ?? busiest?.[0];
-  const describe = (key: string) => {
-    const [weekday, slot] = key.split("-").map(Number);
-    return `${weekdayNames[weekday]}, ${slot} đến ${slot + SLOT_HOURS} giờ: ${formatNumber(counts.get(key) ?? 0)} yêu cầu`;
-  };
+  const total = items.reduce((sum, { count }) => sum + count, 0);
+  const shown = items.filter(({ count }) => count > 0);
+  const gap = shown.length > 1 ? DONUT_GAP : 0;
+  const picked = items.find(({ key }) => key === active);
+  const toPercent = (count: number) =>
+    total === 0 ? 0 : Math.round((count / total) * 100);
+  const parts = shown.map((item, index) => ({
+    ...item,
+    length: (item.count / total) * 100,
+    start:
+      (shown.slice(0, index).reduce((sum, { count }) => sum + count, 0) /
+        total) *
+      100,
+  }));
   return (
-    <div className="heat">
-      <table aria-label={label}>
-        <thead>
-          <tr>
-            <td />
-            {slots.map((slot) => (
-              <th key={slot} scope="col">
-                <span className="sr-only">Từ </span>
-                {slot}h
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody onPointerLeave={() => setActive(null)}>
-          {weekdays.map((name, weekday) => (
-            <tr key={name}>
-              <th scope="row">{name}</th>
-              {slots.map((slot) => {
-                const key = `${weekday}-${slot}`;
-                const count = counts.get(key) ?? 0;
-                return (
-                  <td
-                    key={slot}
-                    data-active={active === key || undefined}
-                    data-empty={count === 0 || undefined}
-                    style={withVars({ "--level": count / max })}
-                    onPointerEnter={() => setActive(key)}
-                    onPointerDown={() => setActive(key)}
-                  >
-                    <span className="sr-only">{count}</span>
-                  </td>
-                );
-              })}
-            </tr>
+    <div className="donut" onPointerLeave={() => setActive(null)}>
+      <div className="donut-figure">
+        <svg viewBox="0 0 42 42" aria-hidden>
+          <circle cx="21" cy="21" r="15.9155" className="donut-track" />
+          {parts.map(({ key, tone, length, start }) => (
+            <circle
+              key={key}
+              cx="21"
+              cy="21"
+              r="15.9155"
+              pathLength={100}
+              data-series={tone}
+              data-dim={active !== null && active !== key}
+              strokeDasharray={`${Math.max(0.6, length - gap)} 100`}
+              strokeDashoffset={-start - gap / 2}
+              onPointerEnter={() => setActive(key)}
+              onPointerDown={() => setActive(key)}
+              className="donut-part"
+            />
           ))}
-        </tbody>
-      </table>
-      <p aria-hidden className="heat-note">
-        {shown === undefined
-          ? "Chưa có yêu cầu nào bị chặn."
-          : active === null
-            ? `Đông nhất: ${describe(shown)}`
-            : describe(shown)}
-      </p>
+        </svg>
+        <p aria-hidden className="donut-total">
+          <strong>{formatNumber(picked?.count ?? total)}</strong>
+          <span>
+            {picked === undefined ? unit : `${toPercent(picked.count)}%`}
+          </span>
+        </p>
+      </div>
+      <ul aria-label={label} className="share-list">
+        {items.map(({ key, label: name, count, tone }) => (
+          <li
+            key={key}
+            data-dim={active !== null && active !== key}
+            onPointerEnter={() => setActive(key)}
+          >
+            <span aria-hidden data-series={tone} className="share-key" />
+            <span>{name}</span>
+            <strong>{formatNumber(count)}</strong>
+            <span className="share-percent">{toPercent(count)}%</span>
+          </li>
+        ))}
+      </ul>
     </div>
+  );
+}
+
+/** Đã dùng bao nhiêu trên mức cho phép. */
+export function Meter({
+  label,
+  value,
+  max,
+  text,
+}: {
+  label: string;
+  value: number;
+  max: number;
+  text: string;
+}) {
+  const percent = Math.min(100, Math.round((value / max) * 100));
+  return (
+    <div className="meter">
+      <span>{label}</span>
+      <strong>{percent}%</strong>
+      <progress
+        aria-label={label}
+        max={max}
+        value={value}
+        className="request-bar"
+      />
+      <span className="rank-detail">{text}</span>
+    </div>
+  );
+}
+
+/** Mọi con số của biểu đồ, cho ai muốn đọc từng dòng. */
+export function DataTable({
+  summary,
+  heads,
+  rows,
+}: {
+  summary: string;
+  heads: readonly string[];
+  rows: readonly { key: string; cells: readonly (string | number)[] }[];
+}) {
+  return (
+    <details className="stats-table">
+      <summary>{summary}</summary>
+      <div
+        className="stats-table-scroll"
+        tabIndex={0}
+        role="group"
+        aria-label={summary}
+      >
+        <table>
+          <thead>
+            <tr>
+              {heads.map((head) => (
+                <th key={head} scope="col">
+                  {head}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ key, cells: [head, ...cells] }) => (
+              <tr key={key}>
+                <th scope="row">{head}</th>
+                {cells.map((cell, index) => (
+                  <td key={heads[index + 1]}>
+                    {typeof cell === "number" ? formatNumber(cell) : cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   );
 }

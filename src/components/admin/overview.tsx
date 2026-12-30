@@ -13,6 +13,7 @@ import { useAdminData } from "./admin-context";
 import { CatPeek } from "@/components/illustrations/cats";
 import { HeroScene } from "@/components/illustrations/hero-scenes";
 import {
+  MembersArt,
   ReportArt,
   ReviewArt,
   ShieldArt,
@@ -34,7 +35,7 @@ function getOldestText(dates: readonly IsoDateTime[]): string {
 }
 
 export function AdminOverview() {
-  const { summary } = useAdminData();
+  const { summary, now } = useAdminData();
   const stats = useStats();
   return (
     <>
@@ -47,7 +48,7 @@ export function AdminOverview() {
         <ListLoading error={null} onRetry={() => undefined} />
       )}
       {stats.status === "ready" ? (
-        <StatsBoard stats={stats.value} />
+        <StatsBoard stats={stats.value} now={now} />
       ) : (
         <ListLoading
           error={stats.status === "failed" ? stats.error : null}
@@ -64,8 +65,9 @@ function Hello() {
   const { summary, isSample } = useAdminData();
   let text = "Đang xem có việc gì mới.";
   if (summary.status === "ready") {
-    const { documentCount, reportCount, caseCount } = summary.value;
-    const total = documentCount + reportCount + caseCount;
+    const { documentCount, reportCount, caseCount, feedbackCount } =
+      summary.value;
+    const total = documentCount + reportCount + caseCount + feedbackCount;
     text =
       total === 0
         ? "Không còn việc nào đang chờ, bạn nghỉ được rồi."
@@ -99,6 +101,7 @@ function Summary({
   documentCount,
   reportCount,
   caseCount,
+  feedbackCount,
   documents,
   reports,
   cases,
@@ -142,6 +145,14 @@ function Summary({
       label: "Yêu cầu gỡ bỏ đang mở",
       value: caseCount,
       detail: caseText,
+    },
+    {
+      tone: "lilac",
+      Art: MembersArt,
+      href: "/admin/feedback",
+      label: "Thư góp ý mới",
+      value: feedbackCount,
+      detail: feedbackCount === 0 ? "Đã đọc hết" : "Chưa ai đọc",
     },
   ];
   const queue = buildQueue(

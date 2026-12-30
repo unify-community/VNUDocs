@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/legal";
 import { CatSleep } from "@/components/illustrations/cats";
 import { poke } from "@/components/motion/play-props";
 import { Reveal } from "@/components/motion/reveal";
+import { FeedbackButton } from "./feedback-button";
 import { Logo } from "./logo";
 import { ShelfBooks, type ShelfBook } from "./shelf-books";
 
@@ -72,6 +73,7 @@ export function Footer() {
               >
                 {CONTACT_EMAIL}
               </Link>
+              <FeedbackButton />
             </div>
             {groups.map(({ title, links }) => (
               <nav key={title} aria-label={title} className="site-footer-group">

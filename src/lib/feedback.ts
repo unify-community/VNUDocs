@@ -67,6 +67,12 @@ export interface AdminFeedback {
   images: { id: string; url: string }[];
 }
 
+/** null là không lọc. */
+export interface FeedbackFilter {
+  status: FeedbackStatus | null;
+  kind: FeedbackKind | null;
+}
+
 export interface FeedbackChange {
   status: FeedbackStatus;
   note: string;

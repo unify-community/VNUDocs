@@ -2,7 +2,9 @@ import type { AdminStats } from "@/lib/admin-stats";
 import { api, getAllPages, sendTakedown } from "./client-api";
 import type { DocumentView } from "./data";
 import type { AdminAnnouncement, AnnouncementRequest } from "./notices";
+import type { AdminFeedback, FeedbackChange } from "./feedback";
 import { putFile } from "./put-file";
+import type { SecurityPeriod, SecurityReport } from "./security";
 import { reportReasonLabels, reportStatusLabels, schoolLabels } from "./labels";
 import type { TakedownAction } from "./takedown";
 import type {
@@ -36,6 +38,7 @@ export interface OverviewResponse {
   pendingDocuments: number;
   openReports: number;
   openTakedowns: number;
+  newFeedback: number;
   /** Mỗi loại chỉ có phần đầu, gấp hơn hoặc gửi trước đứng trước. */
   queue: {
     documents: Pick<Document, "id" | "title" | "type" | "uploadedAt">[];
@@ -51,6 +54,16 @@ export const getOverview = (signal?: AbortSignal) =>
 /** Số liệu của cả kho cho biểu đồ, không có thông tin cá nhân. */
 export const getStats = (signal?: AbortSignal) =>
   api.get<AdminStats>("admin/stats", signal);
+
+export const getSecurityReport = (days: SecurityPeriod, signal?: AbortSignal) =>
+  api.get<SecurityReport>(`admin/security?days=${days}`, signal);
+
+export const getFeedbackPage = (query: string, signal?: AbortSignal) =>
+  api.get<AdminFeedback[]>(`admin/feedback?${query}`, signal);
+export const changeFeedback = (id: string, change: FeedbackChange) =>
+  api.patch(`admin/feedback/${encodeURIComponent(id)}`, change);
+export const deleteFeedback = (id: string) =>
+  api.delete(`admin/feedback/${encodeURIComponent(id)}`);
 
 export const getPendingPage = (query: string, signal?: AbortSignal) =>
   api.get<DocumentView[]>(`admin/documents?${query}`, signal);

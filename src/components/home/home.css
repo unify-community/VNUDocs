@@ -1402,6 +1402,29 @@
     letter-spacing: -0.02em;
   }
 
+  .feedback-button {
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Ảnh sắp gửi kèm thư góp ý. */
+  .feedback-picks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .feedback-picks > li {
+    display: flex;
+    align-items: start;
+    justify-content: end;
+    aspect-ratio: 4 / 3;
+    padding: 0.25rem;
+    border-radius: 0.875rem;
+    background: var(--color-background-muted) center / cover;
+  }
+
   .site-footer-group {
     display: flex;
     flex-direction: column;

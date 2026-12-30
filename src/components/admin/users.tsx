@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Heading } from "@astryxdesign/core/Heading";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -32,8 +33,15 @@ import { AdminHeader } from "./admin-frame";
 import { ListLoading } from "./list-loading";
 import { useAdminTask } from "./use-admin-task";
 
+/** Quyền cao đứng trước, danh sách cũng xếp theo đúng thứ tự này. */
+const roles = [
+  { value: "admin", label: "Quản trị viên" },
+  { value: "student", label: "Sinh viên" },
+] as const satisfies readonly { value: User["role"]; label: string }[];
+type RoleFilter = "all" | User["role"];
+
 const filters = [
-  { value: "all", label: "Tất cả" },
+  { value: "all", label: "Mọi mức" },
   { value: "warning", label: "Cảnh cáo" },
   { value: "locked", label: "Khóa" },
 ] as const;
@@ -82,6 +90,7 @@ function UserList({
   const adminId = useSession().user?.id ?? "";
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [role, setRole] = useState<RoleFilter>("all");
   const dialog = useDialogTarget<User>();
   const showToast = useToast();
 
@@ -89,18 +98,27 @@ function UserList({
     user,
     state: getAccountState(user, now),
   }));
+  const inRole = rows.filter(
+    ({ user }) => role === "all" || user.role === role,
+  );
   const count = (value: Filter) =>
     value === "all"
-      ? rows.length
-      : rows.filter(({ state }) => state === value).length;
+      ? inRole.length
+      : inRole.filter(({ state }) => state === value).length;
   const needle = normalizeText(query);
-  const shown = rows
+  const shown = inRole
     .filter(
       ({ user, state }) =>
         (filter === "all" || state === filter) &&
         normalizeText(user.nickname).includes(needle),
     )
     .toSorted((a, b) => stateOrder[a.state] - stateOrder[b.state]);
+  const groups = roles
+    .map((item) => ({
+      ...item,
+      members: shown.filter(({ user }) => user.role === item.value),
+    }))
+    .filter(({ members }) => members.length > 0);
 
   const save = async (user: User, draft: LockDraft) => {
     const isDone = await run(
@@ -136,6 +154,23 @@ function UserList({
           />
         </div>
         <SegmentedControl
+          label="Quyền"
+          size="lg"
+          value={role}
+          onChange={(value) =>
+            setRole(roles.find((item) => item.value === value)?.value ?? "all")
+          }
+        >
+          <SegmentedControlItem value="all" label={`Tất cả ${rows.length}`} />
+          {roles.map(({ value, label }) => (
+            <SegmentedControlItem
+              key={value}
+              value={value}
+              label={`${label} ${rows.filter(({ user }) => user.role === value).length}`}
+            />
+          ))}
+        </SegmentedControl>
+        <SegmentedControl
           label="Mức xử lý"
           size="lg"
           value={filter}
@@ -155,12 +190,12 @@ function UserList({
         </SegmentedControl>
       </div>
       <VisuallyHidden role="status">{shown.length} tài khoản</VisuallyHidden>
-      <div className="admin-card">
-        {shown.length === 0 ? (
+      {shown.length === 0 ? (
+        <div className="admin-card">
           <EmptyState
             headingLevel={2}
             title="Không có tài khoản nào khớp"
-            description="Thử nickname khác hoặc đổi mức xử lý."
+            description="Thử nickname khác, đổi quyền hoặc đổi mức xử lý."
             actions={
               <Button
                 size="lg"
@@ -168,52 +203,68 @@ function UserList({
                 onClick={() => {
                   setQuery("");
                   setFilter("all");
+                  setRole("all");
                 }}
               />
             }
           />
-        ) : (
-          <ul className="admin-rows">
-            {shown.map(({ user, state }) => (
-              <li key={user.id} className="admin-row user-row">
-                <UserAvatar
-                  userId={user.id}
-                  nickname={user.nickname}
-                  avatarUrl={user.avatarUrl}
-                  school={user.school}
-                  size={48}
-                  isDecorative
-                />
-                <div className="user-name">
-                  <Text as="p" display="block" weight="semibold">
-                    {user.nickname}
-                  </Text>
-                  {state !== "normal" && user.lock !== null && (
-                    <Text as="p" display="block" color="secondary">
-                      {stripSamplePrefix(user.lock.reason)}
-                    </Text>
-                  )}
-                </div>
-                <div className="user-facts">
-                  <Text color="secondary">{schoolLabels[user.school]}</Text>
-                  <span data-tone={stateTones[state]} className="admin-chip">
-                    {getAccountLabel(user, now)}
-                  </span>
-                </div>
-                {canModerateUser(user, adminId) && (
-                  <Button
-                    size="lg"
-                    label="Xử lý"
-                    aria-label={`Xử lý tài khoản ${user.nickname}`}
-                    aria-haspopup="dialog"
-                    onClick={() => dialog.open(user)}
+        </div>
+      ) : (
+        groups.map(({ value, label, members }) => (
+          <section
+            key={value}
+            aria-labelledby={`role-${value}`}
+            className="admin-card"
+          >
+            <Heading
+              level={2}
+              id={`role-${value}`}
+              className="admin-card-title"
+            >
+              {label} <span className="role-count">{members.length}</span>
+            </Heading>
+            <ul className="admin-rows">
+              {members.map(({ user, state }) => (
+                <li key={user.id} className="admin-row user-row">
+                  <UserAvatar
+                    userId={user.id}
+                    nickname={user.nickname}
+                    avatarUrl={user.avatarUrl}
+                    school={user.school}
+                    size={48}
+                    isDecorative
                   />
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                  <div className="user-name">
+                    <Text as="p" display="block" weight="semibold">
+                      {user.nickname}
+                    </Text>
+                    {state !== "normal" && user.lock !== null && (
+                      <Text as="p" display="block" color="secondary">
+                        {stripSamplePrefix(user.lock.reason)}
+                      </Text>
+                    )}
+                  </div>
+                  <div className="user-facts">
+                    <Text color="secondary">{schoolLabels[user.school]}</Text>
+                    <span data-tone={stateTones[state]} className="admin-chip">
+                      {getAccountLabel(user, now)}
+                    </span>
+                  </div>
+                  {canModerateUser(user, adminId) && (
+                    <Button
+                      size="lg"
+                      label="Xử lý"
+                      aria-label={`Xử lý tài khoản ${user.nickname}`}
+                      aria-haspopup="dialog"
+                      onClick={() => dialog.open(user)}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
       <AdminDialog
         title={`Xử lý tài khoản ${dialog.target?.nickname ?? ""}`}
         isOpen={dialog.isOpen}

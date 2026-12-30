@@ -36,6 +36,46 @@ export function getDailyActivity(
   return getReportDays(report).map((day) => counts.get(day) ?? 0);
 }
 
+const MAX_BARS = 31;
+const WEEK = 7;
+
+/** Khoảng dài thì gộp bảy ngày một cột, để cột không mảnh như sợi chỉ. */
+export function foldDays(
+  days: readonly string[],
+  values: readonly number[],
+): { from: string; days: number; value: number }[] {
+  const size = days.length > MAX_BARS ? WEEK : 1;
+  const folded = [];
+  for (let end = days.length; end > 0; end -= size) {
+    const start = Math.max(0, end - size);
+    folded.unshift({
+      from: days[start],
+      days: end - start,
+      value: sum(values.slice(start, end)),
+    });
+  }
+  return folded;
+}
+
+const SLOT_HOURS = 3;
+
+/** Tổng theo từng khung ba giờ trong ngày. */
+export function getHourSlots({ hours }: Pick<SecurityReport, "hours">) {
+  return Array.from({ length: 24 / SLOT_HOURS }, (_, index) => {
+    const from = index * SLOT_HOURS;
+    const to = from + SLOT_HOURS;
+    return {
+      from,
+      to,
+      count: sum(
+        hours
+          .filter(({ hour }) => hour >= from && hour < to)
+          .map(({ count }) => count),
+      ),
+    };
+  });
+}
+
 export const sum = (values: readonly number[]) =>
   values.reduce((total, value) => total + value, 0);
 
@@ -128,7 +168,7 @@ export function getSecurityAlerts(report: SecurityReport): SecurityAlert[] {
       id: "checks",
       tone: "overdue",
       title: `${failed.length} mục cấu hình chưa an toàn`,
-      detail: failed.map(({ id }) => checkTexts[id].label).join(", "),
+      detail: failed.map(({ id }) => checkTexts[id].fix).join(" "),
       section: "system",
     });
 
@@ -204,7 +244,7 @@ export function getSecurityAlerts(report: SecurityReport): SecurityAlert[] {
       id: "warnings",
       tone: "near",
       title: `${warned.length} mục cấu hình nên bổ sung`,
-      detail: warned.map(({ id }) => checkTexts[id].label).join(", "),
+      detail: warned.map(({ id }) => checkTexts[id].fix).join(" "),
       section: "system",
     });
   return alerts;
@@ -256,3 +296,25 @@ export function describeAdminAction({
 }
 
 export const loginRefusedKinds = blockedGroups[3].kinds;
+
+const requestTexts: Readonly<Record<string, string>> = {
+  "GET /documents/:id/download": "Tải tài liệu xuống",
+  "POST /documents/:id/view": "Mở xem tài liệu",
+  "PUT /documents/:id/vote": "Vote tài liệu",
+  "POST /documents/:id/reports": "Báo cáo tài liệu",
+  "POST /upload": "Tải tài liệu lên",
+  "POST /upload/confirm": "Gửi tài liệu vừa tải lên",
+  "GET /search": "Tìm kiếm",
+  "POST /takedown": "Gửi yêu cầu gỡ bỏ",
+  "POST /feedback": "Gửi góp ý",
+  "POST /feedback/images": "Gửi ảnh góp ý",
+  "POST /visit": "Đếm lượt truy cập",
+  "GET /admin": "Mở khu quản trị",
+  "GET /auth/callback/google": "Đăng nhập bằng Google",
+  "POST /auth/sign-in/social": "Bắt đầu đăng nhập",
+  "GET /account": "Đọc hồ sơ của mình",
+};
+/** null khi chỗ đó chưa có tên, lúc ấy hiện thẳng đường dẫn. */
+export const describeRequest = (action: string): string | null =>
+  requestTexts[action] ??
+  (/^\w+ \/admin\//.test(action) ? "Một phần của khu quản trị" : null);

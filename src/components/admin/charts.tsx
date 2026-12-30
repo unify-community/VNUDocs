@@ -6,9 +6,9 @@ import { formatDay } from "@/lib/day-series";
 import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import {
+  Columns,
   formatNumber,
   Plot,
-  StackedColumns,
   withVars,
   type SeriesTone,
   type Tick,
@@ -86,20 +86,20 @@ export function WeekColumns({
   name,
   label,
   unit,
-  tone,
 }: {
   weeks: readonly StatsWeek[];
   name: "submitted" | "members";
   label: string;
   /** Tên của con số trong ô số. */
   unit: string;
-  tone: SeriesTone;
 }) {
+  const values = weeks.map((week) => week[name]);
   return (
-    <StackedColumns
+    <Columns
       label={label}
       ticks={toWeekTicks(weeks)}
-      series={[{ label: unit, tone, values: weeks.map((week) => week[name]) }]}
+      values={values}
+      describe={(index) => [`${formatNumber(values[index])} ${unit}`]}
     />
   );
 }
