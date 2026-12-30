@@ -90,6 +90,15 @@ export async function usersQueue(req: Request) {
   return repo.listUsers(q, school, limit, offset);
 }
 
+/** Chỉ quản trị viên xem được, kể cả khi người đó không hiện tên trên bảng. */
+export async function userDocuments(req: Request, userId: string) {
+  await member(req, "admin");
+  const { limit, offset } = adminListSchema.parse(
+    Object.fromEntries(new URL(req.url).searchParams),
+  );
+  return repo.listUserDocuments(userId, limit, offset);
+}
+
 export async function userSanctionHistory(req: Request, userId: string) {
   await member(req, "admin");
   return repo.listUserSanctions(userId);

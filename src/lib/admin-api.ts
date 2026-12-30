@@ -163,6 +163,21 @@ export const sendSanction = (
     reason,
     ...(unlockAt !== null && { unlockAt }),
   });
+
+export interface UserDocument extends Pick<
+  Document,
+  "id" | "title" | "type" | "status" | "uploadedAt"
+> {
+  courseName: string;
+  upvotes: number;
+  downvotes: number;
+  downloads: number;
+  bookmarks: number;
+}
+export const getUserDocuments = (id: string, signal?: AbortSignal) =>
+  getAllPages((page) =>
+    api.get<UserDocument[]>(`${toUserPath(id)}/documents?${page}`, signal),
+  );
 export const deleteUserAvatar = (id: string) =>
   api.delete(`${toUserPath(id)}/avatar`);
 

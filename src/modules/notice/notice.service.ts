@@ -127,7 +127,6 @@ function arrangeMedia(
 ) {
   const queue = [...added];
   const media = input.map((item) => {
-    // Một vé gửi hai lần chỉ lấy được một tệp, nên hàng đợi có thể đã hết.
     const kept =
       "ticket" in item
         ? queue.shift()

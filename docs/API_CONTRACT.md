@@ -33,6 +33,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | PATCH /admin/takedown/{id} | Admin, `{action: "hide"\|"restore"\|"remove"\|"dismiss", resolutionNote?, notified?}` | 200 cập nhật trạng thái hồ sơ và tài liệu tương ứng. Việc được làm theo `getAllowedActions` trong [takedown.ts](../src/lib/takedown.ts): 409 COUNTER_OPEN khi gỡ hẳn mà chưa hết hạn phản đối, 400 REJECTION_REASON_REQUIRED khi gỡ hẳn sau phản đối mà thiếu resolutionNote, 409 TAKEDOWN_CONFLICT với việc không hợp trạng thái. `restore` luôn đóng hồ sơ, nhưng chỉ đăng lại bài khi bài đang ẩn và không còn hồ sơ mở nào khác |
 | GET /admin/users | Admin, `q?`, `school?`, `limit`, `offset` | 200 người đã thiết lập hồ sơ, `q` tìm theo nickname. Không trả email và tên Google |
 | GET, POST /admin/users/{id}/sanctions | Admin (`warning` \| `temporary` \| `permanent` \| `lifted`) | 200 lịch sử / 201 `{sanction, lock}`, 403 ADMIN_TARGET khi khóa hoặc cảnh cáo quản trị viên khác |
+| GET /admin/users/{id}/documents | Admin, `limit`, `offset` | 200 mọi tài liệu người đó đã gửi, mới nhất trước, gồm cả bài chưa duyệt, bị từ chối, tạm ẩn, đã gỡ; kèm upvote, downvote, lượt tải, lượt lưu. Không trả email và khóa tệp |
 | DELETE /admin/users/{id}/avatar | Admin | 204 xóa avatar vi phạm |
 | POST /admin/schools, PATCH /admin/schools/{code} | Admin | 201 / 200 quản lý trường |
 | POST /admin/courses, PATCH /admin/courses/{slug} | Admin | 201 / 200 quản lý môn & `aliases` |

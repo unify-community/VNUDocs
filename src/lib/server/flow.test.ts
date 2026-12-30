@@ -34,6 +34,7 @@ import {
   GET as userSanctions,
   POST as applySanction,
 } from "@/app/api/admin/users/[id]/sanctions/route";
+import { GET as adminUserDocuments } from "@/app/api/admin/users/[id]/documents/route";
 import { DELETE as adminRemoveAvatar } from "@/app/api/admin/users/[id]/avatar/route";
 import { POST as adminAddSchool } from "@/app/api/admin/schools/route";
 import { PATCH as adminEditSchool } from "@/app/api/admin/schools/[code]/route";
@@ -532,6 +533,29 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await board()).toMatchObject([
       { rank: 1, userId: "student", points: 6 },
     ]);
+    // Quản trị viên xem được tài liệu của từng người, kèm số liệu.
+    const documentsOf = (role: string | undefined, id: string) =>
+      adminUserDocuments(req(role), { params: Promise.resolve({ id }) });
+    expect((await documentsOf(undefined, "student")).status).toBe(401);
+    expect((await documentsOf("student", "student")).status).toBe(403);
+    const owned = await (await documentsOf("admin", "student")).json();
+    const { rows: stored } = await db.$client.query(
+      "select id, download_count from documents where uploader_id='student' and status<>'uploading'",
+    );
+    expect(owned.map(({ id }: { id: string }) => id).toSorted()).toEqual(
+      stored.map((row) => row.id).toSorted(),
+    );
+    // Một upvote và một lượt lưu của người khác, ở đúng một tài liệu.
+    const sum = (key: string) =>
+      owned.reduce((n: number, row: Record<string, number>) => n + row[key], 0);
+    expect([sum("upvotes"), sum("downvotes"), sum("bookmarks")]).toEqual([
+      1, 0, 1,
+    ]);
+    expect(sum("downloads")).toBe(
+      stored.reduce((n, row) => n + Number(row.download_count), 0),
+    );
+    expect(JSON.stringify(owned)).not.toMatch(/objectKey|email|@/);
+    expect(await (await documentsOf("admin", "khong-co")).json()).toEqual([]);
     // Thông báo của tài khoản: gộp theo tài liệu, hạng so mỗi lần chạy cron.
     const notices = async (role: string) =>
       (await (await myNotices(req(role), {})).json()) as AccountNotices;
@@ -1058,6 +1082,12 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject(
       [{ id: tdId, status: "received", track: "B" }],
     );
+    // Tủ tài liệu chỉ báo khi hồ sơ đã được xét, chưa ai xét thì vẫn xóa được.
+    const isDisputed = async (id: string) =>
+      (await (await myDocs(req("student"), {})).json()).find(
+        (row: { id: string }) => row.id === id,
+      ).hasOpenTakedown;
+    expect(await isDisputed(dupId)).toBe(false);
     const hiddenTd = await actTakedown(
       req("admin", { action: "hide", notified: true }, "PATCH"),
       tdCtx,
@@ -1069,6 +1099,8 @@ it.runIf(process.env.VNU_TEST_URL)(
       (await actTakedown(req("admin", { action: "remove" }, "PATCH"), tdCtx))
         .status,
     ).toBe(409);
+    expect(await isDisputed(dupId)).toBe(true);
+    expect(await isDisputed(id)).toBe(false);
     // Uploader cannot delete disputed document
     expect(
       (await remove(req("student", undefined, "DELETE"), dupCtx)).status,

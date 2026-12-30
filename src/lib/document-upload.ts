@@ -66,7 +66,9 @@ async function confirm(id: string, isRepeated: boolean): Promise<UploadResult> {
       return { id };
     } catch (error) {
       const isGone =
-        isApiError(error, "UPLOAD") || isApiError(error, "ALREADY_CONFIRMED");
+        isApiError(error, "UPLOAD") ||
+        isApiError(error, "UPLOAD_MISSING") ||
+        isApiError(error, "ALREADY_CONFIRMED");
       if (isGone && mayBeSent && (await isAlreadySent(id))) {
         return { id };
       }

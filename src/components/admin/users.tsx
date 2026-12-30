@@ -31,6 +31,7 @@ import { useAccounts } from "./admin-data";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
 import { ListLoading } from "./list-loading";
+import UserDocumentsDialog, { type DocumentOwner } from "./user-documents";
 import { useAdminTask } from "./use-admin-task";
 
 /** Quyền cao đứng trước, danh sách cũng xếp theo đúng thứ tự này. */
@@ -92,6 +93,7 @@ function UserList({
   const [filter, setFilter] = useState<Filter>("all");
   const [role, setRole] = useState<RoleFilter>("all");
   const dialog = useDialogTarget<User>();
+  const documents = useDialogTarget<DocumentOwner>();
   const showToast = useToast();
 
   const rows = users.map((user) => ({
@@ -250,20 +252,36 @@ function UserList({
                       {getAccountLabel(user, now)}
                     </span>
                   </div>
-                  {canModerateUser(user, adminId) && (
+                  <div className="user-actions">
                     <Button
                       size="lg"
-                      label="Xử lý"
-                      aria-label={`Xử lý tài khoản ${user.nickname}`}
+                      label="Tài liệu"
+                      aria-label={`Tài liệu của ${user.nickname}`}
                       aria-haspopup="dialog"
-                      onClick={() => dialog.open(user)}
+                      onClick={() => documents.open(user)}
                     />
-                  )}
+                    {canModerateUser(user, adminId) && (
+                      <Button
+                        size="lg"
+                        label="Xử lý"
+                        aria-label={`Xử lý tài khoản ${user.nickname}`}
+                        aria-haspopup="dialog"
+                        onClick={() => dialog.open(user)}
+                      />
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
           </section>
         ))
+      )}
+      {documents.target !== null && (
+        <UserDocumentsDialog
+          owner={documents.target}
+          isOpen={documents.isOpen}
+          onClose={documents.close}
+        />
       )}
       <AdminDialog
         title={`Xử lý tài khoản ${dialog.target?.nickname ?? ""}`}

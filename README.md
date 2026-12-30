@@ -155,3 +155,7 @@ VNUDocs/
 - [Đặc tả phát triển](./DEVELOPMENT.md)
 - [Quy ước Git](./CONTRIBUTING.md)
 - [Tài liệu pháp lý](./docs/legal/)
+
+## Bản quyền
+
+Copyright (c) 2026 Unify. All rights reserved. Mã nguồn được công khai nhằm mục đích tham khảo, minh bạch vận hành và giới thiệu dự án; vui lòng không sao chép hay triển khai lại thành dự án riêng khi chưa có sự đồng ý bằng văn bản. Chi tiết xem [LICENSE](./LICENSE).

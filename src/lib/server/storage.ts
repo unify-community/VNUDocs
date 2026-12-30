@@ -6,6 +6,7 @@ import {
   CopyObjectCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
+  NotFound,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { Failure } from "./http";
@@ -136,9 +137,13 @@ export async function copyObjectAndCheck(
   size: number,
   format: string,
 ) {
-  const head = await r2().send(
-    new HeadObjectCommand({ Bucket, Key: sourceKey }),
-  );
+  const head = await r2()
+    .send(new HeadObjectCommand({ Bucket, Key: sourceKey }))
+    .catch((error: unknown) => {
+      // Xác nhận khi chưa tải tệp lên là lỗi của người gọi, không phải của kho.
+      if (error instanceof NotFound) throw new Failure(409, "UPLOAD_MISSING");
+      throw error;
+    });
   if (head.ContentLength !== size) throw new Failure(400, "SIZE");
   await r2().send(
     new CopyObjectCommand({
