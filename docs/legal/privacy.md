@@ -28,6 +28,7 @@ Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu 
 | **Cookie** | Cookie phiên đăng nhập (session) | Duy trì trạng thái đăng nhập (không dùng cookie quảng cáo) |
 | **Lịch sử hoạt động** | Lịch sử tải lên/tải xuống, vote, bookmark, lịch sử đồng ý điều khoản (`consent_logs`) | Chống lạm dụng (rate limit), vận hành tính năng, lưu bằng chứng đồng ý |
 | **Điểm, thứ hạng & Yêu cầu tài liệu** | Điểm đóng góp, thứ hạng trên bảng xếp hạng, các môn học bạn đã gửi yêu cầu tài liệu | Ghi nhận đóng góp, xác định môn học đang thiếu tài liệu |
+| **Thư góp ý (tùy chọn)** | Nội dung bạn viết, loại góp ý, trang bạn đang mở và tối đa 3 ảnh bạn tự đính kèm. Ảnh được vẽ lại trên trình duyệt trước khi gửi nên không còn vị trí GPS | Quản trị viên đọc và xử lý góp ý, báo lỗi của bạn |
 
 **Hiển thị công khai (tùy chọn):** Theo mặc định, bạn **không** xuất hiện trên bảng xếp hạng. Chỉ khi bạn tự chọn "Hiện tôi trên bảng xếp hạng", **nickname và trường** của bạn, cùng điểm và thứ hạng, mới được hiển thị công khai tại `/leaderboard`, kể cả với người không đăng nhập. Bạn có thể bật hoặc tắt lựa chọn này bất kỳ lúc nào trong trang **Cài đặt tài khoản** (`/settings`).
 
@@ -47,6 +48,7 @@ Khi một cá nhân/tổ chức nộp hồ sơ yêu cầu gỡ bỏ nội dung v
 | Loại dữ liệu | Chi tiết | Mục đích |
 | :--- | :--- | :--- |
 | **Dữ liệu kỹ thuật** | Địa chỉ IP, nhật ký truy cập (access log), lượt tải theo IP | Chống lạm dụng (rate limit), bảo vệ an ninh hệ thống |
+| **Đếm người truy cập** | Mã băm đổi mỗi ngày, ngày truy cập và việc bạn có đăng nhập hay không. Mã băm được tạo từ một mã ngẫu nhiên trong trình duyệt nếu bạn là khách, hoặc từ mã tài khoản nếu bạn đã đăng nhập. Không lưu kèm địa chỉ IP hay trang bạn đã xem | Biết mỗi ngày có bao nhiêu người dùng web |
 
 *Khách truy cập không phải cung cấp email, họ tên hay thông tin trường. Dữ liệu Nhóm C được lưu tối đa **90 ngày** như nêu tại Mục 5.*
 
@@ -83,6 +85,9 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 | Loại dữ liệu | Thời hạn lưu trữ |
 | :--- | :--- |
 | **Địa chỉ IP & Access log / Rate limit log** (gồm lượt tải của khách truy cập) | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa hoặc ẩn danh hóa |
+| **Nhật ký an ninh & Số người truy cập** (loại sự kiện, mã băm thay cho địa chỉ IP) | Lưu trữ tối đa **`90 ngày`**, sau đó tự động xóa |
+| **Nhật ký thao tác của quản trị viên** | Lưu trữ **`365 ngày`**, sau đó tự động xóa |
+| **Thư góp ý và ảnh kèm theo** | Lưu giữ đến khi quản trị viên xóa thư hoặc bạn xóa tài khoản |
 | **Thông tin tài khoản đang hoạt động** | Lưu giữ trong suốt thời gian tài khoản tồn tại |
 | **Tệp tài liệu bị từ chối (`rejected`)** | Giữ **30 ngày** để người đăng sửa và gửi lại, quá hạn thì tự động xóa tệp |
 | **Bằng chứng đồng ý (`consent_logs`)** | Lưu giữ **5 năm** sau khi rút đồng ý/xóa tài khoản (hoặc lâu hơn nếu cần thiết để giải quyết tranh chấp và bảo vệ quyền, lợi ích hợp pháp của hệ thống) |

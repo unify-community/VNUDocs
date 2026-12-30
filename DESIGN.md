@@ -58,7 +58,7 @@ Lexend cho tiêu đề, Be Vietnam Pro cho nội dung. Giao diện nhẹ và tho
 - Nội dung nằm trong khung giữa trang, có chiều rộng tối đa. Khung chung là lớp `home-container`, rộng tối đa 72rem.
 - Nút, ô tìm kiếm lớn, navbar, cụm nút chọn và nhãn loại tài liệu: dạng viên thuốc. Ô nhập thường bo 14px (`--radius-element`), chữ lùi vào 14px, thẻ Astryx và cửa sổ bo 24px (`--radius-container`), thẻ lớn trên nền gradient bo 28px (`--surface-radius`).
 - Phần nằm trong thẻ bo nhỏ hơn thẻ để hai đường cong song song. Gáy sách bo 7px ở đầu.
-- Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`, tỏa rộng và nhạt để không có mép cứng. Cạnh dưới của nút dày 2px. Trong một thẻ không thêm bóng cho phần con.
+- Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`, tỏa rộng và nhạt để không có mép cứng. Trong một thẻ không thêm bóng cho phần con.
 - Không trang nào được cuộn ngang ở 320px trở lên. Dãy bìa sách và dãy trường cuộn ngang trong khung của nó.
 - Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
 - Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, thẻ tài liệu mới xếp một cột, dãy bìa sách chạy sát mép.
@@ -105,8 +105,9 @@ Thẻ trên nền gradient dùng chung bốn biến trong `glass.css`: `--surfac
 
 ## Nút
 
-- Mỗi nút là một phím bấm: mặt sáng, cạnh dày phía dưới cùng tông màu, rồi bóng đổ. Màu và khối nằm trong theme (`raised`, `keyShadow`), bề dày của cạnh là `--key`. Phản hồi khi rê và nhấn nằm trong `src/components/motion/controls.css`, dùng chung cho mọi nút Astryx. Trang không tự đặt bóng hay chuyển động riêng cho nút.
-- Rê chuột: phím nhô 2px, cạnh dày từ 3px lên 5px, nút có màu thì sáng hơn. Nhấn: phím lún hẳn, cạnh biến mất. Không có màu chạy theo chuột. Nút chữ không nền chỉ hiện nền mờ.
+- Mỗi nút là một viên mềm: mặt sáng dần lên trên, mép trên bắt sáng, bóng cùng tông tỏa rộng, không có cạnh cứng. Màu và khối nằm trong theme (`raised`, `softShadow`). Phản hồi khi rê và nhấn nằm trong `src/components/motion/controls.css`, dùng chung cho mọi nút Astryx. Trang không tự đặt bóng hay chuyển động riêng cho nút.
+- Rê chuột: nút nhấc 2px, bóng tỏa rộng (`--lift`) và một vệt sáng dâng lên bên trong (`--sheen`) trong 320ms. Nhấn: nút thu còn 97%, bóng ép lại. Không có màu chạy theo chuột, chữ đứng yên. Nút chữ không nền chỉ hiện nền mờ.
+- Nút tải lên và nút tải xuống chỉ có chữ, không kèm icon.
 - Nút bị khóa thì phẳng, không bóng. `prefers-reduced-motion` thì chỉ còn đổi màu và bóng.
 - Viên trắng của navbar trượt sang trang vừa mở, không chạy theo con trỏ; cụm nút chọn thì Astryx tự trượt. Dấu mở menu trên điện thoại là hai gạch, mở ra thì chéo lại thành dấu đóng.
 
@@ -230,9 +231,11 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 
 - Lề trái, lề phải thẳng với chân trang và các trang khác (nội dung rộng nhất 72rem). Khung chờ giữ sẵn một màn để chân trang không nhảy.
 - Giữ trơn: thẻ trắng, không hình, không nghiêng, không chuyển động trang trí.
-- Trang tổng quan: dải chào, ba thẻ việc cần làm, danh sách theo độ gấp, rồi số liệu của kho (`src/components/admin/stats.tsx`, `charts.tsx`). Chỉ hiện số đếm thật từ `/api/admin/stats`, không ước tính.
+- Trang tổng quan: dải chào, bốn thẻ việc cần làm, danh sách theo độ gấp, người truy cập, rồi số liệu của kho (`src/components/admin/stats.tsx`, `charts.tsx`). Chỉ hiện số đếm thật từ `/api/admin/stats`, không ước tính.
 - Màu loại tài liệu trong biểu đồ đi theo thứ tự Lab/Code tím, Đề thi san hô, Slide PDF xanh, Ghi chú nâu vàng; đã kiểm cho người mù màu theo đúng thứ tự này. Màu luôn kèm chữ và số. Biểu đồ theo tuần có bảng số liệu và dùng được bằng phím mũi tên.
-- `AdminTabs` là thanh thẻ chung, ghi số việc đang chờ. Trên điện thoại thanh cuộn ngang và tự đưa mục đang mở vào tầm nhìn.
+- `AdminNav` là thanh mục chung, chia nhóm và ghi số việc đang chờ. Từ 64rem là cột trái đứng yên khi cuộn; hẹp hơn là một nút, bấm mới mở.
+- Mỗi thẻ biểu đồ nói một ý, câu ngắn dưới tên thẻ nêu luôn con số chính. Cột chỉ một màu, cột cao nhất đậm hơn và có số trên đầu; quá 31 ngày thì gộp bảy ngày một cột. Biểu đồ phụ nằm trong `MoreCharts`, bảng số nằm trong `DataTable`, đều đóng sẵn.
+- Lưới biểu đồ (`chart-grid`) tự giãn đầy hàng, không để ô trống.
 - `admin-chip` nói trạng thái bằng chữ, màu chỉ nhấn thêm: đỏ là quá hạn, san hô là gấp, vàng là sắp tới hạn, xám là chờ.
 - Nút chỉ hiện khi trạng thái cho phép (`getAllowedActions`). Riêng "Gỡ hẳn" khi còn hạn phản đối thì khóa và ghi lý do bên dưới.
 - Số giấy tờ che sẵn, bấm mới hiện, đổi hồ sơ thì tự che lại.
@@ -398,3 +401,7 @@ Hai trang sách mở ra như hai lá mầm: tài liệu được góp thì kho l
 - Thẻ lồng thẻ.
 - Số liệu, lời khen hay logo đối tác bịa.
 - Emoji.
+
+## Icon
+
+- Icon nét nằm trong `src/themes/vnudocs/icons.tsx`: khung 24, nét tròn, có một phần nhạt làm lớp sau. Tự vẽ, không chép từ bộ nào. Thêm icon mới thì vẽ ở file này, không cài thêm bộ icon.

@@ -80,17 +80,19 @@ Quyền truy cập gồm 3 mức: **Công khai** (không cần đăng nhập), *
 
 #### C. Nhóm Quản trị (`admin/` — Chỉ `role = 'admin'`)
 
-Các trang dùng chung thanh thẻ có số việc đang chờ, đều đặt `noindex`. Người không phải admin nhận trang 404. Khi chưa nối API quản trị, bản production trả 404 ở server cho cả nhóm (`src/lib/admin-area.ts`).
+Các trang dùng chung thanh mục có số việc đang chờ (cột trái trên máy tính, một nút mở ra trên điện thoại), đều đặt `noindex`. Người không phải admin nhận trang 404. Khi chưa nối API quản trị, bản production trả 404 ở server cho cả nhóm (`src/lib/admin-area.ts`).
 
 | Route | Tên màn hình | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
-| `/admin` | **Admin Overview Dashboard** | Admin | Ba ô bấm được: số bài `pending`, số report mới, hồ sơ Takedown đang mở. Danh sách việc xếp theo độ gấp, quá hạn đứng đầu và có chữ "Quá hạn" (mốc 24h / 72h). |
+| `/admin` | **Admin Overview Dashboard** | Admin | Bốn ô bấm được: số bài `pending`, số report mới, hồ sơ Takedown đang mở, thư góp ý mới. Số người truy cập hôm nay và biểu đồ 30 ngày. Danh sách việc xếp theo độ gấp, quá hạn đứng đầu và có chữ "Quá hạn" (mốc 24h / 72h). |
 | `/admin/moderation` | **Hàng đợi Duyệt bài** | Admin | Bài gửi trước đứng trước, bài đang chọn nằm trên URL (`?document=`). Xem trước file `pending` + danh sách kiểm tra $\rightarrow$ Bấm **Duyệt (`published`)** hoặc **Từ chối (`rejected`)** kèm lý do, rồi tự sang bài kế. |
 | `/admin/takedown` | **Xử lý Report & Takedown** | Admin | Quản lý Luồng A (ẩn ngay) và Luồng B (đếm hạn 72h tạm ẩn, 10 ngày làm việc phản đối, 72h khôi phục; lưu chứng cứ 2 chiều). Nút chỉ hiện khi trạng thái cho phép; *Gỡ hẳn* ở luồng B bị khóa tới khi hết hạn phản đối; đã có phản đối thì phải ghi vì sao phản đối không hợp lệ. Hồ sơ của cơ quan nhà nước: hạn 24 giờ, gỡ hẳn ngay sau khi kiểm tra. Số giấy tờ che sẵn. Tab báo cáo: xem lý do, đánh dấu đã xử lý, bỏ qua hoặc chuyển thành hồ sơ khẩn cấp. |
-| `/admin/users` | **Quản lý Tài khoản** | Admin | Tìm theo nickname, lọc theo mức xử lý. Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. Không xử lý được chính mình và admin khác. |
+| `/admin/users` | **Quản lý Tài khoản** | Admin | Xếp quản trị viên trước, sinh viên sau. Tìm theo nickname, lọc theo quyền và theo mức xử lý. Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. Không xử lý được chính mình và admin khác. |
 | `/admin/courses` | **Quản lý Môn học** | Admin | Tìm môn, hiện 12 môn đầu và nút xem tất cả. Thêm/sửa môn học: mã, tên, tên viết tắt (`course_aliases`), tín chỉ, trường. Chặn mã trùng trong cùng trường; đổi mã không đổi đường dẫn trang môn. |
 | `/admin/requests` | **Yêu cầu Tài liệu** | Admin | Danh sách môn đang thiếu, xếp theo số tài khoản yêu cầu (`document_requests`), lọc theo trường. |
 | `/admin/announcements` | **Thông báo** | Admin | Viết, sửa, xóa, lưu nháp, ghim, hẹn giờ đăng và hẹn giờ gỡ. Kèm tối đa 8 ảnh hoặc một video, hoặc chỉ có chữ; có xem trước. |
+| `/admin/feedback` | **Thư góp ý** | Admin | Thư người dùng gửi từ nút *Góp ý cho web* ở chân trang (phải đăng nhập, kèm tối đa 3 ảnh). Lọc theo trạng thái và loại, ghi chú nội bộ, đánh dấu đang xem hoặc đã xong, xóa hẳn. |
+| `/admin/security` | **An ninh** | Admin | Việc nên xem trước, yêu cầu bị chặn theo ngày, lý do và giờ, đăng nhập và phiên đang mở, tài khoản tải nhiều bất thường, hoạt động trên web, nhật ký thao tác của quản trị viên, cấu hình an toàn, dung lượng. Xem 7, 30 hoặc 90 ngày. |
 
 #### D. Cửa sổ nổi (Dialog / Drawer)
 | Cửa sổ | Mở từ | Quyền truy cập | Thành phần chính |
