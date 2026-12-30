@@ -2,13 +2,7 @@ import { VISIT_DAYS, type AdminStats } from "@/lib/admin-stats";
 import { formatDay, getLastDays } from "@/lib/day-series";
 import type { IsoDateTime } from "@/lib/types";
 import { ChartCard } from "./chart-card";
-import {
-  Columns,
-  DataTable,
-  Donut,
-  formatNumber,
-  toDayTicks,
-} from "./plot";
+import { Columns, DataTable, Donut, formatNumber, toDayTicks } from "./plot";
 
 /** Người ghé web hôm nay và 30 ngày gần nhất. */
 export function Visits({
@@ -71,7 +65,7 @@ export function Visits({
               <dd>
                 {peak === 0
                   ? "chưa có"
-                  : `ngày ${formatDay(days[totals.indexOf(peak)].day)}`}
+                  : `ngày ${formatDay(days[totals.lastIndexOf(peak)].day)}`}
               </dd>
             </div>
           </dl>

@@ -350,7 +350,12 @@ const toRequest = (action: string) => {
   return text === null ? <Code>{action}</Code> : text;
 };
 
-const groupNotes: Record<(typeof blockedGroups)[number]["id"], string> = GROUPNOTES;
+const groupNotes: Record<(typeof blockedGroups)[number]["id"], string> = {
+  speed: "Bấm, tìm hoặc tải liên tục vượt mức cho phép",
+  access: "Làm việc không được phép, hoặc gửi từ trang web khác",
+  data: "Gửi dữ liệu sai, tệp lạ hoặc không qua bước xác minh",
+  login: "Dùng email ngoài VNU hoặc đăng nhập không xong",
+};
 const RECENT_SHOWN = 4;
 
 function Blocked({ report }: { report: SecurityReport }) {
@@ -435,16 +440,18 @@ function Blocked({ report }: { report: SecurityReport }) {
             <NoData>{empty}</NoData>
           ) : (
             <ol className="top-list">
-              {report.recent.slice(0, RECENT_SHOWN).map(({ kind, action, caller, count, lastAt }) => (
-                <li key={kind + action + caller + lastAt}>
-                  <strong>
-                    {securityKindLabels[kind]}
-                    {count > 1 && `, ${formatNumber(count)} lần`}
-                  </strong>
-                  <span>{toRequest(action)}</span>
-                  <span>{formatDateTime(lastAt)}</span>
-                </li>
-              ))}
+              {report.recent
+                .slice(0, RECENT_SHOWN)
+                .map(({ kind, action, caller, count, lastAt }) => (
+                  <li key={kind + action + caller + lastAt}>
+                    <strong>
+                      {securityKindLabels[kind]}
+                      {count > 1 && `, ${formatNumber(count)} lần`}
+                    </strong>
+                    <span>{toRequest(action)}</span>
+                    <span>{formatDateTime(lastAt)}</span>
+                  </li>
+                ))}
             </ol>
           )}
         </ChartCard>

@@ -37,11 +37,11 @@
     cursor: pointer;
   }
 
-  .admin-nav-toggle > svg:last-child {
+  .admin-nav-toggle > :last-child {
     margin-inline-start: auto;
   }
 
-  .admin-nav-toggle[aria-expanded="true"] > svg:last-child {
+  .admin-nav-toggle[aria-expanded="true"] > :last-child {
     rotate: 180deg;
   }
 

@@ -115,14 +115,19 @@ const quietFill = "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)";
 const mix = (color: string, amount: number) =>
   `color-mix(in srgb, var(${color}) ${amount}%, transparent)`;
 
-// Nút là một phím bấm: mặt sáng dần lên trên, cạnh dày phía dưới cùng tông màu
-// rồi tới bóng đổ. Bề dày của cạnh là `--key`, motion/controls.css đổi nó khi rê
-// và nhấn.
-const keyShadow = (edge: string, tint: string) =>
-  `inset 0 1px 0 ${mix("--color-on-accent", 30)}, 0 var(--key, 0.125rem) 0.125rem ${edge}, 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem ${mix(tint, 42)}`;
+// Nút là một viên mềm: mặt sáng dần lên trên, mép trên bắt sáng, bóng cùng tông
+// tỏa rộng bên dưới, không có cạnh cứng. `--lift` là độ nhấc khỏi trang, `--sheen`
+// là vệt sáng dâng trong nút; motion/controls.css đổi hai biến này khi rê và nhấn.
+const softShadow = (edge: string, tint: string) =>
+  [
+    `inset 0 1px 0 ${mix("--color-on-accent", 34)}`,
+    `inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent)`,
+    `0 1px 2px ${edge}`,
+    `0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem ${mix(tint, 38)}`,
+  ].join(", ");
 const raised = (edge: string, tint: string) => ({
-  backgroundImage: `linear-gradient(${mix("--color-on-accent", 20)}, transparent 70%)`,
-  boxShadow: keyShadow(edge, tint),
+  backgroundImage: `linear-gradient(${mix("--color-on-accent", 22)}, transparent 85%)`,
+  boxShadow: softShadow(edge, tint),
 });
 // Nút phụ là miếng kính tím nhạt có viền sáng.
 const glassRing = `inset 0 0 0 1px ${mix("--color-background-card", 60)}`;
@@ -350,31 +355,33 @@ export const vnudocsTheme = defineTheme({
       "variant:secondary": {
         backgroundColor: quietFill,
         backgroundImage: `linear-gradient(${mix("--color-background-card", 55)}, ${mix("--color-background-card", 10)})`,
-        boxShadow: `${glassRing}, ${keyShadow("var(--vnudocs-lilac)", "--vnudocs-shadow-tint")}`,
+        boxShadow: `${glassRing}, ${softShadow(mix("--vnudocs-shadow-tint", 14), "--vnudocs-shadow-tint")}`,
       },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {
         backgroundColor: "var(--vnudocs-violet)",
         color: "var(--color-on-accent)",
-        ...raised("var(--vnudocs-plum)", "--vnudocs-violet"),
+        ...raised(mix("--vnudocs-violet-deep", 50), "--vnudocs-violet"),
       },
       // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
       "variant:destructive": {
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
-        ...raised("var(--vnudocs-blood)", "--color-error"),
+        ...raised(mix("--vnudocs-blood", 50), "--color-error"),
       },
       // Mở cửa sổ xác nhận của một việc như vậy.
       "variant:caution": {
         backgroundColor: "var(--vnudocs-blush)",
         color: "var(--vnudocs-blood)",
-        boxShadow: keyShadow(
+        boxShadow: softShadow(
           "var(--vnudocs-blush-deep)",
           "--vnudocs-shadow-warm",
         ),
       },
       "variant:primary": {
-        ...raised("var(--vnudocs-violet)", "--vnudocs-shadow-tint"),
+        ...raised(mix("--vnudocs-shadow-tint", 40), "--vnudocs-violet"),
+        backgroundImage:
+          "linear-gradient(var(--vnudocs-plum-edge), var(--color-accent) 95%)",
       },
     },
   },

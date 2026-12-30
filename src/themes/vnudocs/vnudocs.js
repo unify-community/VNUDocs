@@ -628,8 +628,8 @@ export const vnudocsTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error)",
         "color": "var(--color-on-error)",
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.125rem) 0.125rem var(--vnudocs-blood), 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem color-mix(in srgb, var(--color-error) 42%, transparent)"
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 22%, transparent), transparent 85%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-blood) 50%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--color-error) 38%, transparent)"
       },
       "base": {
         "borderRadius": "var(--radius-full)"
@@ -637,22 +637,22 @@ export const vnudocsTheme = {
       "variant:secondary": {
         "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)",
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent))",
-        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.125rem) 0.125rem var(--vnudocs-lilac), 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem color-mix(in srgb, var(--vnudocs-shadow-tint) 42%, transparent)"
+        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 14%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-shadow-tint) 38%, transparent)"
       },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
         "color": "var(--color-on-accent)",
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.125rem) 0.125rem var(--vnudocs-plum), 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem color-mix(in srgb, var(--vnudocs-violet) 42%, transparent)"
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 22%, transparent), transparent 85%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-violet-deep) 50%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-violet) 38%, transparent)"
       },
       "variant:caution": {
         "backgroundColor": "var(--vnudocs-blush)",
         "color": "var(--vnudocs-blood)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.125rem) 0.125rem var(--vnudocs-blush-deep), 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem color-mix(in srgb, var(--vnudocs-shadow-warm) 42%, transparent)"
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px var(--vnudocs-blush-deep), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent)"
       },
       "variant:primary": {
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.125rem) 0.125rem var(--vnudocs-violet), 0 calc(var(--key, 0.125rem) + 0.625rem) 1.375rem -0.625rem color-mix(in srgb, var(--vnudocs-shadow-tint) 42%, transparent)"
+        "backgroundImage": "linear-gradient(var(--vnudocs-plum-edge), var(--color-accent) 95%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-violet) 38%, transparent)"
       }
     },
     "badge": {
