@@ -43,6 +43,24 @@
     gap: 1.25rem;
   }
 
+  .upload-form .setup-pair {
+    align-items: start;
+  }
+
+  .upload-form .setup-pair .astryx-selector {
+    padding-block: 0;
+  }
+
+  .upload-form .setup-pair .astryx-input-clear-button {
+    min-block-size: calc(2 * var(--spacing-5));
+    padding-block: 0;
+  }
+
+  .upload-form .astryx-typeahead .astryx-token {
+    inset-block: 0;
+    margin-block: auto;
+  }
+
   .dropzone {
     position: relative;
     padding: 1.625rem 1.125rem;

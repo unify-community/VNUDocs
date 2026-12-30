@@ -1,6 +1,8 @@
 /* Trang chủ: dãy bìa sách lướt ngang và nét vẽ tay ở phần mở đầu. */
 @layer components {
   .deck-section {
+    /* Giữ z-index động của từng cuốn sách bên dưới thanh điều hướng. */
+    isolation: isolate;
     padding: clamp(2rem, 4vw, 4rem) 0 clamp(2.5rem, 5vw, 5rem);
   }
 
