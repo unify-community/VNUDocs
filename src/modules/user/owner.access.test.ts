@@ -177,7 +177,7 @@ describe("dữ liệu của chính mình", () => {
     await call(GET, "GET").catch(() => undefined);
     expect(queries.length).toBeGreaterThan(0);
     for (const query of queries) {
-      const owner = "(?:uploader_id|user_id|reporter_id|id)";
+      const owner = "(?:uploader_id|user_id|reporter_id|actor_id|id)";
       expect(isBoundToActor(query, owner)).toBe(true);
     }
   });

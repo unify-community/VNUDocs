@@ -12,7 +12,7 @@ export interface UploadTicket {
   exp: number;
 }
 /** Vé của việc này không dùng được cho việc khác. */
-export type TicketPurpose = "avatar" | "announcement";
+export type TicketPurpose = "avatar" | "announcement" | "feedback";
 
 const TICKET_MS = 15 * 60 * 1000;
 

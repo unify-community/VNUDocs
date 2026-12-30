@@ -1,17 +1,13 @@
 import type { StoredMedia } from "@/db/schema";
+import { inlineMedia, putObject } from "@/lib/server/storage";
 import {
-  copyObjectAndCheck,
-  inlineMedia,
-  putObject,
-  remove,
-} from "@/lib/server/storage";
+  dropObjects,
+  takeUploads,
+  toSourceKey,
+} from "@/lib/server/take-uploads";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
-import {
-  readTicket,
-  signTicket,
-  toMediaMeta,
-} from "@/lib/server/upload-ticket";
+import { signTicket, toMediaMeta } from "@/lib/server/upload-ticket";
 import {
   isValidMediaSet,
   type AccountNotice,
@@ -33,7 +29,7 @@ import {
  * Ảnh và video của thông báo có trần riêng, nằm trong phần R2 còn trống phía
  * trên trần của tài liệu, nên không lấn chỗ của tài liệu.
  */
-const MEDIA_LIMIT = 500_000_000;
+export const MEDIA_LIMIT = 500_000_000;
 const ACCOUNT_LIMIT = 50;
 
 type Row = Awaited<ReturnType<typeof repo.listLiveAnnouncements>>[number];
@@ -89,9 +85,6 @@ export async function adminAnnouncements(req: Request) {
   return (await repo.listAllAnnouncements()).map(toAdminView);
 }
 
-const toSourceKey = (userId: string, token: string) =>
-  `tmp/announcement/${userId}/${token}`;
-
 async function assertMediaRoom(sizeBytes: number) {
   if ((await repo.getAnnouncementMediaBytes()) + sizeBytes > MEDIA_LIMIT)
     throw new Failure(507, "ANNOUNCEMENT_STORAGE_FULL");
@@ -105,54 +98,26 @@ export async function beginAnnouncementMedia(req: Request) {
   const token = crypto.randomUUID();
   const meta = toMediaMeta(filename);
   return {
-    url: await putObject(toSourceKey(userId, token), meta.mime, sizeBytes),
+    url: await putObject(
+      toSourceKey("announcement", userId, token),
+      meta.mime,
+      sizeBytes,
+    ),
     mime: meta.mime,
     ticket: signTicket("announcement", { userId, token, ...meta, sizeBytes }),
   };
 }
 
-const drop = (items: readonly Pick<StoredMedia, "key">[]) =>
-  Promise.allSettled(items.map(({ key }) => remove(key)));
-
 type MediaInput = AnnouncementInput["media"];
 
-/**
- * Chép các tệp vừa tải sang chỗ chính thức sau khi đã kiểm tra nội dung. Hỏng
- * một tệp thì bỏ hết, không để lại tệp không thuộc thông báo nào.
- */
-async function takeNewMedia(userId: string, input: MediaInput) {
-  const tickets = input.flatMap((item) =>
-    "ticket" in item
-      ? [{ ...readTicket("announcement", item.ticket, userId), alt: item.alt }]
-      : [],
-  );
-  await assertMediaRoom(
-    tickets.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0),
-  );
-  const taken = new Map<string, StoredMedia>();
-  try {
-    // Lần lượt từng tệp, vì mỗi tệp được đọc trọn vào bộ nhớ để kiểm tra.
-    for (const { token, ext, format, sizeBytes, alt } of tickets) {
-      const id = crypto.randomUUID();
-      const key = `announcements/${id}.${ext}`;
-      taken.set(token, { id, key, bytes: sizeBytes, alt });
-      await copyObjectAndCheck(
-        toSourceKey(userId, token),
-        key,
-        sizeBytes,
-        format,
-      );
-    }
-  } catch (error) {
-    await drop([...taken.values()]);
-    throw error;
-  } finally {
-    await drop(
-      tickets.map(({ token }) => ({ key: toSourceKey(userId, token) })),
-    );
-  }
-  return [...taken.values()];
-}
+const takeNewMedia = (userId: string, input: MediaInput) =>
+  takeUploads({
+    purpose: "announcement",
+    folder: "announcements",
+    userId,
+    items: input.filter((item) => "ticket" in item),
+    assertRoom: assertMediaRoom,
+  });
 
 /** Ghép tệp giữ lại và tệp mới theo đúng thứ tự người viết đã xếp. */
 function arrangeMedia(
@@ -219,7 +184,7 @@ export async function createAnnouncement(req: Request) {
       }),
     );
   } catch (error) {
-    await drop(added);
+    await dropObjects(added);
     throw error;
   }
 }
@@ -237,10 +202,10 @@ export async function editAnnouncement(req: Request, id: string) {
     );
     if (saved === null) throw new Failure(404, "ANNOUNCEMENT");
     const kept = new Set(saved.row.media.map(({ key }) => key));
-    await drop(saved.previousMedia.filter(({ key }) => !kept.has(key)));
+    await dropObjects(saved.previousMedia.filter(({ key }) => !kept.has(key)));
     return toAdminView(saved.row);
   } catch (error) {
-    await drop(added);
+    await dropObjects(added);
     throw error;
   }
 }
@@ -249,7 +214,7 @@ export async function removeAnnouncement(req: Request, id: string) {
   await member(req, "admin");
   const row = await repo.deleteAnnouncement(id);
   if (!row) throw new Failure(404, "ANNOUNCEMENT");
-  await drop(row.media);
+  await dropObjects(row.media);
 }
 
 type Kind = AccountNotice["kind"];

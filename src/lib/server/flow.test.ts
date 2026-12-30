@@ -83,10 +83,27 @@ import {
   PATCH as editAnnouncement,
   DELETE as deleteAnnouncement,
 } from "@/app/api/admin/announcements/[id]/route";
+import { POST as sendFeedback } from "@/app/api/feedback/route";
+import { POST as beginFeedbackImage } from "@/app/api/feedback/images/route";
+import { GET as adminFeedback } from "@/app/api/admin/feedback/route";
+import {
+  PATCH as changeFeedback,
+  DELETE as deleteFeedback,
+} from "@/app/api/admin/feedback/[id]/route";
+import { GET as feedbackImage } from "@/app/api/admin/feedback/[id]/images/[imageId]/route";
+import { GET as securityReport } from "@/app/api/admin/security/route";
+import type { AdminFeedback } from "@/lib/feedback";
 import type { AccountNotices } from "@/lib/notices";
+import type { SecurityReport } from "@/lib/security";
+import {
+  insertEvent,
+  pruneSecurityLog,
+} from "@/modules/security/security.repository";
 import { syncTopRanks } from "@/modules/notice/notice.repository";
 import { user, session, schools, categories, documents } from "@/db/schema";
 
+// Luồng này có cơ sở dữ liệu thật nên ghi và đọc nhật ký thật.
+vi.unmock("@/modules/security/security.repository");
 vi.mock("next/cache", () => ({
   cacheLife: vi.fn(),
   cacheTag: vi.fn(),
@@ -179,6 +196,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     await db.$client.query(
       readFileSync("src/db/migrations/0012_notices.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0013_security_and_feedback.sql", "utf8"),
     );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
@@ -1424,6 +1444,153 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     await pruneRetainedLocks();
     expect(await retained()).toEqual([]);
+
+    // Góp ý cho web: phải đăng nhập, kèm được ảnh, chỉ quản trị viên đọc được.
+    const writer = (await signUp("thu@vnu.edu.vn")).id;
+    const call = (path: string, role: string, method = "GET", body?: object) =>
+      new Request(origin + path, {
+        method,
+        headers: { origin, ...(role && { cookie: cookies[role] }) },
+        body: body && JSON.stringify(body),
+      });
+    const letter = {
+      kind: "bug",
+      message: "Trang môn học không cuộn được trên điện thoại.",
+      page: "/courses",
+      images: [] as string[],
+    };
+    const send = (role: string, next: object = {}) =>
+      sendFeedback(
+        call("/api/feedback", role, "POST", { ...letter, ...next }),
+        {},
+      );
+    const pickImage = async (filename = "loi.webp") =>
+      beginFeedbackImage(
+        call("/api/feedback/images", writer, "POST", {
+          filename,
+          sizeBytes: 100,
+        }),
+        {},
+      );
+    expect((await send("")).status).toBe(401);
+    expect((await send(writer, { message: "ngắn" })).status).toBe(400);
+    expect((await send(writer, { page: "https://la.example" })).status).toBe(
+      400,
+    );
+    expect((await pickImage("a.svg")).status).toBe(400);
+    const { ticket: shot } = await (await pickImage()).json();
+    // Người khác không dùng được vé tải ảnh này.
+    expect((await send("admin", { images: [shot] })).status).toBe(400);
+    const sent = await send(writer, { images: [shot] });
+    expect(sent.status).toBe(201);
+    const { id: letterId } = await sent.json();
+    const inbox = (role: string, query = "") =>
+      adminFeedback(call("/api/admin/feedback" + query, role), {});
+    expect((await inbox(writer)).status).toBe(403);
+    const letters = (await (await inbox("admin")).json()) as AdminFeedback[];
+    expect(letters).toMatchObject([
+      {
+        id: letterId,
+        status: "new",
+        page: "/courses",
+        sender: { id: writer },
+        images: [{ url: expect.stringContaining("/images/") }],
+      },
+    ]);
+    expect(JSON.stringify(letters)).not.toMatch(/feedback\/[^"]+\.webp|@vnu/);
+    const imageOf = (role: string) =>
+      feedbackImage(call("/api/admin/feedback/x", role), {
+        params: Promise.resolve({
+          id: letterId,
+          imageId: letters[0]!.images[0]!.id,
+        }),
+      }).then(({ status }) => status);
+    expect(await imageOf(writer)).toBe(403);
+    expect(await imageOf("admin")).toBe(307);
+    const overview = async () => (await adminOverview(req("admin"), {})).json();
+    expect(await overview()).toMatchObject({ newFeedback: 1 });
+    const letterContext = { params: Promise.resolve({ id: letterId }) };
+    const changed = await changeFeedback(
+      call(`/api/admin/feedback/${letterId}`, "admin", "PATCH", {
+        status: "done",
+        note: "Đã sửa",
+      }),
+      letterContext,
+    );
+    expect(changed.status).toBe(200);
+    expect(await overview()).toMatchObject({ newFeedback: 0 });
+    expect(await (await inbox("admin", "?status=new")).json()).toEqual([]);
+    expect(await (await inbox("admin", "?status=done")).json()).toMatchObject([
+      { note: "Đã sửa", handlerNickname: expect.any(String) },
+    ]);
+    expect(await (await exportData(req(writer), {})).json()).toMatchObject({
+      feedback: [{ kind: "bug", imageCount: 1 }],
+    });
+
+    // Trang an ninh: có dữ liệu thật từ các bước trên, không lộ thứ riêng tư.
+    await insertEvent({
+      kind: "rate_limit",
+      action: "GET /search",
+      caller: "abcdef012345",
+      count: 3,
+    });
+    await insertEvent({
+      kind: "rate_limit",
+      action: "GET /search",
+      caller: "abcdef012345",
+      count: 4,
+    });
+    const readSecurity = (role: string, query = "") =>
+      securityReport(call("/api/admin/security" + query, role), {});
+    expect((await readSecurity(writer)).status).toBe(403);
+    expect((await readSecurity("admin", "?days=8")).status).toBe(400);
+    const secured = await readSecurity("admin", "?days=7");
+    expect(secured.status).toBe(200);
+    const safety = (await secured.json()) as SecurityReport;
+    expect(safety.callers).toContainEqual(
+      expect.objectContaining({
+        caller: "abcdef012345",
+        count: 7,
+        kinds: ["rate_limit"],
+      }),
+    );
+    expect(safety.events.map(({ kind }) => kind)).toEqual(
+      expect.arrayContaining(["admin_denied", "bad_input", "rate_limit"]),
+    );
+    expect(safety.accounts).toMatchObject({ admins: 1 });
+    expect(safety.sessions.active).toBeGreaterThan(0);
+    expect(safety.storage.feedback).toBe(100);
+    expect(safety.admins).toMatchObject([{ nickname: expect.any(String) }]);
+    expect(safety.adminActions).toContainEqual(
+      expect.objectContaining({
+        nickname: expect.any(String),
+        action: "PATCH /admin/feedback/:id",
+        detail: "done",
+        target: letterId,
+      }),
+    );
+    expect(JSON.stringify(safety)).not.toMatch(/@vnu|session_token/);
+    for (const days of [30, 90])
+      expect((await readSecurity("admin", `?days=${days}`)).status).toBe(200);
+
+    vi.mocked(removeObject).mockClear();
+    const removed = await deleteFeedback(
+      call(`/api/admin/feedback/${letterId}`, "admin", "DELETE"),
+      letterContext,
+    );
+    expect(removed.status).toBe(204);
+    expect(removeObject).toHaveBeenCalledWith(
+      expect.stringMatching(/^feedback\/.+\.webp$/),
+    );
+    await db.$client.query(
+      `update security_events set hour = now() - interval '91 days' where action='GET /search';
+       update admin_actions set created_at = now() - interval '366 days' where detail='done'`,
+    );
+    await pruneSecurityLog();
+    const { rows: kept90 } = await db.$client.query(
+      "select 1 from security_events where action='GET /search' union all select 1 from admin_actions where detail='done'",
+    );
+    expect(kept90).toEqual([]);
   },
   30000,
 );

@@ -1,6 +1,7 @@
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
+import { markAdmin } from "@/lib/server/security-log";
 import {
   readTicket,
   signTicket,
@@ -70,6 +71,7 @@ export async function member(req: Request, mode: Access = "active") {
       (mode === "admin" && u.role !== "admin"))
   )
     throw new Failure(403, "ACCESS_DENIED");
+  if (mode === "admin") markAdmin(req, id);
   return {
     id,
     nickname: u.nickname,

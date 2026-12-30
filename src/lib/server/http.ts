@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isBadText } from "./pg-error";
+import { recordAdminAction, recordEvent, toEventKind } from "./security-log";
 export class Failure extends Error {
   constructor(
     public status: number,
@@ -8,6 +9,21 @@ export class Failure extends Error {
   ) {
     super(code);
   }
+}
+const noStore = { "Cache-Control": "private, no-store" };
+/** Trả lỗi cho người gọi, và ghi nhật ký an ninh khi lỗi đáng chú ý. */
+async function fail(
+  req: Request,
+  status: number,
+  error: string,
+  publicDocumentId?: string,
+) {
+  const kind = toEventKind(req, status, error);
+  if (kind) await recordEvent(req, kind);
+  return Response.json(
+    { error, publicDocumentId },
+    { status, headers: noStore },
+  );
 }
 export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
   return async (req: Request, ctx: T) => {
@@ -23,6 +39,7 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
       // PostgreSQL không nhận ký tự NUL ở bất kỳ ô chữ nào.
       if (/%00/.test(req.url)) throw new Failure(400, "INVALID_INPUT");
       const response = await handler(req, ctx);
+      if (response.ok) await recordAdminAction(req);
       // Only explicitly public reads can opt into shared caching.
       if (
         req.method !== "GET" ||
@@ -36,27 +53,20 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
       }
       return response;
     } catch (err) {
-      const headers = { "Cache-Control": "private, no-store" };
       if (err instanceof Failure)
-        return Response.json(
-          { error: err.message, publicDocumentId: err.publicDocumentId },
-          { status: err.status, headers },
-        );
+        return fail(req, err.status, err.message, err.publicDocumentId);
       if (
         err instanceof z.ZodError ||
         err instanceof SyntaxError ||
         isBadText(err)
       )
-        return Response.json(
-          { error: "INVALID_INPUT" },
-          { status: 400, headers },
-        );
+        return fail(req, 400, "INVALID_INPUT");
       if (process.env.SENTRY_DSN) {
         const { captureException } = await import("@sentry/nextjs");
         captureException(err);
       }
       console.error("API error", err instanceof Error ? err.name : "unknown");
-      return Response.json({ error: "INTERNAL" }, { status: 500, headers });
+      return fail(req, 500, "INTERNAL");
     }
   };
 }

@@ -1,6 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { api, Failure } from "@/lib/server/http";
 import { clearExpiredLimits } from "@/lib/server/rate-limit";
+import { recordEvent } from "@/lib/server/security-log";
+import { pruneVisits } from "@/modules/visit/visit.repository";
+import { pruneSecurityLog } from "@/modules/security/security.repository";
 import {
   pruneAvatarTickets,
   pruneExpiredAuthRecords,
@@ -29,10 +32,13 @@ export const GET = api(async (req) => {
   await pruneAvatarTickets();
   await pruneExpiredAuthRecords();
   await pruneRetainedLocks();
+  await pruneSecurityLog();
+  await pruneVisits();
   const uploads = await cleanupUploads();
   const rejected = await cleanupRejected();
   const removed = await cleanupRemoved();
   // Đứng cuối: bảng xếp hạng có lỗi thì phần dọn dẹp ở trên vẫn xong.
   const ranks = await syncTopRanks();
+  await recordEvent(req, "maintenance");
   return Response.json({ ...uploads, ...rejected, ...removed, ...ranks });
 });

@@ -1,4 +1,5 @@
-import { and, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { jsonList as list, vnTime as day } from "@/db/report-sql";
 import { semesterRows } from "@/db/projections";
 import { insertOfferings } from "@/db/offerings";
 import { schoolCourses, courseDefinitions, courseSemesters } from "@/db/schema";
@@ -13,7 +14,7 @@ import {
   reports,
   takedowns,
 } from "@/db/schema";
-import { STATS_WEEKS, type AdminStats } from "@/lib/admin-stats";
+import { VISIT_DAYS, STATS_WEEKS, type AdminStats } from "@/lib/admin-stats";
 import type { AccountLock } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
 
@@ -34,6 +35,7 @@ export async function getOverviewCounts() {
           or (received_at <= now() - interval '48 hours')
         )
       ) as "urgentTakedowns",
+      (select count(*)::int from feedback where status = 'new') as "newFeedback",
       (select count(*)::int from users) as "totalUsers"
   `);
   return row;
@@ -45,9 +47,6 @@ type StatsRow = Omit<AdminStats, "schools" | "storageLimit"> & {
 
 /** Gộp vào một câu để chỉ đi một lượt tới database. Tuần theo giờ Việt Nam. */
 export async function getStats(): Promise<StatsRow> {
-  const list = (query: SQL) =>
-    sql`(select coalesce(json_agg(item), '[]'::json) from (${query}) item)`;
-  const day = (column: SQL) => sql`(${column} at time zone 'Asia/Ho_Chi_Minh')`;
   const approved = day(sql`coalesce(p.approved_at, p.uploaded_at)`);
   const weekEnd = sql`w.start + interval '1 week'`;
   const {
@@ -82,6 +81,16 @@ export async function getStats(): Promise<StatsRow> {
             and ${day(sql`u.created_at`)} < ${weekEnd}) as members
         from w order by w.start
       `)} as weeks,
+      ${list(sql`
+        select to_char(day, 'YYYY-MM-DD') as day,
+          (count(*) filter (where is_member))::int as members,
+          (count(*) filter (where not is_member))::int as guests
+        from daily_visitors
+        where day > ${day(sql`now()`)}::date - ${VISIT_DAYS}::int
+        group by day order by day
+      `)} as visits,
+      (select to_char(min(day), 'YYYY-MM-DD') from daily_visitors)
+        as "visitsSince",
       ${list(sql`
         select status, count(*)::int as count from documents
         where status <> 'uploading' group by status
@@ -135,30 +144,39 @@ export function listUsers(
   offset: number,
 ) {
   const term = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
-  return db
-    .select({
-      id: user.id,
-      nickname: user.nickname,
-      avatarUrl: user.avatarUrl,
-      school: user.school,
-      faculty: user.faculty,
-      cohort: user.cohort,
-      role: user.role,
-      showOnLeaderboard: user.showOnLeaderboard,
-      lock: user.lock,
-      createdAt: user.createdAt,
-    })
-    .from(user)
-    .where(
-      and(
-        isNotNull(user.nickname),
-        school ? eq(user.school, school) : undefined,
-        q ? sql`vnu_fold(${user.nickname}) like vnu_fold(${term})` : undefined,
-      ),
-    )
-    .orderBy(desc(user.createdAt), user.id)
-    .limit(limit)
-    .offset(offset);
+  return (
+    db
+      .select({
+        id: user.id,
+        nickname: user.nickname,
+        avatarUrl: user.avatarUrl,
+        school: user.school,
+        faculty: user.faculty,
+        cohort: user.cohort,
+        role: user.role,
+        showOnLeaderboard: user.showOnLeaderboard,
+        lock: user.lock,
+        createdAt: user.createdAt,
+      })
+      .from(user)
+      .where(
+        and(
+          isNotNull(user.nickname),
+          school ? eq(user.school, school) : undefined,
+          q
+            ? sql`vnu_fold(${user.nickname}) like vnu_fold(${term})`
+            : undefined,
+        ),
+      )
+      // Quản trị viên đứng trước, rồi tới người mới lập tài khoản.
+      .orderBy(
+        sql`case ${user.role} when 'admin' then 0 else 1 end`,
+        desc(user.createdAt),
+        user.id,
+      )
+      .limit(limit)
+      .offset(offset)
+  );
 }
 
 export function listUserSanctions(userId: string) {

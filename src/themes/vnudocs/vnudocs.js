@@ -7,7 +7,8 @@
  */
 
 import { neutralTheme } from '@astryxdesign/theme-neutral';
-const themeIcons = neutralTheme["icons"];
+import { vnudocsIcons } from './vnudocs.modules/icons.tsx.js';
+const themeIcons = {...neutralTheme["icons"], ...vnudocsIcons};
 /**
  * vnudocs theme — built by `astryx theme build`
  * Import the CSS file alongside this module:

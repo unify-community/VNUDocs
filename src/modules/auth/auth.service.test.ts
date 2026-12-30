@@ -99,18 +99,15 @@ describe("quay về từ Google", () => {
     "ueb.edu.vn",
     "ulis.vnu.edu.vn",
     "vnuis.edu.vn",
-  ])(
-    "email %s thì tạo tài khoản, không giữ ảnh Google",
-    async (domain) => {
-      stubGoogle("an@" + domain);
-      const response = await signInWithGoogle();
-      expect(response.status).toBe(302);
-      expect(locationOf(response).pathname).toBe("/onboarding");
-      expect(response.headers.getSetCookie().join()).toContain("session_token");
-      expect(store.user).toHaveLength(1);
-      expect(store.user[0]?.image ?? null).toBeNull();
-    },
-  );
+  ])("email %s thì tạo tài khoản, không giữ ảnh Google", async (domain) => {
+    stubGoogle("an@" + domain);
+    const response = await signInWithGoogle();
+    expect(response.status).toBe(302);
+    expect(locationOf(response).pathname).toBe("/onboarding");
+    expect(response.headers.getSetCookie().join()).toContain("session_token");
+    expect(store.user).toHaveLength(1);
+    expect(store.user[0]?.image ?? null).toBeNull();
+  });
 
   it("không giữ token Google, kể cả ở lần đăng nhập sau", async () => {
     stubGoogle("an@vnu.edu.vn");

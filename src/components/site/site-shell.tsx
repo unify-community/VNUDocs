@@ -6,6 +6,7 @@ import { PagePlay } from "@/components/motion/page-play";
 import { Footer } from "./footer";
 import { Navbar } from "./navbar";
 import { SilkCanvas } from "./silk-canvas";
+import { VisitCounter } from "./visit-counter";
 
 const CONTENT_ID = "noi-dung";
 
@@ -36,6 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </VStack>
       <Footer />
       <PagePlay />
+      <VisitCounter />
     </VStack>
   );
 }

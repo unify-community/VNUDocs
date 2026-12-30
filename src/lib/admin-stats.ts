@@ -8,6 +8,15 @@ import type {
 /** Số tuần trên biểu đồ quản trị, tính cả tuần này. */
 export const STATS_WEEKS = 12;
 
+/** Số ngày trên biểu đồ người truy cập, tính cả hôm nay. */
+export const VISIT_DAYS = 30;
+
+export interface VisitDay {
+  day: string;
+  members: number;
+  guests: number;
+}
+
 export interface StatsWeek {
   /** Thứ hai đầu tuần theo giờ Việt Nam, dạng 2026-12-28. */
   start: string;
@@ -26,6 +35,10 @@ export interface AdminStats {
   storageBytes: number;
   storageLimit: number;
   weeks: StatsWeek[];
+  /** Chỉ có những ngày có người ghé, theo giờ Việt Nam. */
+  visits: VisitDay[];
+  /** Ngày bắt đầu đếm người truy cập, null khi chưa đếm được ai. */
+  visitsSince: string | null;
   statuses: { status: DocumentStatus; count: number }[];
   types: { type: DocumentType; count: number }[];
   schools: { school: School; count: number }[];

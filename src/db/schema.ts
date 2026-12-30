@@ -4,6 +4,7 @@ import {
   pgView,
   text,
   boolean,
+  date,
   integer,
   timestamp,
   uuid,
@@ -15,6 +16,8 @@ import {
   unique,
   uniqueIndex,
 } from "drizzle-orm/pg-core";
+import { feedbackKinds, feedbackStatuses } from "@/lib/feedback";
+import { securityKinds } from "@/lib/security";
 import type { AccountLock, TakedownParty, CounterNotice } from "@/lib/types";
 
 const time = (name: string) => timestamp(name, { withTimezone: true });
@@ -486,4 +489,73 @@ export const limits = pgTable(
     expires: time("expires").notNull(),
   },
   (t) => [index().on(t.expires)],
+);
+/** Góp ý và báo lỗi người dùng gửi cho ban quản trị từ chân trang. */
+export const feedback = pgTable(
+  "feedback",
+  {
+    id: id(),
+    userId: uid(),
+    kind: text({ enum: feedbackKinds }).notNull(),
+    message: text().notNull(),
+    /** Trang đang mở lúc bấm gửi, chỉ có đường dẫn. */
+    page: text(),
+    images: jsonb().$type<StoredMedia[]>().notNull().default([]),
+    imageBytes: integer("image_bytes").notNull().default(0),
+    status: text({ enum: feedbackStatuses }).notNull().default("new"),
+    /** Ghi chú nội bộ, người gửi không thấy. */
+    note: text(),
+    handlerId: text("handler_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    handledAt: time("handled_at"),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.status, t.createdAt), index().on(t.userId, t.createdAt)],
+);
+/**
+ * Nhật ký an ninh, gộp theo giờ để một đợt tấn công không làm đầy bảng. `caller`
+ * là mã băm của địa chỉ mạng, không lưu địa chỉ thật, email hay nội dung gửi lên.
+ */
+export const securityEvents = pgTable(
+  "security_events",
+  {
+    hour: time("hour").notNull(),
+    kind: text({ enum: securityKinds }).notNull(),
+    action: text().notNull(),
+    caller: text().notNull().default(""),
+    count: integer().notNull().default(1),
+    lastAt: time("last_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.hour, t.kind, t.action, t.caller] })],
+);
+/** Mọi thay đổi do quản trị viên làm. */
+export const adminActions = pgTable(
+  "admin_actions",
+  {
+    id: id(),
+    actorId: text("actor_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    /** Phương thức và đường dẫn API, ví dụ "PATCH /documents/:id". */
+    action: text().notNull(),
+    /** Lựa chọn trong việc đó, ví dụ "published". */
+    detail: text(),
+    target: text(),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.createdAt), index().on(t.actorId, t.createdAt)],
+);
+/**
+ * Người ghé web mỗi ngày, mỗi người một dòng. Mã được băm cùng với ngày nên
+ * không nối được một người qua hai ngày, và không ghi trang đã xem.
+ */
+export const dailyVisitors = pgTable(
+  "daily_visitors",
+  {
+    day: date().notNull(),
+    visitor: text().notNull(),
+    isMember: boolean("is_member").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.visitor] })],
 );

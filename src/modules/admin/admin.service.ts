@@ -6,6 +6,7 @@ import { toSchool } from "@/modules/document/document.view";
 import type { AdminStats } from "@/lib/admin-stats";
 import type { School } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
+import { noteAdmin } from "@/lib/server/security-log";
 import { pendingQueue } from "@/modules/moderation/moderation.repository";
 import { reportQueue } from "@/modules/report/report.repository";
 import { listOpenCases } from "@/modules/takedown/takedown.repository";
@@ -102,6 +103,7 @@ export async function sanctionUser(req: Request, userId: string) {
     (input.level === "temporary" || input.level === "permanent")
   )
     throw new Failure(400, "SELF_LOCK");
+  noteAdmin(req, input.level);
   let unlockAt: Date | null = null;
   if (input.level === "temporary") {
     unlockAt = new Date(input.unlockAt);

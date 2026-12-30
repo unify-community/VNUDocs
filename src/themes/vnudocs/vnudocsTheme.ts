@@ -1,5 +1,6 @@
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
+import { vnudocsIcons } from "./icons";
 
 // Figtree, font mặc định của neutralTheme, thiếu chữ tiếng Việt có dấu.
 const beVietnamPro = {
@@ -132,6 +133,7 @@ export const colorModes = ["light"];
 export const vnudocsTheme = defineTheme({
   name: "vnudocs",
   extends: neutralTheme,
+  icons: vnudocsIcons,
   typography: {
     scale: { base: 16, ratio: 1.2 },
     body: beVietnamPro,

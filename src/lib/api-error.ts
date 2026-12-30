@@ -71,6 +71,11 @@ const messages: Record<string, string> = {
     "Tệp tải lên đã quá lâu nên hết hạn. Bấm lưu lại lần nữa.",
   ANNOUNCEMENT_STORAGE_FULL:
     "Ảnh và video thông báo đã dùng hết chỗ. Xóa bớt thông báo cũ rồi thử lại.",
+  FEEDBACK: `Không tìm thấy thư này. ${reload}`,
+  FEEDBACK_LIMIT: "Bạn đã gửi 10 góp ý trong 24 giờ qua. Mai gửi tiếp nhé.",
+  FEEDBACK_TICKET: "Ảnh tải lên đã quá lâu nên hết hạn. Bấm gửi lại lần nữa.",
+  FEEDBACK_STORAGE_FULL:
+    "Kho ảnh góp ý đang hết chỗ. Bạn bỏ ảnh ra rồi gửi lại nhé.",
   VIDEO: "Tệp này không phải video MP4 hoặc WebM. Chọn video khác.",
   DISPUTE: "Không tìm thấy hồ sơ này trong tài khoản của bạn.",
   TAKEDOWN: `Không tìm thấy hồ sơ gỡ bỏ này. ${reload}`,
