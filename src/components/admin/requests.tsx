@@ -7,7 +7,7 @@ import { Selector } from "@astryxdesign/core/Selector";
 import { Text } from "@astryxdesign/core/Text";
 import { schoolOptions } from "@/components/school-options";
 import { formatDate } from "@/lib/format";
-import { schools } from "@/lib/labels";
+import { schoolLabels, schools } from "@/lib/labels";
 import type { School } from "@/lib/types";
 import type { RequestedCourse } from "@/lib/admin-api";
 import { useRequestedCourses } from "./admin-data";
@@ -73,7 +73,7 @@ function RequestList({ courses }: { courses: readonly RequestedCourse[] }) {
             }
           />
         ) : (
-          <ol className="admin-rows">
+          <ol className="admin-rows long-list">
             {shown.map(({ requestCount, lastRequestedAt, ...course }) => (
               <li key={course.slug} className="admin-row request-row">
                 <div className="min-w-0">
@@ -81,7 +81,10 @@ function RequestList({ courses }: { courses: readonly RequestedCourse[] }) {
                     {course.name}
                   </Text>
                   <Text as="p" display="block" color="secondary">
-                    {course.code}
+                    <span className="course-note">
+                      <span>{course.code}</span>
+                      <span>{schoolLabels[course.school]}</span>
+                    </span>
                   </Text>
                 </div>
                 <div className="request-count">

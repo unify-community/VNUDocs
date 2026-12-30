@@ -154,11 +154,8 @@ export async function deleteAccount(req: Request) {
   const { id } = await member(req, "profile");
   await rate("delete-account", id, 5);
   const { documents } = deleteAccountSchema.parse(await req.json());
-  const deleted = await deleteAccountData(id, documents);
-  for (const key of deleted.keys) {
-    await remove(key).catch(() => {});
-  }
-  for (const { id: documentId, objectKey } of deleted.documents) {
+  const removed = await deleteAccountData(id, documents, remove);
+  for (const { id: documentId, objectKey } of removed) {
     if (objectKey === null) continue;
     // Tài khoản đã xóa xong nên không báo lỗi, lượt dọn hằng ngày sẽ làm tiếp.
     await remove(objectKey)
@@ -202,13 +199,7 @@ export async function confirmAvatarUpload(req: Request) {
       encodeURIComponent(actor.id) +
       "/avatar?v=" +
       data.token.slice(0, 8);
-    const prevKey = await updateAvatar(
-      actor.id,
-      targetKey,
-      avatarUrl,
-      data.token,
-    );
-    if (prevKey) await remove(prevKey).catch(() => {});
+    await updateAvatar(actor.id, targetKey, avatarUrl, remove, data.token);
     await remove(sourceKey).catch(() => {});
     return { avatarUrl };
   } catch (err) {
@@ -218,8 +209,7 @@ export async function confirmAvatarUpload(req: Request) {
 }
 export async function deleteAvatar(req: Request) {
   const actor = await member(req, "profile");
-  const prevKey = await updateAvatar(actor.id, null, null);
-  if (prevKey) await remove(prevKey).catch(() => {});
+  await updateAvatar(actor.id, null, null, remove);
 }
 export async function getAvatarUrl(userId: string) {
   const key = await findAvatarKey(userId);

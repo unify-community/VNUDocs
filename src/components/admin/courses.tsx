@@ -89,12 +89,11 @@ export function AdminCourses({ source }: { source: CourseSource }) {
           />
         ) : (
           <div className={showsAll ? "long-list" : undefined}>
-            <table className="course-table">
+            <table className="admin-table course-table">
               <thead>
                 <tr>
                   <th scope="col">Mã</th>
                   <th scope="col">Tên môn</th>
-                  <th scope="col">Tên tắt</th>
                   <th scope="col">Tín chỉ</th>
                   <th scope="col">Tài liệu</th>
                   <th scope="col">
@@ -108,21 +107,24 @@ export function AdminCourses({ source }: { source: CourseSource }) {
                     <td className="course-code">{course.code}</td>
                     <th scope="row" className="course-name">
                       {course.name}
-                      {hasManySchools && (
-                        <span className="course-school">
-                          {schoolLabels[course.school]}
+                      {(hasManySchools || course.aliases.length > 0) && (
+                        <span className="course-note">
+                          {hasManySchools && (
+                            <span>{schoolLabels[course.school]}</span>
+                          )}
+                          {course.aliases.length > 0 && (
+                            <span>Tên tắt: {course.aliases.join(", ")}</span>
+                          )}
                         </span>
                       )}
                     </th>
-                    <td data-label="Tên tắt">
-                      {course.aliases.length === 0 ? (
-                        <span className="course-none">Chưa có</span>
-                      ) : (
-                        course.aliases.join(", ")
-                      )}
-                    </td>
                     <td data-label="Tín chỉ">{course.credits}</td>
-                    <td data-label="Tài liệu">{counts[course.slug] ?? 0}</td>
+                    <td
+                      data-label="Tài liệu"
+                      data-empty={!counts[course.slug] || undefined}
+                    >
+                      {counts[course.slug] ?? 0}
+                    </td>
                     <td className="course-edit">
                       <Button
                         size="lg"

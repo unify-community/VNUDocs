@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
 import { allowed } from "@/modules/auth/auth.service";
 import { cleanupRemoved } from "@/modules/document/document.service";
+import { releaseSettledDocuments } from "@/modules/takedown/takedown.repository";
 import {
   PATCH as patchAccount,
   POST as onboard,
@@ -1391,6 +1392,13 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await readDocument(shared)).status).toBe("hidden");
     expect((await act(waitingCase, "dismiss")).status).toBe(200);
     expect((await readDocument(shared)).status).toBe("published");
+    // Bài đã kẹt ẩn từ trước thì lượt dọn hằng ngày đưa lên lại.
+    await db.$client.query(
+      "update documents set status='hidden', hidden_reason='Hồ sơ một', hidden_at=(select hidden_at from takedown_requests where id=$2) where id=$1",
+      [shared, hiddenCase],
+    );
+    expect(await releaseSettledDocuments()).toEqual({ released: 1 });
+    expect((await readDocument(shared)).status).toBe("published");
     // Bài do quản trị viên ẩn riêng thì bác hồ sơ không làm nó hiện lại.
     const otherCase = await openCase(shared, "Hồ sơ ba");
     expect(
@@ -1403,6 +1411,31 @@ it.runIf(process.env.VNU_TEST_URL)(
     ).toBe(200);
     expect((await act(otherCase, "dismiss")).status).toBe(200);
     expect((await readDocument(shared)).status).toBe("hidden");
+
+    expect(await releaseSettledDocuments()).toEqual({ released: 0 });
+
+    // Kho không xóa được ảnh đại diện thì chưa xóa tài khoản, để làm lại được.
+    const storedAvatar = async () =>
+      (
+        await db.$client.query(
+          "select avatar_key from users where id='student'",
+        )
+      ).rows[0]?.avatar_key;
+    await db.$client.query(
+      "update users set avatar_key='avatars/thu' where id='student'",
+    );
+    vi.mocked(removeObject).mockRejectedValue(new Error("R2"));
+    const eraseStudent = () =>
+      deleteAccount(req("student", { documents: "delete" }, "DELETE"), {});
+    expect((await eraseStudent()).status).toBe(500);
+    expect(
+      (
+        await adminRemoveAvatar(req("admin", undefined, "DELETE"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).status,
+    ).toBe(500);
+    expect(await storedAvatar()).toBe("avatars/thu");
 
     // Kho lỗi lúc xóa tài khoản thì khóa tệp phải còn để lượt dọn sau xóa tiếp.
     const stuckKey = "documents/kho-loi";
@@ -1789,10 +1822,15 @@ it.runIf(process.env.VNU_TEST_URL)(
       expect((await readSecurity("admin", `?days=${days}`)).status).toBe(200);
 
     vi.mocked(removeObject).mockClear();
-    const removed = await deleteFeedback(
-      call(`/api/admin/feedback/${letterId}`, "admin", "DELETE"),
-      letterContext,
-    );
+    const removeLetter = () =>
+      deleteFeedback(
+        call(`/api/admin/feedback/${letterId}`, "admin", "DELETE"),
+        letterContext,
+      );
+    // Ảnh chưa xóa được thì thư còn đó để xóa lại.
+    vi.mocked(removeObject).mockRejectedValueOnce(new Error("R2"));
+    expect((await removeLetter()).status).toBe(500);
+    const removed = await removeLetter();
     expect(removed.status).toBe(204);
     expect(removeObject).toHaveBeenCalledWith(
       expect.stringMatching(/^feedback\/.+\.webp$/),

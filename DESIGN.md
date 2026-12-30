@@ -61,6 +61,7 @@ Lexend cho tiêu đề, Be Vietnam Pro cho nội dung. Giao diện nhẹ và tho
 - Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`, tỏa rộng và nhạt để không có mép cứng. Trong một thẻ không thêm bóng cho phần con.
 - Không trang nào được cuộn ngang ở 320px trở lên. Dãy bìa sách và dãy trường cuộn ngang trong khung của nó.
 - Bảng và danh sách dài trong khu quản trị cuộn trong khung cao tối đa `--long-list-height`, tên cột đứng yên. Không trải hết ra trang.
+- Bảng quản trị dùng lớp `admin-table`: hàng tên cột có nền tím nhạt bo góc, cột chia đều và cố định, số thẳng lề phải. Thông tin phụ (trường, tên tắt) nằm dưới tên, không tách thành cột toàn ô trống. Điện thoại: bảng môn học thành danh sách, bảng số cuộn ngang trong khung.
 - Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
 - Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, thẻ tài liệu mới xếp một cột, dãy bìa sách chạy sát mép.
 

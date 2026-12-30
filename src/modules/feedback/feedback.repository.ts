@@ -97,9 +97,5 @@ export async function updateFeedback(
 }
 
 export async function deleteFeedback(id: string) {
-  const [row] = await db
-    .delete(f)
-    .where(eq(f.id, id))
-    .returning({ images: f.images });
-  return row;
+  await db.delete(f).where(eq(f.id, id));
 }

@@ -53,7 +53,7 @@ Tài khoản chưa đồng ý hoặc bị khóa vẫn đọc được nội dung
 1. Dùng Node.js 24 và chạy **npm ci**. Sao chép .env.example thành .env.local. Next.js tự đọc file này. Với CLI bên dưới, dùng Node nạp biến môi trường từ file.
 2. Trỏ DATABASE_URL tới Neon pooled URL và DATABASE_URL_DIRECT tới kết nối trực tiếp cùng database trống, có quyền bật pg_trgm và unaccent. Migration này dành cho database mới. Nếu đã chạy bản Java trên một database khác, cần chuyển dữ liệu riêng.
 3. Đặt BETTER_AUTH_SECRET ngẫu nhiên tối thiểu 32 byte, BETTER_AUTH_URL bằng origin ứng dụng. Điền GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET. Đăng ký callback ở Google theo mẫu http://localhost:3000/api/auth/callback/google. Cấu hình ALLOWED_EMAIL_DOMAINS bằng danh sách domain chính xác, cách nhau bằng dấu phẩy.
-4. Điền các biến R2 trong file mẫu. Bucket riêng cần quyền đọc, ghi, copy và xóa của dịch vụ. CORS cho phép origin FE dùng PUT và GET với Content-Type. Đặt lifecycle xóa tmp/ sau một ngày để dọn cả các lần PUT lại sau khi xác nhận. Vercel Cron gọi /api/maintenance lúc 02:00 UTC mỗi ngày, dọn bộ đếm hết hạn, tối đa 100 bản upload bỏ dở quá 24 giờ và tệp của tài liệu `rejected` quá 30 ngày. Đặt CRON_SECRET riêng.
+4. Điền các biến R2 trong file mẫu. Bucket riêng cần quyền đọc, ghi, copy và xóa của dịch vụ. CORS cho phép origin FE dùng PUT và GET với Content-Type. Đặt lifecycle xóa tmp/ sau một ngày để dọn cả các lần PUT lại sau khi xác nhận. Vercel Cron gọi /api/maintenance lúc 02:00 UTC mỗi ngày, dọn bộ đếm hết hạn, tối đa 100 bản upload bỏ dở quá 24 giờ và tệp của tài liệu `rejected` quá 30 ngày, đồng thời đăng lại bài còn ẩn dù mọi hồ sơ gỡ bỏ đã đóng và bên yêu cầu bị bác. Đặt CRON_SECRET riêng.
 5. Chạy lần lượt
 
 ~~~sh

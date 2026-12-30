@@ -223,9 +223,15 @@ export async function exportAccountData(id: string) {
     adminActions: myAdminActions,
   };
 }
+/**
+ * Xóa tệp trong kho, gọi trước khi lưu thay đổi. Kho lỗi thì thay đổi bị hủy và
+ * người dùng làm lại được, không để ảnh cá nhân nằm lại mà không ai biết.
+ */
+type RemoveFile = (key: string) => Promise<void>;
 export async function deleteAccountData(
   id: string,
   mode: "delete" | "anonymize",
+  removeFile: RemoveFile,
 ) {
   return db.transaction(async (tx) => {
     const [existing] = await tx
@@ -284,7 +290,8 @@ export async function deleteAccountData(
       ...letters.flatMap(({ images }) => images.map(({ key }) => key)),
     );
     await tx.delete(user).where(eq(user.id, id));
-    return { keys: keysToDelete, documents: removed };
+    await Promise.all(keysToDelete.map(removeFile));
+    return removed;
   });
 }
 
@@ -363,9 +370,10 @@ export async function updateAvatar(
   id: string,
   avatarKey: string | null,
   avatarUrl: string | null,
+  removeFile: RemoveFile,
   token?: string,
 ) {
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     let avatarBytes = 0;
     if (avatarKey) {
       const [ticket] = await tx
@@ -392,7 +400,7 @@ export async function updateAvatar(
       .update(user)
       .set({ avatarKey, avatarUrl, avatarBytes })
       .where(eq(user.id, id));
-    return prev.avatarKey;
+    if (prev.avatarKey) await removeFile(prev.avatarKey);
   });
 }
 export async function latestConsent(

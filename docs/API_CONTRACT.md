@@ -19,7 +19,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /account/consent | Có phiên, kể cả đang bị khóa | 200 lịch sử `consent_logs` (limit, offset) |
 | DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
 | GET /account/export | Có phiên, kể cả đang bị khóa | 200 file JSON xuất dữ liệu cá nhân |
-| DELETE /account | `{documents: "delete" \| "anonymize"}` | 204, xóa tài khoản/session/avatar; tài liệu đang tranh chấp bị ẩn & giữ tới khi đóng hồ sơ (chọn `delete` thì sau đó gỡ hẳn, chọn `anonymize` thì đăng lại nếu bên yêu cầu bị bác), `consent_logs` giữ lại với `user_id = NULL` |
+| DELETE /account | `{documents: "delete" \| "anonymize"}` | 204, xóa tài khoản/session/avatar; tài liệu đang tranh chấp bị ẩn & giữ tới khi đóng hồ sơ (chọn `delete` thì sau đó gỡ hẳn, chọn `anonymize` thì đăng lại nếu bên yêu cầu bị bác). Kho tệp không xóa được ảnh đại diện hay ảnh góp ý thì 500 và tài khoản còn nguyên để làm lại, `consent_logs` giữ lại với `user_id = NULL` |
 | GET /account/documents | Có phiên, `status?`, `limit`, `offset` | 200 tài liệu do người dùng đăng (kèm `rejectionReason`, `hasFile`, `hasOpenTakedown`, `tags`) |
 | GET /account/disputes | Có phiên | 200 danh sách hồ sơ tranh chấp trên tài liệu của người đăng, kèm `requesterType` |
 | GET /account/disputes/{id} | Chủ tài liệu | 200 chi tiết tranh chấp (gồm `requesterType` và `evidence` của bên yêu cầu, không có thông tin cá nhân của họ) |
