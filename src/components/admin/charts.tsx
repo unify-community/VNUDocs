@@ -1,119 +1,27 @@
 "use client";
 
-import {
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from "react";
 import { SchoolBadge } from "@/components/school-badge";
 import { getAxisMax, type StatsWeek } from "@/lib/admin-stats";
+import { formatDay } from "@/lib/day-series";
 import { schoolLabels } from "@/lib/labels";
 import type { School } from "@/lib/types";
+import {
+  formatNumber,
+  Plot,
+  StackedColumns,
+  withVars,
+  type SeriesTone,
+  type Tick,
+} from "./plot";
 
-/* Biểu đồ của trang tổng quan. Vẽ bằng SVG và CSS, màu lấy từ token. */
+/* Biểu đồ của trang tổng quan. */
 
-const numberFormat = new Intl.NumberFormat("vi-VN");
-export const formatNumber = (value: number) => numberFormat.format(value);
-
-/** "2026-12-28" thành "28/12". */
-export const formatWeek = (start: string) =>
-  start.slice(5).split("-").reverse().join("/");
-
-const withVars = (vars: Record<`--${string}`, string | number>) =>
-  vars as CSSProperties;
-
-/**
- * Khung của biểu đồ theo tuần: trục, đường kẻ và ô số khi rê chuột. Bàn phím
- * dùng phím mũi tên để đi qua từng tuần.
- */
-function WeekPlot({
-  label,
-  weeks,
-  max,
-  describe,
-  children,
-}: {
-  label: string;
-  weeks: readonly StatsWeek[];
-  max: number;
-  /** Các dòng trong ô số của một tuần. */
-  describe: (week: StatsWeek) => string[];
-  children: (active: number | null) => ReactNode;
-}) {
-  const [active, setActive] = useState<number | null>(null);
-  const last = weeks.length - 1;
-
-  const pick = ({ clientX, currentTarget }: PointerEvent<HTMLDivElement>) => {
-    const { left, width } = currentTarget.getBoundingClientRect();
-    const index = Math.floor(((clientX - left) / width) * weeks.length);
-    setActive(Math.min(last, Math.max(0, index)));
-  };
-  const move = (event: KeyboardEvent) => {
-    const steps: Record<string, number> = {
-      ArrowLeft: Math.max(0, (active ?? last + 1) - 1),
-      ArrowRight: Math.min(last, (active ?? -1) + 1),
-      Home: 0,
-      End: last,
-    };
-    const next = steps[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setActive(next);
-  };
-
-  const week = active === null ? undefined : weeks[active];
-  return (
-    <div className="week-chart">
-      <div
-        role="group"
-        aria-label={`${label}. Dùng phím mũi tên để xem từng tuần.`}
-        tabIndex={0}
-        onKeyDown={move}
-        onFocus={() => setActive((current) => current ?? last)}
-        onBlur={() => setActive(null)}
-        onPointerDown={pick}
-        onPointerMove={pick}
-        onPointerLeave={() => setActive(null)}
-        className="week-plot"
-      >
-        {[1, 0.5, 0].map((level) => (
-          <span
-            key={level}
-            aria-hidden
-            className="week-line"
-            style={withVars({ "--level": level })}
-          >
-            {level > 0 && formatNumber(max * level)}
-          </span>
-        ))}
-        {children(active)}
-        <div aria-live="polite">
-          {week !== undefined && active !== null && (
-            <div
-              data-side={active > last / 2 ? "left" : "right"}
-              className="week-tip"
-              style={withVars({ "--at": (active + 0.5) / weeks.length })}
-            >
-              <strong>Tuần từ {formatWeek(week.start)}</strong>
-              {describe(week).map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-      <div aria-hidden className="week-axis">
-        {weeks.map(({ start }, index) => (
-          <span key={start}>
-            {(last - index) % 3 === 0 && formatWeek(start)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
+const toWeekTicks = (weeks: readonly StatsWeek[]): Tick[] =>
+  weeks.map(({ start }) => ({
+    key: start,
+    label: formatDay(start),
+    title: `Tuần từ ${formatDay(start)}`,
+  }));
 
 /** Đường tổng cộng dồn, tô nhạt phần dưới. */
 export function GrowthChart({ weeks }: { weeks: readonly StatsWeek[] }) {
@@ -127,13 +35,13 @@ export function GrowthChart({ weeks }: { weeks: readonly StatsWeek[] }) {
     .join("");
   const edge = 50 / weeks.length;
   return (
-    <WeekPlot
+    <Plot
       label="Tổng tài liệu đang hiện theo tuần"
-      weeks={weeks}
+      ticks={toWeekTicks(weeks)}
       max={max}
-      describe={({ total, submitted }) => [
-        `${formatNumber(total)} tài liệu đang hiện`,
-        `${formatNumber(submitted)} bài gửi lên`,
+      describe={(index) => [
+        { text: `${formatNumber(weeks[index].total)} tài liệu đang hiện` },
+        { text: `${formatNumber(weeks[index].submitted)} bài gửi lên` },
       ]}
     >
       {(active) => {
@@ -168,7 +76,7 @@ export function GrowthChart({ weeks }: { weeks: readonly StatsWeek[] }) {
           </>
         );
       }}
-    </WeekPlot>
+    </Plot>
   );
 }
 
@@ -178,33 +86,21 @@ export function WeekColumns({
   name,
   label,
   unit,
+  tone,
 }: {
   weeks: readonly StatsWeek[];
   name: "submitted" | "members";
   label: string;
-  /** Chữ sau con số, ví dụ "bài gửi lên". */
+  /** Tên của con số trong ô số. */
   unit: string;
+  tone: SeriesTone;
 }) {
-  const max = getAxisMax(weeks.map((week) => week[name]));
   return (
-    <WeekPlot
+    <StackedColumns
       label={label}
-      weeks={weeks}
-      max={max}
-      describe={(week) => [`${formatNumber(week[name])} ${unit}`]}
-    >
-      {(active) => (
-        <div aria-hidden data-tone={name} className="week-columns">
-          {weeks.map((week, index) => (
-            <span
-              key={week.start}
-              data-dim={active !== null && active !== index}
-              style={withVars({ "--level": week[name] / max, "--i": index })}
-            />
-          ))}
-        </div>
-      )}
-    </WeekPlot>
+      ticks={toWeekTicks(weeks)}
+      series={[{ label: unit, tone, values: weeks.map((week) => week[name]) }]}
+    />
   );
 }
 
@@ -212,7 +108,13 @@ export function WeekColumns({
 export function ShareBar({
   items,
 }: {
-  items: readonly { key: string; label: string; count: number }[];
+  items: readonly {
+    key: string;
+    label: string;
+    count: number;
+    /** Màu theo thứ tự chung. Loại tài liệu có màu riêng thì bỏ trống. */
+    tone?: SeriesTone;
+  }[];
 }) {
   const total = items.reduce((sum, { count }) => sum + count, 0);
   const toPercent = (count: number) =>
@@ -220,20 +122,26 @@ export function ShareBar({
   return (
     <div className="share">
       <div aria-hidden className="share-bar">
-        {items.map(({ key, count }) =>
+        {items.map(({ key, count, tone }) =>
           count === 0 ? null : (
             <span
               key={key}
-              data-type={key}
+              data-type={tone === undefined ? key : undefined}
+              data-series={tone}
               style={withVars({ "--share": count })}
             />
           ),
         )}
       </div>
       <ul className="share-list">
-        {items.map(({ key, label, count }) => (
+        {items.map(({ key, label, count, tone }) => (
           <li key={key}>
-            <span aria-hidden data-type={key} className="share-key" />
+            <span
+              aria-hidden
+              data-type={tone === undefined ? key : undefined}
+              data-series={tone}
+              className="share-key"
+            />
             <span>{label}</span>
             <strong>{formatNumber(count)}</strong>
             <span className="share-percent">{toPercent(count)}%</span>

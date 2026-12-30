@@ -8,6 +8,7 @@ import type { DocumentView } from "@/lib/data";
 import { getDownloadName } from "@/lib/download-name";
 import { stripSamplePrefix } from "@/lib/format";
 import { saveFile } from "@/lib/save-file";
+import { DownloadIcon } from "@/themes/vnudocs/icons";
 import { FileError, loadDocumentFile } from "./read-document-file";
 
 export type DownloadableDocument = Pick<
@@ -89,7 +90,9 @@ export function DownloadButton({
           <span className="download-done">
             <Icon icon="check" size="md" color="inherit" />
           </span>
-        ) : undefined
+        ) : (
+          <DownloadIcon className="size-5" />
+        )
       }
       className={className}
       aria-label={`${label} ${name}${courseName ? `, môn ${courseName}` : ""}`}

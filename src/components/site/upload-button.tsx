@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
+import { UploadIcon } from "@/themes/vnudocs/icons";
 import { useAccountGate } from "./use-account-gate";
 
 export const uploadLabel = "Tải tài liệu lên";
@@ -35,6 +36,7 @@ export function UploadButton({
       <Button
         variant="primary"
         label={uploadLabel}
+        icon={<UploadIcon className="size-5" />}
         size={size}
         className={className}
         {...(href === undefined

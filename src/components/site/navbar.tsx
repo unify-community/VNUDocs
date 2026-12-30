@@ -12,6 +12,13 @@ import { Glass } from "@/components/glass/glass";
 import { NoticeBell } from "@/components/notices/notice-bell";
 import { NoticeBoard } from "@/components/notices/notice-board";
 import { useNoticeCenter } from "@/components/notices/use-notice-center";
+import {
+  BookIcon,
+  NewIcon,
+  TrophyIcon,
+  UploadIcon,
+  UserIcon,
+} from "@/themes/vnudocs/icons";
 import { useSession } from "@/lib/session/session-provider";
 import {
   AccountItems,
@@ -26,9 +33,9 @@ import { QuickSearch } from "./quick-search";
 import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
 const links = [
-  { label: "Môn học", href: "/courses" },
-  { label: "Tài liệu mới", href: "/new-documents" },
-  { label: "Bảng xếp hạng", href: "/leaderboard" },
+  { label: "Môn học", href: "/courses", icon: BookIcon },
+  { label: "Tài liệu mới", href: "/new-documents", icon: NewIcon },
+  { label: "Bảng xếp hạng", href: "/leaderboard", icon: TrophyIcon },
 ];
 
 /** "true" khi đang ở trang con, ví dụ trang của một môn. */
@@ -177,19 +184,21 @@ export function Navbar() {
               {menuUpload.href === undefined ? (
                 <MenuAction
                   label={uploadLabel}
+                  icon={UploadIcon}
                   onClick={menuUpload.openInvite}
                   className="menu-upload"
                 />
               ) : (
                 <MenuLink
                   label={uploadLabel}
+                  icon={UploadIcon}
                   href={menuUpload.href}
                   className="menu-upload"
                 />
               )}
               <DropdownMenuDivider />
               {session.user === null ? (
-                <MenuAction {...loginItem} />
+                <MenuAction icon={UserIcon} {...loginItem} />
               ) : (
                 <AccountItems session={session} />
               )}

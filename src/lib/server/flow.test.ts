@@ -92,6 +92,8 @@ import {
 } from "@/app/api/admin/feedback/[id]/route";
 import { GET as feedbackImage } from "@/app/api/admin/feedback/[id]/images/[imageId]/route";
 import { GET as securityReport } from "@/app/api/admin/security/route";
+import { POST as postVisit } from "@/app/api/visit/route";
+import { pruneVisits } from "@/modules/visit/visit.repository";
 import type { AdminFeedback } from "@/lib/feedback";
 import type { AccountNotices } from "@/lib/notices";
 import type { SecurityReport } from "@/lib/security";
@@ -1526,6 +1528,46 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await exportData(req(writer), {})).json()).toMatchObject({
       feedback: [{ kind: "bug", imageCount: 1 }],
     });
+
+    // Người truy cập: đếm mỗi người một lần, khách đăng nhập rồi không tính đôi.
+    const visit = async (role: string, id: string, agent = "Firefox") => {
+      const headers = {
+        origin,
+        "User-Agent": agent,
+        ...(role && { cookie: cookies[role] }),
+      };
+      return (
+        await postVisit(
+          new Request(origin + "/api/visit", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ id }),
+          }),
+          {},
+        )
+      ).status;
+    };
+    const [firstBrowser, secondBrowser] = [
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+    ];
+    const visits = async () =>
+      (await (await adminStats(req("admin"), {})).json()).visits;
+    expect(await visit("", "sai")).toBe(400);
+    expect(await visit("", firstBrowser)).toBe(204);
+    expect(await visit("", firstBrowser)).toBe(204);
+    expect(await visit("", crypto.randomUUID(), "Googlebot/2.1")).toBe(204);
+    expect(await visits()).toMatchObject([{ members: 0, guests: 1 }]);
+    expect(await visit(writer, firstBrowser)).toBe(204);
+    expect(await visit(writer, secondBrowser)).toBe(204);
+    expect(await visits()).toMatchObject([{ members: 1, guests: 0 }]);
+    await db.$client.query(
+      "insert into daily_visitors values (current_date - 100, 'cu', false)",
+    );
+    await pruneVisits();
+    expect(
+      (await db.$client.query("select 1 from daily_visitors")).rows,
+    ).toHaveLength(1);
 
     // Trang an ninh: có dữ liệu thật từ các bước trên, không lộ thứ riêng tư.
     await insertEvent({

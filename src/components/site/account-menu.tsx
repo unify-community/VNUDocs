@@ -7,6 +7,13 @@ import {
   DropdownMenuItem,
   type DropdownMenuTriggerProps,
 } from "@astryxdesign/core/DropdownMenu";
+import type { IconType } from "@astryxdesign/core/Icon";
+import {
+  FolderIcon,
+  LogoutIcon,
+  SettingsIcon,
+  ShieldIcon,
+} from "@/themes/vnudocs/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { attachLens } from "@/components/glass/attach-lens";
 import { schoolLabels } from "@/lib/labels";
@@ -51,10 +58,12 @@ const itemClassName = "min-h-11";
 export function MenuLink({
   label,
   href,
+  icon,
   current,
   className = "",
 }: {
   label: string;
+  icon?: IconType;
   href: string;
   current?: "page" | "true";
   className?: string;
@@ -62,6 +71,7 @@ export function MenuLink({
   return (
     <DropdownMenuItem
       label={label}
+      icon={icon}
       href={href}
       aria-current={current}
       className={`nav-link ${itemClassName} ${className}`}
@@ -71,16 +81,19 @@ export function MenuLink({
 
 export function MenuAction({
   label,
+  icon,
   onClick,
   className = "",
 }: {
   label: string;
+  icon?: IconType;
   onClick: () => void;
   className?: string;
 }) {
   return (
     <DropdownMenuItem
       label={label}
+      icon={icon}
       onClick={onClick}
       className={`${itemClassName} ${className}`}
     />
@@ -90,11 +103,17 @@ export function MenuAction({
 export function AccountItems({ session }: { session: Session }) {
   return (
     <>
-      <MenuLink label="Tủ tài liệu" href="/library" />
-      <MenuLink label="Cài đặt" href="/settings" />
-      {session.isAdmin && <MenuLink label="Quản trị" href="/admin" />}
+      <MenuLink label="Tủ tài liệu" href="/library" icon={FolderIcon} />
+      <MenuLink label="Cài đặt" href="/settings" icon={SettingsIcon} />
+      {session.isAdmin && (
+        <MenuLink label="Quản trị" href="/admin" icon={ShieldIcon} />
+      )}
       <DropdownMenuDivider />
-      <MenuAction label="Đăng xuất" onClick={session.signOut} />
+      <MenuAction
+        label="Đăng xuất"
+        icon={LogoutIcon}
+        onClick={session.signOut}
+      />
     </>
   );
 }
