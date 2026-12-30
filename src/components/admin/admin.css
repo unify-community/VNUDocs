@@ -6,6 +6,7 @@
     align-content: start;
     /* Khung chờ thấp hơn nội dung, nên giữ sẵn một màn để chân trang không nhảy. */
     min-height: 100svh;
+    --long-list-height: min(28rem, 60svh);
     gap: 1.5rem;
     width: 100%;
     max-width: calc(72rem + var(--gutter-left) + var(--gutter-right));
@@ -341,7 +342,7 @@
   }
 
   .user-row {
-    grid-template-columns: 3rem minmax(0, 1fr) 9.5rem 9.5rem 5.5rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 7rem 12rem 5.5rem;
   }
 
   .request-row {
@@ -492,6 +493,25 @@
   }
 
   /* Bảng môn học, ở điện thoại mỗi dòng thành một mục của danh sách. */
+
+  /*
+   * Danh sách dài cuộn trong khung, trang không bị kéo dài theo. Lề âm chừa
+   * chỗ cho bóng và viền focus của nút ở mép khung.
+   */
+  .long-list {
+    position: relative;
+    max-height: var(--long-list-height);
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    overflow-y: auto;
+  }
+
+  .long-list .course-table thead th {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--color-background-card);
+  }
 
   .course-table {
     width: 100%;
@@ -695,10 +715,12 @@
     }
   }
 
-  /* Màn 320px: ba nút lọc vẫn đủ chữ. */
-  @media (max-width: 24rem) {
+  /* Điện thoại: các nút lọc vẫn nằm trên một dòng. */
+  @media (max-width: 27rem) {
     .admin-page [role="radiogroup"] > * {
-      padding-inline: 0.625rem;
+      padding-inline: 0.5rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
     }
 
     .admin-row {
@@ -706,9 +728,17 @@
     }
   }
 
+  @media (max-width: 22rem) {
+    .admin-page [role="radiogroup"] > * {
+      padding-inline: 0.25rem;
+      font-size: 0.875rem;
+    }
+  }
+
   /* Phóng chữ 200% trên điện thoại: mọi thứ xếp một cột. */
   @media (max-width: 19.9rem) {
-    .admin-chip {
+    .admin-chip,
+    .admin-page [role="radiogroup"] > * {
       white-space: normal;
     }
 

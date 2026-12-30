@@ -91,7 +91,7 @@ export function FeedbackImages({
               style={{ backgroundImage: `url("${image.url}")` }}
             >
               <IconButton
-                size="lg"
+                size="sm"
                 label={`Bỏ ảnh ${index + 1}`}
                 icon={<Icon icon="close" />}
                 isDisabled={isDisabled}

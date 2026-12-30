@@ -223,7 +223,7 @@ function UserList({
             >
               {label} <span className="role-count">{members.length}</span>
             </Heading>
-            <ul className="admin-rows">
+            <ul className="admin-rows long-list">
               {members.map(({ user, state }) => (
                 <li key={user.id} className="admin-row user-row">
                   <UserAvatar

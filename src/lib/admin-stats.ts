@@ -83,7 +83,8 @@ export function buildWeeks(
 export function getAxisMax(values: readonly number[]): number {
   const highest = Math.max(2, ...values);
   const power = 10 ** Math.floor(Math.log10(highest));
-  const steps = power === 1 ? [2, 4, 6, 8, 10] : [1, 2, 3, 4, 5, 6, 8, 10];
+  const steps =
+    power === 1 ? [2, 4, 6, 8, 10] : [1, 1.2, 1.6, 2, 3, 4, 5, 6, 8, 10];
   const step = steps.find((item) => item * power >= highest);
   return (step ?? 10) * power;
 }

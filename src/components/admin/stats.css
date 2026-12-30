@@ -371,6 +371,7 @@
   .donut {
     display: grid;
     gap: 1rem;
+    margin-block: auto;
   }
 
   .donut-figure {
@@ -626,7 +627,9 @@
   }
 
   .stats-table-scroll {
-    overflow-x: auto;
+    max-height: var(--long-list-height);
+    margin-bottom: 0.75rem;
+    overflow: auto;
     overscroll-behavior-x: contain;
   }
 
@@ -752,8 +755,16 @@
 
   .stats-table table {
     width: 100%;
-    margin-block: 0.25rem 0.75rem;
+    border-collapse: separate;
+    border-spacing: 0;
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Tên cột đứng yên khi cuộn. */
+  .stats-table thead th {
+    position: sticky;
+    top: 0;
+    background: var(--color-background-card);
   }
 
   .stats-table :is(th, td) {

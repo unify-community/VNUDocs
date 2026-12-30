@@ -16,7 +16,6 @@ import {
   BookIcon,
   NewIcon,
   TrophyIcon,
-  UploadIcon,
   UserIcon,
 } from "@/themes/vnudocs/icons";
 import { useSession } from "@/lib/session/session-provider";
@@ -184,14 +183,12 @@ export function Navbar() {
               {menuUpload.href === undefined ? (
                 <MenuAction
                   label={uploadLabel}
-                  icon={UploadIcon}
                   onClick={menuUpload.openInvite}
                   className="menu-upload"
                 />
               ) : (
                 <MenuLink
                   label={uploadLabel}
-                  icon={UploadIcon}
                   href={menuUpload.href}
                   className="menu-upload"
                 />

@@ -1425,6 +1425,13 @@
     background: var(--color-background-muted) center / cover;
   }
 
+  /* Ảnh to hơn để nút bỏ ảnh không che mất nửa ảnh. */
+  @media (max-width: 39.99rem) {
+    .feedback-picks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
   .site-footer-group {
     display: flex;
     flex-direction: column;

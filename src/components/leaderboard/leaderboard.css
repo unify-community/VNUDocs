@@ -15,14 +15,20 @@
     padding-bottom: 2.25rem;
   }
 
-  /* Thẻ báo tên đang ẩn nằm ngay dưới: cúp đứng trên mép thẻ, không đè chữ. */
+  /* Cúp đứng trọn trên mép thẻ ngay dưới, không đè chữ. */
   @media (max-width: 67.4375rem) {
-    .page-banner:has(+ .standings-body .standings-notice) .banner-art {
+    .page-banner:has(+ .standings-body) .banner-art {
       --art-drop: 2.25rem;
     }
 
-    .page-banner:has(+ .standings-body .standings-notice) .banner-art > svg {
+    .page-banner:has(+ .standings-body) .banner-art > svg {
       height: 3rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .page-banner:has(+ .standings-body) .banner-art > svg {
+      height: 2.5rem;
     }
   }
 
