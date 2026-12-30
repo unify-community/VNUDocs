@@ -101,6 +101,11 @@
     padding: 1rem var(--gutter-right) 1.5rem var(--gutter-left);
   }
 
+  /* Bìa sách chờ hiệu ứng có thể nhô qua lề ngang trên màn hình cảm ứng. */
+  .course-group:has(.book-covers) {
+    overflow-x: clip;
+  }
+
   .course-group + .course-group {
     padding-top: 3.5rem;
   }
