@@ -3,7 +3,8 @@
 import { useRef, useState, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { Link } from "@astryxdesign/core/Link";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Text } from "@astryxdesign/core/Text";
@@ -176,8 +177,7 @@ export function DeleteAccount({ user }: Pick<AccountPageProps, "user">) {
         padding={6}
         className="glass glass-dense floating-card"
       >
-        <VStack gap={5}>
-          <DialogHeader title="Xóa tài khoản" onOpenChange={setIsOpen} />
+        <DialogContent title="Xóa tài khoản" onOpenChange={setIsOpen}>
           <DeleteAccountForm
             key={attempt}
             nickname={user.nickname}
@@ -190,7 +190,7 @@ export function DeleteAccount({ user }: Pick<AccountPageProps, "user">) {
               showToast({ body: "Đã xóa tài khoản" });
             }}
           />
-        </VStack>
+        </DialogContent>
       </Dialog>
     </>
   );

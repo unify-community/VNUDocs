@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import { usePathname } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { HStack } from "@astryxdesign/core/HStack";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Text } from "@astryxdesign/core/Text";
@@ -224,11 +225,10 @@ export function FeedbackButton() {
         padding={6}
         className="glass glass-dense floating-card"
       >
-        <VStack gap={5}>
-          <DialogHeader
-            title={isSent ? "Đã gửi góp ý" : "Góp ý cho web"}
-            onOpenChange={setIsOpen}
-          />
+        <DialogContent
+          title={isSent ? "Đã gửi góp ý" : "Góp ý cho web"}
+          onOpenChange={setIsOpen}
+        >
           {isSent ? (
             <FeedbackSent onClose={close} />
           ) : (
@@ -236,7 +236,7 @@ export function FeedbackButton() {
               <FeedbackForm onSent={() => setIsSent(true)} onCancel={close} />
             )
           )}
-        </VStack>
+        </DialogContent>
       </Dialog>
       {gate.invite}
     </>

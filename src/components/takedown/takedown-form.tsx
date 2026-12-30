@@ -3,7 +3,8 @@
 import { useRef, useState, type SubmitEvent } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
@@ -98,8 +99,7 @@ function ReceiptDialog({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
-        <DialogHeader title="Đã nhận yêu cầu" onOpenChange={onClose} />
+      <DialogContent title="Đã nhận yêu cầu" onOpenChange={onClose}>
         <VStack gap={3}>
           <Text as="p">
             Mã hồ sơ là <strong className="case-code">{receipt?.id}</strong>.
@@ -111,7 +111,7 @@ function ReceiptDialog({
           <Button variant="primary" size="lg" label="Về trang chủ" href="/" />
           <Button size="lg" label="Gửi yêu cầu khác" onClick={onClose} />
         </HStack>
-      </VStack>
+      </DialogContent>
     </Dialog>
   );
 }
