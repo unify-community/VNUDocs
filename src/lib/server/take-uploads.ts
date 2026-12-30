@@ -1,4 +1,5 @@
 import type { StoredMedia } from "@/db/schema";
+import { Failure } from "./http";
 import { copyObjectAndCheck, remove } from "./storage";
 import { readTicket, type TicketPurpose } from "./upload-ticket";
 
@@ -32,6 +33,9 @@ export async function takeUploads({
     ...readTicket(purpose, ticket, userId),
     alt,
   }));
+  // Một vé dùng hai lần sẽ chép ra tệp không mục nào giữ, nên từ chối trước khi chép.
+  if (new Set(tickets.map(({ token }) => token)).size !== tickets.length)
+    throw new Failure(400, "INVALID_INPUT");
   await assertRoom(tickets.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0));
   const taken = new Map<string, StoredMedia>();
   try {

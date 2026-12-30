@@ -55,6 +55,7 @@ const messages: Record<string, string> = {
   FILE_PENDING: "Tệp này đang chờ duyệt. Bạn không cần gửi lại.",
   FILE_DUPLICATE: "Tệp này đã có trong hệ thống và không thể gửi lại.",
   UPLOAD: "Lượt tải lên này đã hết hạn. Chọn lại tệp và gửi từ đầu.",
+  UPLOAD_MISSING: "Chưa thấy tệp vừa tải lên. Chọn lại tệp rồi gửi lại nhé.",
   R2_UPLOAD_FAILED: "Chưa tải được tệp lên. Kiểm tra mạng rồi gửi lại.",
   ALREADY_CONFIRMED: `Tài liệu này đã được gửi rồi. ${reload}`,
   DAILY_UPLOAD_LIMIT: "Bạn đã hết lượt tải lên hôm nay. Quay lại vào ngày mai.",

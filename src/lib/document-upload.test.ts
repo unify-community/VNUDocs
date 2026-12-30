@@ -152,3 +152,15 @@ it("không PUT tệp đã có khi máy chủ từ chối cấp lượt", async (
   expect(putFile).not.toHaveBeenCalled();
   expect(api.confirmUpload).not.toHaveBeenCalled();
 });
+
+it("lần gọi lại không thấy tệp tạm vì máy chủ đã nhận thì tính là xong", async () => {
+  api.confirmUpload
+    .mockRejectedValueOnce(lost)
+    .mockRejectedValue(new ApiError(409, "UPLOAD_MISSING"));
+  api.getOwnDocuments.mockResolvedValue([
+    { id: "tai-lieu-1", status: "pending" },
+  ]);
+  const result = setUp().send();
+  await vi.runAllTimersAsync();
+  await expect(result).resolves.toEqual({ id: "tai-lieu-1" });
+});
