@@ -16,8 +16,10 @@ Hỗ trợ danh mục **12 trường/đơn vị trực thuộc ĐHQGHN** (`UET`,
 ## Tính năng chính
 
 - **Xem & tìm kiếm mở:** tìm nhanh môn học/tài liệu tiếng Việt không dấu, duyệt theo trường/kỳ/loại, đọc trực tiếp PDF (`PDF.js`), Markdown và mã nguồn có tô màu cú pháp.
-- **Đóng góp & kiểm duyệt:** tải thẳng lên R2 qua Presigned URL, kiểm tra magic bytes/UTF-8, chống trùng lặp bằng SHA-256, cam kết bản quyền theo từng tài liệu, duyệt trước khi công khai (`pending` -> `published`/`rejected`), so sánh tài liệu trong trang quản trị.
+- **Đóng góp & kiểm duyệt:** tải thẳng lên R2 qua Presigned URL, kiểm tra magic bytes/UTF-8, chống trùng lặp bằng SHA-256, cam kết bản quyền theo từng tài liệu, duyệt trước khi công khai (`pending` -> `published`/`rejected`), so sánh tài liệu trong trang quản trị. Mỗi tệp tối đa 25 MB; ảnh JPG, PNG được ghép thành PDF.
 - **Tương tác & bảng xếp hạng:** vote, lưu tài liệu (bookmark), yêu cầu tài liệu theo môn, đếm lượt tải 1 lần/tài khoản, bảng xếp hạng ẩn danh theo lựa chọn (mặc định tắt).
+- **Thông báo & góp ý:** bảng thông báo gồm tin từ VNUDocs (kèm ảnh hoặc video) và tin của riêng tài khoản; thư góp ý kèm tối đa 3 ảnh, cần đăng nhập để gửi.
+- **Quản trị:** tổng quan việc cần làm và số liệu, duyệt bài, gỡ bỏ và báo cáo, môn học, yêu cầu tài liệu, tài khoản, thư góp ý, thông báo. Trang an ninh xem yêu cầu bị chặn, đăng nhập, nhật ký thao tác quản trị và tự kiểm tra cấu hình.
 - **Pháp lý & an toàn:** tách 2 ô đồng ý độc lập, nhật ký `consent_logs`, xuất dữ liệu, xóa tài khoản (giữ lựa chọn xóa hoặc ẩn danh tài liệu), quy trình Takedown/phản đối, chế tài 3 mức, Turnstile, rate limit trên PostgreSQL, lọc PII trên Sentry.
 
 ## Tech Stack
@@ -25,28 +27,55 @@ Hỗ trợ danh mục **12 trường/đơn vị trực thuộc ĐHQGHN** (`UET`,
 - **Fullstack & UI:** Next.js 16 (App Router, React 19), TypeScript, Tailwind CSS v4, Astryx (`@astryxdesign/core` + theme `vnudocs`)
 - **Trình xem tài liệu:** `pdfjs-dist`, `pdf-lib`, `react-markdown` (`remark-gfm`), `highlight.js`
 - **Xác thực & Kiểm chứng:** Better Auth (Google OAuth, lọc domain phía server), Zod, Cloudflare Turnstile
-- **Cơ sở dữ liệu:** PostgreSQL (Neon, 12 migrations `0000`–`0011`) + Drizzle ORM
+- **Cơ sở dữ liệu:** PostgreSQL (Neon, 14 migrations `0000`–`0013`) + Drizzle ORM
 - **Lưu trữ tệp:** Cloudflare R2 (Private Bucket + Presigned URL ngắn hạn)
 - **Triển khai & Vận hành:** Vercel (`sin1`, cron `/api/maintenance`, Bot Protection), Sentry, GitHub Actions (CI trên Node 26 + PostgreSQL 18, Preview Neon 24h, phát hành production thủ công)
 
 ## Bắt đầu nhanh (local)
 
-1. Cài phụ thuộc:
+Cần Node.js 24 trở lên (CI dùng 26).
+
+### Chỉ xem giao diện
+
+Không cần cơ sở dữ liệu, Google hay R2.
+
+1. Chạy `npm ci`, sao chép `.env.example` thành `.env.local`.
+2. Đặt `NEXT_PUBLIC_MOCK_SESSION=true`.
+3. Chạy `npm run dev` rồi mở http://localhost:3000. Ô "Vai xem thử" ở góc màn hình đổi giữa khách, sinh viên, tài khoản bị khóa và quản trị viên.
+
+Chế độ này dùng dữ liệu mẫu, chỉ chạy với `npm run dev`. Các API vẫn cần cơ sở dữ liệu, nên ô tìm nhanh sẽ báo lỗi.
+
+### Chạy đầy đủ
+
+1. Chạy `npm ci`, sao chép `.env.example` thành `.env.local` rồi điền:
+
+   | Biến | Dùng để |
+   | --- | --- |
+   | `DATABASE_URL` | Kết nối Neon qua pooler, ứng dụng dùng khi chạy |
+   | `DATABASE_URL_DIRECT` | Kết nối trực tiếp tới cùng database, dùng khi migrate |
+   | `BETTER_AUTH_SECRET` | Khóa ký phiên, chuỗi ngẫu nhiên ít nhất 32 byte |
+   | `BETTER_AUTH_URL`, `NEXT_PUBLIC_APP_URL` | Địa chỉ của web, ở máy là `http://localhost:3000` |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập Google, callback là `<địa chỉ web>/api/auth/callback/google` |
+   | `ALLOWED_EMAIL_DOMAINS` | Domain email được đăng nhập, cách nhau bằng dấu phẩy. Bỏ biến này thì dùng danh sách trong [domains.ts](./src/modules/auth/domains.ts) |
+   | `R2_*` | Bucket R2 riêng tư chứa tệp, cần bật CORS cho PUT và GET |
+   | `CRON_SECRET` | Bảo vệ `/api/maintenance` |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Chống bot, bắt buộc trên production |
+   | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Báo lỗi, không bắt buộc |
+
+2. Tạo bảng và dữ liệu danh mục. Hai lệnh này ghi vào database trong `.env.local`, nên kiểm tra kỹ địa chỉ trước khi chạy:
+
    ```bash
-   npm install
+   node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate
+   node --env-file=.env.local --import tsx src/db/seed.ts
    ```
-2. Sao chép `.env.example` thành `.env.local` và điền biến môi trường (`DATABASE_URL`, `DATABASE_URL_DIRECT`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `R2_*`, `CRON_SECRET`, `ALLOWED_EMAIL_DOMAINS`).
-   - Trên production bắt buộc cấu hình thêm `NEXT_PUBLIC_TURNSTILE_SITE_KEY` và `TURNSTILE_SECRET_KEY`.
-   - Danh sách `ALLOWED_EMAIL_DOMAINS` mặc định (xem [auth.service.ts](./src/modules/auth/auth.service.ts)): `vnu.edu.vn`, `hus.edu.vn`, `sv.ussh.edu.vn`, `st.vju.ac.vn`, `gdscptit.dev`, `hsb.edu.vn`, `uet.edu.vn`, `ueb.edu.vn`, `ulis.vnu.edu.vn`, `vnuis.edu.vn`. Nếu đặt biến này trên Vercel, giá trị đó sẽ ghi đè mặc định trong code.
-3. Khởi tạo schema & dữ liệu danh mục:
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
-4. Chạy dev server:
-   ```bash
-   npm run dev
-   ```
+
+   `npm run db:migrate` và `npm run db:seed` không tự đọc `.env.local`, chỉ dùng khi biến môi trường đã có sẵn.
+
+3. Đặt `NEXT_PUBLIC_MOCK_SESSION=false` rồi chạy `npm run dev`.
+
+Tài khoản mới luôn là sinh viên. Quyền quản trị được cấp trực tiếp trong database, ở cột `role` của bảng `users`. Sau mỗi lần kéo mã mới có thêm migration, chạy lại lệnh migrate.
+
+Cách cấu hình R2 và chi tiết khác: [docs/BACKEND.md](./docs/BACKEND.md).
 
 ### Scripts kiểm tra
 
@@ -55,7 +84,8 @@ Hỗ trợ danh mục **12 trường/đơn vị trực thuộc ĐHQGHN** (`UET`,
 | `npm run typecheck` | Sinh route types và kiểm tra TypeScript (`tsc --noEmit`) |
 | `npm run lint` | Kiểm tra ESLint |
 | `npm run theme:check` | Kiểm tra bản build theme Astryx |
-| `npm test` | Chạy bộ test Vitest |
+| `npm test` | Chạy bộ test Vitest. Test tích hợp chỉ chạy khi có `VNU_TEST_URL` trỏ tới PostgreSQL tạm |
+| `./test-local.ps1` | Windows có PostgreSQL trong PATH: tự tạo database tạm rồi chạy đủ test |
 | `npm run build` | Build production + quét dữ liệu mẫu (`postbuild`) |
 
 ## Triển khai (CI/CD)
@@ -78,6 +108,7 @@ VNUDocs/
 │   ├── ERD.md                  # Sơ đồ cơ sở dữ liệu
 │   ├── FEATURES_AND_SCREENS.md # Đặc tả chức năng & màn hình theo từng stage
 │   └── SHARED-COURSES.md       # Quy ước học phần dùng chung liên trường
+├── assets/fonts/               # Phông chữ để vẽ ảnh chia sẻ
 ├── public/                     # Tài nguyên tĩnh (bao gồm assets PDF.js)
 ├── scripts/                    # Script kiểm tra build (vd. check-sample-data.mjs)
 ├── src/
@@ -85,20 +116,24 @@ VNUDocs/
 │   │   ├── (auth)/             # Đăng nhập & onboarding (chọn trường + 2 ô consent)
 │   │   ├── (legal)/            # Trang /terms, /privacy, /takedown, /guidelines
 │   │   ├── (main)/             # Trang chủ, tìm kiếm, môn học, tài liệu, thư viện, BXH, upload, cài đặt
-│   │   ├── admin/              # Tổng quan, duyệt bài, báo cáo, takedown, người dùng, môn học, yêu cầu
-│   │   └── api/                # Route Handlers (auth, search, upload, documents, account, admin, takedown, health, maintenance)
+│   │   ├── admin/              # Tổng quan, duyệt bài, báo cáo, takedown, tài khoản, môn học, yêu cầu, góp ý, thông báo, an ninh
+│   │   └── api/                # Route Handlers (auth, search, upload, documents, account, admin, takedown, announcements, feedback, visit, health, maintenance)
 │   ├── modules/                # Nghiệp vụ theo từng miền (service, repository, schema, types)
 │   │   ├── admin/              # Quản trị tổng quan, thống kê, người dùng, trường & môn học
 │   │   ├── auth/               # Better Auth, Google OAuth, lọc domain, rate limit auth
 │   │   ├── document/           # Tải lên, xác nhận SHA-256, xem/tải xuống, dọn file tạm
+│   │   ├── feedback/           # Thư góp ý và hộp thư quản trị
 │   │   ├── interaction/        # Vote, bookmark, yêu cầu tài liệu, bảng xếp hạng
 │   │   ├── moderation/         # Duyệt, từ chối, khôi phục và gỡ tài liệu
+│   │   ├── notice/             # Thông báo của web và của tài khoản
 │   │   ├── report/             # Tiếp nhận và xử lý báo cáo vi phạm
 │   │   ├── search/             # Snapshot danh mục môn học và tìm kiếm
+│   │   ├── security/           # Báo cáo an ninh, nhật ký, tự kiểm tra cấu hình
 │   │   ├── takedown/           # Quy trình gỡ bỏ, phản đối và tranh chấp
-│   │   └── user/               # Hồ sơ, nickname, avatar, consent, xuất & xóa tài khoản
+│   │   ├── user/               # Hồ sơ, nickname, avatar, consent, xuất & xóa tài khoản
+│   │   └── visit/              # Đếm người truy cập mỗi ngày
 │   ├── components/             # Giao diện dùng chung (PDF/Markdown/Code viewer, Glass, Navbar...)
-│   ├── db/                     # Kết nối Neon + Drizzle (schema, catalog, seed, migrations 0000–0011)
+│   ├── db/                     # Kết nối Neon + Drizzle (schema, catalog, seed, migrations 0000–0013)
 │   ├── lib/                    # Client API, CSP, Turnstile, Sentry, HTTP/R2/quota/rate-limit
 │   └── themes/vnudocs/         # Nguồn và bản build theme Astryx
 ├── .env.example                # Mẫu biến môi trường
