@@ -321,6 +321,11 @@
     overscroll-behavior: contain;
   }
 
+  /* Thu gọn đệm dưới tiêu đề, giữ nguyên lề ngoài của hộp thoại. */
+  .dialog-content-header {
+    --layout-padding-inner-y: var(--spacing-3);
+  }
+
   dialog.glass {
     max-width: min(
       100%,

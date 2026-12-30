@@ -1,7 +1,7 @@
 "use client";
 
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import { VStack } from "@astryxdesign/core/VStack";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { stripSamplePrefix } from "@/lib/format";
 import { DocumentViewer } from "./document-viewer";
 import type { DownloadableDocument } from "./download-button";
@@ -28,15 +28,14 @@ export function FileDialog({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
-        <DialogHeader
-          title={document === null ? "" : stripSamplePrefix(document.title)}
-          onOpenChange={onClose}
-        />
+      <DialogContent
+        title={document === null ? "" : stripSamplePrefix(document.title)}
+        onOpenChange={onClose}
+      >
         {document !== null && isOpen && (
           <DocumentViewer key={document.id} document={document} />
         )}
-      </VStack>
+      </DialogContent>
     </Dialog>
   );
 }

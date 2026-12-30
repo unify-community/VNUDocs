@@ -3,10 +3,10 @@
 import { Suspense, type ReactNode } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import { withNext } from "@/lib/safe-next";
 
 interface LoginInviteProps {
@@ -67,8 +67,7 @@ export function LoginInvite({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
-        <DialogHeader title={title} onOpenChange={onOpenChange} />
+      <DialogContent title={title} onOpenChange={onOpenChange}>
         <Text as="p">{children}</Text>
         <HStack gap={2} wrap="wrap" className="invite-actions">
           <LoginLink onClick={close} />
@@ -78,7 +77,7 @@ export function LoginInvite({
             <Button variant="ghost" size="lg" label="Để sau" onClick={close} />
           )}
         </HStack>
-      </VStack>
+      </DialogContent>
     </Dialog>
   );
 }

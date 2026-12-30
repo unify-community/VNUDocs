@@ -2,10 +2,10 @@
 
 import { useEffect } from "react";
 import { Button } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Text } from "@astryxdesign/core/Text";
-import { VStack } from "@astryxdesign/core/VStack";
 import { withNext } from "@/lib/safe-next";
 
 interface SessionExpiredProps {
@@ -44,11 +44,10 @@ export function SessionExpired({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
-        <DialogHeader
-          title="Phiên đăng nhập đã hết"
-          onOpenChange={(open) => !open && onClose()}
-        />
+      <DialogContent
+        title="Phiên đăng nhập đã hết"
+        onOpenChange={(open) => !open && onClose()}
+      >
         <Text as="p">
           Đăng nhập lại ở thẻ mới rồi quay về đây làm tiếp. Nội dung bạn đang
           nhập vẫn còn nguyên.
@@ -63,7 +62,7 @@ export function SessionExpired({
           />
           <Button variant="ghost" size="lg" label="Để sau" onClick={onClose} />
         </HStack>
-      </VStack>
+      </DialogContent>
     </Dialog>
   );
 }

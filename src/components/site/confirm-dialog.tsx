@@ -2,9 +2,9 @@
 
 import type { ReactNode } from "react";
 import { Button, type ButtonProps } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { HStack } from "@astryxdesign/core/HStack";
-import { VStack } from "@astryxdesign/core/VStack";
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -48,20 +48,17 @@ export function ConfirmDialog({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={0}>
-        <DialogHeader title={title} onOpenChange={close} />
-        <VStack gap={5}>
-          {children}
-          <DialogActions
-            confirmLabel={confirmLabel}
-            cancelLabel={cancelLabel}
-            variant={variant}
-            isPending={isConfirming}
-            onConfirm={onConfirm}
-            onCancel={close}
-          />
-        </VStack>
-      </VStack>
+      <DialogContent title={title} onOpenChange={close}>
+        {children}
+        <DialogActions
+          confirmLabel={confirmLabel}
+          cancelLabel={cancelLabel}
+          variant={variant}
+          isPending={isConfirming}
+          onConfirm={onConfirm}
+          onCancel={close}
+        />
+      </DialogContent>
     </Dialog>
   );
 }

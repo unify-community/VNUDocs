@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@astryxdesign/core/Button";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 import { HStack } from "@astryxdesign/core/HStack";
 import { RadioList, RadioListItem } from "@astryxdesign/core/RadioList";
 import { Text } from "@astryxdesign/core/Text";
@@ -182,17 +183,16 @@ export function ReportButton({ documentId }: { documentId: string }) {
         padding={6}
         className="glass glass-dense floating-card"
       >
-        <VStack gap={5}>
-          <DialogHeader
-            title={hasReported ? "Đã nhận báo cáo" : "Báo cáo tài liệu"}
-            onOpenChange={setIsOpen}
-          />
+        <DialogContent
+          title={hasReported ? "Đã nhận báo cáo" : "Báo cáo tài liệu"}
+          onOpenChange={setIsOpen}
+        >
           {hasReported ? (
             <ReportSent onClose={close} />
           ) : (
             <ReportForm onSend={sendReport} onCancel={close} />
           )}
-        </VStack>
+        </DialogContent>
       </Dialog>
       {gate.invite}
     </>

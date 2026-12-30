@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import { VStack } from "@astryxdesign/core/VStack";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { DialogContent } from "@/components/site/dialog-content";
 
 /**
  * Cửa sổ mở cho một mục. `target` vẫn giữ khi đang đóng để nội dung không biến
@@ -55,10 +55,9 @@ export function AdminDialog({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
-        <DialogHeader title={title} onOpenChange={onClose} />
+      <DialogContent title={title} onOpenChange={onClose}>
         {children}
-      </VStack>
+      </DialogContent>
     </Dialog>
   );
 }
