@@ -23,7 +23,7 @@ export const legalPages = {
     label: "Chính sách bảo mật",
     file: "privacy.md",
     summary:
-      "VNUDocs chỉ lấy dữ liệu cần để chạy trang, không bán và không dùng để quảng cáo. Bạn xem, sửa hoặc xóa tài khoản được trong Cài đặt; muốn rút đồng ý thì gửi email cho VNUDocs.",
+      "VNUDocs chỉ lấy dữ liệu cần để chạy trang, không bán và không dùng để quảng cáo. Bạn có thể xem, sửa, xóa tài khoản hoặc rút lại sự đồng ý trong Cài đặt."
   },
   guidelines: {
     href: "/guidelines",

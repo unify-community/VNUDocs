@@ -29,20 +29,6 @@ export const sanctionSchema = z.discriminatedUnion("level", [
   }),
 ]);
 
-export const schoolCreateSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(2)
-    .max(20)
-    .regex(/^[A-Z0-9_]+$/),
-  name: z.string().trim().min(1).max(200),
-});
-
-export const schoolUpdateSchema = z.object({
-  name: z.string().trim().min(1).max(200),
-});
-
 const semesterSchema = z.enum(["HK1", "HK2", "HK3", "HK4"]);
 const slugSchema = z
   .string()

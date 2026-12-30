@@ -258,8 +258,6 @@ const actionTexts: Readonly<Record<string, string>> = {
   "PATCH /admin/reports/:id": "Đóng báo cáo",
   "POST /admin/users/:id/sanctions": "Xử lý tài khoản",
   "DELETE /admin/users/:id/avatar": "Gỡ ảnh đại diện",
-  "POST /admin/schools": "Thêm trường",
-  "PATCH /admin/schools/:id": "Sửa trường",
   "POST /admin/courses": "Thêm môn học",
   "PATCH /admin/courses/:id": "Sửa môn học",
   "POST /admin/announcements": "Viết thông báo",

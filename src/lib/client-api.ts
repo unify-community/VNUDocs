@@ -204,6 +204,7 @@ export async function getAccount(
 }
 export const getConsentLogs = (query: string, signal?: AbortSignal) =>
   api.get<ConsentLog[]>(`account/consent?${query}`, signal);
+export const withdrawConsent = () => api.delete("account/consent");
 
 /** Dùng cho cả thiết lập lần đầu và đồng ý lại. */
 export const onboard = (profile: Profile) =>

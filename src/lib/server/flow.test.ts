@@ -38,8 +38,6 @@ import {
 } from "@/app/api/admin/users/[id]/sanctions/route";
 import { GET as adminUserDocuments } from "@/app/api/admin/users/[id]/documents/route";
 import { DELETE as adminRemoveAvatar } from "@/app/api/admin/users/[id]/avatar/route";
-import { POST as adminAddSchool } from "@/app/api/admin/schools/route";
-import { PATCH as adminEditSchool } from "@/app/api/admin/schools/[code]/route";
 import { POST as adminAddCourse } from "@/app/api/admin/courses/route";
 import { PATCH as adminEditCourse } from "@/app/api/admin/courses/[slug]/route";
 import { GET as detail } from "@/app/api/documents/[id]/route";
@@ -208,7 +206,10 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0014_terms_v1_1.sql", "utf8"),
     );
-    await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
+    await db.insert(schools).values([
+      { code: "UET", name: "ĐH Công nghệ" },
+      { code: "HUS", name: "ĐH Khoa học Tự nhiên" },
+    ]);
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
       { type: "slide", label: "Slide" },
@@ -844,8 +845,19 @@ it.runIf(process.env.VNU_TEST_URL)(
     for (const role of ["student", "admin"])
       expect((await view(req(role), ctx)).status).toBe(200);
     expect(await board()).toEqual([]);
+    const restorable = async () => {
+      const request = new Request(
+        origin + "/api/admin/documents?status=restorable",
+        { headers: req("admin").headers },
+      );
+      const response = await adminQueue(request, {});
+      expect(response.status).toBe(200);
+      return (await response.json()).map((row: { id: string }) => row.id);
+    };
+    expect(await restorable()).toContain(id);
     expect((await restore(req("student", {}), ctx)).status).toBe(403);
     expect((await restore(req("admin", {}), ctx)).status).toBe(200);
+    expect(await restorable()).not.toContain(id);
     expect(await board()).toMatchObject([{ points: 5 }]);
     expect(
       (await remove(req("student", undefined, "DELETE"), ctx)).status,
@@ -1192,6 +1204,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     for (const claim of claims)
       expect((await act(claim, "hide")).status).toBe(200);
     expect((await act(claims[0], "restore")).status).toBe(200);
+    expect(await restorable()).not.toContain(dupId);
     expect(await claimStatus(claims[0])).toBe("restored");
     expect(await docStatus()).toBe("hidden");
     await db.$client.query(
@@ -1207,7 +1220,7 @@ it.runIf(process.env.VNU_TEST_URL)(
       [dupId],
     );
 
-    // Admin overview, schools, courses, requests, users, sanctions, avatar removal
+    // Admin overview, courses, requests, users, sanctions, avatar removal
     expect((await adminOverview(req("student"), {})).status).toBe(403);
     expect(await (await adminOverview(req("admin"), {})).json()).toMatchObject({
       publishedDocuments: 1,
@@ -1228,18 +1241,6 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(JSON.stringify(numbers)).not.toContain("@");
     expect((await adminQueue(req("student"), {})).status).toBe(403);
     expect((await adminQueue(req("admin"), {})).status).toBe(200);
-    expect(
-      (await adminAddSchool(req("admin", { code: "HUS", name: "ĐH KHTN" }), {}))
-        .status,
-    ).toBe(201);
-    expect(
-      (
-        await adminEditSchool(
-          req("admin", { name: "ĐH Khoa học Tự nhiên" }, "PATCH"),
-          { params: Promise.resolve({ code: "HUS" }) },
-        )
-      ).status,
-    ).toBe(200);
     expect(
       (
         await adminAddCourse(

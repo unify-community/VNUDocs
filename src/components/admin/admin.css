@@ -342,7 +342,7 @@
   }
 
   .user-row {
-    grid-template-columns: 3rem minmax(0, 1fr) 7rem 12rem 12rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 6rem 10rem 17rem;
   }
 
   .user-actions {
@@ -728,7 +728,7 @@
       flex-basis: 100%;
     }
 
-    /* Hai nút xuống hàng riêng để nickname không bị bóp hẹp. */
+    /* Các nút xuống hàng riêng để nickname không bị bóp hẹp. */
     .user-row {
       grid-template-columns: 3rem minmax(0, 1fr);
     }

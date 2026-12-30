@@ -103,7 +103,14 @@ function SettingsContent({
         {isLocked ? <LockedProfile user={user} /> : <ProfileForm user={user} />}
       </SettingsRow>
       <SettingsRow name="leaderboard">
-        <LeaderboardSwitch user={user} isLocked={isLocked} />
+        {session.hasWithdrawnConsent ? (
+          <Text as="p">
+            Danh tính của bạn đang được ẩn. Hãy đồng ý lại trước khi bật hiển
+            thị công khai.
+          </Text>
+        ) : (
+          <LeaderboardSwitch user={user} isLocked={isLocked} />
+        )}
       </SettingsRow>
       <SettingsRow name="consents">
         <ConsentSection user={user} session={session} />
