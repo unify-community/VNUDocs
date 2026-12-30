@@ -224,7 +224,9 @@ export function myDocuments(
       hiddenReason: d.hiddenReason,
       hasFile: sql<boolean>`${d.objectKey} is not null`,
       // Yêu cầu mới nhận, chưa ai xét thì người đăng vẫn xóa được bài.
-      hasOpenTakedown: sql<boolean>`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('hidden','countered'))`,
+      // Ghi rõ `documents.id`: chỉ đọc một bảng thì Drizzle bỏ tên bảng, "id" sẽ
+      // thành mã của chính hồ sơ gỡ bỏ.
+      hasOpenTakedown: sql<boolean>`exists(select 1 from takedown_requests t where t.document_id=documents.id and t.status in ('hidden','countered'))`,
       tags: sql<
         string[]
       >`array(select tag from document_tags where document_id=${d.id} order by tag)`,

@@ -1082,6 +1082,12 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await (await adminTakedowns(req("admin"), {})).json()).toMatchObject(
       [{ id: tdId, status: "received", track: "B" }],
     );
+    // Tủ tài liệu chỉ báo khi hồ sơ đã được xét, chưa ai xét thì vẫn xóa được.
+    const isDisputed = async (id: string) =>
+      (await (await myDocs(req("student"), {})).json()).find(
+        (row: { id: string }) => row.id === id,
+      ).hasOpenTakedown;
+    expect(await isDisputed(dupId)).toBe(false);
     const hiddenTd = await actTakedown(
       req("admin", { action: "hide", notified: true }, "PATCH"),
       tdCtx,
@@ -1093,6 +1099,8 @@ it.runIf(process.env.VNU_TEST_URL)(
       (await actTakedown(req("admin", { action: "remove" }, "PATCH"), tdCtx))
         .status,
     ).toBe(409);
+    expect(await isDisputed(dupId)).toBe(true);
+    expect(await isDisputed(id)).toBe(false);
     // Uploader cannot delete disputed document
     expect(
       (await remove(req("student", undefined, "DELETE"), dupCtx)).status,
