@@ -102,7 +102,7 @@ export function ProfileForm({ user }: { user: User }) {
         size="lg"
         label="Lưu hồ sơ"
         isLoading={isSaving}
-        className="justify-self-start"
+        className="justify-self-start max-sm:w-full"
       />
     </form>
   );

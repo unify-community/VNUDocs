@@ -145,7 +145,7 @@
       margin-inline-start: 0.625rem;
       font-family: var(--font-family-heading);
       font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 500;
     }
 
     .nav-menu {
@@ -168,7 +168,7 @@
     .nav-menu .menu-upload span {
       flex: none;
       color: var(--color-on-accent);
-      font-weight: 600;
+      font-weight: 500;
     }
   }
 
@@ -179,16 +179,16 @@
 
   /*
    * Không để rơi một chữ lẻ xuống dòng cuối. Thuộc tính này kế thừa, nên cửa sổ
-   * nổi và footer cũng theo; tên và nhãn ngắn thì chia đều các dòng.
+   * nổi và footer cũng theo. Chỉ chữ canh giữa mới chia đều các dòng: chữ canh
+   * trái mà chia đều thì ngắt sớm và để trống bên phải.
    */
   body {
     text-wrap: pretty;
   }
 
-  :is(h1, h2, h3, h4, h5, h6, button, figcaption, dt, th, label),
-  .book-name,
-  .site-footer-label,
-  .tagged-line {
+  :is(button, figcaption, th),
+  .hero-title,
+  .site-footer-label {
     text-wrap: balance;
   }
 
@@ -336,17 +336,19 @@
   }
 
   /*
-   * Thẻ đăng nhập và tìm nhanh: cùng chỗ, cùng bề rộng, cùng chuyển động. Neo
-   * phía trên để thẻ không nhảy khi số kết quả thay đổi. visible-area.ts ghi
-   * phần màn hình còn lại phía trên bàn phím ảo.
+   * Mọi thẻ nổi mở ra giữa phần màn hình còn trống. visible-area.ts ghi phần
+   * nằm trên bàn phím ảo. Riêng tìm nhanh neo phía trên, xem `.quick-search`.
    */
   .floating-card {
-    --card-top: 6rem;
-    --card-height: calc(
-      var(--visible-height, 100dvh) - var(--card-top) -
-        max(0.75rem, env(safe-area-inset-bottom, 0px))
+    --card-gap: max(
+      2rem,
+      env(safe-area-inset-top, 0px),
+      env(safe-area-inset-bottom, 0px)
     );
-    margin-block: calc(var(--visible-top, 0px) + var(--card-top)) auto;
+    --card-height: calc(var(--visible-height, 100dvh) - 2 * var(--card-gap));
+    inset-block: var(--visible-top, 0px)
+      calc(100dvh - var(--visible-top, 0px) - var(--visible-height, 100dvh));
+    margin-block: auto;
     /* Animation của Astryx đổi hướng theo nút vừa bấm và không có lúc đóng. */
     animation: none;
   }
@@ -368,7 +370,7 @@
   }
 
   .floating-card:not([open]) {
-    transform: translateY(-0.5rem) scale(0.98);
+    transform: translateY(0.5rem) scale(0.97);
     pointer-events: none;
   }
 
@@ -378,6 +380,11 @@
     transition-duration: 280ms;
   }
 
+  .floating-card[open] {
+    transition-duration: 280ms, 440ms;
+    transition-timing-function: var(--ease-enter), var(--ease-spring);
+  }
+
   @starting-style {
     .floating-card[open],
     .floating-card[open]::backdrop {
@@ -385,7 +392,7 @@
     }
 
     .floating-card[open] {
-      transform: translateY(-0.5rem) scale(0.98);
+      transform: translateY(1rem) scale(0.95);
     }
   }
 
@@ -401,7 +408,15 @@
     }
   }
 
-  .quick-search {
+  /* Neo phía trên để ô nhập không nhảy khi số kết quả thay đổi. */
+  .floating-card.quick-search {
+    --card-top: 6rem;
+    --card-height: calc(
+      var(--visible-height, 100dvh) - var(--card-top) -
+        max(0.75rem, env(safe-area-inset-bottom, 0px))
+    );
+    inset-block: 0;
+    margin-block: calc(var(--visible-top, 0px) + var(--card-top)) auto;
     --quick-search-height: min(30rem, var(--card-height));
   }
 
@@ -411,6 +426,14 @@
 
   @media (max-width: 720px), (max-height: 500px) {
     .floating-card {
+      --card-gap: max(
+        0.75rem,
+        env(safe-area-inset-top, 0px),
+        env(safe-area-inset-bottom, 0px)
+      );
+    }
+
+    .floating-card.quick-search {
       --card-top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
     }
   }
@@ -510,8 +533,14 @@
   }
 
   @media (max-width: 67.4375rem) {
+    /* Hình thu nhỏ, đứng gọn trong khoảng trống cuối dải màu, không đè lên chữ. */
     .banner-art {
-      display: none;
+      --art-drop: clamp(4rem, 6vw, 5.5rem);
+    }
+
+    .banner-art > svg {
+      width: auto;
+      height: 4rem;
     }
   }
 

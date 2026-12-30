@@ -50,7 +50,7 @@
   .document-votes {
     display: flex;
     gap: 1rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .document-votes > span {
@@ -82,7 +82,7 @@
     border-radius: 1rem 1rem 0 0;
     background: color-mix(in srgb, var(--vnudocs-violet) 13%, transparent);
     font-size: 1.0625rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
     touch-action: manipulation;
   }

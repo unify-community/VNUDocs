@@ -32,6 +32,7 @@ import {
 import { toCountLabel } from "./notice-bell";
 import type { NoticeCenter, NoticeTab } from "./use-notice-center";
 import { useIsWide } from "./use-is-wide";
+import { useSwipe } from "./use-swipe";
 
 const tabs: { id: NoticeTab; label: string }[] = [
   { id: "site", label: "Từ VNUDocs" },
@@ -335,6 +336,17 @@ function AccountNotices({ center }: { center: NoticeCenter }) {
 export function NoticeBoard({ center }: { center: NoticeCenter }) {
   const { board, close, selectTab } = center;
   const frameRef = useRef<HTMLDivElement>(null);
+  // Đang đọc một tin thì vuốt sang phải là về danh sách, còn lại là đổi mục.
+  const swipe = useSwipe((direction) => {
+    const back =
+      frameRef.current?.querySelector<HTMLButtonElement>(".notice-back");
+    if (back) {
+      if (direction === "right") back.click();
+      return;
+    }
+    const next = direction === "left" ? "account" : "site";
+    if (next !== board.tab) selectTab(next);
+  });
   // Nội dung còn đó lúc bảng đóng dần, nên video phải tự dừng.
   useEffect(() => {
     if (board.isOpen) return;
@@ -353,9 +365,15 @@ export function NoticeBoard({ center }: { center: NoticeCenter }) {
       padding={0}
       className="glass glass-dense floating-card notice-board"
     >
-      <div ref={frameRef} className="notice-frame">
+      <div ref={frameRef} className="notice-layout">
         <div className="notice-top">
-          <DialogHeader title="Thông báo" onOpenChange={close} />
+          <DialogHeader
+            title="Thông báo"
+            endContent={
+              isMockMode && <span className="notice-sample">Dữ liệu mẫu</span>
+            }
+            onOpenChange={close}
+          />
           <Tabs
             value={board.tab}
             unread={{
@@ -373,6 +391,7 @@ export function NoticeBoard({ center }: { center: NoticeCenter }) {
             aria-labelledby={toTabId(board.tab)}
             data-from={board.hasSwitched ? board.tab : undefined}
             className="notice-panel"
+            {...swipe}
           >
             {board.tab === "site" ? (
               <SiteNotices center={center} />
@@ -381,7 +400,6 @@ export function NoticeBoard({ center }: { center: NoticeCenter }) {
             )}
           </div>
         )}
-        {isMockMode && <p className="notice-sample">Dữ liệu mẫu</p>}
       </div>
     </Dialog>
   );

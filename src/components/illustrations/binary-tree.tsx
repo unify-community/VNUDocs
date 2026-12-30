@@ -22,7 +22,7 @@ export function BinaryTree(props: IllustrationProps) {
       />
       <g
         fontFamily="var(--font-family-heading)"
-        fontWeight="700"
+        fontWeight="500"
         fontSize="18"
         textAnchor="middle"
       >

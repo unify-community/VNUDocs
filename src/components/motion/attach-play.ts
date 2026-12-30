@@ -7,6 +7,8 @@ const WAVE_RADIUS = 210;
 /** Cuốn ngay dưới chuột được kéo lên bao nhiêu rem, bằng phần chân sách khuất sau kệ. */
 const WAVE_LIFT = 0.7;
 const POKE_MS = 1500;
+/** Nhấc tay một lúc thì mắt nhìn thẳng lại, sách về chỗ cũ. */
+const REST_MS = 900;
 
 const isOnScreen = ({ top, bottom, width }: DOMRect) =>
   width > 0 && bottom > 0 && top < window.innerHeight;
@@ -61,12 +63,20 @@ function raiseWave(root: HTMLElement, x: number, y: number) {
   }
 }
 
-/** Mắt mèo và hàng sách phản ứng theo chuột. Dùng chung một bộ lắng nghe. */
+/** Về lại như lúc chưa ai chạm vào. */
+function settle(root: HTMLElement) {
+  for (const toy of root.querySelectorAll<HTMLElement | SVGGElement>(
+    "[data-gaze], [data-wave] > *",
+  )) {
+    toy.style.transform = "";
+  }
+}
+
+/** Mắt mèo và hàng sách phản ứng theo chuột hay ngón tay đang lướt. */
 export function attachPointerPlay(root: HTMLElement) {
-  const media = window.matchMedia(
-    "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
-  );
+  const media = window.matchMedia("(prefers-reduced-motion: no-preference)");
   let frame = 0;
+  let rest = 0;
   let pointer = { x: 0, y: 0 };
   const draw = () => {
     frame = 0;
@@ -78,9 +88,31 @@ export function attachPointerPlay(root: HTMLElement) {
     pointer = { x: event.clientX, y: event.clientY };
     frame ||= requestAnimationFrame(draw);
   };
+  // Đang cuộn thì trình duyệt cắt pointermove của ngón tay, touchmove vẫn có.
+  const handleTouch = ({ touches }: TouchEvent) => {
+    if (!media.matches) return;
+    window.clearTimeout(rest);
+    pointer = { x: touches[0].clientX, y: touches[0].clientY };
+    frame ||= requestAnimationFrame(draw);
+  };
+  const handleLift = () => {
+    window.clearTimeout(rest);
+    rest = window.setTimeout(() => settle(root), REST_MS);
+  };
+  const touch = [
+    ["touchstart", handleTouch],
+    ["touchmove", handleTouch],
+    ["touchend", handleLift],
+    ["touchcancel", handleLift],
+  ] as const;
   root.addEventListener("pointermove", handleMove, { passive: true });
+  touch.forEach(([name, handle]) =>
+    root.addEventListener(name, handle, { passive: true }),
+  );
   return () => {
     root.removeEventListener("pointermove", handleMove);
+    touch.forEach(([name, handle]) => root.removeEventListener(name, handle));
+    window.clearTimeout(rest);
     cancelAnimationFrame(frame);
   };
 }

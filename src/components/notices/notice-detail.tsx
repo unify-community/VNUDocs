@@ -159,7 +159,7 @@ export function NoticeDetail({
           {title}
         </Heading>
       </header>
-      <div className="notice-body">
+      <div className="notice-content">
         {parseNoticeBody(body).map((block, index) =>
           block.kind === "heading" ? (
             <Heading key={index} level={4}>

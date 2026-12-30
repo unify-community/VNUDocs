@@ -15,6 +15,17 @@
     padding-bottom: 2.25rem;
   }
 
+  /* Thẻ báo tên đang ẩn nằm ngay dưới: cúp đứng trên mép thẻ, không đè chữ. */
+  @media (max-width: 67.4375rem) {
+    .page-banner:has(+ .standings-body .standings-notice) .banner-art {
+      --art-drop: 2.25rem;
+    }
+
+    .page-banner:has(+ .standings-body .standings-notice) .banner-art > svg {
+      height: 3rem;
+    }
+  }
+
   .standings-notice {
     display: flex;
     flex-wrap: wrap;
@@ -138,7 +149,7 @@
   .standing-rank {
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -151,7 +162,7 @@
   }
 
   .standing-name {
-    font-weight: 600;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
 
@@ -171,7 +182,7 @@
     color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
   }
 
   .rank-board .show-more {
@@ -202,7 +213,7 @@
     background: var(--vnudocs-lilac);
     color: var(--color-on-light);
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
   }
 
@@ -263,7 +274,7 @@
     background: color-mix(in srgb, var(--medal) 34%, transparent);
     font-family: var(--font-family-heading);
     font-size: 1.125rem;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -303,7 +314,7 @@
     mask-position: 0 50%;
     font-family: var(--font-family-heading);
     font-size: 1.75rem;
-    font-weight: 800;
+    font-weight: 500;
     line-height: 1;
   }
 
@@ -577,8 +588,10 @@
       animation: count-up 900ms var(--ease-enter) backwards;
     }
 
-    .rewards > div {
-      animation: reward-in 620ms var(--ease-enter) backwards;
+    @media (pointer: fine) {
+      .rewards > div {
+        animation: reward-in 620ms var(--ease-enter) backwards;
+      }
     }
     .rewards > :nth-child(2) {
       animation-delay: 90ms;

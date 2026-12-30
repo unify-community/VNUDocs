@@ -382,7 +382,7 @@ export function TakedownForm({
         variant="primary"
         size="lg"
         label="Gửi yêu cầu"
-        className="h-13.5 justify-self-start px-7.5 text-lg"
+        className="h-13.5 justify-self-start px-7.5 text-lg max-sm:w-full"
       />
       <ReceiptDialog receipt={receipt} onClose={() => setReceipt(null)} />
       <ConfirmDialog

@@ -277,9 +277,12 @@
     }
   }
 
-  /* Hàng và bìa sách trồi lên theo nhịp cuộn, mỗi cột chậm hơn cột trước. */
+  /*
+   * Hàng và bìa sách trồi lên theo nhịp cuộn, mỗi cột chậm hơn cột trước. Màn
+   * hình cảm ứng dùng attach-enter.ts.
+   */
   @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
+    @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
       .book-covers > li,
       .related-grid > li,
       li:has(> .document-row),

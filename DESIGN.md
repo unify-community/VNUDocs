@@ -34,30 +34,31 @@ Các màu còn lại có tên `--vnudocs-*` trong file theme. Chúng dành cho h
 
 ## Chữ
 
-Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
+Lexend cho tiêu đề, Be Vietnam Pro cho nội dung. Giao diện nhẹ và thoáng: phân cấp bằng cỡ chữ và khoảng trống trước, độ đậm sau. Không dùng độ đậm 700 trở lên.
 
 | Loại | Font | Độ đậm | Cỡ và chiều cao dòng |
 | --- | --- | --- | --- |
-| `display-1` | Bricolage Grotesque | 800 | 32 đến 60px, 1.18 |
-| `display-2` | Bricolage Grotesque | 800 | 28 đến 42px, 1.2 |
-| `display-3` | Bricolage Grotesque | 800 | 22 đến 28px, 1.25 |
-| Tiêu đề thường | Bricolage Grotesque | 700 | Theo thang Astryx, 1.3 |
+| `display-1` | Lexend | 600 | 32 đến 60px, 1.18 |
+| `display-2` | Lexend | 500 | 28 đến 42px, 1.2 |
+| `display-3` | Lexend | 500 | 22 đến 28px, 1.25 |
+| Tiêu đề thường | Lexend | 500, số hạng và điểm 600 | Theo thang Astryx, 1.3 |
 | Nội dung | Be Vietnam Pro | 400 | 16px, đoạn dẫn 18px |
-| Chú thích | Be Vietnam Pro | 400 | 14px, chỉ cho thông tin phụ |
+| Nhãn, tên mục | Be Vietnam Pro | 500 | Theo chỗ dùng |
+| Chú thích | Be Vietnam Pro | 400 | 14px, trên điện thoại 15px, chỉ cho thông tin phụ |
 
-- Bricolage tải bằng `next/font/google` trong `src/app/fonts.ts`, có subset `vietnamese`. Không dùng gói @fontsource của font này: bản npm 6.0.0 lệch dấu huyền ở ề, ầ, ồ, ỳ.
-- Mỗi trang một `h1`, không nhảy cấp. Khoảng cách chữ của tiêu đề hiển thị là -0.02em.
+- Lexend tải bằng `next/font/google` trong `src/app/fonts.ts`, có subset `vietnamese`. Font này rộng hơn font thường, nên tên dài phải thử ở 320px. Ảnh chia sẻ liên kết chỉ dùng Be Vietnam Pro.
+- Mỗi trang một `h1`, không nhảy cấp. Khoảng cách chữ của tiêu đề hiển thị là -0.015em.
 - Chiều cao dòng ở trên theo bản vẽ và là mức thấp nhất, không giảm thêm. Ở `display-1`, chữ hoa có dấu chồng (Ỗ, Ẵ) gần chạm chân chữ dòng trên, nên tránh đặt chúng ở dòng thứ hai. Đổi font hay chiều cao dòng thì xem lại chuỗi thử dấu trong `/dev/style-guide`.
 
-- Không để một chữ lẻ rớt xuống dòng cuối: `site.css` đặt `text-wrap: pretty` cho cả trang, còn tiêu đề, nút, nhãn và tên môn thì `balance`. Phần tử tên ngắn mới thì thêm vào danh sách đó, không tự ngắt dòng bằng tay.
+- Không để một chữ lẻ rớt xuống dòng cuối: `site.css` đặt `text-wrap: pretty` cho cả trang, còn chữ canh giữa (nút, tiêu đề trang chủ) thì `balance`. Chữ canh trái không dùng `balance`: dòng bị ngắt sớm và để trống bên phải. Không tự ngắt dòng bằng tay.
 
 ## Khoảng cách và bo góc
 
 - Trang thường dùng thang khoảng cách của Astryx qua `gap` và `padding`. Khoảng cách giữa các phần lớn hơn rõ rệt khoảng cách trong một phần.
 - Nội dung nằm trong khung giữa trang, có chiều rộng tối đa. Khung chung là lớp `home-container`, rộng tối đa 72rem.
-- Nút, ô tìm kiếm lớn, navbar, cụm nút chọn và nhãn loại tài liệu: dạng viên thuốc. Ô nhập thường bo 12px (`--radius-element`), thẻ Astryx và cửa sổ bo 20px (`--radius-container`), thẻ lớn trên nền gradient bo 28px (`--surface-radius`).
+- Nút, ô tìm kiếm lớn, navbar, cụm nút chọn và nhãn loại tài liệu: dạng viên thuốc. Ô nhập thường bo 14px (`--radius-element`), chữ lùi vào 14px, thẻ Astryx và cửa sổ bo 24px (`--radius-container`), thẻ lớn trên nền gradient bo 28px (`--surface-radius`).
 - Phần nằm trong thẻ bo nhỏ hơn thẻ để hai đường cong song song. Gáy sách bo 7px ở đầu.
-- Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`. Trong một thẻ không thêm bóng cho phần con.
+- Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`, tỏa rộng và nhạt để không có mép cứng. Cạnh dưới của nút dày 2px. Trong một thẻ không thêm bóng cho phần con.
 - Không trang nào được cuộn ngang ở 320px trở lên. Dãy bìa sách và dãy trường cuộn ngang trong khung của nó.
 - Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
 - Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, thẻ tài liệu mới xếp một cột, dãy bìa sách chạy sát mép.
@@ -66,12 +67,14 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 
 - Kiểm tra bằng giả lập cảm ứng (`pointer: coarse`), không chỉ thu nhỏ cửa sổ: dưới 1024px Astryx dùng khối token riêng cho cảm ứng. Token chữ nào sửa trong theme thì đặt trong `typeTokens` để có ở cả hai khối.
 - Vùng bấm tối thiểu 44px, chữ trong ô nhập tối thiểu 16px.
-- Thẻ và gáy sách thu còn 96% khi nhấn. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Vệt xám mặc định của trình duyệt đã tắt ở cả trang, nên phần tử bấm được phải có kiểu nhấn riêng.
+- Nút gửi hay lưu của form rộng hết khung trên điện thoại (`max-sm:w-full`).
+- Thẻ và gáy sách thu còn 96% khi nhấn, thẻ còn lún về phía ngón tay. Kiểu `:hover` luôn nằm trong `(hover: hover) and (pointer: fine)`. Vệt xám mặc định của trình duyệt đã tắt ở cả trang, nên phần tử bấm được phải có kiểu nhấn riêng.
 - Vùng an toàn: phần nào chạm mép màn hình dùng `--gutter-left`, `--gutter-right`, `--navbar-top` trong `site.css`, không viết lại `env()`.
 - Cửa sổ nổi có `maxHeight="var(--card-height)"`: phần dưới bàn phím ảo cuộn được, nút gửi không bị che.
 - Ô nhập khai đúng bàn phím: email, số điện thoại, số, đường dẫn. Mã và nickname tắt tự sửa chữ.
 - Kính bẻ cong không chạy trên màn hình cảm ứng, chỉ còn kính mờ, vì phải vẽ lại mỗi khung hình khi cuộn.
 - Dưới 40rem, navbar chỉ có logo kèm tên VNUDocs, tìm nhanh, chuông và menu. Nút tải lên nằm trong menu, là dòng nền tím duy nhất. Menu rộng bằng navbar, cách navbar 8px, dòng cao 52px, chữ 17px. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
+- Hình ở đầu trang vẫn hiện nhưng thu còn cao 4rem, đứng trong khoảng trống cuối dải màu, không đè chữ.
 - Màn hình từ 22.4rem trở xuống: avatar, nhãn điểm và nhãn thưởng trên bục thu nhỏ để tên không gãy từng chữ. Màn hình cảm ứng không hiện câu mời kéo tệp.
 - Dãy bìa sách ở trang chủ tan dần ở hai mép màn hình; trên điện thoại thì chạy sát mép, không làm mờ.
 - Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
@@ -217,8 +220,9 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 ## Bảng thông báo
 
 - Mở từ chuông trên navbar, mã ở `src/components/notices/`. Chuông màu vàng bơ, có số tin chưa đọc (quá 9 thì ghi "9+"), rung một lượt khi bấm. Không tự rung lúc đứng yên.
+- Bảng mở giữa màn hình. Màn hình rộng: tên bảng, hai mục và nút đóng cùng một hàng, hai mục đứng chính giữa. Điện thoại: tên bảng ở trên, hai mục rộng bằng danh sách bên dưới. Tên tin chạy hết chiều ngang, ngày chạm lề phải.
 - Hai thẻ: "Từ VNUDocs" ai cũng xem được, "Của bạn" cần đăng nhập, khách thấy nút đăng nhập ngay trong bảng.
-- Màn hình rộng: danh sách bên trái, nội dung bên phải. Điện thoại: danh sách trước, bấm vào mới sang nội dung, quay lại thì focus về đúng tin vừa xem.
+- Màn hình rộng: danh sách bên trái, nội dung bên phải. Điện thoại: danh sách trước, bấm vào mới sang nội dung, quay lại thì focus về đúng tin vừa xem. Vuốt ngang để đổi mục, đang đọc tin thì vuốt sang phải để về danh sách (`use-swipe.ts`).
 - Nội dung có ảnh hoặc video thì nằm trên, chữ nằm dưới. Nhiều ảnh thì vuốt ngang hoặc bấm mũi tên. Không có ảnh thì tiêu đề nằm trên dải màu theo loại tin.
 - Lượt upvote gộp theo bài: "5 người đã upvote ...", không báo từng lượt.
 
@@ -274,9 +278,9 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Chuột trong phần mở đầu (`attach-stage.ts`): thẻ trôi ngược chuột, khối 3D né chuột và treo trên lò xo, laptop nghiêng theo. Chỉ chạy với chuột thật.
 - Mỗi trang có một trò riêng, không lặp lại kiểu của trang khác (bảng dưới). Mã dùng chung nằm trong `src/components/motion/`, đặt một lần bằng `PagePlay` ở khung trang.
 - Gắn `data-poke`, `data-tilt-card`, `data-gaze` bằng các hằng trong `play-props.ts`: mã chuyển động có thể ghi style trước khi React hydrate, nên phần tử phải có `suppressHydrationWarning`. Hình `data-poke` bấm hay chạm được: `attach-play.ts` gắn `data-poked` 1,5 giây để CSS chạy, giá trị `confetti` thì tung thêm giấy vụn. Chỉ dùng cho hình `aria-hidden`, không dùng cho việc cần làm thật.
-- Hàng tài liệu, bìa sách và dòng xếp hạng trồi lên theo nhịp cuộn bằng `animation-timeline: view()`; trình duyệt chưa có thì hiện sẵn. Tiêu đề đầu trang trồi lên một lần.
+- Hàng tài liệu, bìa sách và dòng xếp hạng trồi lên theo nhịp cuộn bằng `animation-timeline: view()`; trình duyệt chưa có thì hiện sẵn. Màn hình cảm ứng không có rê chuột nên dùng `attach-enter.ts`: cuộn tới đâu thẻ bật vào tới đó một lần, cột trái từ bên trái, cột phải từ bên phải, rồi giấy trong thẻ xòe ra. Danh sách mới thì thêm vào `ITEMS`. Tiêu đề đầu trang trồi lên một lần.
 - Rê chuột vào thẻ tài liệu thì trang đầu được rút lên, hai tờ sau xòe ra. Không phóng to thu nhỏ ảnh lấp kín khung bằng đường cong nảy: có lúc ảnh nhỏ hơn khung và lộ viền.
-- Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` nhấc lên quanh chuột mà không bị kéo giãn. Hai thứ này chỉ chạy với chuột thật. Sách ở chân trang được đặt xuống kệ từng cuốn, mèo giật mình rồi ngủ tiếp.
+- Mắt mèo `data-gaze` nhìn theo chuột, hàng sách `data-wave` nhấc lên quanh chuột mà không bị kéo giãn. Trên điện thoại hai thứ này theo ngón tay, nhấc tay 0,9 giây thì về chỗ cũ. Sách ở chân trang được đặt xuống kệ từng cuốn, mèo giật mình rồi ngủ tiếp.
 - Chuyển động lặp mãi chỉ có ở nền lụa, khối 3D bồng bềnh và hình trang trí nhỏ (chớp mắt, vẫy đuôi, thở, chữ z, sao nhấp nháy). Thứ gì lớn mà lặp mãi thì chạy theo nhịp chung 30 khung hình mỗi giây (`ticker.ts`), không dùng hoạt ảnh CSS vô hạn. Chữ và nút không tự chuyển động.
 - Nét bút san hô vẽ ra dưới tiêu đề đầu trang và tiêu đề các phần ở trang chủ, một lần. Trang pháp lý không có.
 - Trang đọc tài liệu và pháp lý không có chuyển động trang trí. Ở quản trị, thẻ và cột biểu đồ chỉ dâng lên một lần khi mở trang.
@@ -316,7 +320,7 @@ Dùng component `Glass` hoặc lớp `glass` cho component Astryx đã có sẵn
 
 - Không dùng kính cho thẻ, bảng, ô nhập thường, nút hay footer: thẻ theo mục "Thẻ". Ở trang đọc tài liệu, upload và quản trị, chỉ navbar và cửa sổ đang mở là kính.
 - Mỗi màn hình có tối đa hai kính `lens`: navbar và một lớp nổi đang mở.
-- Thẻ đăng nhập và tìm nhanh cùng dùng lớp `floating-card` (`site.css`): neo phía trên, rộng 640px, hiện trong 280ms và ẩn trong 180ms, nền tối mờ theo. Không gắn kính bẻ cong vào hai thẻ này, vì tính lại hình bẻ cong giữa lúc mở làm chuyển động bị khựng. Thẻ nổi mới cũng dùng lớp này.
+- Thẻ đăng nhập và tìm nhanh cùng dùng lớp `floating-card` (`site.css`): rộng 640px, hiện trong 280ms và ẩn trong 180ms, nền tối mờ theo. Không gắn kính bẻ cong vào hai thẻ này, vì tính lại hình bẻ cong giữa lúc mở làm chuyển động bị khựng. Thẻ nổi mới cũng dùng lớp này. Mọi thẻ nằm giữa phần màn hình không bị bàn phím che; riêng tìm nhanh neo phía trên để ô nhập không nhảy khi kết quả thay đổi.
 - Không lồng kính trong kính, vì kính bên trong không lấy được nền phía ngoài. Menu và cửa sổ nổi phải ở top layer.
 - Chữ trên navbar và thẻ `frost` luôn là màu chữ chính. Màu chữ phụ chỉ dùng trên lớp trắng 85%, và không dùng trên dòng đang được chọn. Không giảm lớp trắng nếu chưa tính lại tương phản với nền đen phía sau.
 - Ánh sáng trên thẻ `frost` theo chuột, dùng chung một bộ lắng nghe trong `pointer.ts`. Không đặt `will-change`.
