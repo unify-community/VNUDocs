@@ -5,6 +5,20 @@ const isPlainClick = (event: MouseEvent) =>
   event.button === 0 &&
   !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
 
+const navigationRequest = "vnudocs:request-navigation";
+
+/** Tìm nhanh điều hướng bằng code nên không đi qua sự kiện bấm liên kết. */
+export function useGuardedPush() {
+  const router = useRouter();
+  return (href: string) => {
+    const request = new CustomEvent(navigationRequest, {
+      cancelable: true,
+      detail: new URL(href, window.location.href),
+    });
+    if (document.dispatchEvent(request)) router.push(href);
+  };
+}
+
 /**
  * Hỏi lại khi rời trang lúc đang nhập dở: đóng hay tải lại tab, bấm liên kết
  * trong web, và nút quay lại.
@@ -18,15 +32,7 @@ export function useLeaveGuard(isDirty: boolean) {
 
     const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
 
-    const onClick = (event: MouseEvent) => {
-      const link =
-        event.target instanceof Element
-          ? event.target.closest<HTMLAnchorElement>("a[href]")
-          : null;
-      if (link === null || link.target === "_blank" || !isPlainClick(event)) {
-        return;
-      }
-      const url = new URL(link.href);
+    const guardNavigation = (event: Event, url: URL) => {
       const isSamePage =
         url.pathname === window.location.pathname &&
         url.search === window.location.search;
@@ -35,6 +41,22 @@ export function useLeaveGuard(isDirty: boolean) {
       event.preventDefault();
       event.stopPropagation();
       setLeave(() => () => router.push(url.pathname + url.search + url.hash));
+    };
+
+    const onNavigation = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail instanceof URL)
+        guardNavigation(event, event.detail);
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const link =
+        event.target instanceof Element
+          ? event.target.closest<HTMLAnchorElement>("a[href]")
+          : null;
+      if (link === null || link.target === "_blank" || !isPlainClick(event)) {
+        return;
+      }
+      guardNavigation(event, new URL(link.href));
     };
 
     // Thêm một mục trùng vào lịch sử, để nút quay lại chỉ lùi tới bản trùng đó.
@@ -53,11 +75,13 @@ export function useLeaveGuard(isDirty: boolean) {
     holdPage();
     window.addEventListener("beforeunload", onBeforeUnload);
     window.addEventListener("popstate", onPopState);
+    document.addEventListener(navigationRequest, onNavigation);
     // Chạy trước liên kết của Next.
     document.addEventListener("click", onClick, true);
     return () => {
       window.removeEventListener("beforeunload", onBeforeUnload);
       window.removeEventListener("popstate", onPopState);
+      document.removeEventListener(navigationRequest, onNavigation);
       document.removeEventListener("click", onClick, true);
     };
   }, [isDirty, router]);

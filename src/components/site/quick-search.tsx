@@ -7,7 +7,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
 import {
   CommandPalette,
@@ -20,6 +19,7 @@ import type { SearchSource } from "@astryxdesign/core/Typeahead";
 import { VStack } from "@astryxdesign/core/VStack";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { SchoolTag } from "@/components/school-tag";
+import { useGuardedPush } from "@/components/use-leave-guard";
 import { getSearchHref, type QuickSearchResponse } from "@/lib/quick-search";
 import type { DocumentType, School } from "@/lib/types";
 import { attachVisibleArea } from "./visible-area";
@@ -88,7 +88,7 @@ interface QuickSearchProps {
 }
 
 export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
-  const router = useRouter();
+  const push = useGuardedPush();
   const [hasError, setHasError] = useState(false);
   const [source] = useState(() => createSearchSource(setHasError));
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -115,7 +115,7 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
       onOpenChange={changeOpen}
       searchSource={source}
       value=""
-      onValueChange={(href) => router.push(href)}
+      onValueChange={push}
       input={<QuickSearchInput />}
       emptyBootstrapText="Nhập mã môn, tên môn hoặc tên tài liệu"
       emptySearchText={<EmptyMessage hasError={hasError} />}
@@ -128,14 +128,14 @@ export function QuickSearch({ isOpen, onOpenChange }: QuickSearchProps) {
 
 function QuickSearchInput() {
   const palette = useCommandPaletteContext();
-  const router = useRouter();
+  const push = useGuardedPush();
 
   const openSearchPage = (event: KeyboardEvent) => {
     if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
     if (palette === null || palette.highlightedIndex >= 0) return;
     event.preventDefault();
     if (palette.search.trim() === "") return;
-    router.push(getSearchHref(palette.search));
+    push(getSearchHref(palette.search));
     palette.onClose();
   };
 

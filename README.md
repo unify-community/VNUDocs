@@ -90,7 +90,7 @@ Cách cấu hình R2 và chi tiết khác: [docs/BACKEND.md](./docs/BACKEND.md).
 
 ## Triển khai (CI/CD)
 
-- **CI & Preview:** mọi PR và push lên `main` chạy kiểm tra trên Node 26 + PostgreSQL 18; PR nội bộ hoặc chạy tay `Actions -> CI -> Run workflow -> main` sẽ tạo nhánh Neon Preview riêng (hết hạn sau 24 giờ) và deploy bản Preview Vercel.
+- **CI & Preview** chạy kiểm tra PR và push lên `main` trên Node 26 và PostgreSQL 18. PR nội bộ hoặc lần chạy tay trên `main` đủ điều kiện sẽ có Vercel Preview với nhánh Neon riêng tối đa 6 giờ. Xem [quy trình dọn nhánh](docs/CI-CD.md).
 - **Production:** tắt auto-deploy từ Git trên Vercel; phát hành thủ công qua `Actions -> Production -> Run workflow -> main` với SHA 40 ký tự đã qua CI cùng xác nhận `migrations_ready` và `approve`. Chi tiết xem [docs/CI-CD.md](./docs/CI-CD.md).
 
 ## Cấu trúc thư mục

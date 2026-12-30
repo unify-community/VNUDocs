@@ -6,7 +6,11 @@ Mỗi pull request và mỗi lần push lên `main` chạy CI trên Node 26 vớ
 
 Pull request nội bộ qua CI sẽ có URL Preview trong phần Summary của GitHub Actions. Pull request từ fork và Dependabot chỉ chạy kiểm tra. Để tạo Preview cho `main`, chọn **Actions → CI → Run workflow → main**. Không dùng workflow Production để thử Preview.
 
-Mỗi lần chạy tạo một nhánh Neon riêng, tự hết hạn sau 24 giờ trong dự án VNUDocs-Preview ở Singapore. Nhánh gốc chỉ có schema và danh mục từ seed. Không nhập dữ liệu cá nhân, khóa Google hay khóa R2 production vào Preview. Sau 24 giờ, tạo Preview mới nếu cần kiểm tra tiếp. Deployment Vercel cũ không tự bị xóa khi nhánh Neon hết hạn.
+Mỗi Preview đủ điều kiện có nhánh Neon riêng trong dự án VNUDocs-Preview ở Singapore. Nhánh tự hết hạn sau 6 giờ tính từ lúc tạo. Nhánh gốc chỉ có schema và danh mục từ seed. Không nhập dữ liệu cá nhân, khóa Google hay khóa R2 production vào Preview.
+
+- Khi Preview lỗi hoặc bị hủy, CI chỉ dọn nhánh của lần thử đó. Nếu job dọn dẹp không chạy được, Neon vẫn tự xóa nhánh khi hết hạn.
+- Khi Preview mới thành công, CI dọn các nhánh cũ hơn của cùng PR. Đóng hoặc merge PR sẽ dọn các nhánh tạm còn lại của PR đó.
+- Preview chạy tay thành công trên `main` giữ nhánh đến khi hết hạn. Tạo Preview mới nếu cần kiểm tra tiếp. Xóa nhánh Neon không xóa deployment Vercel, nên URL cũ có thể vẫn mở được nhưng các chức năng dùng database sẽ ngừng hoạt động.
 
 ## Phát hành thủ công
 

@@ -5,17 +5,24 @@ on:
     branches:
       - main
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  NEON_PROJECT_ID: rough-wildflower-54331825
+  NEON_PARENT_ID: br-orange-sunset-brlkl30d
+  PR_NUMBER: ${{ github.event.pull_request.number }}
 
 jobs:
   check:
+    if: github.event.action != 'closed'
     name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -117,7 +124,6 @@ jobs:
     env:
       VERCEL_ORG_ID: team_hgamLBBI44cVa7CCG6ERlrul
       VERCEL_PROJECT_ID: prj_WFvSRKiWASfxp0VdO7ILG33xaF6F
-      NEON_PROJECT_ID: rough-wildflower-54331825
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -135,16 +141,16 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: test -n "$VERCEL_TOKEN"
-      - name: Create an isolated branch for 24 hours
+      - name: Create an isolated branch for 6 hours
         working-directory: ${{ runner.temp }}
         env:
           NEON_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
         run: |
           set -euo pipefail
           test -n "$NEON_API_KEY"
-          branch="ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          expires=$(date -u -d '+24 hours' +%FT%TZ)
-          neonctl branches create --project-id "$NEON_PROJECT_ID" --parent br-orange-sunset-brlkl30d \
+          branch="ci-${PR_NUMBER:+pr-$PR_NUMBER-}$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          expires=$(date -u -d '+6 hours' +%FT%TZ)
+          neonctl branches create --project-id "$NEON_PROJECT_ID" --parent "$NEON_PARENT_ID" \
             --name "$branch" --expires-at "$expires" > /dev/null
           for mode in direct pooled; do
             args=()
@@ -185,3 +191,57 @@ jobs:
             }
           [[ "$url" =~ ^https://[a-zA-Z0-9-]+\.vercel\.app$ ]]
           echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    needs: preview
+    if: >-
+      always() && (
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.head.repo.full_name == github.repository &&
+         github.actor != 'dependabot[bot]' &&
+         (github.event.action == 'closed' || needs.preview.result != 'skipped')) ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+         contains(fromJSON('["failure","cancelled"]'), needs.preview.result))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # Never check out PR code in the cleanup job.
+      - name: Install Neon CLI
+        working-directory: ${{ runner.temp }}
+        run: npm install --no-audit --no-fund --prefix tools neonctl@9.25.2
+      - name: Remove failed, superseded or closed Preview branches
+        working-directory: ${{ runner.temp }}
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_PREVIEW_API_KEY }}
+          PREVIEW_RESULT: ${{ needs.preview.result }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          set -euo pipefail
+          test -n "$NEON_API_KEY"
+          cli=tools/node_modules/.bin/neonctl
+          "$cli" branches list --project-id "$NEON_PROJECT_ID" --output json > branches.json
+          node <<'NODE' > remove.txt
+          const { NEON_PROJECT_ID, NEON_PARENT_ID, PR_NUMBER, PR_ACTION,
+                  PREVIEW_RESULT, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT } = process.env;
+          const prefix = PR_NUMBER ? `ci-pr-${PR_NUMBER}-` : 'ci-';
+          const current = `${prefix}${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}`;
+          for (const branch of require('./branches.json')) {
+            if (branch.project_id !== NEON_PROJECT_ID || branch.parent_id !== NEON_PARENT_ID ||
+                branch.default || branch.protected || !branch.expires_at ||
+                !/^br-[a-z0-9-]+$/.test(branch.id) || !branch.name.startsWith(prefix)) continue;
+            const match = /^(\d+)-(\d+)$/.exec(branch.name.slice(prefix.length));
+            if (!match) continue;
+            const older = BigInt(match[1]) < BigInt(GITHUB_RUN_ID) ||
+              (match[1] === GITHUB_RUN_ID && Number(match[2]) < Number(GITHUB_RUN_ATTEMPT));
+            const remove = PR_NUMBER && PR_ACTION === 'closed' ||
+              (PREVIEW_RESULT === 'success' && PR_NUMBER && older) ||
+              (['failure', 'cancelled'].includes(PREVIEW_RESULT) && branch.name === current);
+            if (remove) console.log(branch.id);
+          }
+          NODE
+          while read -r id; do
+            "$cli" branches delete "$id" --project-id "$NEON_PROJECT_ID" > /dev/null
+            echo "Removed Neon Preview branch: $id" >> "$GITHUB_STEP_SUMMARY"
+          done < remove.txt
