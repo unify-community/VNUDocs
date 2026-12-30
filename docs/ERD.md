@@ -67,6 +67,27 @@ erDiagram
       text identifier
       timestamp expires_at
     }
+    announcements {
+      uuid id PK
+      text title
+      text category
+      jsonb media
+      boolean is_pinned
+      timestamp published_at
+      timestamp expires_at
+      text author_id FK
+    }
+    rank_notices {
+      uuid id PK
+      text user_id FK
+      text term
+      text kind
+      int rank
+    }
+    notice_reads {
+      text user_id PK, FK
+      timestamp seen_at
+    }
     rate_limits {
       text key PK
       int count

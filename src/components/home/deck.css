@@ -61,14 +61,6 @@
     padding: 4rem var(--gutter-right) 3.25rem var(--gutter-left);
   }
 
-  .deck-empty {
-    margin-top: 2.5rem;
-    padding: 0.5rem 1.5rem;
-    border-radius: var(--surface-radius);
-    background: var(--surface);
-    box-shadow: var(--surface-shadow);
-  }
-
   .deck-arrow-back {
     grid-column: 2;
   }

@@ -10,6 +10,7 @@ import {
   NICKNAME_INDEX,
   consents,
   documentDownloads,
+  rankNotices,
   user,
   avatarUploads,
   documents as d,
@@ -89,6 +90,7 @@ export async function exportAccountData(id: string) {
     myReqs,
     myReports,
     downloads,
+    myRankNotices,
   ] = await Promise.all([
     db
       .select({
@@ -156,6 +158,15 @@ export async function exportAccountData(id: string) {
       })
       .from(documentDownloads)
       .where(eq(documentDownloads.userId, id)),
+    db
+      .select({
+        term: rankNotices.term,
+        kind: rankNotices.kind,
+        rank: rankNotices.rank,
+        createdAt: rankNotices.createdAt,
+      })
+      .from(rankNotices)
+      .where(eq(rankNotices.userId, id)),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -167,6 +178,7 @@ export async function exportAccountData(id: string) {
     documentRequests: myReqs,
     reports: myReports,
     downloads,
+    rankNotices: myRankNotices,
   };
 }
 export async function deleteAccountData(

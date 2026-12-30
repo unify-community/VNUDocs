@@ -28,6 +28,7 @@ VNUDocs triển khai dưới dạng một ứng dụng Next.js. Các [Route Hand
 | search | Môn học, tìm kiếm không dấu, phân trang và hàng chờ của admin | /api/courses, /api/documents |
 | report | Kiểm tra và ghi phản ánh cho bài công khai trong một giao dịch | /api/documents/{id}/reports |
 | moderation | Duyệt, từ chối, xóa mềm và kiểm tra tranh chấp | PATCH và DELETE /api/documents/{id} |
+| notice | Thông báo của web, thông báo của tài khoản, ghi lại ai vào hoặc rời top 5 mỗi ngày qua cron | /api/announcements, /api/account/notices, /api/admin/announcements, /api/maintenance |
 
 Trong mỗi module, `*.schema.ts` xác thực đầu vào bằng Zod, `*.types.ts` định nghĩa kiểu dữ liệu, `*.service.ts` xử lý quyền và nghiệp vụ, `*.repository.ts` thực hiện truy vấn Drizzle hoặc kết nối adapter. Định nghĩa bảng và migration nằm trong [src/db](../src/db). Các tiện ích HTTP, giới hạn tần suất và R2 nằm trong [src/lib/server](../src/lib/server).
 

@@ -66,6 +66,12 @@ const messages: Record<string, string> = {
   AVATAR: "Không tìm thấy ảnh đại diện.",
   AVATAR_TICKET: "Lượt đổi ảnh đã hết hạn. Chọn lại ảnh rồi thử lại.",
   AVATAR_TICKET_USED: "Ảnh này đã được lưu rồi. Tải lại trang để xem.",
+  ANNOUNCEMENT: `Không tìm thấy thông báo này. ${reload}`,
+  ANNOUNCEMENT_TICKET:
+    "Tệp tải lên đã quá lâu nên hết hạn. Bấm lưu lại lần nữa.",
+  ANNOUNCEMENT_STORAGE_FULL:
+    "Ảnh và video thông báo đã dùng hết chỗ. Xóa bớt thông báo cũ rồi thử lại.",
+  VIDEO: "Tệp này không phải video MP4 hoặc WebM. Chọn video khác.",
   DISPUTE: "Không tìm thấy hồ sơ này trong tài khoản của bạn.",
   TAKEDOWN: `Không tìm thấy hồ sơ gỡ bỏ này. ${reload}`,
   TAKEDOWN_CONFLICT: `Hồ sơ vừa đổi trạng thái. ${reload}`,

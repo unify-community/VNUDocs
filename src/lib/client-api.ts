@@ -2,6 +2,7 @@
 import type { UploadMetadata } from "@/modules/document/document.types";
 import { ApiError } from "./api-error";
 import type { DocumentView } from "./data";
+import type { AccountNotices, Announcement } from "./notices";
 import type { Profile } from "./profile";
 import { withNext, getSafeNext } from "./safe-next";
 import type { LeaderboardEntry } from "./scoring";
@@ -345,3 +346,10 @@ export const startAvatarUpload = (sizeBytes: number) =>
 export const confirmAvatar = (ticket: string) =>
   api.post<{ avatarUrl: string }>("account/avatar/confirm", { ticket });
 export const deleteAvatar = () => api.delete("account/avatar");
+
+export const getAnnouncements = (signal?: AbortSignal) =>
+  api.getCatalog<Announcement[]>("announcements", signal);
+export const getAccountNotices = (signal?: AbortSignal) =>
+  api.get<AccountNotices>("account/notices", signal);
+export const seeAccountNotices = (seenAt: IsoDateTime) =>
+  api.post<void>("account/notices/seen", { seenAt });

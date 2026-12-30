@@ -9,6 +9,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { BookPile } from "@/components/courses/book-pile";
 import { DocumentFilterGroups } from "@/components/documents/document-filter-groups";
+import { EmptyShelf } from "@/components/empty-shelf";
 import { DocumentRow } from "@/components/documents/document-row";
 import { DocumentSelectors } from "@/components/documents/document-selectors";
 import { FilterSheet } from "@/components/documents/filter-sheet";
@@ -80,24 +81,22 @@ function MatchedCourses({
 /** Từ khóa không khớp tài liệu nào, chưa tính bộ lọc. */
 function NoDocuments({ hasCourses }: { hasCourses: boolean }) {
   return (
-    <EmptyState
-      headingLevel={2}
-      className="text-balance"
+    <EmptyShelf
+      isCard
       title={hasCourses ? "Chưa có tài liệu nào" : "Bạn thử từ khóa khác"}
       description={
         hasCourses
           ? "Bạn mở trang môn học ở trên để yêu cầu tài liệu, hoặc thử từ khóa khác."
           : "Mã môn như CS1058, hoặc tên tắt như CTDL, GT1."
       }
-      actions={
-        <Button
-          size="lg"
-          label="Xem các môn học"
-          href="/courses"
-          className="px-5"
-        />
-      }
-    />
+    >
+      <Button
+        size="lg"
+        label="Xem các môn học"
+        href="/courses"
+        className="px-5"
+      />
+    </EmptyShelf>
   );
 }
 

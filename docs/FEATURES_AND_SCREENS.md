@@ -90,11 +90,13 @@ Các trang dùng chung thanh thẻ có số việc đang chờ, đều đặt `n
 | `/admin/users` | **Quản lý Tài khoản** | Admin | Tìm theo nickname, lọc theo mức xử lý. Áp dụng khóa 3 mức (Cảnh cáo / Khóa tạm / Khóa vĩnh viễn) và xử lý khiếu nại mở khóa; nút **Gỡ avatar** vi phạm. Không xử lý được chính mình và admin khác. |
 | `/admin/courses` | **Quản lý Môn học** | Admin | Tìm môn, hiện 12 môn đầu và nút xem tất cả. Thêm/sửa môn học: mã, tên, tên viết tắt (`course_aliases`), tín chỉ, trường. Chặn mã trùng trong cùng trường; đổi mã không đổi đường dẫn trang môn. |
 | `/admin/requests` | **Yêu cầu Tài liệu** | Admin | Danh sách môn đang thiếu, xếp theo số tài khoản yêu cầu (`document_requests`), lọc theo trường. |
+| `/admin/announcements` | **Thông báo** | Admin | Viết, sửa, xóa, lưu nháp, ghim, hẹn giờ đăng và hẹn giờ gỡ. Kèm tối đa 8 ảnh hoặc một video, hoặc chỉ có chữ; có xem trước. |
 
 #### D. Cửa sổ nổi (Dialog / Drawer)
 | Cửa sổ | Mở từ | Quyền truy cập | Thành phần chính |
 | :--- | :--- | :--- | :--- |
 | **Tìm nhanh (`Ctrl+K`)** | Mọi trang | Công khai | Ô tìm môn học/tài liệu, gợi ý theo mã môn và tên tắt, Enter để sang `/search`. |
+| **Bảng thông báo** | Chuông trên navbar, mọi trang | Công khai; mục "Của bạn" cần đăng nhập | Hai mục: thông báo từ VNUDocs và thông báo của tài khoản (duyệt bài, số người upvote từng bài, vào hoặc rời top 5, cảnh báo). |
 | **Mời đăng nhập** | Nút "Tải tài liệu lên", yêu cầu tài liệu, vote, lưu, báo cáo | Công khai (chỉ hiện với khách) | Tiêu đề và lý do riêng cho từng nút (với upload: nhận điểm đóng góp), nút **"Đăng nhập bằng email VNU"** và **"Để sau"** (đóng hộp thoại, không cho gửi file). |
 | **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn 1 trong 6 lý do (không chọn sẵn), mô tả tối đa 500 ký tự (bắt buộc với *Lý do khác*), nút gửi. Mỗi tài khoản báo một lần cho mỗi tài liệu, xong thì nút thành "Đã báo cáo". Khách được chọn đăng nhập hoặc sang `/takedown`. |
 | **Bộ lọc trên mobile** | `/search`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |

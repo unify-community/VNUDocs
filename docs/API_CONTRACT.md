@@ -39,6 +39,13 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /admin/requests | Admin, `school?`, `limit`, `offset` | 200 môn thiếu xếp theo `requestCount` |
 | GET /health | Công khai | 200 `{status: "ok", db: "ok"}` (503 nếu lỗi DB) |
 | GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
+| GET /announcements | Công khai | 200 danh sách thông báo đang hiện, tin ghim đứng trước. `media` là mảng `{id,kind: "image"\|"video",url,alt}`, có thể rỗng. Bộ đệm chung 60 giây |
+| GET /announcements/{id}/media/{mediaId} | Công khai với thông báo đang hiện, admin xem được cả bản nháp | 307 tới URL đọc ngắn hạn |
+| GET /account/notices | Có phiên | 200 thông báo của tài khoản: duyệt bài, upvote gộp theo bài, vào hoặc rời top 5, cảnh báo |
+| POST /account/notices/seen | Có phiên | 204, đánh dấu đã xem tới hiện tại |
+| GET, POST /admin/announcements | Admin | Danh sách kể cả bản nháp, hoặc tạo mới. `media` nhận `{id,alt}` (giữ tệp cũ) hoặc `{ticket,alt}` (tệp vừa tải lên): tối đa 8 ảnh, hoặc đúng một video |
+| PATCH, DELETE /admin/announcements/{id} | Admin | Sửa, hoặc xóa kèm tệp trên R2 |
+| POST /admin/announcements/media | Admin, `{filename,sizeBytes}`. Ảnh tới 5 MB, video MP4 hoặc WebM tới 50 MB | `{url,mime,ticket}`, PUT tệp lên `url` rồi gửi `ticket` khi lưu |
 | POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
 | POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |
 | GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags, downloadCount, upvotes và downvotes |

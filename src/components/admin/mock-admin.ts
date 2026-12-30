@@ -4,6 +4,13 @@ import { buildWeeks, type AdminStats } from "@/lib/admin-stats";
 import { compareCases, isOpenCase } from "@/lib/admin-queue";
 import type { DocumentView, MissingCourse } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
+import { toAnnouncementInput, type DraftMedia } from "@/lib/notices";
+import {
+  deleteMockAnnouncement,
+  saveMockAnnouncement,
+  useMockAdminAnnouncements,
+} from "@/lib/session/notice-store";
+import { shrinkImage, toDataUrl } from "@/lib/shrink-image";
 import {
   applyLock,
   setAccountLock,
@@ -39,6 +46,7 @@ import type { Course, Report, TakedownRequest, User } from "@/lib/types";
 import { useAdminData } from "./admin-context";
 import type {
   AdminAccounts,
+  AdminAnnouncementList,
   AdminCase,
   AdminCases,
   AdminCourseList,
@@ -295,6 +303,45 @@ export function useCourseList(): AdminCourseList {
     save: async (course) => saveCourse(course),
   };
 }
+
+/**
+ * Ảnh mẫu nằm trong trình duyệt nên thu nhỏ thêm, không gửi đi đâu. Video quá
+ * nặng để lưu lại, nên chỉ xem được tới khi tải lại trang.
+ */
+const MOCK_IMAGE_WIDTH = 960;
+const toMockUrl = async ({ kind, file, url }: DraftMedia) => {
+  if (file === null) return url;
+  return kind === "video"
+    ? URL.createObjectURL(file)
+    : toDataUrl(await shrinkImage(file, MOCK_IMAGE_WIDTH));
+};
+export const useAdminAnnouncements = (): AdminAnnouncementList => ({
+  list: toReady(useMockAdminAnnouncements()),
+  save: async (item, draft) => {
+    const { link, publishedAt, ...input } = toAnnouncementInput(
+      draft,
+      item,
+      mockNow,
+    );
+    saveMockAnnouncement({
+      ...input,
+      id: item?.id ?? crypto.randomUUID(),
+      linkLabel: link?.label ?? null,
+      linkUrl: link?.url ?? null,
+      publishedAt: publishedAt === "now" ? mockNow : publishedAt,
+      media: await Promise.all(
+        draft.media.map(async (media) => ({
+          id: media.id,
+          kind: media.kind,
+          alt: media.alt.trim(),
+          url: await toMockUrl(media),
+        })),
+      ),
+      updatedAt: mockNow,
+    });
+  },
+  remove: async (id) => deleteMockAnnouncement(id),
+});
 
 export const useRequestedCourses = (): RequestedCourses =>
   toReady(

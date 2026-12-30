@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Button } from "@astryxdesign/core/Button";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { DocumentTypeTag } from "@/components/document-type-tag";
 import { DocumentCover } from "@/components/documents/document-cover";
+import { EmptyShelf } from "@/components/empty-shelf";
 import { PaperPlane } from "@/components/illustrations/paper-plane";
 import { Reveal } from "@/components/motion/reveal";
 import { SchoolTag } from "@/components/school-tag";
@@ -81,9 +81,12 @@ export function NoticeBoard({
           </div>
         </Reveal>
         {documents.length === 0 ? (
-          <EmptyState
+          <EmptyShelf
+            isCard
+            headingLevel={3}
             title="Chưa có tài liệu nào được duyệt"
-            description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
+            description="Tài liệu vừa được duyệt sẽ hiện ở đây."
+            className="mt-8"
           />
         ) : (
           <Reveal className="notice-grid">

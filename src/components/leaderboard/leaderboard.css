@@ -16,11 +16,16 @@
   }
 
   .standings-notice {
-    margin-bottom: 1.25rem;
-  }
-
-  .standings-notice .home-link {
-    font-size: inherit;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.875rem 0.875rem 0.875rem 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
   }
 
   .standings-grid {
@@ -44,12 +49,51 @@
     padding: 1.75rem 1.5rem 0;
   }
 
-  .rank-empty {
-    max-width: 30em;
+  /* Kỳ chưa có ai: lời mời ở trên, ba bục trống đứng sát sàn. */
+  .podium-empty {
+    display: grid;
+    flex: 1;
+    align-content: space-between;
+    gap: 2.5rem;
+    padding-top: 0.75rem;
+  }
+
+  .podium-empty-text {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 27rem;
     margin-inline: auto;
-    padding-block: 1.5rem 3.25rem;
     text-align: center;
     text-wrap: balance;
+  }
+
+  .podium-empty .podium {
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+
+  .podium-empty .podium li:nth-child(1) {
+    --step: 8rem;
+  }
+  .podium-empty .podium li:nth-child(2) {
+    --step: 6.5rem;
+  }
+  .podium-empty .podium li:nth-child(3) {
+    --step: 5.5rem;
+  }
+
+  .podium-empty .podium li::after {
+    content: none;
+  }
+
+  /* Chỗ trống của ảnh đại diện. */
+  .podium-slot {
+    width: 3.75rem;
+    aspect-ratio: 1;
+    border: 2px dashed var(--vnudocs-avatar-fill);
+    background: color-mix(in srgb, var(--vnudocs-avatar-fill) 16%, transparent);
+    box-shadow: none;
   }
 
   .standings {
@@ -419,19 +463,26 @@
     }
   }
 
-  /* Điện thoại nhỏ: thu ảnh và nhãn để tên không gãy giữa chừng. */
+  /* Tên co theo bề ngang bục, để không rớt lẻ một ký tự xuống dòng dưới. */
+  @media (max-width: 30rem) {
+    .podium .podium-name {
+      font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+      letter-spacing: -0.015em;
+    }
+  }
+
+  /* Điện thoại nhỏ: thu ảnh và nhãn cho vừa bục. */
   @media (max-width: 22.4rem) {
+    .podium .podium-name {
+      letter-spacing: -0.035em;
+    }
+
     .podium .podium-avatar {
       zoom: 0.8;
     }
 
     .podium li:nth-child(1) .podium-avatar {
       zoom: 0.95;
-    }
-
-    .podium .podium-name {
-      font-size: 0.8125rem;
-      letter-spacing: -0.01em;
     }
 
     .podium .podium-points,

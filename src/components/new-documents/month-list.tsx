@@ -84,6 +84,7 @@ export function MonthList({ months, type }: MonthListProps) {
   if (months.length === 0) {
     return type === undefined ? (
       <EmptyShelf
+        isCard
         title="Chưa có tài liệu nào được duyệt"
         description="Tài liệu sẽ hiện ở đây sau khi được duyệt."
       >
@@ -91,6 +92,7 @@ export function MonthList({ months, type }: MonthListProps) {
       </EmptyShelf>
     ) : (
       <EmptyShelf
+        isCard
         title={`Chưa có ${documentTypeLabels[type]} mới`}
         description={`Loại này không có tài liệu nào được duyệt trong ${RECENT_MONTHS} tháng gần đây.`}
       >

@@ -52,17 +52,19 @@ export function MenuLink({
   label,
   href,
   current,
+  className = "",
 }: {
   label: string;
   href: string;
   current?: "page" | "true";
+  className?: string;
 }) {
   return (
     <DropdownMenuItem
       label={label}
       href={href}
       aria-current={current}
-      className={`nav-link ${itemClassName}`}
+      className={`nav-link ${itemClassName} ${className}`}
     />
   );
 }
@@ -70,15 +72,17 @@ export function MenuLink({
 export function MenuAction({
   label,
   onClick,
+  className = "",
 }: {
   label: string;
   onClick: () => void;
+  className?: string;
 }) {
   return (
     <DropdownMenuItem
       label={label}
       onClick={onClick}
-      className={itemClassName}
+      className={`${itemClassName} ${className}`}
     />
   );
 }

@@ -3,7 +3,9 @@ import { useLoaded, type Loaded } from "@/components/use-loaded";
 import {
   closeReport,
   createCourse,
+  deleteAnnouncement,
   deleteUserAvatar,
+  getAdminAnnouncements,
   getAllUsers,
   getOpenedCaseId,
   getOverview,
@@ -14,18 +16,22 @@ import {
   getTakedownPage,
   openUrgentCase,
   reviewDocument,
+  saveAnnouncement,
   sendSanction,
   sendTakedownAction,
   toOpenedCaseNote,
   updateCourse,
+  uploadAnnouncementMedia,
 } from "@/lib/admin-api";
 import { toLockChange } from "@/lib/admin-forms";
+import { toAnnouncementInput } from "@/lib/notices";
 import { applyCourseChanges } from "@/lib/session/admin-changes";
 import { getReceivedDeadline, toTakedownRecord } from "@/lib/takedown";
 import type { Course } from "@/lib/types";
 import { useAdminData } from "./admin-context";
 import type {
   AdminAccounts,
+  AdminAnnouncementList,
   AdminCase,
   AdminCases,
   AdminCourseList,
@@ -173,6 +179,41 @@ export function useCourseList(source: CourseSource): AdminCourseList {
     save: async (course, isNew) => {
       await (isNew ? createCourse(course) : updateCourse(course));
       setChanges((current) => ({ ...current, [course.slug]: course }));
+    },
+  };
+}
+
+export function useAdminAnnouncements(): AdminAnnouncementList {
+  const list = useLoaded(getAdminAnnouncements);
+  const reload = () => {
+    if (list.status === "ready") list.reload();
+  };
+  return {
+    list,
+    save: async (item, draft, onProgress) => {
+      const input = toAnnouncementInput(draft, item, new Date().toISOString());
+      const total = draft.media.reduce(
+        (sum, { file }) => sum + (file?.size ?? 0),
+        0,
+      );
+      let sent = 0;
+      const media: Parameters<typeof saveAnnouncement>[1]["media"] = [];
+      for (const { id, file, alt } of draft.media) {
+        if (file === null) media.push({ id, alt: alt.trim() });
+        else {
+          const ticket = await uploadAnnouncementMedia(file, (fraction) =>
+            onProgress((sent + fraction * file.size) / total),
+          );
+          sent += file.size;
+          media.push({ ticket, alt: alt.trim() });
+        }
+      }
+      await saveAnnouncement(item?.id ?? null, { ...input, media });
+      reload();
+    },
+    remove: async (id) => {
+      await deleteAnnouncement(id);
+      reload();
     },
   };
 }

@@ -1,3 +1,4 @@
+import type { AdminAnnouncement, AnnouncementDraft } from "@/lib/notices";
 import type { Loaded } from "@/components/use-loaded";
 import type {
   CaseUploader,
@@ -102,3 +103,15 @@ export interface AdminCourseList {
 export type CourseSource = Pick<AdminCourseList, "courses" | "counts"> | null;
 
 export type RequestedCourses = Loaded<readonly RequestedCourse[]>;
+
+export interface AdminAnnouncementList {
+  list: Loaded<AdminAnnouncement[]>;
+  /** `item` là null khi viết thông báo mới. */
+  save: (
+    item: AdminAnnouncement | null,
+    draft: AnnouncementDraft,
+    /** Từ 0 tới 1, tính trên mọi tệp phải tải lên. */
+    onProgress: (fraction: number) => void,
+  ) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}

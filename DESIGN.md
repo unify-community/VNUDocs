@@ -49,6 +49,8 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Mỗi trang một `h1`, không nhảy cấp. Khoảng cách chữ của tiêu đề hiển thị là -0.02em.
 - Chiều cao dòng ở trên theo bản vẽ và là mức thấp nhất, không giảm thêm. Ở `display-1`, chữ hoa có dấu chồng (Ỗ, Ẵ) gần chạm chân chữ dòng trên, nên tránh đặt chúng ở dòng thứ hai. Đổi font hay chiều cao dòng thì xem lại chuỗi thử dấu trong `/dev/style-guide`.
 
+- Không để một chữ lẻ rớt xuống dòng cuối: `site.css` đặt `text-wrap: pretty` cho cả trang, còn tiêu đề, nút, nhãn và tên môn thì `balance`. Phần tử tên ngắn mới thì thêm vào danh sách đó, không tự ngắt dòng bằng tay.
+
 ## Khoảng cách và bo góc
 
 - Trang thường dùng thang khoảng cách của Astryx qua `gap` và `padding`. Khoảng cách giữa các phần lớn hơn rõ rệt khoảng cách trong một phần.
@@ -69,7 +71,7 @@ Bricolage Grotesque cho tiêu đề, Be Vietnam Pro cho nội dung.
 - Cửa sổ nổi có `maxHeight="var(--card-height)"`: phần dưới bàn phím ảo cuộn được, nút gửi không bị che.
 - Ô nhập khai đúng bàn phím: email, số điện thoại, số, đường dẫn. Mã và nickname tắt tự sửa chữ.
 - Kính bẻ cong không chạy trên màn hình cảm ứng, chỉ còn kính mờ, vì phải vẽ lại mỗi khung hình khi cuộn.
-- Menu cách navbar 8px, thẳng mép phải navbar, dòng cao 50px, chữ 17px. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
+- Dưới 40rem, navbar chỉ có logo kèm tên VNUDocs, tìm nhanh, chuông và menu. Nút tải lên nằm trong menu, là dòng nền tím duy nhất. Menu rộng bằng navbar, cách navbar 8px, dòng cao 52px, chữ 17px. Trong thẻ đăng nhập các nút rộng bằng nhau. Tìm nhanh co theo bàn phím ảo (`visible-area.ts`).
 - Màn hình từ 22.4rem trở xuống: avatar, nhãn điểm và nhãn thưởng trên bục thu nhỏ để tên không gãy từng chữ. Màn hình cảm ứng không hiện câu mời kéo tệp.
 - Dãy bìa sách ở trang chủ tan dần ở hai mép màn hình; trên điện thoại thì chạy sát mép, không làm mờ.
 - Laptop chỉ tự đổi trang khi đang trên màn hình và dừng hẳn khi có người chạm vào phần mở đầu.
@@ -211,6 +213,14 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Phản đối không hợp lệ: chỉ gỡ hẳn được khi đã hết hạn phản đối và phải ghi lý do. Người đăng đọc được lý do đó.
 - `/library/disputes/[id]`: trên điện thoại hạn phản đối nằm trước biểu mẫu.
 - Các hạn (24 giờ, 72 giờ, 10 ngày làm việc) tính ở `src/lib/takedown.ts`. Danh sách ngày lễ `publicHolidays` còn trống, phải bổ sung trước khi chạy thật.
+
+## Bảng thông báo
+
+- Mở từ chuông trên navbar, mã ở `src/components/notices/`. Chuông màu vàng bơ, có số tin chưa đọc (quá 9 thì ghi "9+"), rung một lượt khi bấm. Không tự rung lúc đứng yên.
+- Hai thẻ: "Từ VNUDocs" ai cũng xem được, "Của bạn" cần đăng nhập, khách thấy nút đăng nhập ngay trong bảng.
+- Màn hình rộng: danh sách bên trái, nội dung bên phải. Điện thoại: danh sách trước, bấm vào mới sang nội dung, quay lại thì focus về đúng tin vừa xem.
+- Nội dung có ảnh hoặc video thì nằm trên, chữ nằm dưới. Nhiều ảnh thì vuốt ngang hoặc bấm mũi tên. Không có ảnh thì tiêu đề nằm trên dải màu theo loại tin.
+- Lượt upvote gộp theo bài: "5 người đã upvote ...", không báo từng lượt.
 
 ## Khu quản trị
 

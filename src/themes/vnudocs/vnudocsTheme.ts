@@ -257,6 +257,26 @@ export const vnudocsTheme = defineTheme({
   components: {
     heading: displayHeadingStyles,
     text: displayTextStyles,
+    // Trạng thái trống là một lời mời, không phải dòng chú thích.
+    "empty-state-title": {
+      base: {
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-3-size)",
+        fontWeight: "var(--font-weight-bold)",
+        lineHeight: "1.3",
+        letterSpacing: "-0.01em",
+        textWrap: "balance",
+      },
+    },
+    "empty-state-description": {
+      base: {
+        maxWidth: "26rem",
+        marginTop: "0.375rem",
+        fontSize: "1rem",
+        lineHeight: "1.6",
+        textWrap: "balance",
+      },
+    },
     "avatar-fallback": {
       base: {
         backgroundColor: "var(--vnudocs-avatar-fill)",

@@ -8,6 +8,7 @@ import { mockNow } from "@/lib/session/takedown-store";
 import { AdminContext } from "./admin-context";
 import type {
   AdminAccounts,
+  AdminAnnouncementList,
   AdminCases,
   AdminCourseList,
   AdminReports,
@@ -86,6 +87,9 @@ export const useAccounts: () => AdminAccounts = isMockMode
   : real.useAccounts;
 export const useCourseList: (source: CourseSource) => AdminCourseList =
   isMockMode ? mock.useCourseList : real.useCourseList;
+export const useAdminAnnouncements: () => AdminAnnouncementList = isMockMode
+  ? mock.useAdminAnnouncements
+  : real.useAdminAnnouncements;
 export const useRequestedCourses: (
   counts: Readonly<Record<string, number>> | null,
 ) => RequestedCourses = isMockMode

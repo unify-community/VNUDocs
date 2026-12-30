@@ -131,15 +131,15 @@ export function CourseDeck({
           </div>
         </Reveal>
         {isEmpty && (
-          <div className="deck-empty">
-            <EmptyShelf
-              headingLevel={3}
-              title="Chưa môn nào có tài liệu"
-              description="Tài liệu đầu tiên được duyệt thì sách của môn đó hiện ở đây."
-            >
-              <UploadButton size="lg" className="h-12" />
-            </EmptyShelf>
-          </div>
+          <EmptyShelf
+            isCard
+            headingLevel={3}
+            title="Chưa môn nào có tài liệu"
+            description="Tài liệu đầu tiên được duyệt thì sách của môn đó hiện ở đây."
+            className="mt-10"
+          >
+            <UploadButton size="lg" className="h-12" />
+          </EmptyShelf>
         )}
       </div>
       {books.length >= MIN_RING_BOOKS && (

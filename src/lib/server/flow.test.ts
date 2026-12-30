@@ -70,6 +70,21 @@ import { GET as requested } from "@/app/api/account/requests/route";
 import * as demand from "@/app/api/courses/[slug]/request/route";
 import { GET as ranking } from "@/app/api/leaderboard/route";
 import { GET as catalog } from "@/app/api/courses/route";
+import { GET as announced } from "@/app/api/announcements/route";
+import { GET as announcedMedia } from "@/app/api/announcements/[id]/media/[mediaId]/route";
+import { GET as myNotices } from "@/app/api/account/notices/route";
+import { POST as seeNotices } from "@/app/api/account/notices/seen/route";
+import {
+  GET as adminAnnounced,
+  POST as announce,
+} from "@/app/api/admin/announcements/route";
+import { POST as beginMedia } from "@/app/api/admin/announcements/media/route";
+import {
+  PATCH as editAnnouncement,
+  DELETE as deleteAnnouncement,
+} from "@/app/api/admin/announcements/[id]/route";
+import type { AccountNotices } from "@/lib/notices";
+import { syncTopRanks } from "@/modules/notice/notice.repository";
 import { user, session, schools, categories, documents } from "@/db/schema";
 
 vi.mock("next/cache", () => ({
@@ -161,6 +176,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     await db.$client.query(
       readFileSync("src/db/migrations/0011_unique_document_hash.sql", "utf8"),
+    );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0012_notices.sql", "utf8"),
     );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
@@ -492,6 +510,183 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(await board()).toMatchObject([
       { rank: 1, userId: "student", points: 6 },
     ]);
+    // Thông báo của tài khoản: gộp theo tài liệu, hạng so mỗi lần chạy cron.
+    const notices = async (role: string) =>
+      (await (await myNotices(req(role), {})).json()) as AccountNotices;
+    const kindsOf = async (role: string) =>
+      (await notices(role)).items.map(({ kind }) => kind);
+    expect((await myNotices(req(), {})).status).toBe(401);
+    expect(await syncTopRanks()).toEqual({ rankEntered: 1, rankLeft: 0 });
+    expect(await syncTopRanks()).toEqual({ rankEntered: 0, rankLeft: 0 });
+    const mine = await notices("student");
+    expect(mine.seenAt).toBeNull();
+    expect(mine.items.filter(({ kind }) => kind === "upvotes")).toMatchObject([
+      { documentId: id, count: 1 },
+    ]);
+    expect(mine.items.map(({ kind }) => kind)).toEqual(
+      expect.arrayContaining(["approved", "rankEntered", "upvotes"]),
+    );
+    expect(JSON.stringify(mine)).not.toContain("quan.ly2");
+    expect(await kindsOf("admin")).toEqual([]);
+    const see = (seenAt: string) =>
+      seeNotices(req("student", { seenAt }), {}).then(({ status }) => status);
+    expect(await see("2999-01-01T00:00:00.000Z")).toBe(204);
+    const firstSeen = (await notices("student")).seenAt!;
+    expect(Date.parse(firstSeen)).toBeLessThanOrEqual(Date.now() + 5000);
+    expect(await see("2001-01-01T00:00:00.000Z")).toBe(204);
+    expect((await notices("student")).seenAt).toBe(firstSeen);
+    expect(await see("sai")).toBe(400);
+    const showName = (isShown: boolean) =>
+      db.$client.query(
+        "update users set show_on_leaderboard=$1 where id='student'",
+        [isShown],
+      );
+    // Tự ẩn tên thì rời bảng, nhưng không báo là rớt hạng.
+    await showName(false);
+    expect(await syncTopRanks()).toEqual({ rankEntered: 0, rankLeft: 1 });
+    expect((await kindsOf("student")).join()).not.toContain("rank");
+    await showName(true);
+    expect(await syncTopRanks()).toEqual({ rankEntered: 1, rankLeft: 0 });
+    await db.$client.query(
+      "update documents set status='hidden',hidden_at=now(),hidden_reason='Kiểm tra' where uploader_id='student' and status='published'",
+    );
+    expect(await syncTopRanks()).toEqual({ rankEntered: 0, rankLeft: 1 });
+    expect(await kindsOf("student")).toEqual(
+      expect.arrayContaining(["hidden", "rankDropped"]),
+    );
+    expect(await kindsOf("student")).not.toContain("upvotes");
+    await db.$client.query(
+      "update documents set status='published',hidden_at=null,hidden_reason=null where uploader_id='student' and status='hidden'",
+    );
+
+    // Thông báo của web: nháp và hẹn giờ không lọt ra ngoài.
+    const listed = async () =>
+      (await (await announced(req(), {})).json()) as object[];
+    const draft = {
+      title: "Bảo trì",
+      body: "Tạm dừng 10 phút.",
+      category: "maintenance",
+      isPinned: false,
+      link: null,
+      media: [],
+      publishedAt: null,
+      expiresAt: null,
+    };
+    expect((await announce(req("student", draft), {})).status).toBe(403);
+    const made = await announce(req("admin", draft), {});
+    expect(made.status).toBe(201);
+    const notice = { params: Promise.resolve({ id: (await made.json()).id }) };
+    const change = async (next: object) =>
+      (
+        await editAnnouncement(
+          req("admin", { ...draft, ...next }, "PATCH"),
+          notice,
+        )
+      ).status;
+    expect(await listed()).toEqual([]);
+    const soon = new Date(Date.now() + 3600_000).toISOString();
+    expect(await change({ publishedAt: soon })).toBe(200);
+    expect(await listed()).toEqual([]);
+    expect(await change({ publishedAt: "now", expiresAt: soon })).toBe(200);
+    expect(await listed()).toMatchObject([{ title: "Bảo trì", media: [] }]);
+    expect(
+      await change({ publishedAt: soon, expiresAt: "2001-01-01T00:00:00Z" }),
+    ).toBe(400);
+    expect(
+      await change({ link: { label: "Xem", url: "javascript:alert(1)" } }),
+    ).toBe(400);
+    const pickMedia = (role: string, filename: string, sizeBytes = 100) =>
+      beginMedia(req(role, { filename, sizeBytes }), {});
+    const sendMedia = async (filename: string) => {
+      const { ticket } = await (await pickMedia("admin", filename)).json();
+      return { ticket: ticket as string, alt: filename };
+    };
+    expect((await pickMedia("student", "a.webp")).status).toBe(403);
+    expect((await pickMedia("admin", "a.webp", 6_000_000)).status).toBe(400);
+    expect((await pickMedia("admin", "a.mp4", 6_000_000)).status).toBe(201);
+    expect((await pickMedia("admin", "a.mp4", 60_000_000)).status).toBe(400);
+
+    const mediaOf = async () => {
+      const list = await (await adminAnnounced(req("admin"), {})).json();
+      return list[0].media as { id: string; kind: string; alt: string }[];
+    };
+    const read = async (role?: string) => {
+      const { id } = await notice.params;
+      const [firstMedia] = await mediaOf();
+      const params = Promise.resolve({ id, mediaId: firstMedia!.id });
+      return (await announcedMedia(req(role), { params })).status;
+    };
+    expect(
+      await change({
+        media: [await sendMedia("a.webp"), await sendMedia("b.jpg")],
+      }),
+    ).toBe(200);
+    expect(await read()).toBe(401);
+    expect(await read("student")).toBe(403);
+    expect(await read("admin")).toBe(307);
+    // Đổi thứ tự, thêm một ảnh vào giữa, ảnh cũ giữ nguyên id.
+    const [firstMedia, secondMedia] = await mediaOf();
+    expect(
+      await change({
+        publishedAt: "now",
+        media: [
+          { id: secondMedia!.id, alt: "b" },
+          await sendMedia("c.png"),
+          { id: firstMedia!.id, alt: "a" },
+        ],
+      }),
+    ).toBe(200);
+    expect(await mediaOf()).toMatchObject([
+      { id: secondMedia!.id, alt: "b" },
+      { alt: "c.png", kind: "image" },
+      { id: firstMedia!.id, alt: "a" },
+    ]);
+    expect(await read()).toBe(307);
+    expect(JSON.stringify(await listed())).not.toMatch(
+      /"key"|authorId|mediaBytes|admin/,
+    );
+    // Video đứng một mình, không trộn với ảnh, không lặp tệp.
+    const video = await sendMedia("a.mp4");
+    expect(
+      await change({ media: [video, { id: firstMedia!.id, alt: "" }] }),
+    ).toBe(400);
+    expect(
+      await change({
+        media: [
+          { id: firstMedia!.id, alt: "" },
+          { id: firstMedia!.id, alt: "" },
+        ],
+      }),
+    ).toBe(400);
+    const twice = await sendMedia("d.webp");
+    expect(await change({ media: [twice, twice] })).toBe(400);
+    expect(
+      await change({ media: [{ id: crypto.randomUUID(), alt: "" }] }),
+    ).toBe(400);
+    vi.mocked(removeObject).mockClear();
+    expect(
+      await change({ publishedAt: "now", media: [await sendMedia("a.webm")] }),
+    ).toBe(200);
+    expect(await mediaOf()).toMatchObject([{ kind: "video" }]);
+    // Ba ảnh cũ bị dọn cùng tệp tạm của video.
+    expect(removeObject).toHaveBeenCalledTimes(4);
+    // Vé của ảnh đại diện không dùng được cho thông báo.
+    const { ticket: avatarTicket } = await (
+      await beginAvatar(req("admin", { filename: "a.png", sizeBytes: 100 }), {})
+    ).json();
+    expect(await change({ media: [{ ticket: avatarTicket, alt: "" }] })).toBe(
+      400,
+    );
+    await db.$client.query("delete from avatar_uploads where user_id='admin'");
+    vi.mocked(removeObject).mockClear();
+    const erase = () =>
+      deleteAnnouncement(req("admin", undefined, "DELETE"), notice);
+    expect((await erase()).status).toBe(204);
+    expect(removeObject).toHaveBeenCalledWith(
+      expect.stringMatching(/^announcements\/.+\.webm$/),
+    );
+    expect((await erase()).status).toBe(404);
+    expect(await listed()).toEqual([]);
     await db.$client.query("update votes set voted_at='2001-01-01'");
     await vote.PUT(put("admin", 1), ctx);
     expect(await board()).toMatchObject([{ points: 5 }]);

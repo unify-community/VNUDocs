@@ -1,14 +1,10 @@
 /* Cài đặt và cửa sổ cắt ảnh, theo docs/design/settings.html và dialogs.html. */
 @layer components {
-  /* Chữ phụ nằm thẳng trên gradient, đậm hơn một chút để đủ 4.5:1. */
   .settings {
-    --color-text-secondary: color-mix(
-      in srgb,
-      var(--color-text-primary) 82%,
-      var(--color-background-card)
-    );
-    max-width: 65rem;
-    margin-inline: auto;
+    padding: clamp(1.25rem, 3.4vw, 2.75rem);
+    border-radius: var(--surface-radius);
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
   }
 
   .settings-row {
@@ -24,6 +20,10 @@
 
   .settings-row:first-child {
     padding-top: 0;
+  }
+
+  .settings-row:last-child {
+    padding-bottom: 0;
   }
 
   .settings-title {

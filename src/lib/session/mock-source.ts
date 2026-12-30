@@ -1,4 +1,5 @@
 import type { Library } from "@/lib/data";
+import type { AccountNotice, AdminAnnouncement } from "@/lib/notices";
 import type {
   ConsentLog,
   Course,
@@ -32,12 +33,14 @@ export let voteSeeds: readonly Vote[] = [];
 export let documentSeeds: readonly Document[] = [];
 export let userSeeds: readonly User[] = [];
 export let courseSeeds: readonly Course[] = [];
+export let announcementSeeds: readonly AdminAnnouncement[] = [];
+export let accountNoticeSeeds: (userId: string) => AccountNotice[] = () => [];
 
 if (
   process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_MOCK_SESSION === "true"
 ) {
-  const [takedowns, activity, votes, documents, users, courses] =
+  const [takedowns, activity, votes, documents, users, courses, notices] =
     await Promise.all([
       import("@/lib/data/mock/takedowns"),
       import("@/lib/data/mock/activity"),
@@ -45,6 +48,7 @@ if (
       import("@/lib/data/mock/documents"),
       import("@/lib/data/mock/users"),
       import("@/lib/data/courses"),
+      import("@/lib/data/mock/notices"),
     ]);
   takedownSeeds = takedowns.mockTakedownRequests;
   reportSeeds = activity.mockReports;
@@ -54,6 +58,8 @@ if (
   documentSeeds = documents.mockDocuments;
   userSeeds = users.mockUsers;
   courseSeeds = courses.courses;
+  announcementSeeds = notices.mockAnnouncements;
+  accountNoticeSeeds = notices.getMockAccountNotices;
 }
 
 export async function loadMockLibrary(userId: string): Promise<Library> {

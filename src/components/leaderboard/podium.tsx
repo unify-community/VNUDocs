@@ -1,16 +1,19 @@
+import { Heading } from "@astryxdesign/core/Heading";
+import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import type { LeaderboardEntry, RankingReward } from "@/lib/scoring";
+import {
+  APPROVED_DOCUMENT_POINTS,
+  type LeaderboardEntry,
+  type RankingReward,
+} from "@/lib/scoring";
 import { poke, pokeConfetti } from "@/components/motion/play-props";
 import { PointCount } from "./point-count";
 
 export const PODIUM_SIZE = 3;
 /** Màn hình rộng đủ chỗ cho năm bục, xem `.podium-wide`. */
 export const WIDE_PODIUM_SIZE = 5;
-
-export const emptyLeaderboardText =
-  "Kỳ này chưa có ai trên bảng. Góp tài liệu và chọn hiện tên để có mặt ở đây.";
 
 function Crown() {
   return (
@@ -37,6 +40,43 @@ function Stars() {
         <span key={index} />
       ))}
     </span>
+  );
+}
+
+/** Kỳ chưa có ai: ba bục để trống, chờ người đầu tiên. */
+export function EmptyPodium({ rewards }: { rewards: RankingReward[] }) {
+  return (
+    <div className="podium-empty">
+      <div className="podium-empty-text">
+        <Heading level={3} type="display-3">
+          Bục đang chờ người đầu tiên
+        </Heading>
+        <Text as="p" display="block">
+          Góp một tài liệu, được duyệt là có {APPROVED_DOCUMENT_POINTS} điểm.
+          Nhớ bật hiện tên trong Cài đặt để lên bảng.
+        </Text>
+      </div>
+      <ol aria-hidden className="podium">
+        {Array.from({ length: PODIUM_SIZE }, (_, index) => {
+          const rank = index + 1;
+          const reward = rewards.find((item) => item.rank === rank);
+          return (
+            <li key={rank}>
+              <span className="podium-avatar podium-slot">
+                {rank === 1 && <Crown />}
+              </span>
+              <span className="podium-lid" />
+              <span className="podium-step">
+                <span className="podium-rank">{rank}</span>
+                {reward && (
+                  <span className="podium-reward">{reward.amount}</span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

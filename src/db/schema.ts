@@ -420,6 +420,58 @@ export const userSanctions = pgTable(
   },
   (t) => [index().on(t.userId, t.createdAt)],
 );
+/** `key` là khóa trong kho, không bao giờ gửi ra ngoài. */
+export interface StoredMedia {
+  id: string;
+  key: string;
+  bytes: number;
+  alt: string;
+}
+/** Thông báo của web. Chưa có `published_at` là bản nháp. */
+export const announcements = pgTable(
+  "announcements",
+  {
+    id: id(),
+    title: text().notNull(),
+    body: text().notNull(),
+    category: text({
+      enum: ["news", "update", "event", "maintenance"],
+    }).notNull(),
+    /** Nhiều ảnh, hoặc đúng một video, theo thứ tự hiện ra. */
+    media: jsonb().$type<StoredMedia[]>().notNull().default([]),
+    mediaBytes: integer("media_bytes").notNull().default(0),
+    linkLabel: text("link_label"),
+    linkUrl: text("link_url"),
+    isPinned: boolean("is_pinned").notNull().default(false),
+    publishedAt: time("published_at"),
+    expiresAt: time("expires_at"),
+    authorId: text("author_id").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    createdAt: created(),
+    updatedAt: updated(),
+  },
+  (t) => [index().on(t.publishedAt)],
+);
+/** Ai lên hoặc rời nhóm đầu bảng xếp hạng, mỗi ngày so một lần. */
+export const rankNotices = pgTable(
+  "rank_notices",
+  {
+    id: id(),
+    userId: uid(),
+    /** Kỳ xếp hạng, ví dụ "2026-2". */
+    term: text().notNull(),
+    kind: text({ enum: ["entered", "dropped", "withdrawn"] }).notNull(),
+    rank: integer(),
+    createdAt: created(),
+  },
+  (t) => [index().on(t.userId, t.createdAt), index().on(t.term, t.userId)],
+);
+/** Mốc mới nhất mỗi người đã xem trong thông báo của tài khoản. */
+export const noticeReads = pgTable("notice_reads", {
+  userId: uid().primaryKey(),
+  seenAt: time("seen_at").notNull(),
+});
 /** Lệnh khóa của tài khoản đã xóa, chờ áp lại nếu email đó đăng ký lần nữa. */
 export const retainedLocks = pgTable("retained_locks", {
   emailHash: text("email_hash").primaryKey(),

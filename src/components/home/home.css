@@ -1346,15 +1346,6 @@
     margin-top: 0;
   }
 
-  /* Navbar */
-
-  /* Chữ phóng to thì không đủ chỗ; nút này vẫn có trong menu. */
-  @media (max-width: 19.9rem) {
-    .nav-upload {
-      display: none;
-    }
-  }
-
   /* Footer */
 
   /* Tấm thẻ sáng nổi trên nền chung, sách và mèo ngồi trên mép thẻ. */
@@ -1973,7 +1964,7 @@
 
     .laptop-bar {
       padding: 0.5rem 0.75rem;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
     }
 
     .laptop-pill {

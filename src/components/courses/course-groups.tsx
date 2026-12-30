@@ -2,7 +2,6 @@
 
 import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
-import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Text } from "@astryxdesign/core/Text";
@@ -15,6 +14,7 @@ import {
 import { useState, useEffect, useRef, useCallback } from "react";
 import { api } from "@/lib/client-api";
 import { useLoaded } from "@/components/use-loaded";
+import { EmptyShelf } from "@/components/empty-shelf";
 import { LoadError } from "@/components/load-error";
 import type { CoursePage, Section } from "@/lib/course-page";
 import { schoolLabels } from "@/lib/labels";
@@ -138,20 +138,19 @@ export function CourseGroupList({ initial, isSample, filters }: ListProps) {
   if (documented.length + pending.length === 0) {
     return (
       <div className="course-group home-container">
-        <EmptyState
-          headingLevel={2}
+        <EmptyShelf
+          isCard
           title={`Không có môn nào ${describeFilters(filters)}`}
           description="Thử tên ngắn hơn, mã môn, hoặc bỏ bớt điều kiện lọc."
-          actions={
-            <Button
-              size="lg"
-              label="Xóa bộ lọc"
-              className="px-5"
-              onClick={clearFilters}
-            />
-          }
-          className="wrap-anywhere text-balance"
-        />
+          className="wrap-anywhere"
+        >
+          <Button
+            size="lg"
+            label="Xóa bộ lọc"
+            className="px-5"
+            onClick={clearFilters}
+          />
+        </EmptyShelf>
       </div>
     );
   }

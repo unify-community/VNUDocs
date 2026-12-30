@@ -1,6 +1,8 @@
 import type { AdminStats } from "@/lib/admin-stats";
 import { api, getAllPages, sendTakedown } from "./client-api";
 import type { DocumentView } from "./data";
+import type { AdminAnnouncement, AnnouncementRequest } from "./notices";
+import { putFile } from "./put-file";
 import { reportReasonLabels, reportStatusLabels, schoolLabels } from "./labels";
 import type { TakedownAction } from "./takedown";
 import type {
@@ -150,6 +152,39 @@ export const sendSanction = (
   });
 export const deleteUserAvatar = (id: string) =>
   api.delete(`${toUserPath(id)}/avatar`);
+
+export const getAdminAnnouncements = (signal?: AbortSignal) =>
+  api.get<AdminAnnouncement[]>("admin/announcements", signal);
+const mediaExtensions: Record<string, string | undefined> = {
+  "image/webp": "webp",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
+/** Tải tệp thẳng lên kho, trả về vé để gắn tệp khi lưu thông báo. */
+export async function uploadAnnouncementMedia(
+  file: Blob,
+  onProgress: (fraction: number) => void,
+): Promise<string> {
+  const { ticket, ...target } = await api.post<{
+    url: string;
+    mime: string;
+    ticket: string;
+  }>("admin/announcements/media", {
+    filename: `notice.${mediaExtensions[file.type] ?? "jpg"}`,
+    sizeBytes: file.size,
+  });
+  await putFile(target, file, { onProgress });
+  return ticket;
+}
+type AnnouncementBody = AnnouncementRequest & {
+  media: ({ alt: string } & ({ id: string } | { ticket: string }))[];
+};
+export const saveAnnouncement = (id: string | null, body: AnnouncementBody) =>
+  id === null
+    ? api.post("admin/announcements", body)
+    : api.patch(`admin/announcements/${encodeURIComponent(id)}`, body);
+export const deleteAnnouncement = (id: string) =>
+  api.delete(`admin/announcements/${encodeURIComponent(id)}`);
 
 export const createCourse = (course: Course) =>
   api.post("admin/courses", course);

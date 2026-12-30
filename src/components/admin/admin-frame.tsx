@@ -41,6 +41,7 @@ function AdminTabs() {
     { href: "/admin/users", label: "Tài khoản" },
     { href: "/admin/courses", label: "Môn học" },
     { href: "/admin/requests", label: "Yêu cầu tài liệu" },
+    { href: "/admin/announcements", label: "Thông báo" },
   ];
   return (
     <nav aria-label="Khu quản trị" className="tab-bar admin-tabs">
@@ -112,6 +113,7 @@ const headerArt: Record<string, ComponentType | undefined> = {
   "/admin/users": MembersArt,
   "/admin/courses": ReviewArt,
   "/admin/requests": ReportArt,
+  "/admin/announcements": ReviewArt,
 };
 
 /** Tiêu đề trang, kèm một lần ghi "Dữ liệu mẫu". */
