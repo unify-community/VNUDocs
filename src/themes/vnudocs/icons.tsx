@@ -19,6 +19,8 @@ const createIcon = ({ main, soft, dots = [], isFilled = false }: Drawing) =>
     return (
       <svg
         viewBox="0 0 24 24"
+        width="100%"
+        height="100%"
         fill={isFilled ? "currentColor" : "none"}
         stroke="currentColor"
         strokeWidth={1.75}
