@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AVATAR_MAX_BYTES } from "@/lib/avatar-crop";
 import { isFacultyOf } from "@/lib/faculties";
 import { schools } from "@/lib/labels";
 import { getNicknameError } from "@/lib/profile";
@@ -39,10 +40,7 @@ export const avatarUploadSchema = z.object({
     .string()
     .max(255)
     .regex(/^.+\.(png|jpg|jpeg|webp)$/i),
-  sizeBytes: z
-    .int()
-    .min(1)
-    .max(5 * 1024 * 1024),
+  sizeBytes: z.int().min(1).max(AVATAR_MAX_BYTES),
 });
 export const avatarConfirmSchema = z.object({
   ticket: z.string().min(10).max(2000),

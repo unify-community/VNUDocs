@@ -6,6 +6,7 @@ import { noteAdmin } from "@/lib/server/security-log";
 import { inlineImage, putObject } from "@/lib/server/storage";
 import {
   dropObjects,
+  removeObjects,
   takeUploads,
   toSourceKey,
 } from "@/lib/server/take-uploads";
@@ -127,7 +128,8 @@ export async function changeFeedback(req: Request, id: string) {
 
 export async function removeFeedback(req: Request, id: string) {
   await member(req, "admin");
-  const row = await repo.deleteFeedback(id);
-  if (!row) throw new Failure(404, "FEEDBACK");
-  await dropObjects(row.images);
+  const images = await repo.findFeedbackImages(id);
+  if (!images) throw new Failure(404, "FEEDBACK");
+  await removeObjects(images);
+  await repo.deleteFeedback(id);
 }

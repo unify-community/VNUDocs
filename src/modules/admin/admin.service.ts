@@ -130,8 +130,7 @@ export async function sanctionUser(req: Request, userId: string) {
 
 export async function removeUserAvatar(req: Request, userId: string) {
   await member(req, "admin");
-  const prevKey = await updateAvatar(userId, null, null);
-  if (prevKey) await remove(prevKey).catch(() => {});
+  await updateAvatar(userId, null, null, remove);
 }
 
 export async function addSchool(req: Request) {

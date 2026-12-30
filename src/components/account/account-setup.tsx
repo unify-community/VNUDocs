@@ -27,7 +27,7 @@ const copy: Record<SetupReason, { title: string; description: string }> = {
   },
   terms: {
     title: "Điều khoản đã thay đổi",
-    description: `Bản mới là ${TERMS_VERSION}. Bạn đồng ý lại thì mới tải lên, vote, lưu, yêu cầu và báo cáo được. Hồ sơ của bạn giữ nguyên.`,
+    description: `Đồng ý với bản ${TERMS_VERSION} để dùng tiếp. Hồ sơ của bạn giữ nguyên.`,
   },
   withdrawn: {
     title: "Đồng ý lại để dùng tiếp",

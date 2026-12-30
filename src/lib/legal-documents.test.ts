@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { TERMS_VERSION } from "./legal";
 import {
@@ -27,6 +28,17 @@ describe.each(ids)("văn bản %s", (id) => {
     expect(anchors.length).toBeGreaterThan(2);
     expect(new Set(anchors).size).toBe(anchors.length);
   });
+});
+
+it("có migration khai phiên bản đang dùng", () => {
+  const folder = "src/db/migrations";
+  const sql = readdirSync(folder)
+    .filter((name) => name.endsWith(".sql"))
+    .map((name) => readFileSync(`${folder}/${name}`, "utf8"))
+    .join("\n")
+    .replace(/\s/g, "");
+  for (const type of ["terms", "privacy", "upload_commitment"])
+    expect(sql).toContain(`('${type}','${TERMS_VERSION}',`);
 });
 
 describe("parseLegalText", () => {

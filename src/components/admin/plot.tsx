@@ -468,7 +468,7 @@ export function DataTable({
         role="group"
         aria-label={summary}
       >
-        <table>
+        <table className="admin-table">
           <thead>
             <tr>
               {heads.map((head) => (

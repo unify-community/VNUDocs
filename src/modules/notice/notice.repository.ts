@@ -109,11 +109,7 @@ export function updateAnnouncement(
   });
 }
 export async function deleteAnnouncement(id: string) {
-  const [row] = await db
-    .delete(a)
-    .where(eq(a.id, id))
-    .returning({ media: a.media });
-  return row;
+  await db.delete(a).where(eq(a.id, id));
 }
 
 /** Mọi dòng của một tài khoản, chưa gộp thành danh sách. */

@@ -64,6 +64,10 @@ export function Footer() {
                 Dự án độc lập, phi thương mại, không phải kênh chính thức của
                 ĐHQGHN.
               </Text>
+              <Text as="p" display="block">
+                Tài liệu được tổng hợp từ nhiều nguồn. VNUDocs chỉ là bên đứng
+                giữa, người đăng tự chịu trách nhiệm về tài liệu của mình.
+              </Text>
               <Link
                 href={`mailto:${CONTACT_EMAIL}`}
                 type="inherit"

@@ -12,6 +12,10 @@ export const toSourceKey = (
 export const dropObjects = (items: readonly Pick<StoredMedia, "key">[]) =>
   Promise.allSettled(items.map(({ key }) => remove(key)));
 
+/** Xóa tệp trước khi bỏ mục giữ nó: kho lỗi thì mục còn đó để xóa lại. */
+export const removeObjects = (items: readonly Pick<StoredMedia, "key">[]) =>
+  Promise.all(items.map(({ key }) => remove(key)));
+
 /**
  * Chép các tệp vừa tải sang chỗ chính thức sau khi đã kiểm tra nội dung. Hỏng
  * một tệp thì bỏ hết, không để lại tệp không thuộc mục nào.

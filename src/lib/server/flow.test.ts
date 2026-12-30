@@ -5,6 +5,8 @@ import { it, expect, vi, afterAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { makeSignature } from "better-auth/crypto";
 import { allowed } from "@/modules/auth/auth.service";
+import { cleanupRemoved } from "@/modules/document/document.service";
+import { releaseSettledDocuments } from "@/modules/takedown/takedown.repository";
 import {
   PATCH as patchAccount,
   POST as onboard,
@@ -203,6 +205,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0013_security_and_feedback.sql", "utf8"),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0014_terms_v1_1.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
@@ -400,6 +405,10 @@ it.runIf(process.env.VNU_TEST_URL)(
       .from(documents)
       .where((await import("drizzle-orm")).eq(documents.id, slideJson.id));
     expect(clearedSlide).toEqual({ objectKey: null });
+    const avatarOf = async (sizeBytes: number) =>
+      (await beginAvatar(req("student", { filename: "a.png", sizeBytes }), {}))
+        .status;
+    expect(await avatarOf(2 * 1024 * 1024 + 1)).toBe(400);
     const avatarInit = await beginAvatar(
       req("student", { filename: "me.png", sizeBytes: 42 }),
       {},
@@ -1261,7 +1270,12 @@ it.runIf(process.env.VNU_TEST_URL)(
         .mocked(revalidateTag)
         .mock.calls.filter(([tag]) => tag === "course-catalog"),
     ).toHaveLength(2);
-    expect((await adminRequests(req("admin"), {})).status).toBe(200);
+    await db.$client.query(
+      "insert into document_requests(user_id,course_slug) values('student','test') on conflict do nothing",
+    );
+    expect(await (await adminRequests(req("admin"), {})).json()).toMatchObject([
+      { slug: "test", requestCount: 1, lastRequestedAt: expect.any(String) },
+    ]);
     expect((await adminUsers(req("admin"), {})).status).toBe(200);
     // Admin cannot lock themselves
     expect(
@@ -1310,6 +1324,134 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect(exported.profile.id).toBe("student");
     expect(exported.consentLogs.length).toBeGreaterThanOrEqual(4);
 
+    const addDocument = async (
+      values: Partial<typeof documents.$inferInsert>,
+    ) => {
+      const [row] = await db
+        .insert(documents)
+        .values({
+          title: "Bài thử",
+          courseSlug: "test",
+          type: "note",
+          uploaderId: "student",
+          sizeBytes: 1,
+          extension: "md",
+          objectKey: "documents/" + crypto.randomUUID(),
+          ...values,
+        })
+        .returning({ id: documents.id });
+      return row.id;
+    };
+    const readDocument = async (documentId: string) =>
+      (
+        await db.$client.query(
+          "select status, uploader_id, object_key, file_hash from documents where id=$1",
+          [documentId],
+        )
+      ).rows[0];
+    const removeAs = async (actor: string, documentId: string) =>
+      (
+        await remove(req(actor, undefined, "DELETE"), {
+          params: Promise.resolve({ id: documentId }),
+        })
+      ).status;
+    const openCase = async (documentId: string, reason: string) => {
+      const response = await submitTakedown(
+        req("", { track: "A", documentId, reason }),
+        {},
+      );
+      return (await response.json()).id as string;
+    };
+
+    // Bài bị từ chối rồi được gửi lại thành bài mới thì vẫn xóa được bài cũ.
+    const sameHash = "c".repeat(64);
+    const current = await addDocument({
+      status: "published",
+      approvedAt: new Date(),
+      fileHash: sameHash,
+      uploaderId: "admin",
+    });
+    const addRejected = () =>
+      addDocument({
+        status: "rejected",
+        rejectedAt: new Date(),
+        fileHash: sameHash,
+      });
+    expect(await removeAs("student", await addRejected())).toBe(204);
+    const rejectedTwice = [await addRejected(), await addRejected()];
+
+    await db.$client.query("delete from rate_limits");
+    // Bác hồ sơ cuối cùng cũng phải đưa bài đã được khôi phục lên lại.
+    const shared = await addDocument({
+      status: "published",
+      approvedAt: new Date(),
+    });
+    const [hiddenCase, waitingCase] = [
+      await openCase(shared, "Hồ sơ một"),
+      await openCase(shared, "Hồ sơ hai"),
+    ];
+    expect((await act(hiddenCase, "hide")).status).toBe(200);
+    expect((await act(hiddenCase, "restore")).status).toBe(200);
+    expect((await readDocument(shared)).status).toBe("hidden");
+    expect((await act(waitingCase, "dismiss")).status).toBe(200);
+    expect((await readDocument(shared)).status).toBe("published");
+    // Bài đã kẹt ẩn từ trước thì lượt dọn hằng ngày đưa lên lại.
+    await db.$client.query(
+      "update documents set status='hidden', hidden_reason='Hồ sơ một', hidden_at=(select hidden_at from takedown_requests where id=$2) where id=$1",
+      [shared, hiddenCase],
+    );
+    expect(await releaseSettledDocuments()).toEqual({ released: 1 });
+    expect((await readDocument(shared)).status).toBe("published");
+    // Bài do quản trị viên ẩn riêng thì bác hồ sơ không làm nó hiện lại.
+    const otherCase = await openCase(shared, "Hồ sơ ba");
+    expect(
+      (
+        await review(
+          req("admin", { status: "hidden", reason: "Kiểm tra" }, "PATCH"),
+          { params: Promise.resolve({ id: shared }) },
+        )
+      ).status,
+    ).toBe(200);
+    expect((await act(otherCase, "dismiss")).status).toBe(200);
+    expect((await readDocument(shared)).status).toBe("hidden");
+
+    expect(await releaseSettledDocuments()).toEqual({ released: 0 });
+
+    // Kho không xóa được ảnh đại diện thì chưa xóa tài khoản, để làm lại được.
+    const storedAvatar = async () =>
+      (
+        await db.$client.query(
+          "select avatar_key from users where id='student'",
+        )
+      ).rows[0]?.avatar_key;
+    await db.$client.query(
+      "update users set avatar_key='avatars/thu' where id='student'",
+    );
+    vi.mocked(removeObject).mockRejectedValue(new Error("R2"));
+    const eraseStudent = () =>
+      deleteAccount(req("student", { documents: "delete" }, "DELETE"), {});
+    expect((await eraseStudent()).status).toBe(500);
+    expect(
+      (
+        await adminRemoveAvatar(req("admin", undefined, "DELETE"), {
+          params: Promise.resolve({ id: "student" }),
+        })
+      ).status,
+    ).toBe(500);
+    expect(await storedAvatar()).toBe("avatars/thu");
+
+    // Kho lỗi lúc xóa tài khoản thì khóa tệp phải còn để lượt dọn sau xóa tiếp.
+    const stuckKey = "documents/kho-loi";
+    const stuck = await addDocument({
+      status: "published",
+      approvedAt: new Date(),
+      objectKey: stuckKey,
+    });
+    const unfinished = await addDocument({ objectKey: null });
+    vi.mocked(removeObject).mockImplementation(async (key) => {
+      if (key === stuckKey) throw new Error("R2");
+    });
+
     // Open a fresh takedown then delete student account -> disputed doc preserved & hidden, consent_logs retained with NULL user_id
     const td2 = await (
       await submitTakedown(
@@ -1338,6 +1480,41 @@ it.runIf(process.env.VNU_TEST_URL)(
       .query("select status, uploader_id from documents where id=$1", [dupId])
       .then((r) => r.rows);
     expect(preserved).toEqual({ status: "hidden", uploader_id: null });
+    for (const documentId of rejectedTwice)
+      expect(await readDocument(documentId)).toEqual({
+        status: "removed",
+        uploader_id: null,
+        object_key: null,
+        file_hash: null,
+      });
+    expect(await readDocument(current)).toMatchObject({
+      status: "published",
+      file_hash: sameHash,
+    });
+    expect(await readDocument(stuck)).toMatchObject({
+      status: "removed",
+      uploader_id: null,
+      object_key: stuckKey,
+    });
+    vi.mocked(removeObject).mockImplementation(async () => {});
+    await cleanupRemoved();
+    expect((await readDocument(stuck)).object_key).toBeNull();
+    // Lượt tải dở vẫn để lượt dọn hằng ngày xóa cả tệp tạm.
+    expect(await readDocument(unfinished)).toMatchObject({
+      status: "uploading",
+      uploader_id: null,
+    });
+    // Người đăng đã chọn xóa hẳn thì xong tranh chấp là gỡ, không đăng lại.
+    expect((await act(td2.id, "hide")).status).toBe(200);
+    expect((await act(td2.id, "restore")).status).toBe(200);
+    expect(await readDocument(dupId)).toMatchObject({
+      status: "removed",
+      object_key: null,
+    });
+    await db.$client.query("delete from rate_limits");
+    await db.$client.query("delete from documents where id = any($1)", [
+      [current, stuck, unfinished, ...rejectedTwice],
+    ]);
     const retainedConsents = await db.$client.query(
       "select count(*)::int as c from consent_logs where user_id is null",
     );
@@ -1648,10 +1825,15 @@ it.runIf(process.env.VNU_TEST_URL)(
       expect((await readSecurity("admin", `?days=${days}`)).status).toBe(200);
 
     vi.mocked(removeObject).mockClear();
-    const removed = await deleteFeedback(
-      call(`/api/admin/feedback/${letterId}`, "admin", "DELETE"),
-      letterContext,
-    );
+    const removeLetter = () =>
+      deleteFeedback(
+        call(`/api/admin/feedback/${letterId}`, "admin", "DELETE"),
+        letterContext,
+      );
+    // Ảnh chưa xóa được thì thư còn đó để xóa lại.
+    vi.mocked(removeObject).mockRejectedValueOnce(new Error("R2"));
+    expect((await removeLetter()).status).toBe(500);
+    const removed = await removeLetter();
     expect(removed.status).toBe(204);
     expect(removeObject).toHaveBeenCalledWith(
       expect.stringMatching(/^feedback\/.+\.webp$/),

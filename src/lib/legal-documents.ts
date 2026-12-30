@@ -16,7 +16,7 @@ export const legalPages = {
     label: "Điều khoản sử dụng",
     file: "terms.md",
     summary:
-      "Xem và tải thì không cần tài khoản. Người đăng phải có quyền chia sẻ và chịu trách nhiệm về tài liệu của mình; VNUDocs chỉ là bên trung gian. Vi phạm có thể bị khóa tài khoản; bị khóa vì lý do ngoài tài liệu thì bài đã duyệt vẫn được giữ lại.",
+      "Xem và tải thì không cần tài khoản. Tài liệu được tổng hợp từ nhiều nguồn; VNUDocs chỉ là bên đứng giữa, người đăng tự chịu trách nhiệm và tự xử lý nếu tài liệu có vấn đề. Vi phạm có thể bị khóa tài khoản; bị khóa vì lý do ngoài tài liệu thì bài đã duyệt vẫn được giữ lại.",
   },
   privacy: {
     href: "/privacy",

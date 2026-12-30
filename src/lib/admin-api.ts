@@ -246,17 +246,15 @@ export const getRequestedCourses = async (
   signal?: AbortSignal,
 ): Promise<RequestedCourse[]> => {
   const rows = await getAllPages((page) =>
-    api.get<
-      (Omit<RequestedCourse, "school" | "lastRequestedAt"> & {
-        school: string;
-      })[]
-    >(`admin/requests?${page}`, signal),
+    api.get<(Omit<RequestedCourse, "school"> & { school: string })[]>(
+      `admin/requests?${page}`,
+      signal,
+    ),
   );
   return rows.map((row) => ({
     ...row,
     school: Object.hasOwn(schoolLabels, row.school)
       ? (row.school as School)
       : "OTHER",
-    lastRequestedAt: null,
   }));
 };

@@ -2,6 +2,7 @@ import type { StoredMedia } from "@/db/schema";
 import { inlineMedia, putObject } from "@/lib/server/storage";
 import {
   dropObjects,
+  removeObjects,
   takeUploads,
   toSourceKey,
 } from "@/lib/server/take-uploads";
@@ -211,9 +212,10 @@ export async function editAnnouncement(req: Request, id: string) {
 
 export async function removeAnnouncement(req: Request, id: string) {
   await member(req, "admin");
-  const row = await repo.deleteAnnouncement(id);
+  const row = await repo.findAnnouncementMedia(id);
   if (!row) throw new Failure(404, "ANNOUNCEMENT");
-  await dropObjects(row.media);
+  await removeObjects(row.media);
+  await repo.deleteAnnouncement(id);
 }
 
 type Kind = AccountNotice["kind"];

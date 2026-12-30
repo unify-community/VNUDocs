@@ -348,6 +348,7 @@
   .user-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: end;
     gap: 0.5rem;
   }
 
@@ -548,57 +549,98 @@
     overflow-y: auto;
   }
 
-  .long-list .course-table thead th {
+  /*
+   * Bảng quản trị: hàng tên cột có nền riêng và đứng yên khi cuộn, số thẳng lề
+   * phải để so theo cột.
+   */
+  .admin-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-variant-numeric: tabular-nums;
+    text-align: start;
+  }
+
+  .admin-table :is(th, td) {
+    padding: 0.625rem 1rem;
+    text-align: end;
+    overflow-wrap: break-word;
+  }
+
+  .admin-table thead th {
     position: sticky;
     z-index: 1;
     top: 0;
     background: var(--color-background-card);
-  }
-
-  .course-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: start;
-  }
-
-  .course-table th,
-  .course-table td {
-    padding: 0.625rem 1rem 0.625rem 0;
-    text-align: start;
-    overflow-wrap: anywhere;
-  }
-
-  .course-table thead th {
     color: var(--color-text-secondary);
+    font-size: 0.875rem;
     font-weight: 500;
-    white-space: nowrap;
   }
 
-  .course-table tbody tr {
+  /* Nền bo góc vẽ riêng, để dòng đang cuộn không lộ ra ở góc. */
+  .admin-table thead th::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--color-background-muted);
+  }
+
+  .admin-table thead th:first-child::before {
+    border-radius: var(--radius-element) 0 0 var(--radius-element);
+  }
+
+  .admin-table thead th:last-child::before {
+    border-radius: 0 var(--radius-element) var(--radius-element) 0;
+  }
+
+  .admin-table tbody tr:not(:first-child) > * {
     border-top: 1px solid var(--color-background-gray);
   }
 
-  .course-code {
-    white-space: nowrap;
-  }
-
-  .course-table .course-name {
+  .admin-table tbody th {
     font-weight: 500;
   }
 
-  .course-table .course-edit {
-    padding-right: 0;
-    text-align: end;
+  .course-table :is(.course-code, .course-name),
+  .course-table thead th:nth-child(-n + 2),
+  .stats-table .admin-table :is(th, td):first-child {
+    text-align: start;
   }
 
-  .course-school {
-    display: block;
+  .course-table thead th:first-child {
+    width: 9.5rem;
+  }
+
+  .course-table thead th:nth-child(n + 3) {
+    width: 6.5rem;
+  }
+
+  .course-code {
+    color: var(--color-text-secondary);
+  }
+
+  .course-table td[data-empty] {
+    color: var(--color-text-secondary);
+  }
+
+  .course-table .course-edit {
+    padding-inline-end: 0.5rem;
+  }
+
+  /* Chữ trong nút không bị bẻ từng ký tự khi cột hẹp. */
+  .course-edit,
+  .admin-row :is(button, a) {
+    overflow-wrap: break-word;
+  }
+
+  .course-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
     color: var(--color-text-secondary);
     font-weight: 400;
-  }
-
-  .course-none {
-    color: var(--color-text-secondary);
   }
 
   .course-form-pair {
@@ -692,6 +734,7 @@
     }
 
     .user-actions {
+      justify-content: start;
       grid-column: 2;
     }
 
@@ -720,6 +763,24 @@
       width: 100%;
     }
 
+    /* Cột hẹp thì rộng theo chữ, bảng nhiều cột cuộn ngang trong khung. */
+    .stats-table .admin-table {
+      table-layout: auto;
+    }
+
+    .stats-table .admin-table :is(th, td) {
+      padding-inline: 0.625rem;
+      overflow-wrap: normal;
+    }
+
+    .stats-table .admin-table tbody th {
+      white-space: nowrap;
+    }
+
+    .stats-table thead tr:has(> :nth-child(6)) > th:not(:first-child) {
+      min-width: 8rem;
+    }
+
     .course-table,
     .course-table tbody {
       display: block;
@@ -741,14 +802,18 @@
       padding-block: 0.875rem;
     }
 
+    .course-table tbody tr:not(:first-child) {
+      border-top: 1px solid var(--color-background-gray);
+    }
+
     .course-table tbody tr:first-child {
-      border-top: 0;
       padding-top: 0;
     }
 
-    .course-table tbody th,
-    .course-table tbody td {
+    .course-table tbody tr:nth-child(n) > :is(th, td) {
       padding: 0;
+      border-top: 0;
+      text-align: start;
     }
 
     .course-table .course-name {

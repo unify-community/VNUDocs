@@ -31,7 +31,9 @@ export function api<T>(handler: (req: Request, ctx: T) => Promise<Response>) {
     const origin = req.headers.get("origin");
     try {
       if (
+        // Next dùng chung hàm GET để trả lời HEAD.
         req.method !== "GET" &&
+        req.method !== "HEAD" &&
         (!process.env.BETTER_AUTH_URL ||
           origin !== new URL(process.env.BETTER_AUTH_URL).origin)
       )

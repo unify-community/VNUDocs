@@ -432,11 +432,6 @@ function ReadyForm({
         <StepHeading id="upload-rights" number={3}>
           Quyền chia sẻ
         </StepHeading>
-        <Text as="p" display="block">
-          Slide và đề thi chỉ đăng được khi giảng viên hoặc trường đã cho phép
-          chia sẻ công khai. Ghi chú bạn tự viết thì không cần xin phép. VNUDocs
-          không nhận tài liệu do AI tạo ra.
-        </Text>
         <div className="setup-consents mt-5">
           <div data-field="hasRights">
             <CheckboxInput
@@ -450,7 +445,7 @@ function ReadyForm({
           <div data-field="followsRules">
             <CheckboxInput
               aria-required
-              label="Tài liệu không vi phạm bản quyền, không phải đề thi bảo mật và không do AI tạo ra. Tôi chịu trách nhiệm nếu có tranh chấp."
+              label="Tài liệu không vi phạm bản quyền, không phải đề thi bảo mật và không do AI tạo ra. Nếu có khiếu nại, tôi tự chịu trách nhiệm và tự xử lý."
               value={draft.followsRules}
               onChange={(followsRules) => change({ followsRules })}
               status={toStatus(getError("followsRules"))}

@@ -1,6 +1,22 @@
-import { storedFormat, consentPurpose } from "@/db/projections";
-import { and, desc, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import {
+  storedFormat,
+  consentPurpose,
+  hashAfterRemoval,
+} from "@/db/projections";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  lte,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { NICKNAME_COOLDOWN_DAYS } from "@/lib/profile";
+import { ORPHAN_REASON } from "@/lib/takedown";
 import { reserve } from "@/lib/server/quota";
 import { Failure } from "@/lib/server/http";
 import { getPgError } from "@/lib/server/pg-error";
@@ -207,9 +223,15 @@ export async function exportAccountData(id: string) {
     adminActions: myAdminActions,
   };
 }
+/**
+ * Xóa tệp trong kho, gọi trước khi lưu thay đổi. Kho lỗi thì thay đổi bị hủy và
+ * người dùng làm lại được, không để ảnh cá nhân nằm lại mà không ai biết.
+ */
+type RemoveFile = (key: string) => Promise<void>;
 export async function deleteAccountData(
   id: string,
   mode: "delete" | "anonymize",
+  removeFile: RemoveFile,
 ) {
   return db.transaction(async (tx) => {
     const [existing] = await tx
@@ -226,54 +248,40 @@ export async function deleteAccountData(
     const keysToDelete: string[] = [];
     if (existing.avatarKey) keysToDelete.push(existing.avatarKey);
     const hasOpenTakedown = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`;
-    // Always preserve disputed documents, hidden from public view.
     // Bài đã gỡ hẳn thì giữ nguyên là đã gỡ.
     await tx
       .update(d)
       .set({ uploaderId: null })
-      .where(
-        and(eq(d.uploaderId, id), eq(d.status, "removed"), hasOpenTakedown),
-      );
+      .where(and(eq(d.uploaderId, id), eq(d.status, "removed")));
+    // Always preserve disputed documents, hidden from public view.
+    // Có `removed_at` khi đang ẩn nghĩa là người đăng chọn xóa hẳn: đóng xong hồ
+    // sơ thì gỡ chứ không đăng lại.
     await tx
       .update(d)
       .set({
         status: "hidden",
         hiddenAt: sql`coalesce(${d.hiddenAt}, now())`,
-        hiddenReason: sql`coalesce(${d.hiddenReason}, 'Tài khoản người đăng đã xóa khi đang tranh chấp')`,
+        hiddenReason: sql`coalesce(${d.hiddenReason}, ${ORPHAN_REASON})`,
         uploaderId: null,
+        ...(mode === "delete" ? { removedAt: new Date() } : {}),
       })
       .where(and(eq(d.uploaderId, id), hasOpenTakedown));
-    if (mode === "delete") {
-      const owned = await tx
-        .select({ id: d.id, objectKey: d.objectKey })
-        .from(d)
-        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`))
-        .for("update");
-      for (const r of owned) {
-        if (r.objectKey) keysToDelete.push(r.objectKey);
-      }
-      if (owned.length) {
-        await tx
-          .update(d)
-          .set({
-            status: "removed",
-            objectKey: null,
-            removedAt: new Date(),
-            uploaderId: null,
-          })
-          .where(
-            inArray(
-              d.id,
-              owned.map((r) => r.id),
-            ),
-          );
-      }
-    } else {
-      await tx
-        .update(d)
-        .set({ uploaderId: null })
-        .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`));
-    }
+    // Khóa tệp chỉ bỏ sau khi kho đã xóa xong, nên kho lỗi thì lượt dọn hằng
+    // ngày vẫn xóa tiếp được. Lượt tải dở cũng để lượt dọn đó xóa tệp tạm.
+    const removed =
+      mode === "delete"
+        ? await tx
+            .update(d)
+            .set({
+              status: "removed",
+              removedAt: new Date(),
+              uploaderId: null,
+              fileHash: hashAfterRemoval,
+            })
+            .where(and(eq(d.uploaderId, id), ne(d.status, "uploading")))
+            .returning({ id: d.id, objectKey: d.objectKey })
+        : [];
+    await tx.update(d).set({ uploaderId: null }).where(eq(d.uploaderId, id));
     const letters = await tx
       .select({ images: feedback.images })
       .from(feedback)
@@ -282,7 +290,8 @@ export async function deleteAccountData(
       ...letters.flatMap(({ images }) => images.map(({ key }) => key)),
     );
     await tx.delete(user).where(eq(user.id, id));
-    return keysToDelete;
+    await Promise.all(keysToDelete.map(removeFile));
+    return removed;
   });
 }
 
@@ -361,9 +370,10 @@ export async function updateAvatar(
   id: string,
   avatarKey: string | null,
   avatarUrl: string | null,
+  removeFile: RemoveFile,
   token?: string,
 ) {
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     let avatarBytes = 0;
     if (avatarKey) {
       const [ticket] = await tx
@@ -390,7 +400,7 @@ export async function updateAvatar(
       .update(user)
       .set({ avatarKey, avatarUrl, avatarBytes })
       .where(eq(user.id, id));
-    return prev.avatarKey;
+    if (prev.avatarKey) await removeFile(prev.avatarKey);
   });
 }
 export async function latestConsent(

@@ -61,6 +61,7 @@ Lexend cho tiêu đề, Be Vietnam Pro cho nội dung. Giao diện nhẹ và tho
 - Bóng ám tím, lấy từ `--surface-shadow` và `--surface-shadow-raised`, tỏa rộng và nhạt để không có mép cứng. Trong một thẻ không thêm bóng cho phần con.
 - Không trang nào được cuộn ngang ở 320px trở lên. Dãy bìa sách và dãy trường cuộn ngang trong khung của nó.
 - Bảng và danh sách dài trong khu quản trị cuộn trong khung cao tối đa `--long-list-height`, tên cột đứng yên. Không trải hết ra trang.
+- Bảng quản trị dùng lớp `admin-table`: hàng tên cột có nền tím nhạt bo góc, cột chia đều và cố định, số thẳng lề phải. Thông tin phụ (trường, tên tắt) nằm dưới tên, không tách thành cột toàn ô trống. Điện thoại: bảng môn học thành danh sách, bảng số cuộn ngang trong khung.
 - Điểm đổi bố cục của trang chủ viết bằng `rem`, để người phóng chữ to nhận bố cục hẹp hơn. Dưới 19.9rem mọi thứ xếp một cột.
 - Điện thoại (từ 45rem trở xuống): navbar rộng hết màn hình, thẻ loại tài liệu xếp 2 cột, thẻ tài liệu mới xếp một cột, dãy bìa sách chạy sát mép.
 
@@ -207,7 +208,9 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Chỗ chưa điền dạng `[...]` hiện nguyên văn và tô vàng. Không tự điền; `listPlaceholders` liệt kê.
 - Mục lục, neo theo từng mục, thanh thẻ chuyển giữa 4 văn bản. Không có khối tóm tắt. Màn hình hẹp thì mục lục gập lại, và mỗi hàng của bảng thành một khối dọc có ghi tên cột.
 - Bảng rộng cuộn trong khung của nó. Khi in chỉ còn chữ của văn bản.
-- `TERMS_VERSION` phải khớp phiên bản ghi trong văn bản, có test.
+- Chân trang nhắc ngắn gọn: tài liệu tổng hợp từ nhiều nguồn, VNUDocs chỉ là bên đứng giữa, người đăng tự chịu trách nhiệm. Sửa ý này thì sửa cả `docs/legal/*.md`.
+- Chỗ xin đồng ý hay cam kết chỉ có các ô tick và link đọc văn bản, không có đoạn tóm tắt phía trên.
+- `TERMS_VERSION` phải khớp phiên bản ghi trong văn bản, có test. Đổi phiên bản thì thêm migration khai vào `consent_versions` và chạy nó trước khi phát hành, nếu không sẽ không ai đồng ý lại hay tải lên được.
 
 ## Gỡ bỏ và tranh chấp
 

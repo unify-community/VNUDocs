@@ -8,6 +8,7 @@ import {
   pruneAvatarTickets,
   pruneExpiredAuthRecords,
 } from "@/modules/user/user.repository";
+import { releaseSettledDocuments } from "@/modules/takedown/takedown.repository";
 import { syncTopRanks } from "@/modules/notice/notice.repository";
 import { pruneRetainedLocks } from "@/modules/user/retained-lock";
 import {
@@ -37,8 +38,15 @@ export const GET = api(async (req) => {
   const uploads = await cleanupUploads();
   const rejected = await cleanupRejected();
   const removed = await cleanupRemoved();
+  const released = await releaseSettledDocuments();
   // Đứng cuối: bảng xếp hạng có lỗi thì phần dọn dẹp ở trên vẫn xong.
   const ranks = await syncTopRanks();
   await recordEvent(req, "maintenance");
-  return Response.json({ ...uploads, ...rejected, ...removed, ...ranks });
+  return Response.json({
+    ...uploads,
+    ...rejected,
+    ...removed,
+    ...released,
+    ...ranks,
+  });
 });

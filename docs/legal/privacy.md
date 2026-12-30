@@ -1,6 +1,6 @@
 # Chính Sách Bảo Mật & Xử Lý Dữ Liệu Cá Nhân
 
-**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `30/12/2026` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.1`
 
 Chính sách này giải thích cách **VNUDocs** thu thập, sử dụng, lưu trữ, bảo vệ và xử lý dữ liệu cá nhân của bạn theo quy định của **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** và **Nghị định số 356/2025/NĐ-CP**.
 
@@ -98,7 +98,7 @@ Ngoài các bên trên, chúng tôi chỉ cung cấp dữ liệu khi có yêu c�
 **Khi bạn bấm Xóa tài khoản tại trang Cài đặt:**
 - Email, tên hiển thị, ảnh đại diện, liên kết Google OAuth và toàn bộ session đăng nhập được **xóa ngay lập tức**.
 - Nếu tài khoản đang bị khóa, chúng tôi giữ lại **mã băm** của email (không đọc ngược ra email) cùng lệnh khóa, chỉ để áp lại lệnh khóa khi email đó đăng ký lại. Bạn vẫn có quyền khiếu nại theo Mục 3.3 của Điều khoản sử dụng.
-- Đối với tài liệu bạn đã đăng (không đang trong tranh chấp Takedown): bạn được quyền chọn **Xóa hẳn** hoặc **Ẩn danh hóa** (gắn nhãn `"Người dùng đã xóa tài khoản"`). Tài liệu đang có tranh chấp sẽ được ẩn khỏi người dùng khác và giữ lại cho đến khi xử lý xong tranh chấp.
+- Đối với tài liệu bạn đã đăng (không đang trong tranh chấp Takedown): bạn được quyền chọn **Xóa hẳn** hoặc **Ẩn danh hóa** (gắn nhãn `"Người dùng đã xóa tài khoản"`). Tài liệu đang có tranh chấp sẽ được ẩn khỏi người dùng khác và giữ lại cho đến khi xử lý xong tranh chấp. Sau đó, nếu bạn đã chọn **Xóa hẳn** thì tài liệu bị gỡ; nếu bạn đã chọn **Ẩn danh hóa** thì tài liệu chỉ hiển thị lại khi yêu cầu gỡ bỏ không được chấp nhận.
 
 ## 6. Quy trình thông báo sự cố vi phạm dữ liệu cá nhân
 

@@ -7,27 +7,35 @@
 
 # VNUDocs
 
-Kho tài liệu học tập mở cho mọi người tại **[vnudocs.id.vn](https://vnudocs.id.vn)**, do sinh viên **Đại học Quốc gia Hà Nội (ĐHQGHN — VNU)** đóng góp. Ai cũng tìm, xem và tải tài liệu `published` mà không cần đăng nhập; tài khoản dùng email trường được phép chỉ cần khi đóng góp, tương tác hoặc báo cáo.
+Kho tài liệu học tập mở cho mọi người tại **[vnudocs.id.vn](https://vnudocs.id.vn)**, tổng hợp từ nhiều nguồn và do sinh viên **Đại học Quốc gia Hà Nội (ĐHQGHN — VNU)** đóng góp. Ai cũng tìm, xem và tải tài liệu `published` mà không cần đăng nhập; tài khoản dùng email trường được phép chỉ cần khi đóng góp, tương tác hoặc báo cáo.
 Hỗ trợ danh mục **12 trường/đơn vị trực thuộc ĐHQGHN** (`UET`, `HUS`, `USSH`, `ULIS`, `UEB`, `UED`, `VJU`, `UMP`, `UL`, `HSB`, `IS`, `SIS`).
 *(Dự án độc lập, phi thương mại — không phải kênh chính thức của ĐHQGHN.)*
 
 </div>
 
+## Nguồn tài liệu và trách nhiệm
+
+- Tài liệu trên VNUDocs được **tổng hợp từ rất nhiều nguồn**: bài người dùng tự soạn, tài liệu sưu tầm và tài liệu đã chia sẻ công khai ở nơi khác. VNUDocs không nhận là tác giả hay chủ sở hữu, và không thể xác minh nguồn gốc của từng tài liệu.
+- **VNUDocs CHỈ LÀ BÊN ĐỨNG GIỮA.** Trong phạm vi pháp luật cho phép, VNUDocs **không chịu trách nhiệm** nếu tài liệu do người dùng đăng tải có vấn đề. **Người đăng tự chịu trách nhiệm và tự xử lý.**
+- Tác giả hoặc chủ sở hữu muốn gỡ tài liệu thì gửi yêu cầu tại [vnudocs.id.vn/takedown](https://vnudocs.id.vn/takedown), không cần tài khoản.
+
+Nội dung đầy đủ: [Điều khoản sử dụng](./docs/legal/terms.md), [Quy chuẩn nội dung](./docs/legal/guidelines.md), [Chính sách gỡ bỏ](./docs/legal/takedown.md).
+
 ## Tính năng chính
 
 - **Xem & tìm kiếm mở:** tìm nhanh môn học/tài liệu tiếng Việt không dấu, duyệt theo trường/kỳ/loại, đọc trực tiếp PDF (`PDF.js`), Markdown và mã nguồn có tô màu cú pháp.
-- **Đóng góp & kiểm duyệt:** tải thẳng lên R2 qua Presigned URL, kiểm tra magic bytes/UTF-8, chống trùng lặp bằng SHA-256, cam kết bản quyền theo từng tài liệu, duyệt trước khi công khai (`pending` -> `published`/`rejected`), so sánh tài liệu trong trang quản trị. Mỗi tệp tối đa 25 MB; ảnh JPG, PNG được ghép thành PDF.
+- **Đóng góp & kiểm duyệt:** tải thẳng lên R2 qua Presigned URL, kiểm tra magic bytes/UTF-8, chống trùng lặp bằng SHA-256, cam kết bản quyền theo từng tài liệu, duyệt trước khi công khai (`pending` -> `published`/`rejected`), so sánh tài liệu trong trang quản trị. Mỗi tệp tối đa 25 MB; ảnh JPG, PNG được ghép thành PDF. Ảnh đại diện tối đa 2 MB.
 - **Tương tác & bảng xếp hạng:** vote, lưu tài liệu (bookmark), yêu cầu tài liệu theo môn, đếm lượt tải 1 lần/tài khoản, bảng xếp hạng ẩn danh theo lựa chọn (mặc định tắt).
 - **Thông báo & góp ý:** bảng thông báo gồm tin từ VNUDocs (kèm ảnh hoặc video) và tin của riêng tài khoản; thư góp ý kèm tối đa 3 ảnh, cần đăng nhập để gửi.
-- **Quản trị:** tổng quan việc cần làm và số liệu, duyệt bài, gỡ bỏ và báo cáo, môn học, yêu cầu tài liệu, tài khoản, thư góp ý, thông báo. Trang an ninh xem yêu cầu bị chặn, đăng nhập, nhật ký thao tác quản trị và tự kiểm tra cấu hình.
-- **Pháp lý & an toàn:** tách 2 ô đồng ý độc lập, nhật ký `consent_logs`, xuất dữ liệu, xóa tài khoản (giữ lựa chọn xóa hoặc ẩn danh tài liệu), quy trình Takedown/phản đối, chế tài 3 mức, Turnstile, rate limit trên PostgreSQL, lọc PII trên Sentry.
+- **Quản trị:** tổng quan việc cần làm và số liệu, duyệt bài, gỡ bỏ và báo cáo, môn học, yêu cầu tài liệu, tài khoản, thư góp ý, thông báo. Bảng dài cuộn trong khung, tên cột đứng yên. Trang an ninh xem yêu cầu bị chặn, đăng nhập, nhật ký thao tác quản trị và tự kiểm tra cấu hình.
+- **Pháp lý & an toàn:** tách 2 ô đồng ý độc lập, nhật ký `consent_logs`, xuất dữ liệu, xóa tài khoản (giữ lựa chọn xóa hoặc ẩn danh tài liệu), quy trình Takedown/phản đối (đóng xong hồ sơ cuối cùng thì tài liệu tự hiện lại hoặc bị gỡ), lượt dọn hằng ngày xóa tiếp tệp tài liệu còn sót, chế tài 3 mức, Turnstile, rate limit trên PostgreSQL, lọc PII trên Sentry.
 
 ## Tech Stack
 
 - **Fullstack & UI:** Next.js 16 (App Router, React 19), TypeScript, Tailwind CSS v4, Astryx (`@astryxdesign/core` + theme `vnudocs`)
 - **Trình xem tài liệu:** `pdfjs-dist`, `pdf-lib`, `react-markdown` (`remark-gfm`), `highlight.js`
 - **Xác thực & Kiểm chứng:** Better Auth (Google OAuth, lọc domain phía server), Zod, Cloudflare Turnstile
-- **Cơ sở dữ liệu:** PostgreSQL (Neon, 14 migrations `0000`–`0013`) + Drizzle ORM
+- **Cơ sở dữ liệu:** PostgreSQL (Neon, 15 migrations `0000`–`0014`) + Drizzle ORM
 - **Lưu trữ tệp:** Cloudflare R2 (Private Bucket + Presigned URL ngắn hạn)
 - **Triển khai & Vận hành:** Vercel (`sin1`, cron `/api/maintenance`, Bot Protection), Sentry, GitHub Actions (CI trên Node 26 + PostgreSQL 18, Preview Neon 24h, phát hành production thủ công)
 
@@ -100,7 +108,7 @@ VNUDocs/
 ├── .github/workflows/          # ci.yml (CI + Preview), production.yml (phát hành thủ công)
 ├── docs/
 │   ├── design/                 # Bản vẽ giao diện đã duyệt (HTML), minh họa và logo (SVG)
-│   ├── legal/                  # Văn bản pháp lý v1.0 (terms, privacy, takedown, guidelines)
+│   ├── legal/                  # Văn bản pháp lý v1.1 (terms, privacy, takedown, guidelines)
 │   ├── API_CONTRACT.md         # Hợp đồng API cho frontend
 │   ├── BACKEND.md              # Kiến trúc backend và hướng dẫn chạy
 │   ├── CI-CD.md                # Quy trình Preview, phát hành thủ công và rollback
@@ -133,7 +141,7 @@ VNUDocs/
 │   │   ├── user/               # Hồ sơ, nickname, avatar, consent, xuất & xóa tài khoản
 │   │   └── visit/              # Đếm người truy cập mỗi ngày
 │   ├── components/             # Giao diện dùng chung (PDF/Markdown/Code viewer, Glass, Navbar...)
-│   ├── db/                     # Kết nối Neon + Drizzle (schema, catalog, seed, migrations 0000–0013)
+│   ├── db/                     # Kết nối Neon + Drizzle (schema, catalog, seed, migrations 0000–0014)
 │   ├── lib/                    # Client API, CSP, Turnstile, Sentry, HTTP/R2/quota/rate-limit
 │   └── themes/vnudocs/         # Nguồn và bản build theme Astryx
 ├── .env.example                # Mẫu biến môi trường
@@ -157,5 +165,7 @@ VNUDocs/
 - [Tài liệu pháp lý](./docs/legal/)
 
 ## Bản quyền
+
+Phần này nói về mã nguồn. Quyền đối với tài liệu học tập trên web thuộc về tác giả và chủ sở hữu của từng tài liệu.
 
 Copyright (c) 2026 Unify. All rights reserved. Mã nguồn được công khai nhằm mục đích tham khảo, minh bạch vận hành và giới thiệu dự án; vui lòng không sao chép hay triển khai lại thành dự án riêng khi chưa có sự đồng ý bằng văn bản. Chi tiết xem [LICENSE](./LICENSE).

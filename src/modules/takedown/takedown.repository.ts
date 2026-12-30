@@ -1,5 +1,15 @@
 import { evidenceOfCase } from "@/db/projections";
-import { and, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { db } from "@/db";
 import {
   takedownEvidence,
@@ -10,7 +20,7 @@ import {
 import { isOfficialDocument, uploader } from "@/modules/document/document.view";
 import type { CounterNotice, TakedownParty } from "@/lib/types";
 import { Failure } from "@/lib/server/http";
-import { getCounterDeadline } from "@/lib/takedown";
+import { getCounterDeadline, ORPHAN_REASON } from "@/lib/takedown";
 import { assertActionAllowed, assertCounterOpen } from "./takedown.rules";
 
 const receipt = {
@@ -175,6 +185,72 @@ export function listTakedowns(
   );
 }
 
+/** Bài đang ẩn vì một hồ sơ đã được khôi phục, không phải do ẩn riêng. */
+const hiddenByRestoredCase = sql`exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status='restored' and t.hidden_at=${d.hiddenAt})`;
+
+/**
+ * Đăng lại bài còn ẩn dù mọi hồ sơ đã đóng và bên yêu cầu bị bác. Bài của tài
+ * khoản đã xóa thì để nguyên, vì không biết người đó có chọn xóa hẳn không.
+ */
+export async function releaseSettledDocuments() {
+  const released = await db
+    .update(d)
+    .set({ status: "published", hiddenAt: null, hiddenReason: null })
+    .where(
+      and(
+        eq(d.status, "hidden"),
+        isNotNull(d.uploaderId),
+        isNull(d.removedAt),
+        isNotNull(d.approvedAt),
+        hiddenByRestoredCase,
+        sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.status in ('received','hidden','countered'))`,
+      ),
+    )
+    .returning({ id: d.id });
+  return { released: released.length };
+}
+
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+/**
+ * Đóng xong hồ sơ cuối cùng thì bài mới lên lại, dù hồ sơ đó được khôi phục hay
+ * bị bác. Bài do quản trị viên ẩn riêng vẫn ẩn. Người đăng đã xóa tài khoản và
+ * chọn xóa hẳn thì bài chuyển sang đã gỡ.
+ */
+async function settleDocument(
+  tx: Tx,
+  { id, documentId }: { id: string; documentId: string },
+  action: "restore" | "dismiss",
+) {
+  // Hai hồ sơ của một bài đóng cùng lúc phải thấy kết quả của nhau.
+  await tx
+    .select({ id: d.id })
+    .from(d)
+    .where(eq(d.id, documentId))
+    .for("update");
+  const settled = and(
+    eq(d.id, documentId),
+    eq(d.status, "hidden"),
+    sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.id<>${id} and t.status in ('received','hidden','countered'))`,
+  );
+  await tx
+    .update(d)
+    .set({ status: "removed" })
+    .where(and(settled, isNotNull(d.removedAt)));
+  await tx
+    .update(d)
+    .set({ status: "published", hiddenAt: null, hiddenReason: null })
+    .where(
+      and(
+        settled,
+        isNull(d.removedAt),
+        isNotNull(d.approvedAt),
+        action === "restore"
+          ? undefined
+          : or(eq(d.hiddenReason, ORPHAN_REASON), hiddenByRestoredCase),
+      ),
+    );
+}
+
 export function applyTakedownAction(
   id: string,
   handlerId: string,
@@ -226,27 +302,7 @@ export function applyTakedownAction(
       return updated;
     }
     if (action === "restore") {
-      // Hai hồ sơ của một bài đóng cùng lúc phải thấy kết quả của nhau.
-      await tx
-        .select({ id: d.id })
-        .from(d)
-        .where(eq(d.id, existing.documentId))
-        .for("update");
-      await tx
-        .update(d)
-        .set({
-          status: "published",
-          hiddenAt: null,
-          hiddenReason: null,
-        })
-        .where(
-          and(
-            eq(d.id, existing.documentId),
-            eq(d.status, "hidden"),
-            sql`${d.approvedAt} is not null`,
-            sql`not exists(select 1 from takedown_requests t where t.document_id=${d.id} and t.id<>${id} and t.status in ('received','hidden','countered'))`,
-          ),
-        );
+      await settleDocument(tx, existing, action);
       const [updated] = await tx
         .update(takedowns)
         .set({
@@ -288,6 +344,7 @@ export function applyTakedownAction(
         });
       return updated;
     }
+    await settleDocument(tx, existing, action);
     const [updated] = await tx
       .update(takedowns)
       .set({
