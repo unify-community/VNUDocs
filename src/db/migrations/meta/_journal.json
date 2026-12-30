@@ -99,6 +99,13 @@
       "when": 1798602550160,
       "tag": "0013_security_and_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798635526263,
+      "tag": "0014_terms_v1_1",
+      "breakpoints": true
     }
   ]
 }

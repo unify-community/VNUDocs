@@ -205,6 +205,9 @@ it.runIf(process.env.VNU_TEST_URL)(
     await db.$client.query(
       readFileSync("src/db/migrations/0013_security_and_feedback.sql", "utf8"),
     );
+    await db.$client.query(
+      readFileSync("src/db/migrations/0014_terms_v1_1.sql", "utf8"),
+    );
     await db.insert(schools).values({ code: "UET", name: "ĐH Công nghệ" });
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },

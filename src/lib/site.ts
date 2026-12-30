@@ -6,7 +6,7 @@ export const siteUrl = new URL(
 );
 
 export const siteDescription =
-  "Kho tài liệu học tập mở cho mọi người, do sinh viên Đại học Quốc gia Hà Nội (VNU) đóng góp.";
+  "Kho tài liệu học tập mở cho mọi người, tổng hợp từ nhiều nguồn và do sinh viên Đại học Quốc gia Hà Nội (VNU) đóng góp.";
 
 export const toCoursePath = (slug: string) =>
   `/courses/${encodeURIComponent(slug)}`;

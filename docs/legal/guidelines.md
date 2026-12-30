@@ -1,6 +1,6 @@
 # Quy Chuẩn Nội Dung Cộng Đồng (Content Guidelines)
 
-**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `30/12/2026` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.1`
 
 Tài liệu này là một phần không tách rời của [Điều khoản sử dụng](/terms). Mọi tài liệu tải lên **VNUDocs** phải tuân thủ đầy đủ các quy chuẩn dưới đây.
 
@@ -10,16 +10,21 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 
 | Loại tài liệu | Điều kiện bắt buộc |
 | :--- | :--- |
-| **Ghi chú, tóm tắt, đề cương ôn tập** | Do chính sinh viên tự biên soạn, tổng hợp từ quá trình học tập. Nếu có trích dẫn tài liệu gốc, chỉ trích dẫn đoạn ngắn hợp lý phục vụ minh họa/phân tích và **ghi rõ tên tác giả, nguồn gốc**. |
-| **Bài giải tham khảo** | Lời giải, phân tích hướng giải do sinh viên tự viết. **Không được chép lại nguyên văn toàn bộ đề thi** chưa được phép công bố vào trong tài liệu bài giải; chỉ tóm tắt dữ kiện cần thiết để giải thích. |
+| **Ghi chú, tóm tắt, đề cương ôn tập** | Do người đăng tự biên soạn, tổng hợp từ quá trình học tập, hoặc do người khác soạn và đã cho phép **chia sẻ công khai**. Nếu có trích dẫn tài liệu gốc, chỉ trích dẫn đoạn ngắn hợp lý phục vụ minh họa/phân tích và **ghi rõ tên tác giả, nguồn gốc**. |
+| **Bài giải tham khảo** | Lời giải, phân tích hướng giải do người đăng tự viết, hoặc do người khác viết và đã cho phép **chia sẻ công khai**. **Không được chép lại nguyên văn toàn bộ đề thi** chưa được phép công bố vào trong tài liệu bài giải; chỉ tóm tắt dữ kiện cần thiết để giải thích. |
 | **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả cho phép **chia sẻ công khai** (ai cũng xem và tải được, không chỉ trong lớp hoặc trong trường), hoặc đã được đơn vị đào tạo công bố công khai. |
 | **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép **chia sẻ công khai** (ai cũng xem và tải được) hoặc công bố công khai rộng rãi (không áp dụng cho đề thuộc ngân hàng bảo mật). |
-| **Code mẫu, tài liệu lập trình** | Do sinh viên tự viết, chỉ được đăng khi quy định của môn học hoặc giảng viên cho phép chia sẻ công khai. |
+| **Code mẫu, tài liệu lập trình** | Do người đăng tự viết, hoặc do người khác viết và đã cho phép **chia sẻ công khai**. Chỉ được đăng khi quy định của môn học hoặc giảng viên cho phép chia sẻ công khai. |
 
 **Quy định riêng cho ảnh chụp (JPG, PNG):**
 - Ảnh phải rõ, đủ sáng, đọc được toàn bộ nội dung và được sắp đúng thứ tự trang trước khi ghép thành PDF.
 - Không để lộ khuôn mặt, mã sinh viên hay thông tin của người khác; hãy che hoặc cắt bỏ trước khi tải lên.
 - Nội dung trong ảnh vẫn phải đáp ứng đầy đủ điều kiện của loại tài liệu tương ứng ở bảng trên.
+
+**Quy định riêng cho tài liệu sưu tầm từ nguồn khác:**
+- Tài liệu trên VNUDocs được tổng hợp từ rất nhiều nguồn. Bạn được đăng tài liệu sưu tầm nếu tác giả hoặc chủ sở hữu đã cho phép chia sẻ công khai, và tài liệu đáp ứng điều kiện ở bảng trên.
+- Tìm thấy tài liệu trên mạng, trong nhóm lớp hay nhận từ người khác **không** có nghĩa là bạn có quyền đăng lại. Hãy ghi rõ tên tác giả và nguồn nếu biết.
+- **Người đăng tự chịu trách nhiệm và tự xử lý** nếu tài liệu có vấn đề về nguồn gốc, nội dung hay bản quyền. VNUDocs chỉ là bên đứng giữa, không chịu trách nhiệm thay, theo Mục 3.2 và Mục 5 của [Điều khoản sử dụng](/terms).
 
 ## 2. Tài liệu BỊ CẤM TUYỆT ĐỐI
 

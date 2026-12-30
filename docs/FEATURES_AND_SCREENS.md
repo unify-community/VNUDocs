@@ -25,7 +25,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
 3. **Đóng góp tài liệu (Upload):**
    - Hỗ trợ **PDF, Markdown, Code** và **ảnh JPG/PNG**: chọn nhiều ảnh, sắp thứ tự, ghép thành một PDF ngay trên trình duyệt và loại bỏ metadata (gồm vị trí GPS).
    - Khách bấm "Tải tài liệu lên" sẽ thấy hộp thoại mời đăng nhập để nhận điểm đóng góp; bấm "Để sau" thì đóng hộp thoại, không cho gửi file.
-   - Gắn Trường, Mã môn, Loại tài liệu, Kỳ học và tick cam kết bản quyền theo từng file.
+   - Gắn Trường, Mã môn, Loại tài liệu, Kỳ học và tick cam kết bản quyền theo từng file, trong đó người đăng nhận tự chịu trách nhiệm và tự xử lý khi có khiếu nại.
    - Upload trực tiếp lên `tmp/` R2 $\rightarrow$ Server copy sang key chính thức, kiểm tra magic bytes (PDF) / UTF-8 (Markdown/Code) $\rightarrow$ Trạng thái `pending`.
    - Tài liệu `rejected` được giữ file 30 ngày; trong thời gian đó người đăng được sửa và gửi lại (về `pending`), quá hạn thì file tự xóa.
 4. **Xem & Tải tài liệu:**

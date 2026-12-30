@@ -208,7 +208,8 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Chỗ chưa điền dạng `[...]` hiện nguyên văn và tô vàng. Không tự điền; `listPlaceholders` liệt kê.
 - Mục lục, neo theo từng mục, thanh thẻ chuyển giữa 4 văn bản. Không có khối tóm tắt. Màn hình hẹp thì mục lục gập lại, và mỗi hàng của bảng thành một khối dọc có ghi tên cột.
 - Bảng rộng cuộn trong khung của nó. Khi in chỉ còn chữ của văn bản.
-- `TERMS_VERSION` phải khớp phiên bản ghi trong văn bản, có test.
+- Chân trang và bước quyền chia sẻ ở `/upload` nhắc ngắn gọn: tài liệu tổng hợp từ nhiều nguồn, VNUDocs chỉ là bên đứng giữa, người đăng tự chịu trách nhiệm. Sửa ý này thì sửa cả `docs/legal/*.md`.
+- `TERMS_VERSION` phải khớp phiên bản ghi trong văn bản, có test. Đổi phiên bản thì thêm migration khai vào `consent_versions` và chạy nó trước khi phát hành, nếu không sẽ không ai đồng ý lại hay tải lên được.
 
 ## Gỡ bỏ và tranh chấp
 

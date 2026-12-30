@@ -1,12 +1,16 @@
 # Chính Sách Gỡ Bỏ Nội Dung & Bản Quyền (Takedown Policy)
 
-**Ngày cập nhật:** `01/01/2027` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.0`
+**Ngày cập nhật:** `30/12/2026` — **Ngày có hiệu lực:** `01/01/2027` — **Phiên bản:** `v1.1`
 
 ---
 
 ## 1. Nguyên tắc chung & Phân loại xử lý
 
-VNUDocs tôn trọng quyền sở hữu trí tuệ của giảng viên, tác giả, nhà xuất bản và các đơn vị đào tạo thuộc ĐHQGHN. Chúng tôi chia yêu cầu gỡ bỏ thành **2 luồng xử lý riêng biệt**:
+VNUDocs tôn trọng quyền sở hữu trí tuệ của giảng viên, tác giả, nhà xuất bản và các đơn vị đào tạo thuộc ĐHQGHN. Tài liệu trên VNUDocs được tổng hợp từ rất nhiều nguồn, và VNUDocs không thể xác minh quyền chia sẻ của từng tài liệu.
+
+**VNUDocs chỉ là bên đứng giữa.** Chúng tôi tiếp nhận yêu cầu, ẩn hoặc gỡ tài liệu và chuyển hồ sơ giữa hai bên. Chúng tôi không phân xử ai đúng ai sai, không giải quyết tranh chấp và không bồi thường thay cho người đăng. **Người đăng tự chịu trách nhiệm và tự xử lý** với bên yêu cầu, theo Mục 3.2 của [Điều khoản sử dụng](/terms). Với tài liệu ghi người đăng là `"Admin VNUDocs"`, ban quản trị trực tiếp xem xét và gỡ khi yêu cầu hợp lệ.
+
+Chúng tôi chia yêu cầu gỡ bỏ thành **2 luồng xử lý riêng biệt**:
 
 1. **Luồng A — Vi phạm khẩn cấp (Phi bản quyền):** Áp dụng cho đề thi bảo mật (như HSA, đề thi máy tính), đề thi đang diễn ra, mã độc, hoặc lộ lọt dữ liệu cá nhân. Ban quản trị sẽ **ẩn/gỡ ngay lập tức** sau khi kiểm tra và **không áp dụng vòng phản đối bản quyền**.
 2. **Luồng B — Yêu cầu gỡ bỏ vì xâm phạm quyền tác giả / quyền liên quan:** Áp dụng quy trình **"Tạm ẩn trước, xác minh sau"** đối chiếu theo **Điều 114 Nghị định 17/2023/NĐ-CP** (được sửa đổi, bổ sung bởi Nghị định 134/2026/NĐ-CP).
