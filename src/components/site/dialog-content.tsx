@@ -11,7 +11,7 @@ export function DialogContent({ children, ...header }: DialogContentProps) {
   // DialogHeader đã có đệm dưới. Chỉ giãn cách các mục trong phần thân.
   return (
     <VStack gap={0}>
-      <DialogHeader {...header} />
+      <DialogHeader {...header} className="dialog-content-header" />
       <VStack gap={5}>{children}</VStack>
     </VStack>
   );
