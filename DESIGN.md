@@ -273,6 +273,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Mỗi người một hạng. Bằng điểm thì ai đạt số điểm đó trước đứng trên. Bảng có tối đa 100 người, mở trang thấy 20 người, nút "Xem đủ N người" mở hết.
 - Người đang xem ở ngoài phần đang hiện thì có dòng riêng ở cuối bảng, ghi đúng hạng. Chưa có điểm thì hạng là "??" (`useOwnStanding`). Bên dưới ghi còn thiếu mấy điểm để vượt người ngay trên.
 - Kỳ nằm trên URL: `/leaderboard?term=2027-2`. Một kỳ thì ẩn phần chọn, 2 hoặc 3 kỳ là nhóm nút, từ 4 kỳ là ô chọn.
+- Quản trị viên có nút "Tài liệu" dưới điểm trên bục và ở cuối mỗi dòng, mở `UserDocumentsDialog` (dùng chung với trang tài khoản). Người khác không có nút và không tải phần này. Số liệu trong cửa sổ tính mọi kỳ, danh sách dài thì cuộn trong khung.
 - Nhãn "Bạn" (`you-tag`) đánh dấu người đang đăng nhập, dòng của họ có nền vàng nhạt. Trên điện thoại tên trường nằm dưới nickname.
 
 ## Chuyển động

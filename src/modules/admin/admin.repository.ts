@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { jsonList as list, vnTime as day } from "@/db/report-sql";
 import { semesterRows } from "@/db/projections";
 import { insertOfferings } from "@/db/offerings";
@@ -16,6 +16,7 @@ import {
 } from "@/db/schema";
 import { VISIT_DAYS, STATS_WEEKS, type AdminStats } from "@/lib/admin-stats";
 import type { AccountLock } from "@/lib/types";
+import { voteCount } from "@/modules/interaction/vote-count";
 import { Failure } from "@/lib/server/http";
 
 export async function getOverviewCounts() {
@@ -177,6 +178,37 @@ export function listUsers(
       .limit(limit)
       .offset(offset)
   );
+}
+
+/**
+ * Mọi tài liệu một người đã gửi, mới nhất đứng trước, kèm số liệu. Tệp đang tải
+ * lên dở thì không tính. Phải nối bảng `courses`: chỉ đọc một bảng thì Drizzle bỏ
+ * tên bảng trước cột, các câu đếm bên trong sẽ so nhầm cột.
+ */
+export function listUserDocuments(
+  userId: string,
+  limit: number,
+  offset: number,
+) {
+  return db
+    .select({
+      id: d.id,
+      title: d.title,
+      type: d.type,
+      status: d.status,
+      courseName: courses.name,
+      uploadedAt: d.uploadedAt,
+      upvotes: voteCount(1),
+      downvotes: voteCount(-1),
+      downloads: d.downloadCount,
+      bookmarks: sql<number>`(select count(*)::int from bookmarks b where b.document_id=${d.id})`,
+    })
+    .from(d)
+    .innerJoin(courses, eq(courses.slug, d.courseSlug))
+    .where(and(eq(d.uploaderId, userId), ne(d.status, "uploading")))
+    .orderBy(desc(d.uploadedAt), d.id)
+    .limit(limit)
+    .offset(offset);
 }
 
 export function listUserSanctions(userId: string) {

@@ -342,7 +342,49 @@
   }
 
   .user-row {
-    grid-template-columns: 3rem minmax(0, 1fr) 7rem 12rem 5.5rem;
+    grid-template-columns: 3rem minmax(0, 1fr) 7rem 12rem 12rem;
+  }
+
+  .user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Tài liệu của một người, mở từ bảng xếp hạng hoặc trang tài khoản. */
+  .user-document-list {
+    --long-list-height: min(28rem, 50svh);
+  }
+
+  .user-document {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .user-document-counts {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+
+  .user-document-counts > div {
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .user-document-counts dt {
+    color: var(--color-text-secondary);
+  }
+
+  .user-document-counts dd {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .user-document-total {
+    display: grid;
+    gap: 0.75rem;
   }
 
   .request-row {
@@ -644,6 +686,15 @@
       flex-basis: 100%;
     }
 
+    /* Hai nút xuống hàng riêng để nickname không bị bóp hẹp. */
+    .user-row {
+      grid-template-columns: 3rem minmax(0, 1fr);
+    }
+
+    .user-actions {
+      grid-column: 2;
+    }
+
     .admin-row {
       column-gap: 0.75rem;
     }
@@ -752,6 +803,10 @@
     .user-row {
       grid-template-columns: minmax(0, 1fr);
       justify-items: start;
+    }
+
+    .user-actions {
+      grid-column: auto;
     }
 
     .user-facts {

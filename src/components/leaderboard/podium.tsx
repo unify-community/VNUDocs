@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
@@ -86,6 +87,7 @@ export function Podium({
   rewards,
   currentUserId,
   isWide = false,
+  renderAction,
 }: {
   entries: LeaderboardEntry[];
   /** Thưởng của kỳ, ghi trên mặt bục. */
@@ -94,6 +96,8 @@ export function Podium({
   currentUserId?: string;
   /** Thêm hạng 4 và 5, CSS chỉ hiện khi màn hình rộng. */
   isWide?: boolean;
+  /** Nút dưới điểm của từng người, chỉ quản trị viên có. */
+  renderAction?: (entry: LeaderboardEntry) => ReactNode;
 }) {
   return (
     <>
@@ -125,6 +129,7 @@ export function Podium({
               <span className="podium-points">
                 <PointCount points={entry.points} /> điểm
               </span>
+              {renderAction?.(entry)}
               <span aria-hidden className="podium-lid" />
               <span className="podium-step">
                 <VisuallyHidden>Hạng </VisuallyHidden>

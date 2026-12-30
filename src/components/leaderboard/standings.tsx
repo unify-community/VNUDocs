@@ -1,9 +1,12 @@
 "use client";
 
+import { lazy, Suspense, type ReactNode } from "react";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
+import { useDialogTarget } from "@/components/admin/admin-dialog";
+import type { DocumentOwner } from "@/components/admin/user-documents";
 import { useShowMore } from "@/components/show-more";
 import { UploadButton } from "@/components/site/upload-button";
 import { SoftGradient } from "@/components/soft-gradient";
@@ -24,6 +27,11 @@ import { PointCount } from "./point-count";
 import { RewardCard } from "./reward-card";
 import { ScoringRules } from "./scoring-rules";
 import { getShareStyle } from "./share-style";
+
+// Chỉ quản trị viên cần, nên người khác không phải tải phần này.
+const UserDocumentsDialog = lazy(
+  () => import("@/components/admin/user-documents"),
+);
 
 /** Số người thấy ngay khi mở trang, tính cả ba người trên bục. */
 const FIRST_PAGE_SIZE = 20;
@@ -124,11 +132,14 @@ export function Board({
   entries,
   own,
   term,
+  renderAction,
 }: {
   entries: LeaderboardEntry[];
   /** Hạng của người đang xem, null thì không có dòng riêng. */
   own: OwnStanding | null;
   term: RankingTerm;
+  /** Nút của từng người, chỉ quản trị viên có. */
+  renderAction?: (entry: LeaderboardEntry) => ReactNode;
 }) {
   const rows = entries.slice(PODIUM_SIZE);
   const topPoints = entries[0]?.points ?? 0;
@@ -167,6 +178,7 @@ export function Board({
             entries={entries}
             rewards={getRankingRewards(term)}
             currentUserId={own?.userId}
+            renderAction={renderAction}
           />
         )}
       </div>
@@ -183,6 +195,7 @@ export function Board({
                 className="standing"
               >
                 <StandingCells entry={entry} isCurrentUser={isCurrentUser} />
+                {renderAction?.(entry)}
               </li>
             );
           })}
@@ -223,7 +236,8 @@ export function Standings({
   entries: LeaderboardEntry[];
   term: RankingTerm;
 }) {
-  const { status, user } = useSession();
+  const { status, user, isAdmin } = useSession();
+  const dialog = useDialogTarget<DocumentOwner>();
   const own = useOwnStanding(term, entries);
   const isHidden = status === "active" && user?.showOnLeaderboard === false;
   // Hồ sơ vừa sửa trong Cài đặt phải hiện ngay ở dòng của chính người đó.
@@ -237,18 +251,43 @@ export function Standings({
         }
       : entry,
   );
+  const renderAction = ({ userId: id, nickname }: LeaderboardEntry) => (
+    <Button
+      size="lg"
+      label="Tài liệu"
+      aria-label={`Tài liệu của ${nickname}`}
+      aria-haspopup="dialog"
+      variant="ghost"
+      className="more-link standing-action"
+      onClick={() => dialog.open({ id, nickname })}
+    />
+  );
   return (
     <div className="standings-body">
       <div className="home-container">
         {isHidden && <HiddenNotice />}
         <div className="standings-grid">
-          <Board entries={shownEntries} own={own} term={term} />
+          <Board
+            entries={shownEntries}
+            own={own}
+            term={term}
+            renderAction={isAdmin ? renderAction : undefined}
+          />
           <div className="board-side">
             <RewardCard term={term} />
             <RulesCard />
           </div>
         </div>
       </div>
+      {isAdmin && dialog.target !== null && (
+        <Suspense>
+          <UserDocumentsDialog
+            owner={dialog.target}
+            isOpen={dialog.isOpen}
+            onClose={dialog.close}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
