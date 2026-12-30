@@ -33,6 +33,7 @@ import { AdminHeader } from "./admin-frame";
 import { ListLoading } from "./list-loading";
 import UserDocumentsDialog, { type DocumentOwner } from "./user-documents";
 import { useAdminTask } from "./use-admin-task";
+import { SanctionHistory } from "./sanction-history";
 
 /** Quyền cao đứng trước, danh sách cũng xếp theo đúng thứ tự này. */
 const roles = [
@@ -94,6 +95,7 @@ function UserList({
   const [role, setRole] = useState<RoleFilter>("all");
   const dialog = useDialogTarget<User>();
   const documents = useDialogTarget<DocumentOwner>();
+  const history = useDialogTarget<User>();
   const showToast = useToast();
 
   const rows = users.map((user) => ({
@@ -260,6 +262,13 @@ function UserList({
                       aria-haspopup="dialog"
                       onClick={() => documents.open(user)}
                     />
+                    <Button
+                      size="lg"
+                      label="Lịch sử"
+                      aria-label={`Lịch sử xử lý của ${user.nickname}`}
+                      aria-haspopup="dialog"
+                      onClick={() => history.open(user)}
+                    />
                     {canModerateUser(user, adminId) && (
                       <Button
                         size="lg"
@@ -276,6 +285,15 @@ function UserList({
           </section>
         ))
       )}
+      <AdminDialog
+        title={`Lịch sử xử lý của ${history.target?.nickname ?? ""}`}
+        isOpen={history.isOpen}
+        onClose={history.close}
+      >
+        {history.target && (
+          <SanctionHistory key={history.attempt} user={history.target} />
+        )}
+      </AdminDialog>
       {documents.target !== null && (
         <UserDocumentsDialog
           owner={documents.target}

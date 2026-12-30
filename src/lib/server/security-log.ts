@@ -10,7 +10,7 @@ const fixedSegments = new Set(
     "consent counter courses disputes documents download error export feedback " +
     "get-session google health images interaction leaderboard maintenance media " +
     "moderation notices overview reports request requests restore resubmit " +
-    "sanctions schools search security seen sign-in sign-out social stats " +
+    "sanctions search security seen sign-in sign-out social stats " +
     "takedown upload users view visit vote"
   ).split(" "),
 );

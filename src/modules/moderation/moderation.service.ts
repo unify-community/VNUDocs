@@ -12,10 +12,10 @@ import {
 import { pendingSchema, reviewSchema } from "./moderation.schema";
 export async function listPending(req: Request) {
   await member(req, "admin");
-  const { id, limit, offset } = pendingSchema.parse(
+  const { id, limit, offset, status } = pendingSchema.parse(
     Object.fromEntries(new URL(req.url).searchParams),
   );
-  return (await pendingQueue(id, limit, offset)).map(withSchool);
+  return (await pendingQueue(id, limit, offset, status)).map(withSchool);
 }
 export async function restore(req: Request, id: string) {
   await member(req, "admin");

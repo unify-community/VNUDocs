@@ -14,8 +14,6 @@ import * as repo from "./admin.repository";
 import {
   adminListSchema,
   sanctionSchema,
-  schoolCreateSchema,
-  schoolUpdateSchema,
   courseCreateSchema,
   courseUpdateSchema,
 } from "./admin.schema";
@@ -131,18 +129,6 @@ export async function sanctionUser(req: Request, userId: string) {
 export async function removeUserAvatar(req: Request, userId: string) {
   await member(req, "admin");
   await updateAvatar(userId, null, null, remove);
-}
-
-export async function addSchool(req: Request) {
-  await member(req, "admin");
-  const { code, name } = schoolCreateSchema.parse(await req.json());
-  return repo.createSchool(code, name);
-}
-
-export async function editSchool(req: Request, code: string) {
-  await member(req, "admin");
-  const { name } = schoolUpdateSchema.parse(await req.json());
-  return repo.updateSchool(code, name);
 }
 
 export async function addCourse(req: Request) {

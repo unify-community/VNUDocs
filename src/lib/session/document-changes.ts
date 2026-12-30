@@ -24,10 +24,10 @@ function isModeration(value: unknown): value is ModerationRecord {
 
 const moderationStore = createRecordStore("moderation", isModeration);
 
-export const approveDocument = (id: string) =>
+export const approveDocument = (id: string, approvedAt = MOCK_NOW) =>
   moderationStore.setItem(id, {
     status: "published",
-    at: MOCK_NOW,
+    at: approvedAt,
     reason: null,
   });
 

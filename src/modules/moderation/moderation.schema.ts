@@ -12,6 +12,7 @@ export const reviewSchema = z.discriminatedUnion("status", [
 ]);
 /** `id` để mở thẳng một bài chưa nằm trong trang đầu. */
 export const pendingSchema = z.object({
+  status: z.enum(["pending", "restorable"]).default("pending"),
   id: z.uuid().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(20),
   offset: z.coerce.number().int().min(0).max(100000).default(0),

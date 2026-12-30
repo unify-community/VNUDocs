@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError, getErrorMessage } from "./api-error";
+import { getSanctions, getRestorable, restoreDocument } from "./admin-api";
 import {
   api,
   getAllPages,
   onSessionExpired,
   sendBookmark,
   sendVote,
+  withdrawConsent,
   signIn,
 } from "./client-api";
 
@@ -27,6 +29,36 @@ const catchError = (promise: Promise<unknown>) =>
   );
 
 describe("gọi API", () => {
+  it("rút đồng ý không gửi nội dung và nhận 204", async () => {
+    reply(204);
+    await expect(withdrawConsent()).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/account/consent",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    expect(fetchMock.mock.calls[0][1]?.body).toBeUndefined();
+  });
+
+  it("đọc lịch sử, lọc tài liệu ẩn và khôi phục theo đúng mã", async () => {
+    reply(200, "[]");
+    const signal = new AbortController().signal;
+    await getSanctions("a/b", signal);
+    await getRestorable(signal);
+    await restoreDocument("c/d");
+    expect(
+      fetchMock.mock.calls.map(([url, options]) => [url, options?.method]),
+    ).toEqual([
+      ["/api/admin/users/a%2Fb/sanctions", "GET"],
+      [
+        expect.stringMatching(
+          /^\/api\/admin\/documents\?status=restorable&limit=\d+&offset=0$/,
+        ),
+        "GET",
+      ],
+      ["/api/documents/c%2Fd/restore", "POST"],
+    ]);
+  });
+
   it("gửi đúng phương thức và thân JSON", async () => {
     reply(200, "{}");
     await api.post("a", { x: 1 });

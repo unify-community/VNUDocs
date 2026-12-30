@@ -289,26 +289,6 @@ export function applySanction(
   });
 }
 
-export async function createSchool(code: string, name: string) {
-  const [created] = await db
-    .insert(schools)
-    .values({ code, name })
-    .onConflictDoNothing()
-    .returning();
-  if (!created) throw new Failure(409, "SCHOOL_EXISTS");
-  return created;
-}
-
-export async function updateSchool(code: string, name: string) {
-  const [updated] = await db
-    .update(schools)
-    .set({ name })
-    .where(eq(schools.code, code))
-    .returning();
-  if (!updated) throw new Failure(404, "SCHOOL");
-  return updated;
-}
-
 export function createCourse(input: {
   slug: string;
   code: string;

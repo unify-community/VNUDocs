@@ -143,6 +143,28 @@ export const sendTakedownAction = (
 ) => api.patch(`admin/takedown/${encodeURIComponent(id)}`, input);
 
 const toUserPath = (id: string) => `admin/users/${encodeURIComponent(id)}`;
+export interface SanctionEntry {
+  id: string;
+  level: LockLevel | "lifted";
+  reason: string;
+  createdAt: IsoDateTime;
+  unlockAt: IsoDateTime | null;
+}
+export const getSanctions = (id: string, signal: AbortSignal) =>
+  api.get<SanctionEntry[]>(`${toUserPath(id)}/sanctions`, signal);
+
+export type RestorableDocument = DocumentView & {
+  hiddenReason?: string | null;
+};
+export const getRestorable = (signal: AbortSignal) =>
+  getAllPages((page) =>
+    api.get<RestorableDocument[]>(
+      `admin/documents?status=restorable&${page}`,
+      signal,
+    ),
+  );
+export const restoreDocument = (id: string) =>
+  api.post(`documents/${encodeURIComponent(id)}/restore`);
 export const getAllUsers = (signal?: AbortSignal) =>
   getAllPages((page) => api.get<User[]>(`admin/users?${page}`, signal));
 export const sendSanction = (

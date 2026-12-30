@@ -18,6 +18,7 @@ import { LoadMore } from "@/components/load-more";
 import { usePendingDocuments } from "./admin-data";
 import { AdminDialog, useDialogTarget } from "./admin-dialog";
 import { AdminHeader } from "./admin-frame";
+import { RestoreDocuments } from "./restore-documents";
 import { focusSoon } from "./focus-soon";
 import { ListLoading } from "./list-loading";
 import { Comparison } from "./comparison";
@@ -121,7 +122,9 @@ export function Moderation() {
 
   return (
     <>
-      <AdminHeader title="Duyệt bài" />
+      <AdminHeader title="Duyệt bài">
+        <RestoreDocuments />
+      </AdminHeader>
       {list.isLoading || list.error !== null ? (
         <ListLoading
           error={list.isLoading ? null : list.error}
