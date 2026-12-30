@@ -18,6 +18,7 @@ import {
   inlineImage,
   remove,
 } from "@/lib/server/storage";
+import { clearRemovedFile } from "@/modules/document/document.repository";
 import { z } from "zod";
 import {
   findUser,
@@ -153,9 +154,21 @@ export async function deleteAccount(req: Request) {
   const { id } = await member(req, "profile");
   await rate("delete-account", id, 5);
   const { documents } = deleteAccountSchema.parse(await req.json());
-  const keys = await deleteAccountData(id, documents);
-  for (const key of keys) {
+  const deleted = await deleteAccountData(id, documents);
+  for (const key of deleted.keys) {
     await remove(key).catch(() => {});
+  }
+  for (const { id: documentId, objectKey } of deleted.documents) {
+    if (objectKey === null) continue;
+    // Tài khoản đã xóa xong nên không báo lỗi, lượt dọn hằng ngày sẽ làm tiếp.
+    await remove(objectKey)
+      .then(() => clearRemovedFile(documentId))
+      .catch((err: unknown) =>
+        console.error(
+          "deleteAccount error",
+          err instanceof Error ? err.name : "unknown",
+        ),
+      );
   }
 }
 export async function beginAvatarUpload(req: Request) {

@@ -40,7 +40,7 @@ Tài liệu này mô tả chi tiết **các chức năng** và **danh sách màn
    - Thưởng mỗi kỳ (hai quý), tính theo thứ hạng lúc hết kỳ: hạng nhất 100.000đ, hạng nhì 50.000đ, hạng ba 10.000đ.
    - Bảng hiện tối đa 100 người đầu, chỉ gồm người đã chọn "Hiện tôi trên bảng xếp hạng" và có điểm trong kỳ; tài khoản đang bị khóa không hiện. Bằng điểm thì ai đạt số điểm đó trước đứng trên.
    - Người đang xem ở ngoài 100 người đầu thì thấy dòng của mình ở cuối bảng kèm hạng thật; chưa có điểm thì hạng ghi "??".
-   - **Avatar:** không bắt buộc, không lấy ảnh Google. Nhận JPG, PNG, WebP tối đa 5 MB; trình duyệt cắt vuông, thu về 256 x 256, xóa metadata gồm vị trí GPS rồi mới tải lên; server kiểm tra lại định dạng và dung lượng. Hiện ngay, không chờ duyệt; admin gỡ được. Chưa có ảnh thì hiện ký tự lấy từ nickname.
+   - **Avatar:** không bắt buộc, không lấy ảnh Google. Nhận JPG, PNG, WebP tối đa 2 MB; trình duyệt cắt vuông, thu về 256 x 256, xóa metadata gồm vị trí GPS rồi mới tải lên; server kiểm tra lại định dạng và dung lượng. Hiện ngay, không chờ duyệt; admin gỡ được. Chưa có ảnh thì hiện ký tự lấy từ nickname.
 6. **Cài đặt tài khoản & Quyền dữ liệu cá nhân (Luật 91/2025/QH15):**
    - Xem/sửa thông tin, xem lịch sử `consent_logs`, rút lại đồng ý.
    - Xóa tài khoản (xóa thông tin cá nhân, session, liên kết Google; cho chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu trừ tài liệu đang tranh chấp).
@@ -103,7 +103,7 @@ Các trang dùng chung thanh mục có số việc đang chờ (cột trái trê
 | **Báo cáo (Report)** | `/documents/[id]` | Đăng nhập | Chọn 1 trong 6 lý do (không chọn sẵn), mô tả tối đa 500 ký tự (bắt buộc với *Lý do khác*), nút gửi. Mỗi tài khoản báo một lần cho mỗi tài liệu, xong thì nút thành "Đã báo cáo". Khách được chọn đăng nhập hoặc sang `/takedown`. |
 | **Bộ lọc trên mobile** | `/search`, `/courses/[slug]` | Công khai | Ngăn kéo chứa các bộ lọc, nút Áp dụng và Xóa lọc. |
 | **Xác nhận xóa tài liệu** | `/library` | Đăng nhập | Cảnh báo mất toàn bộ điểm của tài liệu; không cho xóa khi đang tranh chấp. |
-| **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 5 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
+| **Cắt ảnh đại diện** | `/settings` | Đăng nhập | Chọn ảnh JPG, PNG, WebP tối đa 2 MB, kéo và phóng to để chọn vùng vuông, xem trước dạng tròn, nút Lưu và Hủy; báo lỗi khi sai định dạng hoặc quá dung lượng. |
 | **Xác nhận xóa tài khoản** | `/settings` | Đăng nhập | Chọn *Xóa hẳn* hoặc *Ẩn danh hóa* tài liệu, nêu dữ liệu bị xóa và dữ liệu phải giữ lại. |
 | **Rút đồng ý** | `/settings` | Đăng nhập | Nêu hệ quả: các tính năng cần tài khoản bị chặn, vẫn tìm, xem, tải công khai được. |
 | **Lý do từ chối** | `/admin/moderation` | Admin | Chọn một lý do và nói rõ hơn, cả hai bắt buộc, trước khi chuyển sang `rejected`. |

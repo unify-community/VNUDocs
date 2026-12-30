@@ -29,3 +29,15 @@ it("keeps shared cache directives only for anonymous public responses", async ()
     expect(response.headers.has("vercel-cdn-cache-control")).toBe(!cookie);
   }
 });
+it("chỉ bắt buộc cùng nguồn với yêu cầu có ghi dữ liệu", async () => {
+  const status = async (method: string) =>
+    (
+      await api(async () => Response.json({}))(
+        new Request(request.url, { method }),
+        {},
+      )
+    ).status;
+  expect(await status("HEAD")).toBe(200);
+  for (const method of ["POST", "PUT", "PATCH", "DELETE"])
+    expect(await status(method)).toBe(403);
+});

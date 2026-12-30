@@ -130,7 +130,7 @@ export function AvatarEditor({
             id="avatar-hint"
             className="mt-1.5"
           >
-            JPG, PNG hoặc WebP, tối đa 5 MB
+            JPG, PNG hoặc WebP, tối đa 2 MB
           </Text>
           <div role="alert">
             {error !== undefined && (

@@ -19,7 +19,7 @@ describe("getAvatarError", () => {
     );
   });
 
-  it("từ chối đuôi không khớp nội dung và ảnh quá 5 MB", () => {
+  it("từ chối đuôi không khớp nội dung và ảnh quá 2 MB", () => {
     expect(getAvatarError({ name: "a.jpg", size: 9, head: png })).toContain(
       "JPG, PNG hoặc WebP",
     );
@@ -29,7 +29,7 @@ describe("getAvatarError", () => {
         size: AVATAR_MAX_BYTES + 1,
         head: png,
       }),
-    ).toContain("5 MB");
+    ).toContain("2 MB");
   });
 });
 

@@ -1,5 +1,6 @@
-import { and, asc, eq, ne, sql, isNotNull } from "drizzle-orm";
+import { and, asc, eq, isNull, ne, sql, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
+import { hashAfterRemoval } from "@/db/projections";
 import { courses, documents as d } from "@/db/schema";
 import {
   documentViewColumns,
@@ -45,7 +46,14 @@ export async function restoreHidden(id: string) {
       hiddenReason: null,
     })
     .where(
-      and(eq(d.id, id), eq(d.status, "hidden"), isNotNull(d.approvedAt), clear),
+      and(
+        eq(d.id, id),
+        eq(d.status, "hidden"),
+        isNotNull(d.approvedAt),
+        // Người đăng đã xóa tài khoản và chọn xóa hẳn bài này.
+        isNull(d.removedAt),
+        clear,
+      ),
     )
     .returning({ id: d.id, status: d.status });
   return doc;
@@ -84,7 +92,12 @@ export async function markRemoved(
 ) {
   const [doc] = await db
     .update(d)
-    .set({ status: "removed", removedAt: new Date(), removedBy: actorId })
+    .set({
+      status: "removed",
+      removedAt: new Date(),
+      removedBy: actorId,
+      fileHash: hashAfterRemoval,
+    })
     .where(
       and(
         eq(d.id, id),

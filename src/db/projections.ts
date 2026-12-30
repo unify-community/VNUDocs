@@ -12,6 +12,13 @@ export const evidenceOfCase = sql<
   string[]
 >`array(select te.evidence from takedown_evidence te where te.takedown_id=takedown_requests.id order by te.position)`;
 
+/**
+ * Mã băm còn lại khi bài chuyển sang đã gỡ. Bài bị từ chối không giữ chỗ mã băm,
+ * nên tệp đó có thể đã được gửi lại thành bài khác. Khi ấy bài cũ phải nhường,
+ * nếu không lệnh gỡ sẽ trùng khóa.
+ */
+export const hashAfterRemoval = sql`case when documents.status='rejected' and exists(select 1 from documents other where other.file_hash=documents.file_hash and other.id<>documents.id and other.status<>'uploading') then null else documents.file_hash end`;
+
 export function semesterRows(courseSlug: string, semesters: readonly string[]) {
   return [...new Set(semesters)].map((semester, index) => ({
     courseSlug,

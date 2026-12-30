@@ -8,7 +8,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /account | Phiên đăng nhập | 200 hồ sơ có ready, trường hồ sơ có thể null trước onboarding |
 | POST /account | Hồ sơ và hai lựa chọn bên dưới. Dùng cho thiết lập lần đầu và đồng ý lại | 200 hồ sơ đã cập nhật. Đã đồng ý phiên bản hiện hành thì không ghi thêm `consent_logs`. Tài khoản bị khóa chỉ đồng ý lại được, gửi kèm hồ sơ khác hồ sơ đang có thì 403. 409 NICKNAME_TAKEN khi nickname đã có người dùng, không phân biệt hoa thường. 409 NICKNAME_COOLDOWN khi đổi nickname chưa đủ 7 ngày kể từ lần đổi trước; lần đặt đầu tiên không tính |
 | PATCH /account | Đã đồng ý điều khoản. Gửi một hoặc nhiều trong `school`, `faculty`, `cohort`, `nickname`, `showOnLeaderboard` | 200 hồ sơ đã cập nhật, không ghi `consent_logs`. `nicknameUnlockAt` là lúc được đổi nickname tiếp, null là đổi được ngay. 409 NICKNAME_COOLDOWN như trên. Tài khoản bị khóa chỉ gửi được `{"showOnLeaderboard":false}`, còn lại 403 |
-| POST /account/avatar | `{filename, sizeBytes}` (png/jpg/webp, tối đa 5 MiB) | 201 `{url, mime, ticket}` |
+| POST /account/avatar | `{filename, sizeBytes}` (png/jpg/webp, tối đa 2 MiB) | 201 `{url, mime, ticket}` |
 | POST /account/avatar/confirm | `{ticket}` sau khi PUT ảnh lên `url` | 200 `{avatarUrl}` |
 | DELETE /account/avatar | Phiên đăng nhập | 204 rỗng (xóa ảnh trên R2) |
 | GET /users/{id}/avatar | Công khai | 307 redirect tới presigned GET ngắn hạn (hoặc 404) |
@@ -19,7 +19,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /account/consent | Có phiên, kể cả đang bị khóa | 200 lịch sử `consent_logs` (limit, offset) |
 | DELETE /account/consent | Có phiên, kể cả đang bị khóa | 204, rút đồng ý xử lý dữ liệu cá nhân và tắt hiển thị trên bảng xếp hạng |
 | GET /account/export | Có phiên, kể cả đang bị khóa | 200 file JSON xuất dữ liệu cá nhân |
-| DELETE /account | `{documents: "delete" \| "anonymize"}` | 204, xóa tài khoản/session/avatar; tài liệu đang tranh chấp bị ẩn & giữ nguyên, `consent_logs` giữ lại với `user_id = NULL` |
+| DELETE /account | `{documents: "delete" \| "anonymize"}` | 204, xóa tài khoản/session/avatar; tài liệu đang tranh chấp bị ẩn & giữ tới khi đóng hồ sơ (chọn `delete` thì sau đó gỡ hẳn, chọn `anonymize` thì đăng lại nếu bên yêu cầu bị bác), `consent_logs` giữ lại với `user_id = NULL` |
 | GET /account/documents | Có phiên, `status?`, `limit`, `offset` | 200 tài liệu do người dùng đăng (kèm `rejectionReason`, `hasFile`, `hasOpenTakedown`, `tags`) |
 | GET /account/disputes | Có phiên | 200 danh sách hồ sơ tranh chấp trên tài liệu của người đăng, kèm `requesterType` |
 | GET /account/disputes/{id} | Chủ tài liệu | 200 chi tiết tranh chấp (gồm `requesterType` và `evidence` của bên yêu cầu, không có thông tin cá nhân của họ) |
@@ -37,7 +37,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | DELETE /admin/users/{id}/avatar | Admin | 204 xóa avatar vi phạm |
 | POST /admin/schools, PATCH /admin/schools/{code} | Admin | 201 / 200 quản lý trường |
 | POST /admin/courses, PATCH /admin/courses/{slug} | Admin | 201 / 200 quản lý môn & `aliases` |
-| GET /admin/requests | Admin, `school?`, `limit`, `offset` | 200 môn thiếu xếp theo `requestCount` |
+| GET /admin/requests | Admin, `school?`, `limit`, `offset` | 200 môn thiếu xếp theo `requestCount`, kèm `lastRequestedAt` |
 | GET /health | Công khai | 200 `{status: "ok", db: "ok"}` (503 nếu lỗi DB) |
 | GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
 | GET /announcements | Công khai | 200 danh sách thông báo đang hiện, tin ghim đứng trước. `media` là mảng `{id,kind: "image"\|"video",url,alt}`, có thể rỗng. Bộ đệm chung 60 giây |

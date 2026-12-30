@@ -12,6 +12,7 @@ import {
   aliases,
   documents as d,
   reports,
+  requests,
   takedowns,
 } from "@/db/schema";
 import { VISIT_DAYS, STATS_WEEKS, type AdminStats } from "@/lib/admin-stats";
@@ -117,24 +118,30 @@ export function listCourseRequests(
   limit: number,
   offset: number,
 ) {
-  return db
-    .select({
-      slug: courses.slug,
-      code: courses.code,
-      name: courses.name,
-      school: courses.school,
-      requestCount: sql<number>`count(*)::int`,
-    })
-    .from(courses)
-    .innerJoin(
-      sql`document_requests`,
-      sql`document_requests.course_slug = ${courses.slug}`,
-    )
-    .where(school ? eq(courses.school, school) : undefined)
-    .groupBy(courses.slug, courses.name, courses.school, courses.code)
-    .orderBy(desc(sql`count(*)`), courses.code)
-    .limit(limit)
-    .offset(offset);
+  return (
+    db
+      .select({
+        slug: courses.slug,
+        code: courses.code,
+        name: courses.name,
+        school: courses.school,
+        requestCount: sql<number>`count(*)::int`,
+        lastRequestedAt: sql<Date>`max(document_requests.created_at)`.mapWith(
+          requests.createdAt,
+        ),
+      })
+      .from(courses)
+      .innerJoin(
+        sql`document_requests`,
+        sql`document_requests.course_slug = ${courses.slug}`,
+      )
+      .where(school ? eq(courses.school, school) : undefined)
+      .groupBy(courses.slug, courses.name, courses.school, courses.code)
+      // Nhiều trường dùng chung mã môn, nên cần thêm slug để các trang không lặp.
+      .orderBy(desc(sql`count(*)`), courses.code, courses.slug)
+      .limit(limit)
+      .offset(offset)
+  );
 }
 
 /** Chỉ người đã thiết lập hồ sơ. Không trả email và tên của tài khoản Google. */

@@ -127,8 +127,8 @@ const adminRequests = new WeakMap<
   { actorId: string; detail?: string }
 >();
 export function markAdmin(req: Request, actorId: string) {
-  if (req.method !== "GET" && !adminRequests.has(req))
-    adminRequests.set(req, { actorId });
+  const isRead = req.method === "GET" || req.method === "HEAD";
+  if (!isRead && !adminRequests.has(req)) adminRequests.set(req, { actorId });
 }
 export function noteAdmin(req: Request, detail: string) {
   const entry = adminRequests.get(req);

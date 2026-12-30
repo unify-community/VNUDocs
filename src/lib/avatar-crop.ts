@@ -1,7 +1,7 @@
 import { hasImageSignature, type FileFacts } from "./upload-files";
 
 export const AVATAR_SIZE = 256;
-export const AVATAR_MAX_BYTES = 5 * 1024 ** 2;
+export const AVATAR_MAX_BYTES = 2 * 1024 ** 2;
 export const avatarAccept = ".jpg,.jpeg,.png,.webp";
 export const MAX_ZOOM = 4;
 
@@ -24,7 +24,7 @@ export function getAvatarError({
   );
   if (!isAccepted) return "Ảnh phải là JPG, PNG hoặc WebP. Chọn ảnh khác.";
   if (size > AVATAR_MAX_BYTES) {
-    return "Ảnh nặng hơn 5 MB. Giảm dung lượng rồi chọn lại.";
+    return "Ảnh nặng hơn 2 MB. Giảm dung lượng rồi chọn lại.";
   }
 }
 
