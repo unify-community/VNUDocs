@@ -48,17 +48,19 @@ export function ConfirmDialog({
       padding={6}
       className="glass glass-dense floating-card"
     >
-      <VStack gap={5}>
+      <VStack gap={0}>
         <DialogHeader title={title} onOpenChange={close} />
-        {children}
-        <DialogActions
-          confirmLabel={confirmLabel}
-          cancelLabel={cancelLabel}
-          variant={variant}
-          isPending={isConfirming}
-          onConfirm={onConfirm}
-          onCancel={close}
-        />
+        <VStack gap={5}>
+          {children}
+          <DialogActions
+            confirmLabel={confirmLabel}
+            cancelLabel={cancelLabel}
+            variant={variant}
+            isPending={isConfirming}
+            onConfirm={onConfirm}
+            onCancel={close}
+          />
+        </VStack>
       </VStack>
     </Dialog>
   );
