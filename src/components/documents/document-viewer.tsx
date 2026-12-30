@@ -24,7 +24,7 @@ import {
   loadDocumentFile,
   type FileProblem,
 } from "./read-document-file";
-import { MinusIcon, PlusIcon } from "./viewer-icons";
+import { MinusIcon, PlusIcon } from "@/themes/vnudocs/icons";
 import { PageField, ViewerLoading, ViewerProblem } from "./viewer-parts";
 
 const MIN_ZOOM = 50;

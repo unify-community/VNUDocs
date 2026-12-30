@@ -8,8 +8,11 @@ import { restoreLock, retainLock } from "./retained-lock";
 import { db } from "@/db";
 import {
   NICKNAME_INDEX,
+  adminActions,
   consents,
   documentDownloads,
+  feedback,
+  rankNotices,
   user,
   avatarUploads,
   documents as d,
@@ -89,6 +92,9 @@ export async function exportAccountData(id: string) {
     myReqs,
     myReports,
     downloads,
+    myRankNotices,
+    myFeedback,
+    myAdminActions,
   ] = await Promise.all([
     db
       .select({
@@ -156,6 +162,35 @@ export async function exportAccountData(id: string) {
       })
       .from(documentDownloads)
       .where(eq(documentDownloads.userId, id)),
+    db
+      .select({
+        term: rankNotices.term,
+        kind: rankNotices.kind,
+        rank: rankNotices.rank,
+        createdAt: rankNotices.createdAt,
+      })
+      .from(rankNotices)
+      .where(eq(rankNotices.userId, id)),
+    db
+      .select({
+        kind: feedback.kind,
+        message: feedback.message,
+        page: feedback.page,
+        imageCount: sql<number>`jsonb_array_length(${feedback.images})`,
+        status: feedback.status,
+        createdAt: feedback.createdAt,
+      })
+      .from(feedback)
+      .where(eq(feedback.userId, id)),
+    db
+      .select({
+        action: adminActions.action,
+        detail: adminActions.detail,
+        target: adminActions.target,
+        createdAt: adminActions.createdAt,
+      })
+      .from(adminActions)
+      .where(eq(adminActions.actorId, id)),
   ]);
   return {
     exportedAt: new Date().toISOString(),
@@ -167,6 +202,9 @@ export async function exportAccountData(id: string) {
     documentRequests: myReqs,
     reports: myReports,
     downloads,
+    rankNotices: myRankNotices,
+    feedback: myFeedback,
+    adminActions: myAdminActions,
   };
 }
 export async function deleteAccountData(
@@ -236,6 +274,13 @@ export async function deleteAccountData(
         .set({ uploaderId: null })
         .where(and(eq(d.uploaderId, id), sql`not (${hasOpenTakedown})`));
     }
+    const letters = await tx
+      .select({ images: feedback.images })
+      .from(feedback)
+      .where(eq(feedback.userId, id));
+    keysToDelete.push(
+      ...letters.flatMap(({ images }) => images.map(({ key }) => key)),
+    );
     await tx.delete(user).where(eq(user.id, id));
     return keysToDelete;
   });

@@ -17,7 +17,7 @@ import { documentFormatLabels } from "@/lib/labels";
 import { useBookmark, useVote } from "@/lib/session/document-reactions";
 import { useSession } from "@/lib/session/session-provider";
 import { DownloadButton } from "./download-button";
-import { BookmarkFilledIcon, BookmarkIcon } from "./viewer-icons";
+import { BookmarkFilledIcon, BookmarkIcon } from "@/themes/vnudocs/icons";
 
 type ActionsDocument = Pick<
   DocumentView,

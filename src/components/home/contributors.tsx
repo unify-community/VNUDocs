@@ -2,7 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
-import { emptyLeaderboardText, Podium } from "@/components/leaderboard/podium";
+import { EmptyPodium, Podium } from "@/components/leaderboard/podium";
 import { ScoringRules } from "@/components/leaderboard/scoring-rules";
 import { CatSleep } from "@/components/illustrations/cats";
 import { getShareStyle } from "@/components/leaderboard/share-style";
@@ -79,9 +79,7 @@ export function Contributors({
           <div className="board on-dark">
             <SoftGradient layout="dusk" />
             {entries.length === 0 ? (
-              <Text as="p" display="block" type="large">
-                {emptyLeaderboardText}
-              </Text>
+              <EmptyPodium rewards={rewards} />
             ) : (
               <Podium entries={entries} rewards={rewards} />
             )}

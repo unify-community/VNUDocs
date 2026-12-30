@@ -4,6 +4,7 @@ import { purgeRemoved } from "@/modules/document/document.service";
 import { toIpCaller } from "@/lib/server/caller";
 import { rate } from "@/lib/server/rate-limit";
 import { Failure } from "@/lib/server/http";
+import { noteAdmin } from "@/lib/server/security-log";
 import * as repo from "./takedown.repository";
 import {
   takedownSubmitSchema,
@@ -53,6 +54,7 @@ export async function adminActTakedown(req: Request, id: string) {
     resolutionNote,
     notified,
   );
+  noteAdmin(req, action);
   // Hồ sơ đóng rồi thì tệp của bài đã gỡ không còn lý do giữ lại.
   if (action !== "hide") await purgeRemoved(documentId);
   return result;

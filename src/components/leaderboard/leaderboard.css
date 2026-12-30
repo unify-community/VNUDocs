@@ -15,12 +15,34 @@
     padding-bottom: 2.25rem;
   }
 
-  .standings-notice {
-    margin-bottom: 1.25rem;
+  /* Cúp đứng trọn trên mép thẻ ngay dưới, không đè chữ. */
+  @media (max-width: 67.4375rem) {
+    .page-banner:has(+ .standings-body) .banner-art {
+      --art-drop: 2.25rem;
+    }
+
+    .page-banner:has(+ .standings-body) .banner-art > svg {
+      height: 3rem;
+    }
   }
 
-  .standings-notice .home-link {
-    font-size: inherit;
+  @media (max-width: 40rem) {
+    .page-banner:has(+ .standings-body) .banner-art > svg {
+      height: 2.5rem;
+    }
+  }
+
+  .standings-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 1.5rem;
+    padding: 0.875rem 0.875rem 0.875rem 1.5rem;
+    border-radius: 1.5rem;
+    background: var(--surface);
+    box-shadow: var(--surface-shadow);
   }
 
   .standings-grid {
@@ -44,12 +66,51 @@
     padding: 1.75rem 1.5rem 0;
   }
 
-  .rank-empty {
-    max-width: 30em;
+  /* Kỳ chưa có ai: lời mời ở trên, ba bục trống đứng sát sàn. */
+  .podium-empty {
+    display: grid;
+    flex: 1;
+    align-content: space-between;
+    gap: 2.5rem;
+    padding-top: 0.75rem;
+  }
+
+  .podium-empty-text {
+    display: grid;
+    gap: 0.625rem;
+    max-width: 27rem;
     margin-inline: auto;
-    padding-block: 1.5rem 3.25rem;
     text-align: center;
     text-wrap: balance;
+  }
+
+  .podium-empty .podium {
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+
+  .podium-empty .podium li:nth-child(1) {
+    --step: 8rem;
+  }
+  .podium-empty .podium li:nth-child(2) {
+    --step: 6.5rem;
+  }
+  .podium-empty .podium li:nth-child(3) {
+    --step: 5.5rem;
+  }
+
+  .podium-empty .podium li::after {
+    content: none;
+  }
+
+  /* Chỗ trống của ảnh đại diện. */
+  .podium-slot {
+    width: 3.75rem;
+    aspect-ratio: 1;
+    border: 2px dashed var(--vnudocs-avatar-fill);
+    background: color-mix(in srgb, var(--vnudocs-avatar-fill) 16%, transparent);
+    box-shadow: none;
   }
 
   .standings {
@@ -94,7 +155,7 @@
   .standing-rank {
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -107,7 +168,7 @@
   }
 
   .standing-name {
-    font-weight: 600;
+    font-weight: 500;
     overflow-wrap: anywhere;
   }
 
@@ -127,7 +188,7 @@
     color: var(--color-text-primary);
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
   }
 
   .rank-board .show-more {
@@ -158,7 +219,7 @@
     background: var(--vnudocs-lilac);
     color: var(--color-on-light);
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
   }
 
@@ -219,7 +280,7 @@
     background: color-mix(in srgb, var(--medal) 34%, transparent);
     font-family: var(--font-family-heading);
     font-size: 1.125rem;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -259,7 +320,7 @@
     mask-position: 0 50%;
     font-family: var(--font-family-heading);
     font-size: 1.75rem;
-    font-weight: 800;
+    font-weight: 500;
     line-height: 1;
   }
 
@@ -419,19 +480,26 @@
     }
   }
 
-  /* Điện thoại nhỏ: thu ảnh và nhãn để tên không gãy giữa chừng. */
+  /* Tên co theo bề ngang bục, để không rớt lẻ một ký tự xuống dòng dưới. */
+  @media (max-width: 30rem) {
+    .podium .podium-name {
+      font-size: clamp(0.75rem, 3.4vw, 0.875rem);
+      letter-spacing: -0.015em;
+    }
+  }
+
+  /* Điện thoại nhỏ: thu ảnh và nhãn cho vừa bục. */
   @media (max-width: 22.4rem) {
+    .podium .podium-name {
+      letter-spacing: -0.035em;
+    }
+
     .podium .podium-avatar {
       zoom: 0.8;
     }
 
     .podium li:nth-child(1) .podium-avatar {
       zoom: 0.95;
-    }
-
-    .podium .podium-name {
-      font-size: 0.8125rem;
-      letter-spacing: -0.01em;
     }
 
     .podium .podium-points,
@@ -526,8 +594,10 @@
       animation: count-up 900ms var(--ease-enter) backwards;
     }
 
-    .rewards > div {
-      animation: reward-in 620ms var(--ease-enter) backwards;
+    @media (pointer: fine) {
+      .rewards > div {
+        animation: reward-in 620ms var(--ease-enter) backwards;
+      }
     }
     .rewards > :nth-child(2) {
       animation-delay: 90ms;

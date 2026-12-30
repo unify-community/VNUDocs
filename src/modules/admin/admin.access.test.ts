@@ -63,7 +63,10 @@ const handlers: [string, string, Handler][] = [
   ["PATCH", "/documents/[id]", reviewRoute.PATCH as Handler],
   ["POST", "/documents/[id]/restore", restoreRoute.POST as Handler],
 ];
-const readers = handlers.filter(([method]) => method === "GET");
+/** API chuyển hướng tới ảnh không trả dữ liệu nên kiểm tra riêng. */
+const readers = handlers.filter(
+  ([method, path]) => method === "GET" && !path.includes("/images/"),
+);
 
 const accepted = [
   { version: TERMS_VERSION, action: "accepted" },

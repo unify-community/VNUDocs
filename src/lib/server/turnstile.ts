@@ -2,7 +2,7 @@ import { Failure } from "./http";
 
 export async function verifyHuman(
   req: Request,
-  action: "upload" | "report" | "takedown" | "download",
+  action: "upload" | "report" | "takedown" | "download" | "feedback",
 ) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   const site = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;

@@ -1,6 +1,10 @@
 import type { AdminStats } from "@/lib/admin-stats";
 import { api, getAllPages, sendTakedown } from "./client-api";
 import type { DocumentView } from "./data";
+import type { AdminAnnouncement, AnnouncementRequest } from "./notices";
+import type { AdminFeedback, FeedbackChange } from "./feedback";
+import { putFile } from "./put-file";
+import type { SecurityPeriod, SecurityReport } from "./security";
 import { reportReasonLabels, reportStatusLabels, schoolLabels } from "./labels";
 import type { TakedownAction } from "./takedown";
 import type {
@@ -34,6 +38,7 @@ export interface OverviewResponse {
   pendingDocuments: number;
   openReports: number;
   openTakedowns: number;
+  newFeedback: number;
   /** Mỗi loại chỉ có phần đầu, gấp hơn hoặc gửi trước đứng trước. */
   queue: {
     documents: Pick<Document, "id" | "title" | "type" | "uploadedAt">[];
@@ -49,6 +54,16 @@ export const getOverview = (signal?: AbortSignal) =>
 /** Số liệu của cả kho cho biểu đồ, không có thông tin cá nhân. */
 export const getStats = (signal?: AbortSignal) =>
   api.get<AdminStats>("admin/stats", signal);
+
+export const getSecurityReport = (days: SecurityPeriod, signal?: AbortSignal) =>
+  api.get<SecurityReport>(`admin/security?days=${days}`, signal);
+
+export const getFeedbackPage = (query: string, signal?: AbortSignal) =>
+  api.get<AdminFeedback[]>(`admin/feedback?${query}`, signal);
+export const changeFeedback = (id: string, change: FeedbackChange) =>
+  api.patch(`admin/feedback/${encodeURIComponent(id)}`, change);
+export const deleteFeedback = (id: string) =>
+  api.delete(`admin/feedback/${encodeURIComponent(id)}`);
 
 export const getPendingPage = (query: string, signal?: AbortSignal) =>
   api.get<DocumentView[]>(`admin/documents?${query}`, signal);
@@ -150,6 +165,39 @@ export const sendSanction = (
   });
 export const deleteUserAvatar = (id: string) =>
   api.delete(`${toUserPath(id)}/avatar`);
+
+export const getAdminAnnouncements = (signal?: AbortSignal) =>
+  api.get<AdminAnnouncement[]>("admin/announcements", signal);
+const mediaExtensions: Record<string, string | undefined> = {
+  "image/webp": "webp",
+  "video/mp4": "mp4",
+  "video/webm": "webm",
+};
+/** Tải tệp thẳng lên kho, trả về vé để gắn tệp khi lưu thông báo. */
+export async function uploadAnnouncementMedia(
+  file: Blob,
+  onProgress: (fraction: number) => void,
+): Promise<string> {
+  const { ticket, ...target } = await api.post<{
+    url: string;
+    mime: string;
+    ticket: string;
+  }>("admin/announcements/media", {
+    filename: `notice.${mediaExtensions[file.type] ?? "jpg"}`,
+    sizeBytes: file.size,
+  });
+  await putFile(target, file, { onProgress });
+  return ticket;
+}
+type AnnouncementBody = AnnouncementRequest & {
+  media: ({ alt: string } & ({ id: string } | { ticket: string }))[];
+};
+export const saveAnnouncement = (id: string | null, body: AnnouncementBody) =>
+  id === null
+    ? api.post("admin/announcements", body)
+    : api.patch(`admin/announcements/${encodeURIComponent(id)}`, body);
+export const deleteAnnouncement = (id: string) =>
+  api.delete(`admin/announcements/${encodeURIComponent(id)}`);
 
 export const createCourse = (course: Course) =>
   api.post("admin/courses", course);

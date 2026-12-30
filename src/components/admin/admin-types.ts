@@ -1,3 +1,5 @@
+import type { AdminAnnouncement, AnnouncementDraft } from "@/lib/notices";
+import type { AdminFeedback, FeedbackChange } from "@/lib/feedback";
 import type { Loaded } from "@/components/use-loaded";
 import type {
   CaseUploader,
@@ -24,6 +26,8 @@ export interface AdminSummary {
   documentCount: number;
   reportCount: number;
   caseCount: number;
+  /** Thư góp ý chưa ai đọc. */
+  feedbackCount: number;
   documents: OverviewResponse["queue"]["documents"];
   reports: OverviewResponse["queue"]["reports"];
   cases: (TakedownRecord & { id: string; title: string })[];
@@ -75,6 +79,13 @@ export interface AdminCases {
   ) => Promise<void>;
 }
 
+export interface AdminInbox {
+  /** Mới gửi đứng trước. */
+  list: AdminList<AdminFeedback>;
+  change: (id: string, change: FeedbackChange) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}
+
 export interface AdminReports {
   /** Đang mở đứng trước. */
   list: AdminList<AdminReport>;
@@ -102,3 +113,15 @@ export interface AdminCourseList {
 export type CourseSource = Pick<AdminCourseList, "courses" | "counts"> | null;
 
 export type RequestedCourses = Loaded<readonly RequestedCourse[]>;
+
+export interface AdminAnnouncementList {
+  list: Loaded<AdminAnnouncement[]>;
+  /** `item` là null khi viết thông báo mới. */
+  save: (
+    item: AdminAnnouncement | null,
+    draft: AnnouncementDraft,
+    /** Từ 0 tới 1, tính trên mọi tệp phải tải lên. */
+    onProgress: (fraction: number) => void,
+  ) => Promise<void>;
+  remove: (id: string) => Promise<void>;
+}

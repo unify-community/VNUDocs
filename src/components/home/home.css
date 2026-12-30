@@ -477,7 +477,7 @@
     box-shadow: 0 1px 0
       color-mix(in srgb, var(--vnudocs-shadow-tint) 8%, transparent);
     font-size: 0.9375rem;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   /* Vệt sáng xéo trên mặt kính, chạy theo chuột (attach-stage.ts). */
@@ -574,7 +574,7 @@
     display: block;
     font-family: var(--font-family-heading);
     font-size: 1.375rem;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.3;
   }
 
@@ -725,11 +725,10 @@
     padding-top: 0.75rem;
     font-family: var(--font-family-heading);
     font-size: 1.1875rem;
-    font-weight: 700;
+    font-weight: 500;
   }
 
   .type-card-text {
-    text-wrap: balance;
     margin-top: 0.125rem;
     font-size: 0.9375rem;
   }
@@ -835,7 +834,6 @@
   .notice-title {
     margin: 0.625rem 0 0.125rem;
     font-size: 1.25rem;
-    text-wrap: balance;
   }
 
   .notice:nth-child(3n + 1) .notice-title {
@@ -1075,7 +1073,7 @@
     background: color-mix(in srgb, var(--color-on-accent) 15%, transparent);
     font-family: var(--font-family-heading);
     font-size: 1.0625rem;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
   }
@@ -1144,7 +1142,7 @@
     );
     font-family: var(--font-family-heading);
     font-size: 0.9375rem;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.4;
     white-space: nowrap;
   }
@@ -1186,7 +1184,7 @@
     display: block;
     font-family: var(--font-family-heading);
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1;
   }
 
@@ -1242,7 +1240,7 @@
     min-width: 1.5rem;
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
     text-align: center;
   }
 
@@ -1254,7 +1252,7 @@
 
   .runner-points {
     font-family: var(--font-family-heading);
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -1296,7 +1294,7 @@
     background: color-mix(in srgb, var(--color-on-light) 10%, transparent);
     font-family: var(--font-family-heading);
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.3;
     text-align: center;
   }
@@ -1344,15 +1342,6 @@
 
   .invite-foot + .invite-button {
     margin-top: 0;
-  }
-
-  /* Navbar */
-
-  /* Chữ phóng to thì không đủ chỗ; nút này vẫn có trong menu. */
-  @media (max-width: 19.9rem) {
-    .nav-upload {
-      display: none;
-    }
   }
 
   /* Footer */
@@ -1409,8 +1398,38 @@
     margin-bottom: 0.75rem;
     font-family: var(--font-family-heading);
     font-size: 1.625rem;
-    font-weight: 800;
+    font-weight: 500;
     letter-spacing: -0.02em;
+  }
+
+  .feedback-button {
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+  }
+
+  /* Ảnh sắp gửi kèm thư góp ý. */
+  .feedback-picks {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .feedback-picks > li {
+    display: flex;
+    align-items: start;
+    justify-content: end;
+    aspect-ratio: 4 / 3;
+    padding: 0.25rem;
+    border-radius: 0.875rem;
+    background: var(--color-background-muted) center / cover;
+  }
+
+  /* Ảnh to hơn để nút bỏ ảnh không che mất nửa ảnh. */
+  @media (max-width: 39.99rem) {
+    .feedback-picks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .site-footer-group {
@@ -1421,7 +1440,7 @@
 
   .site-footer-title {
     margin-bottom: 0.25rem;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   .site-footer-link {
@@ -1578,6 +1597,7 @@
   @media (hover: none), (pointer: coarse) {
     .type-card,
     .notice,
+    .sheet,
     .book-cover[href],
     .pile-book,
     .account-button {
@@ -1587,11 +1607,12 @@
 
     .type-card-face,
     .notice,
+    .sheet,
     .book-cover[href],
     .pile-book,
     .account-button {
       transition:
-        transform 160ms var(--ease-enter),
+        transform 320ms var(--ease-spring),
         opacity 160ms var(--ease-enter);
     }
 
@@ -1604,11 +1625,27 @@
       opacity: 0.88;
       transition-duration: 80ms;
     }
+
+    /* Thẻ lún về phía ngón tay (attach-tilt.ts). */
+    .type-card:active .type-card-face,
+    .notice:active,
+    .sheet:active,
+    .book-cover[href]:active {
+      transform: perspective(40rem) scale(0.965) rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg));
+      opacity: 1;
+    }
+
+    /* Từng thẻ có lượt vào riêng khi cuộn tới (attach-enter.ts). */
+    .reveal[data-reveal="shown"] .notice {
+      animation: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .type-card:active .type-card-face,
     .notice:active,
+    .sheet:active,
     .book-cover[href]:active,
     .pile-book:active,
     .account-button:active {
@@ -1973,7 +2010,7 @@
 
     .laptop-bar {
       padding: 0.5rem 0.75rem;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
     }
 
     .laptop-pill {
@@ -2016,12 +2053,6 @@
     .type-card-text {
       font-size: 0.875rem;
       line-height: 1.4;
-    }
-
-    /* Không để rơi một chữ lẻ xuống dòng cuối của tiêu đề. */
-    .hero-title,
-    .home-header h2 {
-      text-wrap: balance;
     }
 
     .home-header {

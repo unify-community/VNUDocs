@@ -15,6 +15,8 @@ export async function proxy(request: NextRequest) {
   try {
     const { checkAdmin } = await import("@/lib/server/check-admin");
     if (await checkAdmin(request)) return NextResponse.next();
+    const { recordEvent } = await import("@/lib/server/security-log");
+    await recordEvent(request, "admin_denied");
   } catch {
     // Chưa hỏi được quyền thì để layout hỏi lại và hiện trang lỗi.
     return NextResponse.next();

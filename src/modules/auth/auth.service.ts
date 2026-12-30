@@ -1,21 +1,14 @@
 import { betterAuth } from "better-auth";
 import { APIError, getOAuthState } from "better-auth/api";
+import { recordEvent } from "@/lib/server/security-log";
 import { authAdapter, authRateLimitStorage } from "./auth.repository";
 import { identitySchema } from "./auth.schema";
+import { getDomains } from "./domains";
 import type { VerifiedIdentity } from "./auth.types";
 
 function matchesDomain({ email }: VerifiedIdentity) {
-  const domains = (
-    process.env.ALLOWED_EMAIL_DOMAINS ??
-    "vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn,gdscptit.dev,hsb.edu.vn,uet.edu.vn,ueb.edu.vn,ulis.vnu.edu.vn,vnuis.edu.vn"
-  )
-    .toLowerCase()
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
   const domain = email.toLowerCase().split("@")[1];
-  return Boolean(domain) && domains.includes(domain);
+  return Boolean(domain) && getDomains().includes(domain);
 }
 export function allowed(email: string, verified: boolean) {
   const result = identitySchema.safeParse({ email, verified });
@@ -94,8 +87,12 @@ export function auth() {
  * trang đăng nhập thay vì hiện JSON hay trang lỗi.
  */
 export async function handleAuth(req: Request) {
-  if (!new URL(req.url).pathname.startsWith("/api/auth/callback/"))
-    return auth().handler(req);
+  if (!new URL(req.url).pathname.startsWith("/api/auth/callback/")) {
+    const response = await auth().handler(req);
+    if (response.status === 429) await recordEvent(req, "rate_limit");
+    if (response.status >= 500) await recordEvent(req, "server_error");
+    return response;
+  }
   const response = await auth()
     .handler(req)
     .catch((err: unknown) => {
@@ -107,8 +104,13 @@ export async function handleAuth(req: Request) {
     location === null
       ? null
       : new URL(location, req.url).searchParams.get("error");
-  if (response.status === 302 && (error === null || error === "domain"))
-    return response;
+  const isDone = response.status === 302 && error === null;
+  const isWrongDomain = response.status === 302 && error === "domain";
+  await recordEvent(
+    req,
+    isDone ? "login_ok" : isWrongDomain ? "login_domain" : "login_failed",
+  );
+  if (isDone || isWrongDomain) return response;
   const headers = new Headers(response.headers);
   headers.delete("content-type");
   headers.delete("content-length");

@@ -1,7 +1,13 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { session } from "@/modules/auth/auth.service";
 import { Failure } from "@/lib/server/http";
 import { rate } from "@/lib/server/rate-limit";
+import { markAdmin } from "@/lib/server/security-log";
+import {
+  readTicket,
+  signTicket,
+  toImageMeta,
+  toKeyMime,
+} from "@/lib/server/upload-ticket";
 import { isFacultyOf } from "@/lib/faculties";
 import { TERMS_VERSION } from "@/lib/legal";
 import { getNicknameUnlockAt } from "@/lib/profile";
@@ -34,61 +40,6 @@ import {
   avatarConfirmSchema,
   deleteAccountSchema,
 } from "./user.schema";
-type AvatarTicket = {
-  userId: string;
-  token: string;
-  format: "png" | "jpeg" | "webp";
-  mime: "image/png" | "image/jpeg" | "image/webp";
-  ext: "png" | "jpg" | "webp";
-  sizeBytes: number;
-  exp: number;
-};
-function avatarMeta(filename: string) {
-  const ext = filename.split(".").pop()!.toLowerCase();
-  if (ext === "png")
-    return {
-      format: "png" as const,
-      mime: "image/png" as const,
-      ext: "png" as const,
-    };
-  if (ext === "webp")
-    return {
-      format: "webp" as const,
-      mime: "image/webp" as const,
-      ext: "webp" as const,
-    };
-  return {
-    format: "jpeg" as const,
-    mime: "image/jpeg" as const,
-    ext: "jpg" as const,
-  };
-}
-function signTicket(payload: AvatarTicket) {
-  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
-  const sig = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
-    .update("avatar:" + body)
-    .digest("base64url");
-  return body + "." + sig;
-}
-function readTicket(ticket: string, userId: string): AvatarTicket {
-  const [body, sig] = ticket.split(".");
-  if (!body || !sig) throw new Failure(400, "AVATAR_TICKET");
-  const expected = createHmac("sha256", process.env.BETTER_AUTH_SECRET!)
-    .update("avatar:" + body)
-    .digest();
-  const actual = Buffer.from(sig, "base64url");
-  if (actual.length !== expected.length || !timingSafeEqual(actual, expected))
-    throw new Failure(400, "AVATAR_TICKET");
-  let parsed: AvatarTicket;
-  try {
-    parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
-  } catch {
-    throw new Failure(400, "AVATAR_TICKET");
-  }
-  if (parsed.userId !== userId || parsed.exp < Date.now())
-    throw new Failure(400, "AVATAR_TICKET");
-  return parsed;
-}
 function isLocked(lock: AccountLock | null) {
   if (!lock || lock.level === "warning") return false;
   return (
@@ -120,6 +71,7 @@ export async function member(req: Request, mode: Access = "active") {
       (mode === "admin" && u.role !== "admin"))
   )
     throw new Failure(403, "ACCESS_DENIED");
+  if (mode === "admin") markAdmin(req, id);
   return {
     id,
     nickname: u.nickname,
@@ -211,23 +163,22 @@ export async function beginAvatarUpload(req: Request) {
   const input = avatarUploadSchema.parse(await req.json());
   await rate("avatar", actor.id, 10);
   const token = crypto.randomUUID();
-  const meta = avatarMeta(input.filename);
+  const meta = toImageMeta(input.filename);
   const sourceKey = "tmp/avatar/" + actor.id + "/" + token;
   const url = await putObject(sourceKey, meta.mime, input.sizeBytes);
   const storageWarning = await reserveAvatar(actor.id, token, input.sizeBytes);
-  const ticket = signTicket({
+  const ticket = signTicket("avatar", {
     userId: actor.id,
     token,
     ...meta,
     sizeBytes: input.sizeBytes,
-    exp: Date.now() + 15 * 60 * 1000,
   });
   return { url, mime: meta.mime, ticket, storageWarning };
 }
 export async function confirmAvatarUpload(req: Request) {
   const actor = await member(req);
   const { ticket } = avatarConfirmSchema.parse(await req.json());
-  const data = readTicket(ticket, actor.id);
+  const data = readTicket("avatar", ticket, actor.id);
   const sourceKey = "tmp/avatar/" + actor.id + "/" + data.token;
   const targetKey =
     "avatars/" + actor.id + "/" + crypto.randomUUID() + "." + data.ext;
@@ -260,10 +211,5 @@ export async function deleteAvatar(req: Request) {
 export async function getAvatarUrl(userId: string) {
   const key = await findAvatarKey(userId);
   if (!key) throw new Failure(404, "AVATAR");
-  const mime = key.endsWith(".png")
-    ? "image/png"
-    : key.endsWith(".webp")
-      ? "image/webp"
-      : "image/jpeg";
-  return inlineImage(key, mime);
+  return inlineImage(key, toKeyMime(key));
 }

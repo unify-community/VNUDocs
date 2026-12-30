@@ -39,6 +39,19 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /admin/requests | Admin, `school?`, `limit`, `offset` | 200 môn thiếu xếp theo `requestCount` |
 | GET /health | Công khai | 200 `{status: "ok", db: "ok"}` (503 nếu lỗi DB) |
 | GET /leaderboard | Công khai, term dạng 2026-2, limit, offset | 200 {term,entries} với mỗi dòng gồm rank,userId,nickname,avatarUrl,school,points |
+| GET /announcements | Công khai | 200 danh sách thông báo đang hiện, tin ghim đứng trước. `media` là mảng `{id,kind: "image"\|"video",url,alt}`, có thể rỗng. Bộ đệm chung 60 giây |
+| GET /announcements/{id}/media/{mediaId} | Công khai với thông báo đang hiện, admin xem được cả bản nháp | 307 tới URL đọc ngắn hạn |
+| GET /account/notices | Có phiên | 200 thông báo của tài khoản: duyệt bài, upvote gộp theo bài, vào hoặc rời top 5, cảnh báo |
+| POST /account/notices/seen | Có phiên | 204, đánh dấu đã xem tới hiện tại |
+| GET, POST /admin/announcements | Admin | Danh sách kể cả bản nháp, hoặc tạo mới. `media` nhận `{id,alt}` (giữ tệp cũ) hoặc `{ticket,alt}` (tệp vừa tải lên): tối đa 8 ảnh, hoặc đúng một video |
+| PATCH, DELETE /admin/announcements/{id} | Admin | Sửa, hoặc xóa kèm tệp trên R2 |
+| POST /admin/announcements/media | Admin, `{filename,sizeBytes}`. Ảnh tới 5 MB, video MP4 hoặc WebM tới 50 MB | `{url,mime,ticket}`, PUT tệp lên `url` rồi gửi `ticket` khi lưu |
+| POST /visit | Công khai, `{id}` là UUID do trình duyệt tự sinh, đổi mỗi ngày | 204, đếm một người một lần mỗi ngày. Chỉ lưu mã băm theo ngày, tạo từ `id` của khách hoặc từ tài khoản đã đăng nhập, không lưu IP |
+| POST /feedback/images | Đã hoàn tất hồ sơ, `{filename,sizeBytes}`, ảnh tới 5 MB | 201 `{url,mime,ticket}`, PUT ảnh lên `url` |
+| POST /feedback | Đã hoàn tất hồ sơ, `{kind,message,page,images}`. `message` 10 đến 2000 ký tự, `page` là đường dẫn không có query hoặc null, `images` là tối đa 3 `ticket` | 201. Khách nhận 401. Có giới hạn số lần gửi |
+| GET /admin/feedback | Admin, `id?`, `status?`, `kind?`, `limit`, `offset` | 200 danh sách [AdminFeedback](../src/lib/feedback.ts) |
+| PATCH, DELETE /admin/feedback/{id} | Admin, `{status,note}` | Đổi trạng thái và ghi chú, hoặc xóa hẳn thư kèm ảnh |
+| GET /admin/security | Admin, `days` là 7, 30 hoặc 90 | 200 [SecurityReport](../src/lib/security.ts). Không trả IP, email hay giá trị biến môi trường |
 | POST /upload | Metadata bên dưới | 201 `{id,url,mime,status:"uploading"}` |
 | POST /upload/{id}/confirm | Chủ upload, trong 15 phút | 200 `{id,status:"pending"}` |
 | GET /documents | q, courseSlug, status, offset, limit | 200 mảng Document kèm tags, downloadCount, upvotes và downvotes |

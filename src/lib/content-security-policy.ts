@@ -32,6 +32,7 @@ export function getContentSecurityPolicy({
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "blob:", "data:", storage],
+    "media-src": ["'self'", "blob:", storage],
     "font-src": ["'self'", "data:"],
     "connect-src": [
       "'self'",

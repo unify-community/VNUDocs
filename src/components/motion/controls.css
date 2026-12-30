@@ -1,18 +1,24 @@
 /*
- * Phản hồi của nút trên toàn trang. Màu và khối nằm trong theme (`raised`).
+ * Phản hồi của nút trên toàn trang. Màu và khối nằm trong theme (`softShadow`).
  *
- * Mỗi nút là một phím bấm có cạnh dày. Rê chuột thì phím nhô lên, cạnh dày thêm;
- * nhấn thì phím lún hẳn xuống. `--key` là bề dày của cạnh.
+ * Rê chuột thì nút nhấc nhẹ khỏi trang, bóng tỏa rộng và một vệt sáng dâng lên
+ * bên trong; nhấn thì nút lún và thu lại một chút. Chữ trong nút không tự chạy.
  */
 @layer components {
   .astryx-button {
-    --key: 0.1875rem;
+    --lift: 0rem;
+    --sheen: 0%;
+  }
+
+  .astryx-button,
+  .more-link,
+  .deck-arrow {
     transition:
-      transform 180ms var(--ease-enter),
-      box-shadow 180ms var(--ease-enter),
-      background-color 180ms ease,
-      filter 180ms ease,
-      opacity 180ms ease;
+      transform 320ms var(--ease-enter),
+      box-shadow 320ms var(--ease-enter),
+      background-color 220ms ease,
+      filter 220ms ease,
+      opacity 220ms ease;
   }
 
   .astryx-button:is(:disabled, [aria-disabled="true"]) {
@@ -20,16 +26,17 @@
     box-shadow: none;
   }
 
-  /* Nút trắng trên nền gradient: cùng kiểu phím, cạnh tím nhạt. */
+  /* Nút trắng trên nền gradient: cùng kiểu mềm, bóng tím nhạt. */
   .more-link,
   .deck-arrow {
     border-radius: var(--radius-full);
     background: var(--color-background-card);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--vnudocs-lilac) 55%, transparent),
-      0 var(--key) 0 var(--vnudocs-lilac),
-      0 calc(var(--key) + 0.5rem) 1rem -0.5rem
-        color-mix(in srgb, var(--vnudocs-shadow-tint) 45%, transparent);
+      0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 14%, transparent),
+      0 calc(0.25rem + var(--lift, 0rem))
+        calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem
+        color-mix(in srgb, var(--vnudocs-violet) 34%, transparent);
   }
 
   .on-dark .more-link {
@@ -37,13 +44,16 @@
     box-shadow:
       inset 0 0 0 1px
         color-mix(in srgb, var(--color-on-accent) 26%, transparent),
-      0 var(--key) 0 color-mix(in srgb, var(--color-on-accent) 22%, transparent);
+      0 calc(0.25rem + var(--lift, 0rem)) 1rem -0.25rem
+        color-mix(in srgb, var(--vnudocs-screen) 60%, transparent);
     color: var(--color-on-accent);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .astryx-button:not(:disabled, [aria-disabled="true"]):hover {
-      --key: 0.3125rem;
+    .astryx-button:not(:disabled, [aria-disabled="true"]):hover,
+    :is(.more-link, .deck-arrow):hover {
+      --lift: 0.5rem;
+      --sheen: 42%;
     }
 
     .astryx-button:is(
@@ -51,12 +61,14 @@
         [data-variant="search"],
         [data-variant="destructive"]
       ):not(:disabled, [aria-disabled="true"]):hover {
-      filter: brightness(1.12);
+      filter: brightness(1.08);
     }
   }
 
-  .astryx-button:not(:disabled, [aria-disabled="true"]):active {
-    --key: 0rem;
+  .astryx-button:not(:disabled, [aria-disabled="true"]):active,
+  :is(.more-link, .deck-arrow):active {
+    --lift: -0.1875rem;
+    --sheen: 0%;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -73,7 +85,7 @@
         transform: translateY(-0.125rem);
       }
 
-      /* Giữ chuột trong nút khi nút đã nhô khỏi chỗ cũ, để không bị rung. */
+      /* Giữ chuột trong nút khi nút đã nhấc khỏi chỗ cũ, để không bị rung. */
       .astryx-button:not([aria-pressed]):hover::before {
         content: "";
         position: absolute;
@@ -83,8 +95,8 @@
 
     .astryx-button:active:where(:not(:disabled, [aria-disabled="true"])),
     :is(.more-link, .deck-arrow):active {
-      transform: translateY(0.1875rem);
-      transition-duration: 60ms;
+      transform: scale(0.97);
+      transition-duration: 90ms;
     }
 
     /* Mũi tên trong nút nhích theo hướng sẽ đi. */

@@ -184,7 +184,7 @@ export function SetupForm({
           variant="primary"
           size="lg"
           label={draft === null ? "Đồng ý và tiếp tục" : "Vào VNUDocs"}
-          className="h-13.5 px-7.5 text-lg"
+          className="h-13.5 px-7.5 text-lg max-sm:w-full"
         />
         <Button
           variant="ghost"

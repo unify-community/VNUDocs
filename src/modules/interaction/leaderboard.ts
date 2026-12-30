@@ -5,6 +5,7 @@ import {
   APPROVED_DOCUMENT_POINTS,
   getRankingTerm,
   getRankingTermKey,
+  type LeaderboardEntry,
 } from "@/lib/scoring";
 import { effectiveVote } from "./vote-count";
 import { page } from "./interaction.service";
@@ -20,12 +21,22 @@ export async function leaderboard(req: Request) {
         .default(current),
     })
     .parse(Object.fromEntries(new URL(req.url).searchParams));
+  return { term, entries: await rankEntries(term, limit, offset) };
+}
+
+/** Bảng của một kỳ, viết dạng "2026-2". Người ẩn tên hoặc bị khóa không có. */
+export async function rankEntries(
+  term: string,
+  limit: number,
+  offset: number,
+  tx: Pick<typeof db, "execute"> = db,
+): Promise<LeaderboardEntry[]> {
   const [year, half] = term.split("-").map(Number);
   const boundary = (month: number) =>
     new Date(Date.UTC(year, month, 1, -7)).toISOString();
   const start = boundary((half - 1) * 6),
     end = boundary(half * 6);
-  const result = await db.execute(sql`
+  const result = await tx.execute(sql`
 with contributions as (
 select uploader_id,${APPROVED_DOCUMENT_POINTS}::int as points,approved_at as at from documents
 where status='published' and approved_at>=${start} and approved_at<${end}
@@ -50,5 +61,5 @@ then (users.lock->>'unlockAt')::timestamptz<=now()
 else false end))
 order by rank limit ${limit} offset ${offset}
 `);
-  return { term, entries: result.rows };
+  return result.rows as unknown as LeaderboardEntry[];
 }

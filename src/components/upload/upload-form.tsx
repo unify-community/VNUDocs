@@ -502,7 +502,7 @@ function ReadyForm({
           size="lg"
           label="Gửi duyệt"
           isLoading={isBusy}
-          className={`mt-5 h-13.5 px-7.5 text-lg ${hasConsents ? "" : "opacity-50"}`}
+          className={`mt-5 h-13.5 px-7.5 text-lg max-sm:w-full ${hasConsents ? "" : "opacity-50"}`}
         />
         {(isMerging || progress?.step === "sending") && (
           <Button

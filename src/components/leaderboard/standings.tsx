@@ -2,7 +2,6 @@
 
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { useShowMore } from "@/components/show-more";
@@ -20,7 +19,7 @@ import {
 } from "@/lib/scoring";
 import { useOwnStanding, type OwnStanding } from "@/lib/session/own-standing";
 import { useSession } from "@/lib/session/session-provider";
-import { emptyLeaderboardText, Podium, PODIUM_SIZE } from "./podium";
+import { EmptyPodium, Podium, PODIUM_SIZE } from "./podium";
 import { PointCount } from "./point-count";
 import { RewardCard } from "./reward-card";
 import { ScoringRules } from "./scoring-rules";
@@ -95,18 +94,13 @@ function NextStep({
 
 function HiddenNotice() {
   return (
-    <Text as="p" display="block" className="standings-notice">
-      Bạn chưa chọn hiện tên nên không có trên bảng.{" "}
-      <Link
-        href="/settings"
-        type="inherit"
-        color="inherit"
-        hasUnderline
-        className="home-link"
-      >
-        Chọn trong cài đặt
-      </Link>
-    </Text>
+    <div className="standings-notice">
+      <Text as="p" display="block">
+        <strong>Tên bạn đang ẩn.</strong> Bật hiện tên thì điểm của bạn mới được
+        xếp hạng.
+      </Text>
+      <Button size="lg" label="Mở Cài đặt" href="/settings" />
+    </div>
   );
 }
 
@@ -161,9 +155,10 @@ export function Board({
       </VisuallyHidden>
       <div className="rank-stage">
         {entries.length === 0 ? (
-          <Text as="p" display="block" type="large" className="rank-empty">
-            {emptyLeaderboardText}
-          </Text>
+          <EmptyPodium
+            key={getRankingTermKey(term)}
+            rewards={getRankingRewards(term)}
+          />
         ) : (
           // Đổi kỳ thì các bục trồi lên lại.
           <Podium

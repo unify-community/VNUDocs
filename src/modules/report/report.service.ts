@@ -1,5 +1,6 @@
 import { member } from "@/modules/user/user.service";
 import { Failure } from "@/lib/server/http";
+import { noteAdmin } from "@/lib/server/security-log";
 import { insertReport, reportQueue, closeReport } from "./report.repository";
 import { rate } from "@/lib/server/rate-limit";
 import { z } from "zod";
@@ -38,5 +39,6 @@ export async function resolveReport(req: Request, id: string) {
     .parse(await req.json());
   const report = await closeReport(id, actor.id, status, resolutionNote);
   if (!report) throw new Failure(409, "REPORT_CONFLICT");
+  noteAdmin(req, status);
   return report;
 }

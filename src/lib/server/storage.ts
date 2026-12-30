@@ -69,6 +69,10 @@ export function inlineImage(
 ) {
   return inline(Key, mime, 300);
 }
+/** Video xem lâu và tua được, nên địa chỉ phải sống lâu hơn ảnh. */
+export function inlineMedia(Key: string, mime: string) {
+  return inline(Key, mime, mime.startsWith("video/") ? 3600 : 300);
+}
 /** Tệp tài liệu để trình xem đọc. */
 export function inlineFile(Key: string, mime: string) {
   return inline(Key, mime, 60);
@@ -109,6 +113,12 @@ function verifyBytes(bytes: Uint8Array, format: string) {
       Buffer.from(bytes.subarray(8, 12)).toString() !== "WEBP"
     )
       throw new Failure(415, "IMAGE");
+  } else if (format === "mp4") {
+    if (Buffer.from(bytes.subarray(4, 8)).toString() !== "ftyp")
+      throw new Failure(415, "VIDEO");
+  } else if (format === "webm") {
+    if ([0x1a, 0x45, 0xdf, 0xa3].some((b, i) => bytes[i] !== b))
+      throw new Failure(415, "VIDEO");
   } else {
     try {
       if (

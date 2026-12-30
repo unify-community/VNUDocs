@@ -4,6 +4,13 @@ import { buildWeeks, type AdminStats } from "@/lib/admin-stats";
 import { compareCases, isOpenCase } from "@/lib/admin-queue";
 import type { DocumentView, MissingCourse } from "@/lib/data";
 import { stripSamplePrefix } from "@/lib/format";
+import { toAnnouncementInput, type DraftMedia } from "@/lib/notices";
+import {
+  deleteMockAnnouncement,
+  saveMockAnnouncement,
+  useMockAdminAnnouncements,
+} from "@/lib/session/notice-store";
+import { shrinkImage, toDataUrl } from "@/lib/shrink-image";
 import {
   applyLock,
   setAccountLock,
@@ -35,13 +42,24 @@ import {
   performAction,
   useTakedownRecords,
 } from "@/lib/session/takedown-store";
+import {
+  changeMockFeedback,
+  deleteMockFeedback,
+  useMockFeedback,
+} from "@/lib/session/feedback-store";
+import { getSecuritySeed, visitSeeds } from "@/lib/session/mock-source";
+import { useSession } from "@/lib/session/session-provider";
+import type { FeedbackFilter } from "@/lib/feedback";
+import type { SecurityPeriod, SecurityReport } from "@/lib/security";
 import type { Course, Report, TakedownRequest, User } from "@/lib/types";
 import { useAdminData } from "./admin-context";
 import type {
   AdminAccounts,
+  AdminAnnouncementList,
   AdminCase,
   AdminCases,
   AdminCourseList,
+  AdminInbox,
   AdminReport,
   AdminReports,
   AdminSummary,
@@ -158,17 +176,17 @@ export function useMockAdmin(source: AdminSource) {
 }
 export type MockAdmin = ReturnType<typeof useMockAdmin>;
 
-export function toMockSummary({
-  pendingDocuments,
-  cases,
-  reports,
-}: MockAdmin): Loaded<AdminSummary> {
+export function toMockSummary(
+  { pendingDocuments, cases, reports }: MockAdmin,
+  feedbackCount: number,
+): Loaded<AdminSummary> {
   const openCases = cases.filter(isOpenCase);
   const openReports = reports.filter(({ status }) => status === "open");
   return toReady({
     documentCount: pendingDocuments.length,
     reportCount: openReports.length,
     caseCount: openCases.length,
+    feedbackCount,
     documents: pendingDocuments,
     reports: openReports,
     cases: openCases,
@@ -206,6 +224,8 @@ function toMockStats({ documents, users, courses }: MockAdmin): AdminStats {
       },
       mockNow,
     ),
+    visits: [...visitSeeds],
+    visitsSince: visitSeeds[0]?.day ?? null,
     statuses: countBy(documents.map((item) => item.status)).map(
       ([status, count]) => ({ status, count }),
     ),
@@ -244,6 +264,33 @@ function useMock(): MockAdmin {
   const { mock } = useAdminData();
   if (mock === null) throw new Error("Thiếu dữ liệu mẫu");
   return mock;
+}
+
+export function useSecurity(days: SecurityPeriod): Loaded<SecurityReport> {
+  if (getSecuritySeed === null) throw new Error("Thiếu dữ liệu mẫu");
+  return toReady(getSecuritySeed(days));
+}
+
+export const useNewFeedbackCount = () =>
+  useMockFeedback(null).filter(({ status }) => status === "new").length;
+
+export function useInbox(
+  id: string | null,
+  { status, kind }: FeedbackFilter,
+): AdminInbox {
+  const nickname = useSession().user?.nickname ?? null;
+  const items = useMockFeedback(nickname).filter(
+    (item) =>
+      item.id === id ||
+      ((status === null || item.status === status) &&
+        (kind === null || item.kind === kind)),
+  );
+  return {
+    list: toList(items),
+    change: async (feedbackId, change) =>
+      changeMockFeedback(feedbackId, change),
+    remove: async (feedbackId) => deleteMockFeedback(feedbackId),
+  };
 }
 
 export const usePendingDocuments = (): PendingDocuments => ({
@@ -295,6 +342,45 @@ export function useCourseList(): AdminCourseList {
     save: async (course) => saveCourse(course),
   };
 }
+
+/**
+ * Ảnh mẫu nằm trong trình duyệt nên thu nhỏ thêm, không gửi đi đâu. Video quá
+ * nặng để lưu lại, nên chỉ xem được tới khi tải lại trang.
+ */
+const MOCK_IMAGE_WIDTH = 960;
+const toMockUrl = async ({ kind, file, url }: DraftMedia) => {
+  if (file === null) return url;
+  return kind === "video"
+    ? URL.createObjectURL(file)
+    : toDataUrl(await shrinkImage(file, MOCK_IMAGE_WIDTH));
+};
+export const useAdminAnnouncements = (): AdminAnnouncementList => ({
+  list: toReady(useMockAdminAnnouncements()),
+  save: async (item, draft) => {
+    const { link, publishedAt, ...input } = toAnnouncementInput(
+      draft,
+      item,
+      mockNow,
+    );
+    saveMockAnnouncement({
+      ...input,
+      id: item?.id ?? crypto.randomUUID(),
+      linkLabel: link?.label ?? null,
+      linkUrl: link?.url ?? null,
+      publishedAt: publishedAt === "now" ? mockNow : publishedAt,
+      media: await Promise.all(
+        draft.media.map(async (media) => ({
+          id: media.id,
+          kind: media.kind,
+          alt: media.alt.trim(),
+          url: await toMockUrl(media),
+        })),
+      ),
+      updatedAt: mockNow,
+    });
+  },
+  remove: async (id) => deleteMockAnnouncement(id),
+});
 
 export const useRequestedCourses = (): RequestedCourses =>
   toReady(

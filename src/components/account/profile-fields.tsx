@@ -90,7 +90,8 @@ export function FacultyField({
         // Khoa tự ghi từ trước không có trong danh sách thì mời chọn lại.
         value={faculties.includes(faculty) ? faculty : undefined}
         onChange={(value) => onChange({ ...draft, faculty: value ?? "" })}
-        status={status}
+        // Chưa có trường thì ô này đang khóa, lời nhắc ở ô Trường là đủ.
+        status={school === null ? undefined : status}
       />
     );
   }

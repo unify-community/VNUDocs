@@ -1,5 +1,6 @@
 import { member } from "@/modules/user/user.service";
 import { Failure } from "@/lib/server/http";
+import { markAdmin, noteAdmin } from "@/lib/server/security-log";
 import { purgeRemoved } from "@/modules/document/document.service";
 import { withSchool } from "@/modules/document/document.view";
 import {
@@ -27,10 +28,12 @@ export async function review(req: Request, id: string) {
   const input = reviewSchema.parse(await req.json());
   const doc = await decide(id, admin.id, input);
   if (!doc) throw new Failure(409, "REVIEW_CONFLICT");
+  noteAdmin(req, input.status);
   return doc;
 }
 export async function removeDocument(req: Request, id: string) {
   const actor = await member(req);
+  if (actor.role === "admin") markAdmin(req, actor.id);
   if (
     !(await markRemoved(id, actor.role === "admin" ? null : actor.id, actor.id))
   )

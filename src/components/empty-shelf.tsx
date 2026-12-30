@@ -8,12 +8,17 @@ export function EmptyShelf({
   title,
   description,
   headingLevel = 2,
+  isCard = false,
+  className = "",
   children,
 }: {
   title: string;
   description: string;
   headingLevel?: 2 | 3;
-  children: ReactNode;
+  /** Bật khi chỗ trống nằm thẳng trên nền gradient. */
+  isCard?: boolean;
+  className?: string;
+  children?: ReactNode;
 }) {
   return (
     <EmptyState
@@ -22,7 +27,7 @@ export function EmptyShelf({
       title={title}
       description={description}
       actions={children}
-      className="text-balance"
+      className={`${isCard ? "empty-card" : ""} ${className}`}
     />
   );
 }

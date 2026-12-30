@@ -7,7 +7,8 @@
  */
 
 import { neutralTheme } from '@astryxdesign/theme-neutral';
-const themeIcons = neutralTheme["icons"];
+import { vnudocsIcons } from './vnudocs.modules/icons.tsx.js';
+const themeIcons = {...neutralTheme["icons"], ...vnudocsIcons};
 /**
  * vnudocs theme — built by `astryx theme build`
  * Import the CSS file alongside this module:
@@ -32,22 +33,22 @@ export const vnudocsTheme = {
     "--font-size-4xl": "2.5rem",
     "--font-size-5xl": "3rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
-    "--text-heading-1-weight": "var(--font-weight-bold)",
+    "--text-heading-1-weight": "var(--font-weight-medium)",
     "--text-heading-1-leading": "1.3",
     "--text-heading-2-size": "var(--font-size-xl)",
-    "--text-heading-2-weight": "var(--font-weight-bold)",
+    "--text-heading-2-weight": "var(--font-weight-medium)",
     "--text-heading-2-leading": "1.3",
     "--text-heading-3-size": "var(--font-size-lg)",
-    "--text-heading-3-weight": "var(--font-weight-bold)",
+    "--text-heading-3-weight": "var(--font-weight-medium)",
     "--text-heading-3-leading": "1.4737",
     "--text-heading-4-size": "var(--font-size-base)",
-    "--text-heading-4-weight": "var(--font-weight-bold)",
+    "--text-heading-4-weight": "var(--font-weight-medium)",
     "--text-heading-4-leading": "1.5",
     "--text-heading-5-size": "var(--font-size-sm)",
-    "--text-heading-5-weight": "var(--font-weight-bold)",
+    "--text-heading-5-weight": "var(--font-weight-medium)",
     "--text-heading-5-leading": "1.5385",
     "--text-heading-6-size": "var(--font-size-xs)",
-    "--text-heading-6-weight": "var(--font-weight-bold)",
+    "--text-heading-6-weight": "var(--font-weight-medium)",
     "--text-heading-6-leading": "1.4545",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
@@ -93,7 +94,7 @@ export const vnudocsTheme = {
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
     "--font-family-body": "\"Be Vietnam Pro\", system-ui, sans-serif",
-    "--font-family-heading": "var(--font-bricolage), \"Be Vietnam Pro\", system-ui, sans-serif",
+    "--font-family-heading": "var(--font-lexend), \"Be Vietnam Pro\", system-ui, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -262,15 +263,15 @@ export const vnudocsTheme = {
     "--color-icon-gray": "#1c1628",
     "--color-text-gray": "#1c1628",
     "--radius-none": "0px",
-    "--radius-inner": "0.5rem",
-    "--radius-element": "0.75rem",
-    "--radius-container": "1.25rem",
-    "--radius-page": "1.25rem",
+    "--radius-inner": "0.625rem",
+    "--radius-element": "0.875rem",
+    "--radius-container": "1.5rem",
+    "--radius-page": "1.5rem",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "0 1px 2px #2d1e6e14",
-    "--shadow-med": "0 14px 34px -12px #2d1e6e59",
-    "--shadow-high": "0 26px 44px -18px #2d1e6e73",
+    "--shadow-med": "0 18px 44px -16px #2d1e6e40",
+    "--shadow-high": "0 32px 64px -24px #2d1e6e52",
     "--shadow-inset-hover": "inset 0px 0px 0px 2px #0074e24D",
     "--shadow-inset-selected": "inset 0px 0px 0px 2px #0074e280",
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
@@ -464,76 +465,76 @@ export const vnudocsTheme = {
         "lineHeight": "var(--text-display-3-leading)"
       },
       "type:display-1+level:1": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-1+level:2": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-1+level:3": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-1+level:4": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-1+level:5": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-1+level:6": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:1": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:2": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:3": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:4": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:5": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2+level:6": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:1": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:2": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:3": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:4": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:5": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3+level:6": {
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       }
     },
     "text": {
@@ -566,22 +567,22 @@ export const vnudocsTheme = {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-1-size)",
         "lineHeight": "var(--text-display-1-leading)",
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-semibold)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-2": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-2-size)",
         "lineHeight": "var(--text-display-2-leading)",
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       },
       "type:display-3": {
         "fontFamily": "var(--font-family-heading)",
         "fontSize": "var(--text-display-3-size)",
         "lineHeight": "var(--text-display-3-leading)",
-        "fontWeight": "800",
-        "letterSpacing": "-0.02em"
+        "fontWeight": "var(--font-weight-medium)",
+        "letterSpacing": "-0.015em"
       }
     },
     "item": {
@@ -627,8 +628,8 @@ export const vnudocsTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error)",
         "color": "var(--color-on-error)",
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-blood), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--color-error) 55%, transparent)"
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 22%, transparent), transparent 85%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-blood) 50%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--color-error) 38%, transparent)"
       },
       "base": {
         "borderRadius": "var(--radius-full)"
@@ -636,22 +637,22 @@ export const vnudocsTheme = {
       "variant:secondary": {
         "backgroundColor": "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)",
         "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-background-card) 55%, transparent), color-mix(in srgb, var(--color-background-card) 10%, transparent))",
-        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-lilac), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent)"
+        "boxShadow": "inset 0 0 0 1px color-mix(in srgb, var(--color-background-card) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 14%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-shadow-tint) 38%, transparent)"
       },
       "variant:search": {
         "backgroundColor": "var(--vnudocs-violet)",
         "color": "var(--color-on-accent)",
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-plum), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-violet) 55%, transparent)"
+        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 22%, transparent), transparent 85%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-violet-deep) 50%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-violet) 38%, transparent)"
       },
       "variant:caution": {
         "backgroundColor": "var(--vnudocs-blush)",
         "color": "var(--vnudocs-blood)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-blush-deep), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-warm) 55%, transparent)"
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px var(--vnudocs-blush-deep), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-shadow-warm) 38%, transparent)"
       },
       "variant:primary": {
-        "backgroundImage": "linear-gradient(color-mix(in srgb, var(--color-on-accent) 20%, transparent), transparent 70%)",
-        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 30%, transparent), 0 var(--key, 0.1875rem) 0 var(--vnudocs-violet), 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem color-mix(in srgb, var(--vnudocs-shadow-tint) 55%, transparent)"
+        "backgroundImage": "linear-gradient(var(--vnudocs-plum-edge), var(--color-accent) 95%)",
+        "boxShadow": "inset 0 1px 0 color-mix(in srgb, var(--color-on-accent) 34%, transparent), inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent), 0 1px 2px color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent), 0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem color-mix(in srgb, var(--vnudocs-violet) 38%, transparent)"
       }
     },
     "badge": {
@@ -715,7 +716,7 @@ export const vnudocsTheme = {
         "color": "var(--color-text-primary)",
         "borderRadius": "var(--radius-full)",
         "fontSize": "1rem",
-        "fontWeight": "var(--font-weight-semibold)"
+        "fontWeight": "var(--font-weight-medium)"
       },
       "size:sm": {
         "height": "max(calc(var(--size-element-sm) - 8px), 1lh)"
@@ -827,22 +828,42 @@ export const vnudocsTheme = {
         "padding": "var(--spacing-3)"
       }
     },
+    "empty-state-title": {
+      "base": {
+        "fontFamily": "var(--font-family-heading)",
+        "fontSize": "var(--text-display-3-size)",
+        "fontWeight": "var(--font-weight-medium)",
+        "lineHeight": "1.3",
+        "letterSpacing": "-0.01em",
+        "textWrap": "balance"
+      }
+    },
+    "empty-state-description": {
+      "base": {
+        "maxWidth": "26rem",
+        "marginTop": "0.375rem",
+        "fontSize": "1rem",
+        "lineHeight": "1.6",
+        "textWrap": "balance"
+      }
+    },
     "avatar-fallback": {
       "base": {
         "backgroundColor": "var(--vnudocs-avatar-fill)",
         "color": "var(--color-on-light)",
         "fontFamily": "var(--font-family-heading)",
-        "fontWeight": "var(--font-weight-bold)"
+        "fontWeight": "var(--font-weight-medium)"
       }
     },
     "field-label": {
       "base": {
         "color": "var(--color-text-primary)",
-        "fontWeight": "var(--font-weight-semibold)"
+        "fontWeight": "var(--font-weight-medium)"
       }
     },
     "text-input": {
       "base": {
+        "paddingInline": "0.875rem",
         ":focus-within": {
           "outline": "2px solid var(--focus-outline-color)",
           "outlineOffset": "1px"
@@ -855,6 +876,16 @@ export const vnudocsTheme = {
           "outline": "2px solid var(--focus-outline-color)",
           "outlineOffset": "1px"
         }
+      }
+    },
+    "text-area-control": {
+      "base": {
+        "paddingInline": "0.875rem"
+      }
+    },
+    "typeahead": {
+      "base": {
+        "paddingInline": "0.875rem"
       }
     },
     "table-cell": {
@@ -938,12 +969,12 @@ export const vnudocsTheme = {
             "--text-heading-5-leading": "1.5385",
             "--text-heading-6-leading": "1.4545",
             "--text-supporting-leading": "1.5385",
-            "--text-heading-1-weight": "var(--font-weight-bold)",
-            "--text-heading-2-weight": "var(--font-weight-bold)",
-            "--text-heading-3-weight": "var(--font-weight-bold)",
-            "--text-heading-4-weight": "var(--font-weight-bold)",
-            "--text-heading-5-weight": "var(--font-weight-bold)",
-            "--text-heading-6-weight": "var(--font-weight-bold)",
+            "--text-heading-1-weight": "var(--font-weight-medium)",
+            "--text-heading-2-weight": "var(--font-weight-medium)",
+            "--text-heading-3-weight": "var(--font-weight-medium)",
+            "--text-heading-4-weight": "var(--font-weight-medium)",
+            "--text-heading-5-weight": "var(--font-weight-medium)",
+            "--text-heading-6-weight": "var(--font-weight-medium)",
             "--text-display-1-size": "clamp(2rem, 4.4vw, 3.75rem)",
             "--text-display-1-leading": "1.18",
             "--text-display-2-size": "clamp(1.75rem, 3vw, 2.625rem)",
@@ -952,7 +983,8 @@ export const vnudocsTheme = {
             "--text-display-3-leading": "1.25",
             "--text-large-size": "1.125rem",
             "--text-large-leading": "1.6",
-            "--text-large-weight": "var(--font-weight-normal)"
+            "--text-large-weight": "var(--font-weight-normal)",
+            "--text-supporting-size": "0.9375rem"
           }
         }
       }
@@ -969,7 +1001,7 @@ export const vnudocsTheme = {
         "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "var(--font-bricolage)",
+        "family": "var(--font-lexend)",
         "fallbacks": "\"Be Vietnam Pro\", system-ui, sans-serif"
       },
       "code": {

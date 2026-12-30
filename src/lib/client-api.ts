@@ -2,7 +2,10 @@
 import type { UploadMetadata } from "@/modules/document/document.types";
 import { ApiError } from "./api-error";
 import type { DocumentView } from "./data";
+import type { FeedbackKind } from "./feedback";
+import type { AccountNotices, Announcement } from "./notices";
 import type { Profile } from "./profile";
+import { putFile } from "./put-file";
 import { withNext, getSafeNext } from "./safe-next";
 import type { LeaderboardEntry } from "./scoring";
 import type { DeletionMode } from "./session/account-setup";
@@ -47,7 +50,7 @@ async function send<T>(
 ): Promise<T> {
   const action =
     method === "POST"
-      ? path === "upload" || path === "takedown"
+      ? path === "upload" || path === "takedown" || path === "feedback"
         ? path
         : /^documents\/[^/]+\/reports$/.test(path)
           ? "report"
@@ -345,3 +348,36 @@ export const startAvatarUpload = (sizeBytes: number) =>
 export const confirmAvatar = (ticket: string) =>
   api.post<{ avatarUrl: string }>("account/avatar/confirm", { ticket });
 export const deleteAvatar = () => api.delete("account/avatar");
+
+export const getAnnouncements = (signal?: AbortSignal) =>
+  api.getCatalog<Announcement[]>("announcements", signal);
+export const getAccountNotices = (signal?: AbortSignal) =>
+  api.get<AccountNotices>("account/notices", signal);
+export const seeAccountNotices = (seenAt: IsoDateTime) =>
+  api.post<void>("account/notices/seen", { seenAt });
+
+/** Gửi từng ảnh lên kho trước, rồi mới gửi thư kèm vé của các ảnh. */
+export async function sendFeedback({
+  images,
+  ...input
+}: {
+  kind: FeedbackKind;
+  message: string;
+  page: string | null;
+  images: readonly Blob[];
+}): Promise<void> {
+  const tickets: string[] = [];
+  for (const image of images) {
+    const { ticket, ...target } = await api.post<{
+      url: string;
+      mime: string;
+      ticket: string;
+    }>("feedback/images", {
+      filename: image.type === "image/webp" ? "anh.webp" : "anh.jpg",
+      sizeBytes: image.size,
+    });
+    await putFile(target, image);
+    tickets.push(ticket);
+  }
+  await api.post("feedback", { ...input, images: tickets });
+}

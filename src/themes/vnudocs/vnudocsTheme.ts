@@ -1,5 +1,6 @@
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
+import { vnudocsIcons } from "./icons";
 
 // Figtree, font mặc định của neutralTheme, thiếu chữ tiếng Việt có dấu.
 const beVietnamPro = {
@@ -8,8 +9,8 @@ const beVietnamPro = {
 };
 
 // next/font đặt biến này trên thẻ html, xem src/app/fonts.ts.
-const bricolage = {
-  family: "var(--font-bricolage)",
+const lexend = {
+  family: "var(--font-lexend)",
   fallbacks: '"Be Vietnam Pro", system-ui, sans-serif',
 };
 
@@ -47,16 +48,24 @@ const inkOnPastel = Object.fromEntries(
 const headingLevels = [1, 2, 3, 4, 5, 6];
 const displayTypes = ["display-1", "display-2", "display-3"];
 const displayStyle = {
-  fontWeight: "800",
-  letterSpacing: "-0.02em",
+  fontWeight: "var(--font-weight-medium)",
+  letterSpacing: "-0.015em",
 };
+// Dòng chữ lớn nhất cần đậm hơn một nấc mới đứng vững trên nền gradient.
+const getDisplayStyle = (type: string) =>
+  type === "display-1"
+    ? { ...displayStyle, fontWeight: "var(--font-weight-semibold)" }
+    : displayStyle;
 const displayTextStyles = Object.fromEntries(
-  displayTypes.map((type) => [`type:${type}`, displayStyle]),
+  displayTypes.map((type) => [`type:${type}`, getDisplayStyle(type)]),
 );
 // Heading có độ đậm riêng theo level, nên phải ghi rõ cho từng cặp.
 const displayHeadingStyles = Object.fromEntries(
   displayTypes.flatMap((type) =>
-    headingLevels.map((level) => [`type:${type}+level:${level}`, displayStyle]),
+    headingLevels.map((level) => [
+      `type:${type}+level:${level}`,
+      getDisplayStyle(type),
+    ]),
   ),
 );
 
@@ -74,7 +83,7 @@ const typeTokens = {
   ...Object.fromEntries(
     headingLevels.map((level) => [
       `--text-heading-${level}-weight`,
-      "var(--font-weight-bold)",
+      "var(--font-weight-medium)",
     ]),
   ),
   "--text-display-1-size": "clamp(2rem, 4.4vw, 3.75rem)",
@@ -94,6 +103,9 @@ const fieldFocusRing = {
   outlineOffset: "1px",
 };
 
+// Góc bo lớn hơn mặc định, nên chữ cũng lùi vào cho khỏi sát mép.
+const fieldPadding = { paddingInline: "0.875rem" };
+
 // Bảng 4 cột phải vừa màn hình 390px mà không cuộn ngang.
 const compactCell = { paddingInline: "var(--spacing-2)" };
 
@@ -103,14 +115,19 @@ const quietFill = "color-mix(in srgb, var(--vnudocs-violet) 13%, transparent)";
 const mix = (color: string, amount: number) =>
   `color-mix(in srgb, var(${color}) ${amount}%, transparent)`;
 
-// Nút là một phím bấm: mặt sáng dần lên trên, cạnh dày phía dưới cùng tông màu
-// rồi tới bóng đổ. Bề dày của cạnh là `--key`, motion/controls.css đổi nó khi rê
-// và nhấn.
-const keyShadow = (edge: string, tint: string) =>
-  `inset 0 1px 0 ${mix("--color-on-accent", 30)}, 0 var(--key, 0.1875rem) 0 ${edge}, 0 calc(var(--key, 0.1875rem) + 0.5rem) 1rem -0.5rem ${mix(tint, 55)}`;
+// Nút là một viên mềm: mặt sáng dần lên trên, mép trên bắt sáng, bóng cùng tông
+// tỏa rộng bên dưới, không có cạnh cứng. `--lift` là độ nhấc khỏi trang, `--sheen`
+// là vệt sáng dâng trong nút; motion/controls.css đổi hai biến này khi rê và nhấn.
+const softShadow = (edge: string, tint: string) =>
+  [
+    `inset 0 1px 0 ${mix("--color-on-accent", 34)}`,
+    `inset 0 1.25rem 1.25rem -1rem color-mix(in srgb, var(--color-on-accent) var(--sheen, 0%), transparent)`,
+    `0 1px 2px ${edge}`,
+    `0 calc(0.25rem + var(--lift, 0rem)) calc(0.875rem + var(--lift, 0rem) * 2) -0.25rem ${mix(tint, 38)}`,
+  ].join(", ");
 const raised = (edge: string, tint: string) => ({
-  backgroundImage: `linear-gradient(${mix("--color-on-accent", 20)}, transparent 70%)`,
-  boxShadow: keyShadow(edge, tint),
+  backgroundImage: `linear-gradient(${mix("--color-on-accent", 22)}, transparent 85%)`,
+  boxShadow: softShadow(edge, tint),
 });
 // Nút phụ là miếng kính tím nhạt có viền sáng.
 const glassRing = `inset 0 0 0 1px ${mix("--color-background-card", 60)}`;
@@ -121,10 +138,11 @@ export const colorModes = ["light"];
 export const vnudocsTheme = defineTheme({
   name: "vnudocs",
   extends: neutralTheme,
+  icons: vnudocsIcons,
   typography: {
     scale: { base: 16, ratio: 1.2 },
     body: beVietnamPro,
-    heading: bricolage,
+    heading: lexend,
   },
   tokens: {
     ...inkOnPastel,
@@ -170,18 +188,18 @@ export const vnudocsTheme = defineTheme({
 
     "--focus-outline-color": ink,
 
-    "--radius-inner": "0.5rem",
-    "--radius-element": "0.75rem",
-    "--radius-container": "1.25rem",
-    "--radius-page": "1.25rem",
+    "--radius-inner": "0.625rem",
+    "--radius-element": "0.875rem",
+    "--radius-container": "1.5rem",
+    "--radius-page": "1.5rem",
 
     "--size-element-sm": "36px",
     "--size-element-md": "40px",
     "--size-element-lg": "48px",
 
     "--shadow-low": "0 1px 2px #2d1e6e14",
-    "--shadow-med": "0 14px 34px -12px #2d1e6e59",
-    "--shadow-high": "0 26px 44px -18px #2d1e6e73",
+    "--shadow-med": "0 18px 44px -16px #2d1e6e40",
+    "--shadow-high": "0 32px 64px -24px #2d1e6e52",
 
     ...typeTokens,
   },
@@ -257,22 +275,46 @@ export const vnudocsTheme = defineTheme({
   components: {
     heading: displayHeadingStyles,
     text: displayTextStyles,
+    // Trạng thái trống là một lời mời, không phải dòng chú thích.
+    "empty-state-title": {
+      base: {
+        fontFamily: "var(--font-family-heading)",
+        fontSize: "var(--text-display-3-size)",
+        fontWeight: "var(--font-weight-medium)",
+        lineHeight: "1.3",
+        letterSpacing: "-0.01em",
+        textWrap: "balance",
+      },
+    },
+    "empty-state-description": {
+      base: {
+        maxWidth: "26rem",
+        marginTop: "0.375rem",
+        fontSize: "1rem",
+        lineHeight: "1.6",
+        textWrap: "balance",
+      },
+    },
     "avatar-fallback": {
       base: {
         backgroundColor: "var(--vnudocs-avatar-fill)",
         color: "var(--color-on-light)",
         fontFamily: "var(--font-family-heading)",
-        fontWeight: "var(--font-weight-bold)",
+        fontWeight: "var(--font-weight-medium)",
       },
     },
     "field-label": {
       base: {
         color: "var(--color-text-primary)",
-        fontWeight: "var(--font-weight-semibold)",
+        fontWeight: "var(--font-weight-medium)",
       },
     },
-    "text-input": { base: { ":focus-within": fieldFocusRing } },
+    "text-input": {
+      base: { ...fieldPadding, ":focus-within": fieldFocusRing },
+    },
     "text-area": { base: { ":focus-within": fieldFocusRing } },
+    "text-area-control": { base: fieldPadding },
+    typeahead: { base: fieldPadding },
     "file-input": { base: { ":focus-within": fieldFocusRing } },
     "table-cell": { base: compactCell },
     "table-header-cell": { base: compactCell },
@@ -299,7 +341,7 @@ export const vnudocsTheme = defineTheme({
         color: "var(--color-text-primary)",
         borderRadius: "var(--radius-full)",
         fontSize: "1rem",
-        fontWeight: "var(--font-weight-semibold)",
+        fontWeight: "var(--font-weight-medium)",
       },
       selected: {
         backgroundColor: "var(--color-background-card)",
@@ -313,31 +355,33 @@ export const vnudocsTheme = defineTheme({
       "variant:secondary": {
         backgroundColor: quietFill,
         backgroundImage: `linear-gradient(${mix("--color-background-card", 55)}, ${mix("--color-background-card", 10)})`,
-        boxShadow: `${glassRing}, ${keyShadow("var(--vnudocs-lilac)", "--vnudocs-shadow-tint")}`,
+        boxShadow: `${glassRing}, ${softShadow(mix("--vnudocs-shadow-tint", 14), "--vnudocs-shadow-tint")}`,
       },
       // Nút tím: chỉ cho tìm kiếm.
       "variant:search": {
         backgroundColor: "var(--vnudocs-violet)",
         color: "var(--color-on-accent)",
-        ...raised("var(--vnudocs-plum)", "--vnudocs-violet"),
+        ...raised(mix("--vnudocs-violet-deep", 50), "--vnudocs-violet"),
       },
       // Làm ngay một việc không hoàn tác được, chỉ có trong cửa sổ xác nhận.
       "variant:destructive": {
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
-        ...raised("var(--vnudocs-blood)", "--color-error"),
+        ...raised(mix("--vnudocs-blood", 50), "--color-error"),
       },
       // Mở cửa sổ xác nhận của một việc như vậy.
       "variant:caution": {
         backgroundColor: "var(--vnudocs-blush)",
         color: "var(--vnudocs-blood)",
-        boxShadow: keyShadow(
+        boxShadow: softShadow(
           "var(--vnudocs-blush-deep)",
           "--vnudocs-shadow-warm",
         ),
       },
       "variant:primary": {
-        ...raised("var(--vnudocs-violet)", "--vnudocs-shadow-tint"),
+        ...raised(mix("--vnudocs-shadow-tint", 40), "--vnudocs-violet"),
+        backgroundImage:
+          "linear-gradient(var(--vnudocs-plum-edge), var(--color-accent) 95%)",
       },
     },
   },
@@ -347,7 +391,8 @@ export const vnudocsTheme = defineTheme({
         // Astryx tính lại thang chữ cho máy cảm ứng, nên phải đặt lại ở đây.
         when: { width: { below: "lg" }, pointer: "coarse" },
         value: {
-          tokens: typeTokens,
+          // Chữ phụ to hơn một nấc để đọc được khi cầm máy ngoài trời.
+          tokens: { ...typeTokens, "--text-supporting-size": "0.9375rem" },
         },
       },
     ],

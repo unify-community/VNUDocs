@@ -25,8 +25,7 @@ const loginButton = {
   label: "Đăng nhập bằng email VNU",
 } as const;
 
-/** Đăng nhập xong thì quay lại trang đang xem, giữ cả bộ lọc trên URL. */
-function LoginLink({ onClick }: { onClick: () => void }) {
+function LoginHref({ onClick }: { onClick: () => void }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const next =
@@ -39,6 +38,15 @@ function LoginLink({ onClick }: { onClick: () => void }) {
       href={withNext("/login", next)}
       onClick={onClick}
     />
+  );
+}
+
+/** Đăng nhập xong thì quay lại trang đang xem, giữ cả bộ lọc trên URL. */
+export function LoginLink({ onClick }: { onClick: () => void }) {
+  return (
+    <Suspense fallback={<Button {...loginButton} href="/login" />}>
+      <LoginHref onClick={onClick} />
+    </Suspense>
   );
 }
 
@@ -63,9 +71,7 @@ export function LoginInvite({
         <DialogHeader title={title} onOpenChange={onOpenChange} />
         <Text as="p">{children}</Text>
         <HStack gap={2} wrap="wrap" className="invite-actions">
-          <Suspense fallback={<Button {...loginButton} href="/login" />}>
-            <LoginLink onClick={close} />
-          </Suspense>
+          <LoginLink onClick={close} />
           {alternative ? (
             <Button size="lg" {...alternative} onClick={close} />
           ) : (

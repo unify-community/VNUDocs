@@ -28,7 +28,7 @@
     min-height: 2.75rem;
     padding: 0.5rem 1rem;
     border-radius: 1.0625rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
   }
@@ -74,7 +74,7 @@
   }
 
   .legal-facts dd {
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .legal-blank {
@@ -82,7 +82,7 @@
     border-radius: 0.375rem;
     background: var(--vnudocs-butter);
     color: var(--color-text-primary);
-    font-weight: 600;
+    font-weight: 500;
     overflow-wrap: anywhere;
     box-decoration-break: clone;
   }
@@ -147,7 +147,7 @@
     align-items: center;
     justify-content: space-between;
     min-height: 3.25rem;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
   }
 
@@ -201,7 +201,6 @@
     margin-top: 2.5rem;
     font-size: 1.6875rem;
     line-height: 1.25;
-    text-wrap: balance;
   }
 
   .legal-body > h2:first-child {
@@ -267,7 +266,7 @@
 
   .legal-scroll th {
     background: var(--color-background-body);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .legal-scroll td {

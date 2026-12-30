@@ -14,16 +14,6 @@ const loadFont = (file: string) =>
 // tệp có tên riêng để chữ thiếu ở tệp trước được lấy từ tệp sau.
 const loadFonts = async () => [
   {
-    name: "Heading",
-    data: await loadFont("bricolage-grotesque-700-latin.ttf"),
-    weight: 700 as const,
-  },
-  {
-    name: "Heading Viet",
-    data: await loadFont("bricolage-grotesque-700-vietnamese.ttf"),
-    weight: 700 as const,
-  },
-  {
     name: "Body",
     data: await loadFont("be-vietnam-pro-600-latin.ttf"),
     weight: 600 as const,
@@ -34,7 +24,6 @@ const loadFonts = async () => [
     weight: 600 as const,
   },
 ];
-const headingFamily = "Heading, 'Heading Viet'";
 const bodyFamily = "Body, 'Body Viet'";
 
 const LONG_TITLE = 60;
@@ -112,11 +101,7 @@ export async function createShareImage({
               <Logo />
             </Picture>
           )}
-          <div
-            style={{ display: "flex", fontFamily: headingFamily, fontSize: 38 }}
-          >
-            VNUDocs
-          </div>
+          <div style={{ display: "flex", fontSize: 38 }}>VNUDocs</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           {label !== undefined && (
@@ -136,7 +121,6 @@ export async function createShareImage({
           <div
             style={{
               display: "block",
-              fontFamily: headingFamily,
               fontSize: getTitleSize(title),
               lineHeight: 1.15,
               lineClamp: 4,

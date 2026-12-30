@@ -1,6 +1,6 @@
 # Mô hình dữ liệu
 
-[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **25 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
+[Schema Drizzle](../src/db/schema.ts) và các migration trong [src/db/migrations](../src/db/migrations) là nguồn định nghĩa **35 bảng**. Subject tương ứng courses. Category dùng khóa type khớp với DocumentType bên FE (kèm `label`). Quan hệ nhiều–nhiều giữa tài liệu và tag đi qua document_tags. `user_sanctions` lưu lịch sử cảnh cáo/khóa 3 mức và khiếu nại mở khóa.
 
 ~~~mermaid
 erDiagram
@@ -67,12 +67,40 @@ erDiagram
       text identifier
       timestamp expires_at
     }
+    announcements {
+      uuid id PK
+      text title
+      text category
+      jsonb media
+      boolean is_pinned
+      timestamp published_at
+      timestamp expires_at
+      text author_id FK
+    }
+    rank_notices {
+      uuid id PK
+      text user_id FK
+      text term
+      text kind
+      int rank
+    }
+    notice_reads {
+      text user_id PK, FK
+      timestamp seen_at
+    }
     rate_limits {
       text key PK
       int count
       timestamp expires
     }
 ~~~
+
+## Góp ý, an ninh và truy cập trong migration 0013
+
+- `feedback`: thư của người dùng, thuộc `users`, mất theo tài khoản. `images` giữ khóa tệp trên R2.
+- `security_events`: số lần một loại sự kiện xảy ra, gộp theo khung giờ và mã băm của nơi gọi. Giữ 90 ngày.
+- `admin_actions`: việc quản trị viên đã làm. Giữ 365 ngày.
+- `daily_visitors`: mỗi người một dòng mỗi ngày, chỉ có mã băm và việc đã đăng nhập hay chưa. Giữ 90 ngày.
 
 ## Chuẩn hóa trong migration 0005
 

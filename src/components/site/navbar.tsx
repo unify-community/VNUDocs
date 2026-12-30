@@ -9,6 +9,15 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Link } from "@astryxdesign/core/Link";
 import { Glass } from "@/components/glass/glass";
+import { NoticeBell } from "@/components/notices/notice-bell";
+import { NoticeBoard } from "@/components/notices/notice-board";
+import { useNoticeCenter } from "@/components/notices/use-notice-center";
+import {
+  BookIcon,
+  NewIcon,
+  TrophyIcon,
+  UserIcon,
+} from "@/themes/vnudocs/icons";
 import { useSession } from "@/lib/session/session-provider";
 import {
   AccountItems,
@@ -23,9 +32,9 @@ import { QuickSearch } from "./quick-search";
 import { UploadButton, uploadLabel, useUpload } from "./upload-button";
 
 const links = [
-  { label: "Môn học", href: "/courses" },
-  { label: "Tài liệu mới", href: "/new-documents" },
-  { label: "Bảng xếp hạng", href: "/leaderboard" },
+  { label: "Môn học", href: "/courses", icon: BookIcon },
+  { label: "Tài liệu mới", href: "/new-documents", icon: NewIcon },
+  { label: "Bảng xếp hạng", href: "/leaderboard", icon: TrophyIcon },
 ];
 
 /** "true" khi đang ở trang con, ví dụ trang của một môn. */
@@ -50,6 +59,7 @@ export function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const menuUpload = useUpload();
+  const notices = useNoticeCenter();
   const openSearch = () => setIsSearchOpen(true);
   const openLogin = () => setIsLoginOpen(true);
   // Lỗi mạng không có nghĩa là khách, nên mời thử lại thay vì đăng nhập.
@@ -90,7 +100,12 @@ export function Navbar() {
             aria-label="VNUDocs, về trang chủ"
             className="nav-logo mr-auto inline-flex min-h-11 min-w-11 items-center sm:mr-1"
           >
-            <Logo hasLeaves className="h-8" />
+            <span className="nav-brand">
+              <Logo hasLeaves className="h-8" />
+              <span aria-hidden className="nav-wordmark">
+                VNUDocs
+              </span>
+            </span>
           </Link>
 
           <HStack className="nav-tabs hidden lg:flex">
@@ -116,6 +131,7 @@ export function Navbar() {
           />
 
           <HStack vAlign="center" className="hidden lg:flex">
+            <NoticeBell center={notices} />
             {session.user === null ? (
               <Button
                 variant="ghost"
@@ -139,6 +155,9 @@ export function Navbar() {
             onClick={openSearch}
             className="size-11 lg:hidden"
           />
+          <HStack className="lg:hidden">
+            <NoticeBell center={notices} />
+          </HStack>
           <HStack className="lg:hidden">
             <GlassMenu
               label="Menu"
@@ -165,13 +184,18 @@ export function Navbar() {
                 <MenuAction
                   label={uploadLabel}
                   onClick={menuUpload.openInvite}
+                  className="menu-upload"
                 />
               ) : (
-                <MenuLink label={uploadLabel} href={menuUpload.href} />
+                <MenuLink
+                  label={uploadLabel}
+                  href={menuUpload.href}
+                  className="menu-upload"
+                />
               )}
               <DropdownMenuDivider />
               {session.user === null ? (
-                <MenuAction {...loginItem} />
+                <MenuAction icon={UserIcon} {...loginItem} />
               ) : (
                 <AccountItems session={session} />
               )}
@@ -181,6 +205,7 @@ export function Navbar() {
       </Glass>
 
       <QuickSearch isOpen={isSearchOpen} onOpenChange={setIsSearchOpen} />
+      <NoticeBoard center={notices} />
       <LoginInvite
         isOpen={isLoginOpen}
         onOpenChange={setIsLoginOpen}

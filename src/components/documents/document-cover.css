@@ -87,7 +87,7 @@
     flex: none;
     font-family: var(--font-family-heading);
     font-size: 1.45em;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.2;
     text-align: left;
     text-wrap: balance;
@@ -150,7 +150,7 @@
       color-mix(in srgb, var(--vnudocs-shadow-tint) 40%, transparent);
     color: var(--color-on-light);
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.4;
   }
 

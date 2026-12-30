@@ -137,7 +137,7 @@ export function CounterForm({
         variant="primary"
         size="lg"
         label="Gửi phản đối"
-        className="h-13.5 justify-self-start px-7.5 text-lg"
+        className="h-13.5 justify-self-start px-7.5 text-lg max-sm:w-full"
       />
       <ConfirmDialog
         isOpen={guard.isAsking}

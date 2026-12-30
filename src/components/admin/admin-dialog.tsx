@@ -30,6 +30,8 @@ interface AdminDialogProps {
   title: string;
   isOpen: boolean;
   onClose: () => void;
+  /** Rộng hơn khi biểu mẫu có phần xem trước. */
+  width?: number | string;
   children: ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function AdminDialog({
   title,
   isOpen,
   onClose,
+  width = 560,
   children,
 }: AdminDialogProps) {
   return (
@@ -47,7 +50,7 @@ export function AdminDialog({
         if (!nextIsOpen) onClose();
       }}
       purpose="form"
-      width={560}
+      width={width}
       maxHeight="var(--card-height)"
       padding={6}
       className="glass glass-dense floating-card"
