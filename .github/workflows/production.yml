@@ -65,12 +65,12 @@ jobs:
           [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
       - name: Deploy approved commit
         env:
-          VERCEL_ORG_ID: team_hgamLBBI44cVa7CCG6ERlrul
-          VERCEL_PROJECT_ID: prj_WFvSRKiWASfxp0VdO7ILG33xaF6F
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$VERCEL_TOKEN"
+          : "${VERCEL_TOKEN:?}" "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}"
           vercel deploy --prod --yes --token "$VERCEL_TOKEN" \
             --meta gitCommitSha="$GITHUB_SHA" --meta gitCommitRef=main
           echo "Production: https://vnudocs.id.vn · $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"

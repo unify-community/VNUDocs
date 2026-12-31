@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NEON_PROJECT_ID: rough-wildflower-54331825
-  NEON_PARENT_ID: br-orange-sunset-brlkl30d
+  NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+  NEON_PARENT_ID: ${{ vars.NEON_PARENT_ID }}
   PR_NUMBER: ${{ github.event.pull_request.number }}
 
 jobs:
@@ -98,8 +98,7 @@ jobs:
         id: author
         env:
           GH_TOKEN: ${{ github.token }}
-          # GitHub ID of roapskipper, the linked Vercel Hobby owner.
-          OWNER_ID: "115402050"
+          OWNER_ID: ${{ vars.VERCEL_OWNER_GITHUB_ID }}
         run: |
           set -euo pipefail
           author=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.author.id // 0')
@@ -122,8 +121,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      VERCEL_ORG_ID: team_hgamLBBI44cVa7CCG6ERlrul
-      VERCEL_PROJECT_ID: prj_WFvSRKiWASfxp0VdO7ILG33xaF6F
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -140,7 +139,10 @@ jobs:
       - name: Check deployment credentials
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: test -n "$VERCEL_TOKEN"
+        run: |
+          set -eu
+          : "${VERCEL_TOKEN:?}" "${VERCEL_ORG_ID:?}" "${VERCEL_PROJECT_ID:?}"
+          : "${NEON_PROJECT_ID:?}" "${NEON_PARENT_ID:?}"
       - name: Create an isolated branch for 6 hours
         working-directory: ${{ runner.temp }}
         env:
@@ -219,7 +221,7 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
         run: |
           set -euo pipefail
-          test -n "$NEON_API_KEY"
+          : "${NEON_API_KEY:?}" "${NEON_PROJECT_ID:?}" "${NEON_PARENT_ID:?}"
           cli=tools/node_modules/.bin/neonctl
           "$cli" branches list --project-id "$NEON_PROJECT_ID" --output json > branches.json
           node <<'NODE' > remove.txt

@@ -15,6 +15,7 @@ import {
   getRankingTermRange,
   isSameTerm,
   parseRankingTerm,
+  rankingStartNotice,
   type RankingTerm,
 } from "@/lib/scoring";
 import { buildSearch } from "@/lib/url-filters";
@@ -83,7 +84,8 @@ export function LeaderboardHead({ isSample, ...picker }: LeaderboardHeadProps) {
           Bảng xếp hạng
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          {getRankingTermRange(picker.term)}.{isSample && " Dữ liệu mẫu."}
+          {getRankingTermRange(picker.term)}. {rankingStartNotice}
+          {isSample && " Dữ liệu mẫu."}
         </Text>
       </div>
       <TermPicker {...picker} />

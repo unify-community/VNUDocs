@@ -11,7 +11,11 @@ import { UploadButton } from "@/components/site/upload-button";
 import { SoftGradient } from "@/components/soft-gradient";
 import { UserAvatar } from "@/components/user-avatar";
 import { schoolLabels } from "@/lib/labels";
-import type { LeaderboardEntry, RankingReward } from "@/lib/scoring";
+import {
+  rankingStartNotice,
+  type LeaderboardEntry,
+  type RankingReward,
+} from "@/lib/scoring";
 
 function RunnersUp({
   entries,
@@ -60,8 +64,8 @@ export function Contributors({
               Ai góp nhiều nhất kỳ này?
             </Heading>
             <Text as="p" display="block" type="large" className="mt-2.5">
-              {caption}.{" "}
-              {rewards.length > 0 && "Ba người đứng đầu lúc hết kỳ có thưởng."}
+              {caption}. {rankingStartNotice}
+              {rewards.length > 0 && " Ba người đứng đầu lúc hết kỳ có thưởng."}
             </Text>
           </div>
           <div className="home-actions">

@@ -37,9 +37,11 @@ Nội dung đầy đủ: [Điều khoản sử dụng](./docs/legal/terms.md), [
 - **Xác thực & Kiểm chứng:** Better Auth (Google OAuth, lọc domain phía server), Zod, Cloudflare Turnstile
 - **Cơ sở dữ liệu:** PostgreSQL (Neon, 15 migrations `0000`–`0014`) + Drizzle ORM
 - **Lưu trữ tệp:** Cloudflare R2 (Private Bucket + Presigned URL ngắn hạn)
-- **Triển khai & Vận hành:** Vercel (`sin1`, cron `/api/maintenance`, Bot Protection), Sentry, GitHub Actions (CI trên Node 26 + PostgreSQL 18, Preview Neon 24h, phát hành production thủ công)
+- **Triển khai & Vận hành** gồm Vercel (`sin1`, cron `/api/maintenance`, Bot Protection), Sentry và GitHub Actions. Nhánh Neon Preview tự hết hạn sau 6 giờ. Production cần xác nhận thủ công.
 
 ## Bắt đầu nhanh (local)
+
+Chỉ dùng tài nguyên thử nghiệm của bạn khi chạy cục bộ. Giữ khóa trong `.env.local` và xem [hướng dẫn báo lỗi bảo mật](./SECURITY.md) trước khi gửi báo cáo.
 
 Cần Node.js 24 trở lên (CI dùng 26).
 

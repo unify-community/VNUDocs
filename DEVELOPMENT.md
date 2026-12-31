@@ -39,6 +39,7 @@
 - Khách bấm **"Tải tài liệu lên"**: hiện hộp thoại mời đăng nhập để nhận điểm đóng góp, có nút **"Đăng nhập bằng email VNU"** và **"Để sau"**. Bấm "Để sau" thì đóng hộp thoại, không cho gửi file.
 
 ### 1.5. Điểm đóng góp & Bảng xếp hạng
+- Trang chủ và `/leaderboard` ghi rõ bảng xếp hạng chính thức tính điểm từ ngày **1/1/2027** theo giờ Việt Nam. Các kỳ trước vẫn có thể xem lại.
 - Tài liệu chuyển sang `published`: **+5**. Bộ nhiều ảnh ghép lại tính là 1 tài liệu.
 - Mỗi upvote đang có hiệu lực: **+1**. Mỗi downvote đang có hiệu lực: **-1**. Không được tự vote tài liệu của mình.
 - **Vote của tài khoản bị khóa vĩnh viễn không được tính**, cả trong điểm lẫn số vote hiển thị trên tài liệu. Vote của tài khoản khóa tạm hoặc bị cảnh cáo vẫn được tính. Vote không bị xóa, nên được tính lại nếu khiếu nại thành công và tài khoản được mở khóa.
@@ -51,7 +52,7 @@
 
 ### 1.6. Avatar người dùng
 - Không bắt buộc. Chưa có ảnh thì hiện ký tự lấy từ nickname trên nền pastel. **Không lấy ảnh từ tài khoản Google.**
-- Nhận **JPG, PNG, WebP tối đa 5 MB**. Trình duyệt cắt vuông, thu về **256 x 256**, xóa metadata gồm vị trí GPS rồi mới tải lên. Server kiểm tra lại định dạng thật và dung lượng.
+- Nhận **JPG, PNG, WebP tối đa 2 MB**. Trình duyệt cắt vuông, thu về **256 x 256**, xóa metadata gồm vị trí GPS rồi mới tải lên. Server kiểm tra lại định dạng thật và dung lượng.
 - Hiện ngay, không chờ duyệt. Người dùng đổi hoặc xóa trong `/settings`; admin gỡ được ở `/admin/users`.
 - Xóa tài khoản thì xóa file avatar ngay lập tức.
 
