@@ -16,6 +16,7 @@ import {
 } from "@/themes/vnudocs/icons";
 import { UserAvatar } from "@/components/user-avatar";
 import { attachLens } from "@/components/glass/attach-lens";
+import { getAdminHref } from "@/lib/account-access";
 import { schoolLabels } from "@/lib/labels";
 import type { Session } from "@/lib/session/session-provider";
 import type { User } from "@/lib/types";
@@ -101,12 +102,13 @@ export function MenuAction({
 }
 
 export function AccountItems({ session }: { session: Session }) {
+  const adminHref = getAdminHref(session);
   return (
     <>
       <MenuLink label="Tủ tài liệu" href="/library" icon={FolderIcon} />
       <MenuLink label="Cài đặt" href="/settings" icon={SettingsIcon} />
-      {session.isAdmin && (
-        <MenuLink label="Quản trị" href="/admin" icon={ShieldIcon} />
+      {adminHref !== undefined && (
+        <MenuLink label="Quản trị" href={adminHref} icon={ShieldIcon} />
       )}
       <DropdownMenuDivider />
       <MenuAction

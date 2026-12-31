@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { getActionDetour, getPageRedirect } from "./account-access";
+import {
+  getActionDetour,
+  getPageRedirect,
+  getAdminHref,
+} from "./account-access";
+import type { User } from "./types";
 
 const guest = { status: "guest", setupStep: null } as const;
 const active = { status: "active", setupStep: null } as const;
@@ -68,5 +73,29 @@ describe("getActionDetour", () => {
 
   it("đồng ý lại thì làm được ngay", () => {
     expect(getActionDetour(active, "/documents/a")).toBeUndefined();
+  });
+});
+
+describe("getAdminHref", () => {
+  const admin = { role: "admin" } as User;
+  const active = { status: "active", setupStep: null, user: admin } as const;
+
+  it("mở thẳng khu quản trị khi đã đồng ý điều khoản", () => {
+    expect(getAdminHref(active)).toBe("/admin");
+  });
+
+  it("dẫn qua bước đồng ý rồi về khu quản trị khi điều khoản đổi", () => {
+    expect(getAdminHref({ ...active, setupStep: "terms" })).toBe(
+      "/onboarding?reason=terms&next=%2Fadmin",
+    );
+  });
+
+  it("không hiện với sinh viên, khách và tài khoản bị khóa", () => {
+    const student = { role: "student" } as User;
+    expect(getAdminHref({ ...active, user: student })).toBeUndefined();
+    expect(getAdminHref({ ...active, status: "locked" })).toBeUndefined();
+    expect(
+      getAdminHref({ ...active, status: "guest", user: null }),
+    ).toBeUndefined();
   });
 });

@@ -32,6 +32,17 @@ export function getActionDetour(
 }
 
 /**
+ * Đích của mục Quản trị, undefined khi không hiện. Quản trị viên chưa đồng ý
+ * điều khoản mới vẫn thấy mục này, và được dẫn qua bước đồng ý trước.
+ */
+export function getAdminHref(
+  state: AccessState & Pick<Session, "user">,
+): string | undefined {
+  if (state.user?.role !== "admin" || state.status !== "active") return;
+  return getActionDetour(state, "/admin") ?? "/admin";
+}
+
+/**
  * Trang phải chuyển tới thay vì mở `href`, undefined khi được mở. Tài khoản bị
  * khóa hay đã rút đồng ý vẫn mở được các trang dữ liệu của mình.
  */
