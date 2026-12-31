@@ -20,6 +20,9 @@ export const APPROVED_DOCUMENT_POINTS = 5;
 /** Bảng xếp hạng chỉ hiện chừng này người đầu. */
 export const LEADERBOARD_SIZE = 100;
 
+export const rankingStartNotice =
+  "Bảng xếp hạng chính thức tính điểm từ ngày 1/1/2027.";
+
 /** Quy tắc điểm, hiện ở trang chủ và trang bảng xếp hạng. */
 export const scoringRules = [
   { reason: "Tài liệu được duyệt", points: `+${APPROVED_DOCUMENT_POINTS}` },

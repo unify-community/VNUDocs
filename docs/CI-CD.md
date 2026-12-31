@@ -2,6 +2,16 @@
 
 ## Kiểm tra và Preview
 
+Trong **Settings → Secrets and variables → Actions → Variables**, cấu hình các mã định danh sau cho kho triển khai.
+
+| Biến | Giá trị |
+| --- | --- |
+| `NEON_PROJECT_ID`, `NEON_PARENT_ID` | Dự án Neon dành cho Preview và nhánh gốc chỉ chứa dữ liệu mẫu an toàn |
+| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | Mã nhóm và dự án Vercel dùng cho Preview và production |
+| `VERCEL_OWNER_GITHUB_ID` | ID dạng số của tài khoản GitHub liên kết với chủ dự án Vercel |
+
+Chỉ dùng Variables cho mã định danh. Lưu khóa truy cập trong Actions Secrets. CI kiểm tra mã nguồn từ fork mà không cấp khóa triển khai.
+
 Mỗi pull request và mỗi lần push lên `main` chạy CI trên Node 26 với PostgreSQL 18 tạm. CI kiểm tra TypeScript, ESLint, theme, toàn bộ test, build và quét dữ liệu mẫu qua postbuild.
 
 Pull request nội bộ qua CI sẽ có URL Preview trong phần Summary của GitHub Actions. Pull request từ fork và Dependabot chỉ chạy kiểm tra. Để tạo Preview cho `main`, chọn **Actions → CI → Run workflow → main**. Không dùng workflow Production để thử Preview.

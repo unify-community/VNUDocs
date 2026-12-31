@@ -13,10 +13,18 @@ next-env.d.ts
 *.tsbuildinfo
 /coverage/
 
-# Environment
-.env
-.env*.local
+# Local settings, credentials and data exports
+.env*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.sql.gz
+*.pgpass
+/backups/
+/gitleaks*.json
 
 # Logs
 npm-debug.log*
@@ -37,13 +45,10 @@ Thumbs.db
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-*.pem
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
-.env*
-!.env.example
 
 # Local copies
 /Claude outputs/
-.vercel
+/docs/Unify-logo-kit.zip
