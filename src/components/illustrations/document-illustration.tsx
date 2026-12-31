@@ -16,7 +16,7 @@ import {
   PhysicsScene,
   StatisticsScene,
 } from "./subject-scenes";
-import { ExamScene, LabScene, NoteScene, SlideScene } from "./type-scenes";
+import { ExamScene, LabScene, NoteScene } from "./type-scenes";
 
 const scenes: Record<
   IllustrationName,
@@ -35,7 +35,6 @@ const scenes: Record<
   calculus: CalculusScene,
   tree: TreeScene,
   exam: ExamScene,
-  slide: SlideScene,
   lab: LabScene,
   note: NoteScene,
 };

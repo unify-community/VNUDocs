@@ -21,7 +21,7 @@ export default async function CourseShareImage({
   return createShareImage({
     title: course.name,
     label: course.code,
-    detail: "Đề thi, slide, lab và ghi chú.",
+    detail: "Đề thi, lab và ghi chú.",
     illustration: (
       <DocumentIllustration
         name={getDocumentIllustration(course.name, "note")}

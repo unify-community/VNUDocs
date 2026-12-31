@@ -28,7 +28,7 @@ describe("getDocumentIllustration", () => {
   });
 
   it("môn không có hình riêng thì theo loại tài liệu", () => {
-    for (const type of ["exam", "slide", "lab", "note"] as const) {
+    for (const type of ["exam", "lab", "note"] as const) {
       expect(getDocumentIllustration("Tin học cơ sở", type)).toBe(type);
     }
   });

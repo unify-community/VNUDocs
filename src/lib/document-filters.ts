@@ -4,11 +4,7 @@ import type { Document, DocumentType, School } from "./types";
 import { buildSearch, type SearchParamsReader } from "./url-filters";
 
 /** Loại có thẻ lọc ở trang môn học. Ghi chú không có thẻ, chỉ nằm trong "Tất cả". */
-export const filterableTypes: readonly DocumentType[] = [
-  "exam",
-  "slide",
-  "lab",
-];
+export const filterableTypes: readonly DocumentType[] = ["exam", "lab"];
 
 /** "relevance" chỉ có khi tìm theo từ khóa. */
 export type DocumentSort = "relevance" | "upvotes" | "newest";
@@ -26,7 +22,7 @@ export const courseList: DocumentListKind = {
   defaultSort: "upvotes",
 };
 
-const searchTypes: readonly DocumentType[] = ["exam", "slide", "lab", "note"];
+const searchTypes: readonly DocumentType[] = ["exam", "lab", "note"];
 
 /** Trang tìm kiếm lọc được cả Ghi chú, vì trang chủ có thẻ dẫn tới đó. */
 export function getSearchList(hasQuery: boolean): DocumentListKind {

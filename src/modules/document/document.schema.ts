@@ -4,7 +4,7 @@ const label = z.string().trim().min(1).max(100);
 export const uploadSchema = z.object({
   title: z.string().trim().min(1).max(200),
   courseSlug: label,
-  type: z.enum(["note", "slide", "exam", "lab"]),
+  type: z.enum(["note", "exam", "lab"]),
   sha256: z
     .string()
     .regex(/^[a-f0-9]{64}$/)
@@ -23,7 +23,7 @@ export const uploadSchema = z.object({
 export const resubmitSchema = z.object({
   title: z.string().trim().min(1).max(200),
   courseSlug: label,
-  type: z.enum(["note", "slide", "exam", "lab"]),
+  type: z.enum(["note", "exam", "lab"]),
   copyright: z.literal(true),
   tags: z.array(label.max(40)).max(10).default([]),
   lecturer: label.nullish(),

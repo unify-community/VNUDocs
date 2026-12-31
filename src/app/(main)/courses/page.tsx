@@ -71,7 +71,7 @@ export default async function CoursesPage({
           Môn học
         </Heading>
         <Text as="p" display="block" type="large" className="mt-2">
-          Chọn một cuốn để xem đề thi, slide, bài lab và ghi chú của môn đó.
+          Chọn một cuốn để xem đề thi, bài lab và ghi chú của môn đó.
         </Text>
         <Suspense
           fallback={

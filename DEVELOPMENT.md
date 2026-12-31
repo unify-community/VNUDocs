@@ -14,7 +14,7 @@
 - **Mở để đọc, xác thực để đóng góp:** Bất kỳ ai cũng tìm, xem và tải được tài liệu `published` của mọi trường mà không cần đăng nhập; chỉ các tính năng cần tài khoản mới yêu cầu email VNU (xem mục 1.4). Cấu hình mặc định là `ALLOWED_EMAIL_DOMAINS="vnu.edu.vn,hus.edu.vn,sv.ussh.edu.vn,st.vju.ac.vn"`. Chỉ email đã xác minh thuộc danh sách mới được đăng nhập và dùng các tính năng cần tài khoản. Hỗ trợ hiển thị ẩn danh/nickname ở giao diện công khai.
 
 ### 1.2. Định dạng tài liệu hỗ trợ (MVP)
-- **PDF** (tài liệu ôn tập, đề cương, đề thi được phép công bố, slide đã xuất PDF được phép chia sẻ) — xem trực tiếp bằng `PDF.js`.
+- **PDF** (tài liệu ôn tập, đề cương, đề thi được phép công bố) — xem trực tiếp bằng `PDF.js`.
 - **Markdown** (ghi chú ôn tập, tóm tắt kiến thức tự soạn) — render có **sanitize HTML**.
 - **Code** (tài liệu tham khảo, code mẫu tự viết không vi phạm liêm chính học thuật) — hiển thị syntax highlighting.
 - **Ảnh JPG/PNG** (ghi chú viết tay, tài liệu chụp lại) — người dùng chọn nhiều ảnh, sắp thứ tự, trình duyệt ghép thành **một PDF** và loại bỏ metadata (gồm vị trí GPS) trước khi tải lên. Server và R2 chỉ nhận file PDF kết quả, không nhận ảnh gốc.
@@ -22,7 +22,7 @@
 
 ### 1.3. Tính năng cốt lõi MVP
 1. **Đăng nhập & Onboarding:** Google OAuth (kiểm tra danh sách domain VNU), chọn **Trường thành viên / Khoa / Khóa** lần đầu (12 trường của ĐHQGHN hoặc "Đơn vị khác thuộc VNU"). Trường chỉ dùng cho hồ sơ và bảng xếp hạng, không giới hạn tài liệu được xem.
-2. **Trang Môn học:** Lọc tài liệu theo loại (*Đề thi được phép công bố*, *Slide PDF*, *Bài tập/Lab*, *Ghi chú tự soạn*). Có nút **Yêu cầu tài liệu**: mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
+2. **Trang Môn học:** Lọc tài liệu theo loại (*Đề thi được phép công bố*, *Bài tập/Lab*, *Ghi chú tự soạn*). Có nút **Yêu cầu tài liệu**: mỗi tài khoản yêu cầu một lần cho mỗi môn; admin xem môn nào đang thiếu.
 3. **Upload tài liệu:** Kéo-thả file lên thẳng R2, gắn tag trường/mã môn, loại tài liệu, kỳ học, giảng viên, kèm checkbox cam kết bản quyền cho từng tài liệu. Giai đoạn đầu mặc định duyệt trước khi hiển thị (`pending` $\rightarrow$ `published`, hoặc `rejected` kèm lý do; người đăng được sửa và gửi lại trong 30 ngày).
 4. **Trình xem tài liệu:** Xem PDF/Markdown/Code trực tiếp trên web + nút tải xuống, không cần đăng nhập. Cuối trang có **Tài liệu liên quan**: cùng môn trước, rồi môn tương tự ở trường khác (so tên môn sau khi bỏ dấu và chuyển chữ thường, chưa cần đổi schema).
 5. **Tương tác, Cài đặt & Kiểm duyệt:** Upvote/Downvote, Bookmark, trang **Cài đặt tài khoản** (xem, sửa, xóa tài khoản, rút đồng ý), nút **Báo cáo (Report)** và trang **Admin duyệt/từ chối/ẩn/gỡ bài**.
@@ -117,7 +117,7 @@
 - **Rate Limiting:**
   - Lưu bộ đếm trong bảng `rate_limits` ở **PostgreSQL** (khóa HMAC, không lưu trong bộ nhớ serverless), giới hạn **lượt khởi tạo upload** (10/phút/tài khoản) và **lượt cấp URL tải** (60/phút theo `user_id` nếu đã đăng nhập, theo **IP** nếu là khách trên Vercel).
 - **Quy chuẩn nội dung nghiêm ngặt:**
-  - Chỉ cho đăng slide và đề thi khi giảng viên/đơn vị đào tạo cho phép chia sẻ công khai hoặc đã công bố công khai.
+  - Không nhận slide thuộc sở hữu của giảng viên hoặc tài liệu do AI tạo ra. Chỉ cho đăng đề thi khi giảng viên/đơn vị đào tạo cho phép chia sẻ công khai hoặc đã công bố công khai.
   - Cấm tuyệt đối đề thi HSA (kể cả chép lại theo trí nhớ), đề thi đang diễn ra, giáo trình scan nguyên cuốn và code lab vi phạm liêm chính học thuật.
 - **Quy trình Takedown (Ẩn trước, xóa sau & Luồng khẩn cấp):**
   - Mọi tài liệu đều có nút **Report** (cần đăng nhập; khách được dẫn sang `/takedown`); công khai biểu mẫu trên `/takedown` **không cần đăng nhập** (cho giảng viên/tổ chức ngoài); bảng `takedown_requests` lưu đầy đủ: hồ sơ bên yêu cầu (kể cả SĐT, số giấy tờ tùy thân, chứng cứ), giờ nhận, giờ ẩn, hồ sơ phản đối, kết quả. Trong thời gian tranh chấp, người đăng **không thể tự xóa** tài liệu gốc để bảo toàn chứng cứ.

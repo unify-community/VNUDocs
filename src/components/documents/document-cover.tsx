@@ -8,7 +8,6 @@ import type { DocumentType } from "@/lib/types";
 
 const typeTones: Record<DocumentType, SpineTone> = {
   exam: "coral",
-  slide: "sky",
   lab: "plum",
   note: "butter",
 };
@@ -62,17 +61,13 @@ export function DocumentCover({
   isByType?: boolean;
   hasPageCount?: boolean;
 }) {
-  const { type, pageCount, previewUrl } = document;
+  const { pageCount, previewUrl } = document;
   return (
     <span
       className={`cover book-tone-${getTone(document, isByType)} ${className}`}
     >
       <span aria-hidden className="cover-art">
-        <span
-          className={
-            type === "slide" ? "cover-pages cover-wide" : "cover-pages"
-          }
-        >
+        <span className="cover-pages">
           <span className="cover-sheet" />
           <span className="cover-sheet" />
           <span className="cover-page">

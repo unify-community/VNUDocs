@@ -1,5 +1,6 @@
 "use client";
 
+import type { ApprovalChecks } from "@/lib/admin-api";
 import { useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Button } from "@astryxdesign/core/Button";
@@ -26,10 +27,13 @@ import { RejectForm } from "./reject-form";
 import { useAdminTask } from "./use-admin-task";
 
 const checks = [
-  "Đọc được, đúng môn và đúng loại",
-  "Không có đề bảo mật, sách bản quyền",
-  "Không lộ thông tin cá nhân",
-];
+  ["readable", "Đọc được, đúng môn và đúng loại"],
+  [
+    "allowed",
+    "Không có đề bảo mật hoặc đang thi, sách bản quyền, slide của giảng viên hay tài liệu do AI tạo",
+  ],
+  ["privacy", "Không lộ thông tin cá nhân"],
+] as const;
 
 const selectDocument = (id: string | undefined, mode: "push" | "replace") =>
   writeSearch(buildSearch({ document: id }), mode);
@@ -40,28 +44,31 @@ function Checklist({
   onReject,
 }: {
   isBusy: boolean;
-  onApprove: () => void;
+  onApprove: (checks: ApprovalChecks) => void;
   onReject: () => void;
 }) {
-  const [checked, setChecked] = useState<readonly string[]>([]);
+  const [checked, setChecked] = useState<Partial<ApprovalChecks>>({});
+  const { readable, allowed, privacy } = checked;
+  const complete = readable && allowed && privacy;
 
   return (
     <section aria-labelledby="admin-checks" className="admin-card admin-checks">
-      <Heading level={3} id="admin-checks" className="admin-card-title">
+      <Heading
+        level={3}
+        id="admin-checks"
+        tabIndex={-1}
+        className="admin-card-title"
+      >
         Trước khi duyệt
       </Heading>
       <div className="setup-consents">
-        {checks.map((label) => (
+        {checks.map(([key, label]) => (
           <CheckboxInput
-            key={label}
+            key={key}
             label={label}
-            value={checked.includes(label)}
-            onChange={(isChecked) =>
-              setChecked(
-                isChecked
-                  ? [...checked, label]
-                  : checked.filter((item) => item !== label),
-              )
+            value={checked[key] ?? false}
+            onChange={(value) =>
+              setChecked((prev) => ({ ...prev, [key]: value || undefined }))
             }
           />
         ))}
@@ -71,7 +78,10 @@ function Checklist({
         size="lg"
         label={`Duyệt, cộng ${APPROVED_DOCUMENT_POINTS} điểm`}
         isLoading={isBusy}
-        onClick={onApprove}
+        isDisabled={isBusy || !complete}
+        onClick={() => {
+          if (complete) onApprove({ readable, allowed, privacy });
+        }}
       />
       <Button
         variant="caution"
@@ -214,16 +224,18 @@ export function Moderation() {
               source={selected}
               busy={isBusy}
               onToggle={(open) => setComparing(open ? selected.id : null)}
-              onApprove={() =>
-                void finish(selected, "Đã duyệt", () => approve(selected.id))
+              onReview={() =>
+                focusSoon(() => document.getElementById("admin-checks"))
               }
               onReject={() => dialog.open(selected)}
             />
             <Checklist
               key={"checks-" + selected.id}
               isBusy={isBusy}
-              onApprove={() =>
-                void finish(selected, "Đã duyệt", () => approve(selected.id))
+              onApprove={(checks) =>
+                void finish(selected, "Đã duyệt", () =>
+                  approve(selected.id, checks),
+                )
               }
               onReject={() => dialog.open(selected)}
             />

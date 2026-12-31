@@ -259,7 +259,7 @@
     opacity: 0.5;
   }
 
-  /* Bốn loại tài liệu là bốn viên bấm, vẫn là nhóm radio thật. */
+  /* Ba loại tài liệu là ba viên bấm, vẫn là nhóm radio thật. */
 
   .type-choices {
     display: grid;

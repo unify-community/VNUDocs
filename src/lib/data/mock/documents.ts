@@ -36,8 +36,8 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-03",
-    title: "[Mẫu] Slide danh sách liên kết",
-    type: "slide",
+    title: "[Mẫu] Ghi chú danh sách liên kết",
+    type: "note",
     format: "pdf",
     status: "published",
     courseSlug: "uet-cs1058",
@@ -116,8 +116,8 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-08",
-    title: "[Mẫu] Slide chuỗi số",
-    type: "slide",
+    title: "[Mẫu] Ghi chú chuỗi số",
+    type: "note",
     format: "pdf",
     status: "published",
     courseSlug: "uet-mat1050",
@@ -164,8 +164,8 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-11",
-    title: "[Mẫu] Slide tầng vận chuyển",
-    type: "slide",
+    title: "[Mẫu] Ghi chú tầng vận chuyển",
+    type: "note",
     format: "pdf",
     status: "published",
     courseSlug: "uet-cn2042",
@@ -292,8 +292,8 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-19",
-    title: "[Mẫu] Slide lập trình hướng đối tượng",
-    type: "slide",
+    title: "[Mẫu] Ghi chú lập trình hướng đối tượng",
+    type: "note",
     format: "pdf",
     status: "published",
     courseSlug: "uet-cs2043",
@@ -372,8 +372,8 @@ export const mockDocuments: readonly Document[] = [
   },
   {
     id: "tai-lieu-mau-24",
-    title: "[Mẫu] Slide đồ thị và cây",
-    type: "slide",
+    title: "[Mẫu] Ghi chú đồ thị và cây",
+    type: "note",
     format: "pdf",
     status: "pending",
     courseSlug: "uet-mat1057",
@@ -421,7 +421,7 @@ export const mockDocuments: readonly Document[] = [
   {
     id: "tai-lieu-mau-27",
     title: "[Mẫu] Slide chưa được phép chia sẻ",
-    type: "slide",
+    type: "note",
     format: "pdf",
     status: "rejected",
     courseSlug: "uet-is2099",
@@ -437,7 +437,7 @@ export const mockDocuments: readonly Document[] = [
   {
     id: "tai-lieu-mau-28",
     title: "[Mẫu] Slide đang có tranh chấp bản quyền",
-    type: "slide",
+    type: "note",
     format: "pdf",
     status: "hidden",
     courseSlug: "uet-cn2042",

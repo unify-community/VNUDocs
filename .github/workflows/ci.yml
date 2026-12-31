@@ -82,42 +82,14 @@ jobs:
           printf 'Commit: `%s`\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
           printf 'Migration tree: `%s`\n' "$(git rev-parse HEAD:src/db/migrations)" >> "$GITHUB_STEP_SUMMARY"
 
-  preview-eligibility:
+  preview:
     needs: check
     if: >-
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]' &&
        github.actor != 'dependabot[bot]') ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    outputs:
-      eligible: ${{ steps.author.outputs.eligible }}
-    steps:
-      - name: Check commit author for Vercel Hobby
-        id: author
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OWNER_ID: ${{ vars.VERCEL_OWNER_GITHUB_ID }}
-        run: |
-          set -euo pipefail
-          author=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.author.id // 0')
-          if [[ "$author" == "$OWNER_ID" ]]; then
-            echo "eligible=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "eligible=false" >> "$GITHUB_OUTPUT"
-            reason="Preview skipped for $GITHUB_SHA. Vercel Hobby requires the private commit author to be the team owner. Run CI on an owner-authored main commit."
-            echo "$reason" >> "$GITHUB_STEP_SUMMARY"
-            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-              echo "::error::$reason"
-              exit 1
-            fi
-            echo "::warning::$reason"
-          fi
-
-  preview:
-    needs: preview-eligibility
-    if: needs.preview-eligibility.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

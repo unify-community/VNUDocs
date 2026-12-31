@@ -21,7 +21,8 @@ export const instant = false;
 const forbidden = [
   "Đề thi đang diễn ra hoặc bảo mật",
   "Sách, giáo trình có bản quyền",
-  "Slide chưa được giảng viên cho phép",
+  "Slide thuộc sở hữu của giảng viên",
+  "Tài liệu do AI tạo ra, kể cả đề thi",
   "Tài liệu có họ tên, mã sinh viên, điểm của người khác",
 ];
 

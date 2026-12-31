@@ -19,7 +19,7 @@ import { schoolCodes } from "@/lib/labels";
 type Props = {
   source: DocumentView;
   busy: boolean;
-  onApprove: () => void;
+  onReview: () => void;
   onReject: () => void;
   onToggle: (open: boolean) => void;
 };
@@ -129,7 +129,7 @@ export function Comparison(props: Props) {
 function CompareDialog({
   source,
   busy,
-  onApprove,
+  onReview,
   onReject,
   rows,
   index,
@@ -250,12 +250,12 @@ function CompareDialog({
           }}
         />
         <Button
-          label="Duyệt bài đang xét"
+          label="Kiểm tra trước khi duyệt"
           variant="primary"
           isLoading={busy}
           onClick={() => {
             close();
-            onApprove();
+            onReview();
           }}
         />
       </footer>

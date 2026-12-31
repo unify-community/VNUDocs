@@ -1,3 +1,4 @@
+import type { ApprovalChecks } from "@/lib/admin-api";
 import type { AdminAnnouncement, AnnouncementDraft } from "@/lib/notices";
 import type { AdminFeedback, FeedbackChange } from "@/lib/feedback";
 import type { Loaded } from "@/components/use-loaded";
@@ -65,7 +66,7 @@ export interface AdminReport extends Omit<Report, "reporterId"> {
 export interface PendingDocuments {
   /** Gửi trước đứng trước. */
   list: AdminList<DocumentView>;
-  approve: (id: string) => Promise<void>;
+  approve: (id: string, checks: ApprovalChecks) => Promise<void>;
   reject: (id: string, reason: string) => Promise<void>;
 }
 

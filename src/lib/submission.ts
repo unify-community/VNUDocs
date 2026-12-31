@@ -27,7 +27,6 @@ export type SubmissionField = (typeof submissionFields)[number];
 
 const titlePrefixes = {
   exam: "Đề thi",
-  slide: "Slide bài giảng",
   lab: "Bài thực hành",
   note: "Ghi chú",
 } satisfies Record<DocumentType, string>;

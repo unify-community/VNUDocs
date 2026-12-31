@@ -121,8 +121,8 @@ export function usePendingDocuments(id: string | null): PendingDocuments {
   };
   return {
     list,
-    approve: async (documentId) => {
-      await reviewDocument(documentId, { status: "published" });
+    approve: async (documentId, checks) => {
+      await reviewDocument(documentId, { status: "published", checks });
       finish(documentId);
     },
     reject: async (documentId, reason) => {

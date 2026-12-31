@@ -31,7 +31,7 @@ const documents = [
     "a",
     2,
     "2026-03-03T10:00:00+07:00",
-    "slide",
+    "lab",
     "Kỳ 1, 2025-2026",
   ),
   createDocument(
