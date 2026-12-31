@@ -39,7 +39,8 @@
   - Tài liệu tuân thủ [Quy chuẩn nội dung](/guidelines), không vi phạm quyền sở hữu trí tuệ, không thuộc danh mục đề thi/tài liệu bảo mật.
   - Tài liệu **không do công cụ trí tuệ nhân tạo (AI) tạo ra**.
   - Người đăng có đầy đủ quyền hợp pháp để cấp phép hiển thị và tải xuống theo Mục 3.1.
-  - Đối với **slide bài giảng** hoặc **đề thi các kỳ cũ**, giảng viên hoặc đơn vị đào tạo phải đã cho phép chia sẻ công khai trên internet hoặc đã tự công bố công khai tài liệu đó.
+  - Không đăng slide thuộc sở hữu của giảng viên hoặc tài liệu do AI tạo ra.
+  - Đối với **đề thi các kỳ cũ**, giảng viên hoặc đơn vị đào tạo phải đã cho phép chia sẻ công khai trên internet hoặc đã tự công bố công khai tài liệu đó.
 - **Trách nhiệm thuộc về người đăng:** Người đăng chịu **hoàn toàn trách nhiệm** về tài liệu mình đưa lên, gồm nguồn gốc, nội dung, quyền chia sẻ và mọi hậu quả phát sinh, kể cả khi tài liệu là do mình sưu tầm từ nguồn khác. Nếu có khiếu nại, tranh chấp bản quyền, vi phạm quy chế đào tạo hoặc vi phạm pháp luật liên quan đến tài liệu, **người đăng phải tự mình giải quyết** với bên khiếu nại và bồi thường thiệt hại (nếu có). VNUDocs không giải quyết thay, không đại diện và không bồi thường thay cho người đăng.
 - **Việc duyệt bài không chuyển trách nhiệm:** Ban quản trị chỉ kiểm tra sơ bộ trước khi cho hiển thị. Tài liệu được duyệt không có nghĩa là VNUDocs xác nhận tài liệu đúng, đủ hay hợp pháp, và người đăng vẫn chịu trách nhiệm như trên.
 

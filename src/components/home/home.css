@@ -648,17 +648,8 @@
     transform: rotate(2.5deg);
   }
 
-  .type-card-slide {
-    top: 0;
-    right: 0.5rem;
-    width: 14.75rem;
-    --spread: 2.5rem;
-    --spread-turn: 7deg;
-    transform: rotate(3deg);
-  }
-
   .type-card-lab {
-    top: 16.75rem;
+    top: 8.5rem;
     right: 2.5rem;
     z-index: 3;
     width: 14.25rem;
@@ -710,7 +701,7 @@
     --fly-turn: 14deg;
   }
 
-  .type-card:is(.type-card-slide, .type-card-lab) {
+  .type-card-lab {
     --fly: -17rem;
     --fly-turn: -14deg;
   }
@@ -1720,7 +1711,6 @@
       animation-delay: 850ms;
       animation-duration: 900ms;
     }
-    .type-card-slide .type-card-face,
     .type-card-lab .type-card-face {
       --from-x: -9rem;
     }
@@ -1936,12 +1926,14 @@
     }
 
     .type-card-exam,
-    .type-card-lab {
+    .type-card-note {
       transform: none;
     }
 
-    .type-card-note,
-    .type-card-slide {
+    .type-card-lab {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: 50%;
       transform: none;
     }
 
@@ -2184,6 +2176,10 @@
     .stage,
     .notice {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .type-card-lab {
+      width: 100%;
     }
 
     .laptop-bar {

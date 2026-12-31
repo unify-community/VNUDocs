@@ -4,7 +4,14 @@ export const reviewSchema = z.discriminatedUnion("status", [
     status: z.literal("hidden"),
     reason: z.string().trim().min(1).max(500),
   }),
-  z.object({ status: z.literal("published") }),
+  z.object({
+    status: z.literal("published"),
+    checks: z.object({
+      readable: z.literal(true),
+      allowed: z.literal(true),
+      privacy: z.literal(true),
+    }),
+  }),
   z.object({
     status: z.literal("rejected"),
     reason: z.string().trim().min(1).max(500),

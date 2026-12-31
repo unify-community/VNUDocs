@@ -330,8 +330,7 @@
   [data-type="exam"] {
     --type-fill: var(--vnudocs-coral-deep);
   }
-  [data-series="3"],
-  [data-type="slide"] {
+  [data-series="3"] {
     --type-fill: var(--vnudocs-sky-floor);
   }
   [data-series="4"],

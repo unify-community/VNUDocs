@@ -20,7 +20,7 @@ const rows: Candidate[] = [
   { ...source, id: "other" },
   { ...source, id: "hidden", status: "hidden" },
   { ...source, id: "other-school", courseSlug: "uet-mat1092" },
-  { ...source, id: "slide", type: "slide" },
+  { ...source, id: "lab", type: "lab" },
   { ...source, id: "term", studyTerm: "Kỳ 1" },
 ];
 it("lọc đúng môn, trường, loại và kỳ, loại bản đang duyệt", () => {

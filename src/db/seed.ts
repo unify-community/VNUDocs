@@ -22,7 +22,6 @@ async function seed() {
       .insert(categories)
       .values([
         { type: "exam", label: "Đề thi" },
-        { type: "slide", label: "Slide bài giảng" },
         { type: "lab", label: "Bài tập / Lab" },
         { type: "note", label: "Ghi chú / Tóm tắt" },
       ])

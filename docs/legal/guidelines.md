@@ -12,7 +12,6 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 | :--- | :--- |
 | **Ghi chú, tóm tắt, đề cương ôn tập** | Do người đăng tự biên soạn, tổng hợp từ quá trình học tập, hoặc do người khác soạn và đã cho phép **chia sẻ công khai**. Nếu có trích dẫn tài liệu gốc, chỉ trích dẫn đoạn ngắn hợp lý phục vụ minh họa/phân tích và **ghi rõ tên tác giả, nguồn gốc**. |
 | **Bài giải tham khảo** | Lời giải, phân tích hướng giải do người đăng tự viết, hoặc do người khác viết và đã cho phép **chia sẻ công khai**. **Không được chép lại nguyên văn toàn bộ đề thi** chưa được phép công bố vào trong tài liệu bài giải; chỉ tóm tắt dữ kiện cần thiết để giải thích. |
-| **Slide bài giảng** | **Bắt buộc** có sự đồng ý của giảng viên/tác giả cho phép **chia sẻ công khai** (ai cũng xem và tải được, không chỉ trong lớp hoặc trong trường), hoặc đã được đơn vị đào tạo công bố công khai. |
 | **Đề thi các kỳ cũ** | **Bắt buộc** đã được giảng viên/đơn vị đào tạo cho phép **chia sẻ công khai** (ai cũng xem và tải được) hoặc công bố công khai rộng rãi (không áp dụng cho đề thuộc ngân hàng bảo mật). |
 | **Code mẫu, tài liệu lập trình** | Do người đăng tự viết, hoặc do người khác viết và đã cho phép **chia sẻ công khai**. Chỉ được đăng khi quy định của môn học hoặc giảng viên cho phép chia sẻ công khai. |
 
@@ -33,7 +32,8 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
    - Cấm tuyệt đối dưới mọi hình thức: ảnh chụp màn hình, file ghi âm, bản chép tay, lẫn câu hỏi **"chép lại theo trí nhớ"**. Đề thi tham khảo chính thức của đơn vị tổ chức cũng thuộc bản quyền của đơn vị đó và không được tự ý phát tán nếu không có phép.
 2. **Đề thi đang diễn ra hoặc chưa được phép công bố:**
    - Cấm đăng đề thi của ca thi/đợt thi đang diễn ra, hoặc đề thi giấy các năm cũ mà giảng viên/nhà trường chưa công bố hoặc chưa cho phép chia sẻ công khai.
-3. **Giáo trình & Sách bản quyền:**
+3. **Giáo trình, sách bản quyền và slide của giảng viên:**
+   - Không đăng slide thuộc sở hữu của giảng viên, kể cả khi đổi loại thành ghi chú.
    - Cấm tuyệt đối hành vi scan, chụp ảnh hoặc tải lên toàn bộ (hoặc phần lớn) sách, giáo trình thương mại của NXB ĐHQGHN hay bất kỳ nhà xuất bản nào khác.
    - Ngoại lệ tự sao chép 1 bản cho học tập cá nhân theo luật định **không** cho phép bạn tải sách đó lên nền tảng để người khác tải về.
 4. **Bài tập lớn, Bài lab, Đồ án vi phạm liêm chính học thuật:**
@@ -51,7 +51,7 @@ Tài liệu này là một phần không tách rời của [Điều khoản sử
 
 | Mức độ | Hành vi điển hình | Hình thức xử lý |
 | :--- | :--- | :--- |
-| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, thiếu quyền chia sẻ ở slide/đề, đăng tài liệu do AI tạo ra, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
+| **Mức 1 — Nhẹ (Lần đầu)** | Gắn sai mã môn, đăng slide của giảng viên, thiếu quyền chia sẻ đề thi, đăng tài liệu do AI tạo ra, lỗi trình bày | Ẩn/xóa tài liệu + **Cảnh cáo tài khoản** |
 | **Mức 2 — Tái phạm** | Tái phạm các lỗi trên sau khi đã bị cảnh cáo | Xóa tài liệu + **Khóa tài khoản tạm thời (7–30 ngày)** |
 | **Mức 3 — Nghiêm trọng** | Đăng đề thi bảo mật (HSA...), phát tán mã độc, lộ dữ liệu cá nhân, hoặc tiếp tục tái phạm sau khóa tạm thời | Xóa tài liệu + **Khóa tài khoản vĩnh viễn** |
 

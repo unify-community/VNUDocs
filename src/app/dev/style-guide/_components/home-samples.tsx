@@ -26,7 +26,6 @@ const illustrations: { name: IllustrationName; use: string }[] = [
   { name: "calculus", use: "Môn giải tích" },
   { name: "tree", use: "Môn cấu trúc dữ liệu, giải thuật" },
   { name: "exam", use: "Đề thi" },
-  { name: "slide", use: "Slide PDF" },
   { name: "lab", use: "Lab/Code" },
   { name: "note", use: "Ghi chú" },
 ];

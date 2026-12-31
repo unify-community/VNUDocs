@@ -59,7 +59,7 @@ Tiền tố /api, cùng origin, JSON và cookie Better Auth. [Client helper](../
 | GET /documents/{id}/interaction | Thành viên | 200 {vote,bookmarked}, vote là 1, -1 hoặc null |
 | PUT, DELETE /documents/{id}/vote | PUT gửi {"value":1} hoặc {"value":-1}, DELETE bỏ phiếu | 204, 403 SELF_VOTE nếu tự vote |
 | PUT, DELETE /documents/{id}/bookmark | Thành viên lưu hoặc bỏ lưu | 204 |
-| PATCH /documents/{id} | Admin duyệt pending với {"status":"published"} hoặc từ chối với {"status":"rejected","reason":"Trùng bài"}. Ẩn published với {"status":"hidden","reason":"Cần xác minh"} | 200 {id,status} |
+| PATCH /documents/{id} | Admin duyệt pending với {"status":"published","checks":{"readable":true,"allowed":true,"privacy":true}} (bắt buộc xác nhận đọc được và đúng môn/loại, nội dung được phép, không lộ thông tin cá nhân) hoặc từ chối với {"status":"rejected","reason":"Trùng bài"}. Ẩn published với {"status":"hidden","reason":"Cần xác minh"} | 200 {id,status} |
 | POST /documents/{id}/restore | Admin khôi phục bài đã duyệt đang ẩn, không có tranh chấp mở | 200 {id,status}, giữ nguyên ngày duyệt |
 | GET /admin/reports | Admin, `id?`, status (open, resolved, dismissed, all) mặc định open, limit, offset | 200 danh sách kèm trạng thái bài, nội dung, kết quả xử lý, `courseCode`, `courseName`, `uploaderNickname` và `reporterNickname`. Đang mở đứng trước, gửi trước đứng đầu |
 | PATCH /admin/reports/{id} | Admin gửi status (resolved hoặc dismissed) và resolutionNote (1–1000 ký tự) | 200 {id,status,resolvedAt}, 409 nếu không còn mở. Không tự đổi trạng thái tài liệu |
@@ -88,7 +88,7 @@ Tài liệu và avatar dùng chung 10 lượt cấp URL mỗi ngày theo giờ V
 {"courseSlug":"uet-cs1058","title":"Ôn tập cây","type":"note","filename":"tree.md","sizeBytes":128,"copyright":true,"tags":["CTDL"],"studyTerm":"HK1","lecturer":"Giảng viên A"}
 ~~~
 
-Dùng courseSlug lấy từ danh mục. type nhận exam, slide, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, Markdown (md, markdown) và mã nguồn phải là UTF-8. Danh sách đuôi mã nguồn lấy từ [upload-files.ts](../src/lib/upload-files.ts), dùng chung với ô chọn tệp. Ảnh cần ghép thành PDF trước khi gửi. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
+Dùng courseSlug lấy từ danh mục. type nhận exam, lab, note. File 1 byte đến 25 MiB. PDF phải bắt đầu bằng %PDF-, Markdown (md, markdown) và mã nguồn phải là UTF-8. Danh sách đuôi mã nguồn lấy từ [upload-files.ts](../src/lib/upload-files.ts), dùng chung với ô chọn tệp. Ảnh cần ghép thành PDF trước khi gửi. tags tối đa 10 phần tử, lecturer và studyTerm tùy chọn. Lấy copyright từ checkbox của từng file.
 
 Có thể gửi thêm `sha256` (64 ký tự hex viết thường) khi xin URL để kiểm tra trùng trước khi PUT. Server luôn tự tính lại từ bản sao khi xác nhận. Cả hai bước trả HTTP 409 nếu trùng tệp đã đăng (`FILE_PUBLISHED` kèm `publicDocumentId`), đang chờ duyệt (`FILE_PENDING`) hoặc đã ẩn/gỡ (`FILE_DUPLICATE`). Chỉ bài công khai trả ID. Bài bị từ chối có thể gửi lại nếu chưa có bản trùng đang được giữ. Kiểm tra áp dụng trên mọi môn.
 

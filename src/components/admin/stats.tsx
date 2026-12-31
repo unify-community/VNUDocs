@@ -16,7 +16,6 @@ import { Visits } from "./visits";
 const typeOrder = [
   ["lab", 1],
   ["exam", 2],
-  ["slide", 3],
   ["note", 4],
 ] as const satisfies readonly (readonly [DocumentType, number])[];
 const statusLabels = [

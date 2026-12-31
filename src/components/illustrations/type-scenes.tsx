@@ -107,46 +107,6 @@ export function NoteScene(props: IllustrationProps) {
   );
 }
 
-export function SlideScene(props: IllustrationProps) {
-  return (
-    <svg viewBox="0 0 260 150" aria-hidden {...props}>
-      <rect width="260" height="150" fill="var(--vnudocs-sky-mid)" />
-      <rect y="122" width="260" height="28" fill="var(--vnudocs-sky-floor)" />
-      <rect
-        x="50"
-        y="16"
-        width="160"
-        height="86"
-        rx="4"
-        fill="var(--color-background-card)"
-      />
-      <rect
-        x="44"
-        y="10"
-        width="172"
-        height="9"
-        rx="4"
-        fill="var(--color-accent)"
-      />
-      <path
-        d="M70 88V66H88V88M98 88V50H116V88M126 88V58H144V88M154 88V36H172V88"
-        fill="var(--vnudocs-iris)"
-      />
-      <path d="M66 88H190" stroke="var(--color-accent)" strokeWidth="3" />
-      <g fill="var(--color-accent)">
-        <circle cx="54" cy="122" r="13" />
-        <path d="M32 150C32 134 76 134 76 150Z" />
-        <circle cx="206" cy="122" r="13" />
-        <path d="M184 150C184 134 228 134 228 150Z" />
-      </g>
-      <g fill="var(--vnudocs-coral-deep)">
-        <circle cx="130" cy="126" r="13" />
-        <path d="M108 150C108 138 152 138 152 150Z" />
-      </g>
-    </svg>
-  );
-}
-
 export function LabScene(props: IllustrationProps) {
   return (
     <svg viewBox="0 0 260 150" aria-hidden {...props}>

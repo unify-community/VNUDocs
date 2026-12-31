@@ -42,7 +42,7 @@ export async function generateMetadata({
   if (course === null) return { title: "Không tìm thấy trang" };
   return createPageMetadata({
     title: course.name,
-    description: `Đề thi, slide, lab và ghi chú môn ${course.name} (${course.code}).`,
+    description: `Đề thi, lab và ghi chú môn ${course.name} (${course.code}).`,
     path: toCoursePath(course.slug),
   });
 }

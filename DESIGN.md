@@ -162,13 +162,13 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Bìa sách có một trong bốn họa tiết `book-motif-*`, tính cố định theo môn.
 - `SchoolTag`: logo và mã trường đứng cạnh tên môn hay tài liệu ở mọi danh sách. Môn chung ghi `VNU`. Hàm `getCourseSchool` quyết định mã.
 - `SchoolShelfPicker` ở `/courses`: dãy ô chọn một trường, đứng đầu là "Tất cả" rồi "Môn chung", mỗi ô ghi số môn. Chọn một trường thì hiện môn riêng và môn chung trường đó có dạy. Danh mục có một hàng cho mỗi trường của môn chung; `mergeCommonCourses` gộp lại thành một. Đây là bộ lọc duy nhất của trang, không lọc theo năm học.
-- Ảnh của tài liệu luôn dùng `DocumentCover`, ở thẻ, danh sách và "Cùng môn này": trang đầu nằm trên hai tờ giấy, khung cắt phần dưới của trang. Có `previewUrl` (ảnh chụp trang đầu, căn mép trên) thì hiện chính tài liệu, chưa có thì vẽ tạm một trang. Nền theo màu của môn; danh sách nhiều tài liệu cùng môn (`isByType`) thì theo loại. Loại Slide dùng trang ngang.
+- Ảnh của tài liệu luôn dùng `DocumentCover`, ở thẻ, danh sách và "Cùng môn này": trang đầu nằm trên hai tờ giấy, khung cắt phần dưới của trang. Có `previewUrl` (ảnh chụp trang đầu, căn mép trên) thì hiện chính tài liệu, chưa có thì vẽ tạm một trang. Nền theo màu của môn; danh sách nhiều tài liệu cùng môn (`isByType`) thì theo loại.
 - `BookCover`: bìa sách đứng của môn đã có tài liệu. Giấy khổ gần bằng bìa kẹp giữa bìa trước và bìa sau, lòi ra ở mép trên: số tờ bằng số tài liệu, từ 1 tới tối đa 5. Cỡ `large` nghiêng 5 độ, là hình trang trí đầu trang môn học và ẩn từ 45rem trở xuống.
 - `BookPile`: chồng sách nằm của môn chưa có tài liệu, mỗi cuốn một liên kết. Ở trang tìm kiếm có `documentCounts`: mỗi cuốn một hàng, to hơn, ghi số tài liệu. Tên dài thì sách dày thêm, không cắt chữ.
 - `DocumentRow`: một tài liệu trong danh sách trên nền trắng. Danh sách ghi "Dữ liệu mẫu" một lần, tên tài liệu bỏ tiền tố "[Mẫu]" bằng `stripSamplePrefix`.
 - Danh sách gồm nhiều môn thì `DocumentRow` bật `hasCourse` để ghi tên môn, nhãn nút "Tải xuống" cũng đọc tên môn. Trên điện thoại chữ phụ rộng hết dòng, mỗi ý một dòng, rồi tới một hàng gồm số vote và nút "Tải xuống".
 - `PageBanner`: dải gradient đầu trang, thấp hơn phần mở đầu của trang chủ.
-- Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Slide PDF, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
+- Thẻ kẹp hồ sơ chọn loại: Tất cả, Đề thi, Lab/Code. Ghi chú không có thẻ riêng, vẫn hiện trong "Tất cả". Số trên thẻ là số tài liệu sẽ thấy khi bấm. Trên điện thoại hàng thẻ cuộn ngang và mờ ở mép phải khi còn thẻ; kỳ học và cách sắp xếp nằm trong ngăn kéo.
 - Trang danh sách hiện 6 môn đầu ở mỗi nhóm, nút "Xem tất cả N môn" mở hết. Đang gõ tìm thì hiện đủ.
 - Rê chuột thì sách trong chồng trượt ngang 14px. Không hiện dần khi cuộn.
 - Khung chờ dùng `LoadingCopy`: chính nội dung sắp hiện nhưng bị che, nên trang không nhảy. Trang có `PageBanner` cao ít nhất một màn hình để footer không nhảy lên khi kết quả trống.
@@ -236,7 +236,7 @@ Xem đủ bộ tại `/dev/style-guide`. Mèo tam thể màu kem, mảng tím th
 - Lề trái, lề phải thẳng với chân trang và các trang khác (nội dung rộng nhất 72rem). Khung chờ giữ sẵn một màn để chân trang không nhảy.
 - Giữ trơn: thẻ trắng, không hình, không nghiêng, không chuyển động trang trí.
 - Trang tổng quan: dải chào, bốn thẻ việc cần làm, danh sách theo độ gấp, người truy cập, rồi số liệu của kho (`src/components/admin/stats.tsx`, `charts.tsx`). Chỉ hiện số đếm thật từ `/api/admin/stats`, không ước tính.
-- Màu loại tài liệu trong biểu đồ đi theo thứ tự Lab/Code tím, Đề thi san hô, Slide PDF xanh, Ghi chú nâu vàng; đã kiểm cho người mù màu theo đúng thứ tự này. Màu luôn kèm chữ và số. Biểu đồ theo tuần có bảng số liệu và dùng được bằng phím mũi tên.
+- Màu loại tài liệu trong biểu đồ đi theo thứ tự Lab/Code tím, Đề thi san hô, Ghi chú nâu vàng; đã kiểm cho người mù màu theo đúng thứ tự này. Màu luôn kèm chữ và số. Biểu đồ theo tuần có bảng số liệu và dùng được bằng phím mũi tên.
 - `AdminNav` là thanh mục chung, chia nhóm và ghi số việc đang chờ. Từ 64rem là cột trái đứng yên khi cuộn; hẹp hơn là một nút, bấm mới mở.
 - Mỗi thẻ biểu đồ nói một ý, câu ngắn dưới tên thẻ nêu luôn con số chính. Cột chỉ một màu, cột cao nhất đậm hơn và có số trên đầu; quá 31 ngày thì gộp bảy ngày một cột. Biểu đồ phụ nằm trong `MoreCharts`, bảng số nằm trong `DataTable`, đều đóng sẵn.
 - Lưới biểu đồ (`chart-grid`) tự giãn đầy hàng, không để ô trống.

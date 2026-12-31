@@ -48,7 +48,7 @@ export async function generateMetadata({
     return createPageMetadata({
       title: ALL_DOCUMENTS,
       description:
-        "Đề thi, slide, lab và ghi chú trên VNUDocs, lọc theo loại và kỳ học.",
+        "Đề thi, lab và ghi chú trên VNUDocs, lọc theo loại và kỳ học.",
       path: "/search",
     });
   }

@@ -41,7 +41,7 @@ describe("getSubmissionErrors", () => {
     ]);
   });
 
-  it.each(["exam", "slide"] as const)("nhận %s như loại khác", (type) => {
+  it.each(["exam", "lab"] as const)("nhận %s như loại khác", (type) => {
     expect(getSubmissionErrors({ ...draft, type }, files)).toEqual({});
   });
 
@@ -59,6 +59,6 @@ it("điền tên theo môn, loại và kỳ nếu có", () => {
   );
   expect(suggestedTitle("note", "Toán", null)).toBe("Ghi chú Toán");
   expect(suggestedTitle(null, "Toán", null)).toBe("");
-  expect(suggestedTitle("slide", undefined, null)).toBe("");
+  expect(suggestedTitle("lab", undefined, null)).toBe("");
   expect(suggestedTitle("lab", "A".repeat(180), "HK1")).toHaveLength(TITLE_MAX);
 });

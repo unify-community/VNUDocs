@@ -83,7 +83,7 @@ export function Hero() {
           </span>
         </Heading>
         <Text as="p" display="block" type="large" className="hero-lead">
-          Đề thi, slide, lab và ghi chú theo từng môn.{" "}
+          Đề thi, lab và ghi chú theo từng môn.{" "}
           <br className="hidden sm:block" />
           Ai cũng xem và tải được, không cần đăng nhập.
         </Text>

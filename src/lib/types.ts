@@ -34,7 +34,7 @@ export interface Course {
   aliases: readonly string[];
 }
 
-export type DocumentType = "exam" | "slide" | "lab" | "note";
+export type DocumentType = "exam" | "lab" | "note";
 export type DocumentFormat = "pdf" | "markdown" | "code";
 export type DocumentStatus =
   "uploading" | "pending" | "published" | "rejected" | "hidden" | "removed";

@@ -250,7 +250,7 @@ export async function resubmitDocument(
   data: {
     title: string;
     courseSlug: string;
-    type: "note" | "slide" | "exam" | "lab";
+    type: "note" | "exam" | "lab";
     lecturer?: string | null;
     studyTerm?: string | null;
     pageCount?: number | null;

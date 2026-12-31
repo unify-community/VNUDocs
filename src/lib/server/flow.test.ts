@@ -212,7 +212,7 @@ it.runIf(process.env.VNU_TEST_URL)(
     ]);
     await db.insert(categories).values([
       { type: "note", label: "Ghi chú" },
-      { type: "slide", label: "Slide" },
+      { type: "lab", label: "Lab" },
     ]);
     await db.transaction((tx) =>
       insertOfferings(tx, [
@@ -359,24 +359,39 @@ it.runIf(process.env.VNU_TEST_URL)(
       }),
       {},
     );
-    const slideCreated = await upload(
+    expect(
+      (
+        await upload(
+          req("student", {
+            courseSlug: "test",
+            type: "slide",
+            filename: "slides.pdf",
+            sizeBytes: 100,
+            title: "Slides",
+            copyright: true,
+          }),
+          {},
+        )
+      ).status,
+    ).toBe(400);
+    const labCreated = await upload(
       req("student", {
         courseSlug: "test",
-        type: "slide",
-        filename: "slides.pdf",
+        type: "lab",
+        filename: "lab.pdf",
         sizeBytes: 100,
-        title: "Slides without evidence",
+        title: "Old lab",
         copyright: true,
       }),
       {},
     );
-    expect(slideCreated.status).toBe(201);
-    const slideJson = await slideCreated.json();
-    expect(slideJson).not.toHaveProperty("evidenceUrl");
+    expect(labCreated.status).toBe(201);
+    const labJson = await labCreated.json();
+    expect(labJson).not.toHaveProperty("evidenceUrl");
     expect(
       (
         await confirm(req("student", {}), {
-          params: Promise.resolve({ id: slideJson.id }),
+          params: Promise.resolve({ id: labJson.id }),
         })
       ).status,
     ).toBe(200);
@@ -384,13 +399,13 @@ it.runIf(process.env.VNU_TEST_URL)(
       (
         await review(
           req("admin", { status: "rejected", reason: "Old" }, "PATCH"),
-          { params: Promise.resolve({ id: slideJson.id }) },
+          { params: Promise.resolve({ id: labJson.id }) },
         )
       ).status,
     ).toBe(200);
     await db.$client.query(
       "update documents set rejected_at = now() - interval '31 days' where id = $1",
-      [slideJson.id],
+      [labJson.id],
     );
     vi.stubEnv("CRON_SECRET", "cron-test-secret");
     const maintRes = await maintenance(
@@ -401,11 +416,11 @@ it.runIf(process.env.VNU_TEST_URL)(
     );
     expect(maintRes.status).toBe(200);
     expect(await maintRes.json()).toMatchObject({ rejectedCleaned: 1 });
-    const [clearedSlide] = await db
+    const [clearedLab] = await db
       .select({ objectKey: documents.objectKey })
       .from(documents)
-      .where((await import("drizzle-orm")).eq(documents.id, slideJson.id));
-    expect(clearedSlide).toEqual({ objectKey: null });
+      .where((await import("drizzle-orm")).eq(documents.id, labJson.id));
+    expect(clearedLab).toEqual({ objectKey: null });
     const avatarOf = async (sizeBytes: number) =>
       (await beginAvatar(req("student", { filename: "a.png", sizeBytes }), {}))
         .status;
@@ -471,6 +486,21 @@ it.runIf(process.env.VNU_TEST_URL)(
     expect((await view(req(), ctx)).status).toBe(401);
     for (const role of ["student", "admin"])
       expect((await view(req(role), ctx)).status).toBe(200);
+    for (const checks of [
+      undefined,
+      { readable: true, allowed: true, privacy: false },
+      { readable: false, allowed: true, privacy: true },
+      { readable: true, allowed: false, privacy: true },
+    ]) {
+      expect(
+        (
+          await review(
+            req("admin", { status: "published", checks }, "PATCH"),
+            ctx,
+          )
+        ).status,
+      ).toBe(400);
+    }
     const put = (role: string, value?: number) =>
       req(role, value === undefined ? undefined : { value }, "PUT");
     expect((await vote.PUT(put("admin", 1), ctx)).status).toBe(404);
@@ -479,8 +509,19 @@ it.runIf(process.env.VNU_TEST_URL)(
         .status,
     ).toBe(403);
     expect(
-      (await review(req("admin", { status: "published" }, "PATCH"), ctx))
-        .status,
+      (
+        await review(
+          req(
+            "admin",
+            {
+              status: "published",
+              checks: { readable: true, allowed: true, privacy: true },
+            },
+            "PATCH",
+          ),
+          ctx,
+        )
+      ).status,
     ).toBe(200);
     const visible = await (await search(req(), {})).json();
     expect(visible).toMatchObject([{ id }]);
@@ -1069,8 +1110,19 @@ it.runIf(process.env.VNU_TEST_URL)(
       status: "pending",
     });
     expect(
-      (await review(req("admin", { status: "published" }, "PATCH"), dupCtx))
-        .status,
+      (
+        await review(
+          req(
+            "admin",
+            {
+              status: "published",
+              checks: { readable: true, allowed: true, privacy: true },
+            },
+            "PATCH",
+          ),
+          dupCtx,
+        )
+      ).status,
     ).toBe(200);
 
     // Public takedown Track B -> hide -> uploader dispute view -> counter -> restore

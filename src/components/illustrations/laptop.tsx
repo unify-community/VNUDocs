@@ -22,12 +22,6 @@ const pages: {
     note: "Bấm giờ, làm thử rồi mới xem đáp án",
   },
   {
-    type: "slide",
-    file: "Slide bài giảng",
-    title: "Đọc biểu đồ",
-    note: "Đọc tên trục và đơn vị trước khi so các cột",
-  },
-  {
     type: "lab",
     file: "Lab vòng lặp và mảng",
     title: "Vòng lặp và mảng",

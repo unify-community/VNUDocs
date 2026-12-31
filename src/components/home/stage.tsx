@@ -13,7 +13,6 @@ const typeCards: { type: DocumentType; description: string; depth: number }[] =
   [
     { type: "exam", description: "Đề đã được phép chia sẻ", depth: 14 },
     { type: "note", description: "Bài tóm tắt sinh viên tự viết", depth: 24 },
-    { type: "slide", description: "Slide được phép chia sẻ", depth: 18 },
     { type: "lab", description: "Code mẫu và bài thực hành", depth: 28 },
   ];
 
@@ -22,7 +21,7 @@ const fanPages = ["sky", "iris", "violet", "coral", "blush", "butter"];
 
 const FIRST_TYPE: DocumentType = "note";
 /** Thứ tự laptop tự đổi trang, kết thúc ở trang ban đầu rồi dừng hẳn. */
-const tour: DocumentType[] = ["slide", "lab", "exam", FIRST_TYPE];
+const tour: DocumentType[] = ["lab", "exam", FIRST_TYPE];
 const TOUR_STEP_MS = 3200;
 
 /**

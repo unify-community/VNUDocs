@@ -1,3 +1,4 @@
+import type { Review } from "@/modules/moderation/moderation.types";
 import type { AdminStats } from "@/lib/admin-stats";
 import { api, getAllPages, sendTakedown } from "./client-api";
 import type { DocumentView } from "./data";
@@ -67,9 +68,12 @@ export const deleteFeedback = (id: string) =>
 
 export const getPendingPage = (query: string, signal?: AbortSignal) =>
   api.get<DocumentView[]>(`admin/documents?${query}`, signal);
+export type ApprovalChecks = Extract<Review, { status: "published" }>["checks"];
 export const reviewDocument = (
   id: string,
-  review: { status: "published" } | { status: "rejected"; reason: string },
+  review:
+    | { status: "published"; checks: ApprovalChecks }
+    | { status: "rejected"; reason: string },
 ) => api.patch(`documents/${encodeURIComponent(id)}`, review);
 
 export type ReportRow = Omit<Report, "reporterId"> & {

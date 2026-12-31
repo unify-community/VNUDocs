@@ -85,7 +85,6 @@ export const studyYearLabels: Record<StudyYear, string> = {
 
 export const documentTypeLabels: Record<DocumentType, string> = {
   exam: "Đề thi",
-  slide: "Slide PDF",
   lab: "Lab/Code",
   note: "Ghi chú",
 };

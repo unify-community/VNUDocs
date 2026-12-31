@@ -90,7 +90,7 @@ function Hello() {
           <HeroScene type="exam" />
         </span>
         <span>
-          <HeroScene type="slide" />
+          <HeroScene type="note" />
         </span>
       </div>
     </div>
