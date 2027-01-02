@@ -4,6 +4,7 @@ import { loadRequests } from "./account-requests";
 import { findStanding } from "./account-standing";
 import { setCourseRequest } from "../client-api";
 import { createSyncedStore } from "./synced-store";
+import { refreshOnReturn } from "./refresh-on-return";
 
 const fetchMock = vi.fn<typeof fetch>();
 beforeEach(() => vi.stubGlobal("fetch", fetchMock));
@@ -12,6 +13,36 @@ const reply = (body: unknown, status = 200) =>
   fetchMock.mockImplementationOnce(async () => Response.json(body, { status }));
 
 describe("dữ liệu của tài khoản thật", () => {
+  it("gộp sự kiện khi trở lại tab và dừng theo dõi sau khi rời trang", () => {
+    vi.useFakeTimers();
+    const page = Object.assign(new EventTarget(), {
+      visibilityState: "hidden",
+    });
+    vi.stubGlobal("document", page);
+    vi.stubGlobal("window", new EventTarget());
+    const refresh = vi.fn();
+    const dispose = refreshOnReturn(refresh);
+    try {
+      window.dispatchEvent(new Event("online"));
+      vi.advanceTimersByTime(200);
+      expect(refresh).not.toHaveBeenCalled();
+      page.visibilityState = "visible";
+      page.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(200);
+      expect(refresh).toHaveBeenCalledOnce();
+      window.dispatchEvent(new Event("online"));
+      dispose();
+      window.dispatchEvent(new Event("focus"));
+      vi.advanceTimersByTime(200);
+      expect(refresh).toHaveBeenCalledOnce();
+    } finally {
+      dispose();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
+
   it("gửi, hủy rồi gửi lại cùng môn bằng đúng phương thức", async () => {
     for (const next of [true, false, true]) {
       fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
@@ -61,6 +92,9 @@ describe("dữ liệu của tài khoản thật", () => {
     await loadRequests("u");
     await loadRequests("u");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+    reply([]);
+    await Promise.all([loadRequests("u", true), loadRequests("u", true)]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("tìm hạng của mình ở các trang sau", async () => {

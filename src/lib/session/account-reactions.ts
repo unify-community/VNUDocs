@@ -10,6 +10,7 @@ import { countVotes, type VoteChoice } from "@/lib/votes";
 import { toUserKey } from "./browser-store";
 import { useSession } from "./session-context";
 import { createSyncedStore } from "./synced-store";
+import { refreshOnReturn } from "./refresh-on-return";
 
 // Vote, lưu và báo cáo của tài khoản thật. Đăng xuất thì tải lại cả trang nên
 // không còn gì trong bộ nhớ.
@@ -51,6 +52,15 @@ function useAccountKey(documentId: string): string | null {
     : null;
 }
 
+function useInteraction(key: string | null, id: string) {
+  useEffect(() => {
+    if (key === null) return;
+    return refreshOnReturn(() => {
+      void loadInteraction(key, id).catch(() => undefined);
+    });
+  }, [key, id]);
+}
+
 export function useAccountVote({
   id,
   upvotes,
@@ -61,6 +71,7 @@ export function useAccountVote({
   downvotes: number;
 }) {
   const key = useAccountKey(id);
+  useInteraction(key, id);
   const countKey = key === null ? null : `${key}:${upvotes}:${downvotes}`;
   const isOwn = ownership.useItem(key) ?? false;
   const choice = votes.useItem(key) ?? 0;
@@ -115,6 +126,7 @@ export const changeBookmark = (
 
 export function useAccountBookmark(documentId: string) {
   const key = useAccountKey(documentId);
+  useInteraction(key, documentId);
   const isSaved = bookmarks.useItem(key) ?? false;
   useEffect(() => {
     if (key !== null) loadInteraction(key, documentId).catch(() => undefined);

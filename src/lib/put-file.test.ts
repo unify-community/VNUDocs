@@ -26,10 +26,44 @@ class FakeRequest {
   }
 }
 vi.stubGlobal("XMLHttpRequest", FakeRequest);
-afterEach(() => vi.clearAllMocks());
+afterEach(() => {
+  vi.clearAllMocks();
+  vi.useRealTimers();
+});
 
 const target = { url: "https://kho.test/tep", mime: "application/pdf" };
 const file = new Blob(["%PDF-"]);
+
+it("không ngắt mạng chậm, nhưng ngắt khi kho im lặng sau 100%", async () => {
+  vi.useFakeTimers();
+  const result = putFile(target, file);
+  const request = FakeRequest.last;
+  const abort = vi.spyOn(request, "abort");
+  for (const loaded of [1, 2, 3, 4]) {
+    vi.advanceTimersByTime(25_000);
+    request.upload.onprogress?.({ lengthComputable: true, loaded, total: 4 });
+  }
+  vi.advanceTimersByTime(29_999);
+  expect(abort).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  await expect(result).rejects.toMatchObject({
+    status: 0,
+    code: "UPLOAD_TIMEOUT",
+  });
+  expect(abort).toHaveBeenCalledOnce();
+});
+
+it("dọn đồng hồ sau khi gửi xong hoặc hủy", async () => {
+  vi.useFakeTimers();
+  const result = putFile(target, file);
+  FakeRequest.last.reply(200);
+  await result;
+  const controller = new AbortController();
+  const canceled = putFile(target, file, { signal: controller.signal });
+  controller.abort();
+  await expect(canceled).rejects.toMatchObject({ name: "AbortError" });
+  expect(vi.getTimerCount()).toBe(0);
+});
 
 it("báo tiến trình và gửi đúng loại tệp", async () => {
   const onProgress = vi.fn();
