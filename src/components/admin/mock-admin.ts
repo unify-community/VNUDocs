@@ -47,7 +47,12 @@ import {
   deleteMockFeedback,
   useMockFeedback,
 } from "@/lib/session/feedback-store";
-import { getSecuritySeed, visitSeeds } from "@/lib/session/mock-source";
+import { calculateTermPoints, getRankingTerm } from "@/lib/scoring";
+import {
+  getSecuritySeed,
+  visitSeeds,
+  voteSeeds,
+} from "@/lib/session/mock-source";
 import { useSession } from "@/lib/session/session-provider";
 import type { FeedbackFilter } from "@/lib/feedback";
 import type { SecurityPeriod, SecurityReport } from "@/lib/security";
@@ -318,15 +323,29 @@ export const useAdminReports = (): AdminReports => ({
   },
 });
 
-export const useAccounts = (): AdminAccounts => ({
-  users: toReady(useMock().users),
-  moderate: async (user, { level, ...draft }) => {
-    if (level !== null) {
-      setAccountLock(user.id, toLockChange({ ...draft, level }, mockNow));
-    }
-    if (draft.removesAvatar) saveAvatar(user.id, null);
-  },
-});
+export function useAccounts(): AdminAccounts {
+  const { users, documents } = useMock();
+  const points = calculateTermPoints(
+    documents,
+    voteSeeds,
+    users,
+    getRankingTerm(mockNow),
+  );
+  return {
+    users: toReady(
+      users.map((user) => ({
+        ...user,
+        currentTermPoints: points.get(user.id) ?? 0,
+      })),
+    ),
+    moderate: async (user, { level, ...draft }) => {
+      if (level !== null) {
+        setAccountLock(user.id, toLockChange({ ...draft, level }, mockNow));
+      }
+      if (draft.removesAvatar) saveAvatar(user.id, null);
+    },
+  };
+}
 
 export function useCourseList(): AdminCourseList {
   const { courses, documents } = useMock();

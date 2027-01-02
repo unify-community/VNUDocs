@@ -136,6 +136,10 @@
    * Tải lên là nút nổi bật nhất trong menu, menu rộng bằng cả thanh.
    */
   @media (max-width: 39.99rem) {
+    .site-header {
+      container: mobile-nav / inline-size;
+    }
+
     .nav-upload {
       display: none;
     }
@@ -146,6 +150,13 @@
       font-family: var(--font-family-heading);
       font-size: 1.25rem;
       font-weight: 500;
+    }
+
+    /* Chừa chỗ cho ba nút kể cả khi cỡ chữ gốc tăng. */
+    @container mobile-nav (width < 20rem) {
+      .nav-wordmark {
+        display: none;
+      }
     }
 
     .nav-menu {
@@ -881,6 +892,301 @@
   @media (pointer: coarse) {
     .turnstile-cancel {
       min-height: 2.75rem;
+    }
+  }
+}
+
+/* So với cỡ chữ gốc hiện tại, kể cả khi chỉ phóng chữ mà viewport không đổi. */
+@layer utilities {
+  @container mobile-nav (width < 14rem) {
+    .site-header .site-nav {
+      padding: 2cqi 3cqi;
+      justify-content: space-between;
+    }
+
+    .site-nav .nav-logo,
+    .site-nav button {
+      min-width: 0;
+      width: 21cqi;
+      height: 21cqi;
+      min-height: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    .site-nav svg,
+    .site-nav .bell {
+      max-width: 13cqi;
+      max-height: 13cqi;
+    }
+
+    .site-nav .bell-count {
+      inset: -4cqi auto auto 7cqi;
+      font-size: 4.5cqi;
+      min-width: 8cqi;
+      height: 8cqi;
+      padding-inline: 1cqi;
+    }
+  }
+
+  html {
+    container: reading / inline-size;
+  }
+
+  @container reading (width < 58rem) {
+    .site-nav > .lg\:flex {
+      display: none;
+    }
+
+    .site-nav > .lg\:hidden {
+      display: flex;
+    }
+
+    .standings-grid,
+    .upload-grid,
+    .contributors-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .board-side,
+    .upload-limits {
+      position: static;
+    }
+
+    .book-pile {
+      columns: 1;
+    }
+  }
+
+  @container reading (width < 24rem) {
+    .site-header {
+      width: auto;
+      container: mobile-nav / inline-size;
+    }
+
+    .site-nav .nav-upload {
+      display: none;
+    }
+
+    .board-side,
+    .rewards {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reward-card,
+    .invite-card {
+      padding: 0.75rem;
+    }
+
+    .rewards > div,
+    .rules div,
+    .runners li,
+    .pile-book,
+    .pile-code {
+      flex-wrap: wrap;
+      gap: 0.25rem;
+    }
+
+    .rewards dd,
+    .reward-name,
+    .pile-code,
+    .standing-points {
+      white-space: normal;
+    }
+
+    .rewards dd {
+      flex-basis: 100%;
+      justify-content: start;
+      padding-inline: 0.5rem;
+      border-radius: 0.5rem;
+    }
+
+    .pile-name {
+      flex-basis: 100%;
+    }
+  }
+
+  @container reading (width < 18rem) {
+    .invite-cat,
+    .pile-code .school-tag,
+    .upload-form .astryx-button {
+      max-width: 100%;
+    }
+
+    .upload-step,
+    .upload-fields,
+    .setup-consents,
+    .type-choice {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .upload-step {
+      flex-wrap: wrap;
+    }
+
+    .upload-grid .account-card,
+    .upload-limits,
+    .board,
+    .invite-card,
+    .reward-card {
+      padding-inline: 4cqi;
+    }
+
+    .pile-book,
+    .book-pile-wide .pile-book {
+      padding-inline: 8cqi 2cqi;
+    }
+
+    .pile-code .school-tag {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .home-container,
+    .hero-copy,
+    .standings-body,
+    .pile-book {
+      overflow-wrap: anywhere;
+    }
+
+    .home-header > *,
+    .banner-title::after,
+    .home-header h2::after,
+    .hero-search form {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .search-pill {
+      flex-direction: column;
+      border-radius: 1rem;
+    }
+
+    .search-pill input {
+      flex: auto;
+      width: 100%;
+      padding-inline: 0.5rem;
+    }
+
+    .search-pill .astryx-button,
+    .invite-card .astryx-button {
+      height: auto;
+      padding: 0.5rem;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    main .astryx-button span {
+      white-space: normal;
+    }
+
+    .rank-stage .podium,
+    .podium,
+    .standing,
+    .standing:has(> .standing-action) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.5rem;
+    }
+
+    .podium li:nth-child(n) {
+      order: initial;
+      width: 100%;
+      padding-top: 1.75rem;
+    }
+
+    .podium-step {
+      height: auto;
+      padding-block: 0.5rem;
+    }
+
+    .podium-reward,
+    .podium-points {
+      white-space: normal;
+      max-width: 100%;
+    }
+
+    .standing,
+    .standings,
+    .participation,
+    .rank-stage {
+      padding-inline: 0.25rem;
+    }
+
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .type-card-lab {
+      width: 100%;
+    }
+  }
+
+  @container reading (width < 12rem) {
+    .setup-read {
+      margin-left: 0;
+      max-width: 100%;
+    }
+
+    .rules-card .rules dd,
+    .rewards dd,
+    .reward-name {
+      padding-inline: 2cqi;
+      min-width: 0;
+    }
+
+    .standings-notice {
+      padding: 4cqi;
+    }
+
+    .footer-shelf {
+      display: none;
+    }
+
+    .upload-form .setup-consents,
+    .upload-fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .upload-heading,
+    .upload-form .setup-consents label,
+    .reward-name {
+      min-width: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .upload-grid .upload-number,
+    .rewards .reward-stub {
+      display: none;
+    }
+
+    .banner-title,
+    .hero-title,
+    .home-header h2 {
+      font-size: 19cqi;
+    }
+
+    .page-banner,
+    .hero,
+    .contributors,
+    .setup-section,
+    .standings-body {
+      padding-inline: max(4cqi, env(safe-area-inset-left))
+        max(4cqi, env(safe-area-inset-right));
+    }
+
+    .page-banner,
+    .hero {
+      padding-top: calc(var(--navbar-top) + 35cqi);
+    }
+
+    .banner-art,
+    .invite-cat {
+      display: none;
     }
   }
 }

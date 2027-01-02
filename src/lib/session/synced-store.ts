@@ -30,6 +30,7 @@ export function createSyncedStore<T extends string | number | boolean>() {
 
   return {
     get,
+    keys: () => items.keys(),
     /** undefined khi chưa biết máy chủ đang giữ gì. */
     useItem: (key: string | null) =>
       useSyncExternalStore(

@@ -1,3 +1,5 @@
+import { getRankingTerm, getRankingTermKey } from "@/lib/scoring";
+import { termTotals } from "@/modules/interaction/term-totals";
 import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { jsonList as list, vnTime as day } from "@/db/report-sql";
 import { semesterRows } from "@/db/projections";
@@ -152,20 +154,15 @@ export function listUsers(
   offset: number,
 ) {
   const term = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
-  return (
+  const current = getRankingTermKey(getRankingTerm(new Date().toISOString()));
+  const order = [
+    sql`case ${user.role} when 'admin' then 0 else 1 end`,
+    desc(user.createdAt),
+    user.id,
+  ] as const;
+  const accounts = db.$with("account_page").as(
     db
-      .select({
-        id: user.id,
-        nickname: user.nickname,
-        avatarUrl: user.avatarUrl,
-        school: user.school,
-        faculty: user.faculty,
-        cohort: user.cohort,
-        role: user.role,
-        showOnLeaderboard: user.showOnLeaderboard,
-        lock: user.lock,
-        createdAt: user.createdAt,
-      })
+      .select({ id: user.id })
       .from(user)
       .where(
         and(
@@ -176,15 +173,33 @@ export function listUsers(
             : undefined,
         ),
       )
-      // Quản trị viên đứng trước, rồi tới người mới lập tài khoản.
-      .orderBy(
-        sql`case ${user.role} when 'admin' then 0 else 1 end`,
-        desc(user.createdAt),
-        user.id,
-      )
+      .orderBy(...order)
       .limit(limit)
-      .offset(offset)
+      .offset(offset),
   );
+  const totals = termTotals(
+    current,
+    sql`documents.uploader_id in (select id from account_page)`,
+  );
+  return db
+    .with(accounts)
+    .select({
+      id: user.id,
+      currentTermPoints: sql<number>`coalesce(totals.points, 0)`,
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
+      school: user.school,
+      faculty: user.faculty,
+      cohort: user.cohort,
+      role: user.role,
+      showOnLeaderboard: user.showOnLeaderboard,
+      lock: user.lock,
+      createdAt: user.createdAt,
+    })
+    .from(user)
+    .innerJoin(accounts, eq(user.id, accounts.id))
+    .leftJoin(sql`(${totals}) as totals`, sql`totals.uploader_id = ${user.id}`)
+    .orderBy(...order);
 }
 
 /**

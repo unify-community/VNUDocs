@@ -62,10 +62,20 @@ async function send<T>(
     ).humanToken(action, signal);
   let response: Response;
   let text: string;
+  const deadline =
+    method === "POST" && (path === "upload" || path.startsWith("upload/"))
+      ? new AbortController()
+      : null;
+  const timer = deadline
+    ? setTimeout(() => deadline.abort(), 45_000)
+    : undefined;
+  const cancel = () => deadline?.abort();
+  if (deadline && signal?.aborted) cancel();
+  if (deadline) signal?.addEventListener("abort", cancel, { once: true });
   try {
     response = await fetch(`/api/${path}`, {
       method,
-      signal,
+      signal: deadline?.signal ?? signal,
       cache: publicCatalog ? "default" : "no-store",
       credentials: publicCatalog ? "omit" : "same-origin",
       ...(token &&
@@ -82,7 +92,11 @@ async function send<T>(
     text = await response.text();
   } catch (error) {
     if (signal?.aborted) throw error;
+    if (deadline?.signal.aborted) throw new ApiError(0, "UPLOAD_TIMEOUT");
     throw new ApiError(0, "NETWORK");
+  } finally {
+    clearTimeout(timer);
+    if (deadline) signal?.removeEventListener("abort", cancel);
   }
   let body: unknown;
   try {

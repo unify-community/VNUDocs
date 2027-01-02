@@ -85,6 +85,14 @@
   }
 
   /* Mỗi dòng là một khối vừa khít chữ, để tự cân dòng và attach-stage.ts đo đúng bề ngang. */
+  .hero-title,
+  .hero-title > span,
+  .hero-word,
+  .hero-mark {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
   .hero-title > span {
     display: block;
     width: fit-content;
@@ -115,7 +123,7 @@
     position: relative;
     isolation: isolate;
     display: inline-block;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   /* Nét bút nằm sau chữ, chân chữ g và p đè lên nét. */
@@ -2169,10 +2177,6 @@
 
   /* Điện thoại đang phóng chữ to: xếp một cột để chữ không bị ép hay tràn. */
   @media (max-width: 19.9rem) {
-    .site-header button {
-      max-width: 17vw;
-    }
-
     .stage,
     .notice {
       grid-template-columns: minmax(0, 1fr);

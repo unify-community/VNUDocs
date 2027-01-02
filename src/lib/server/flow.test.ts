@@ -576,6 +576,21 @@ it.runIf(process.env.VNU_TEST_URL)(
       isOwn: false,
       bookmarked: true,
     });
+    expect((await adminUsers(req("student"), {})).status).toBe(403);
+    const accountRequest = new Request(origin + "/api/admin/users", {
+      headers: req("admin").headers,
+    });
+    const accounts = await (await adminUsers(accountRequest, {})).json();
+    expect(accounts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "student",
+          showOnLeaderboard: false,
+          currentTermPoints: 6,
+        }),
+        expect.objectContaining({ id: "admin", currentTermPoints: 0 }),
+      ]),
+    );
     const board = async () => (await (await ranking(req(), {})).json()).entries;
     expect(await board()).toEqual([]);
     await db.$client.query(

@@ -29,6 +29,25 @@ const catchError = (promise: Promise<unknown>) =>
   );
 
 describe("gọi API", () => {
+  it("ngừng chờ API xác nhận upload sau 45 giây", async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementationOnce(
+        (_url, init) =>
+          new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () =>
+              reject(init.signal?.reason),
+            );
+          }),
+      );
+      const result = catchError(api.post("upload/test/confirm"));
+      await vi.advanceTimersByTimeAsync(45_000);
+      expect(await result).toMatchObject({ status: 0, code: "UPLOAD_TIMEOUT" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("rút đồng ý không gửi nội dung và nhận 204", async () => {
     reply(204);
     await expect(withdrawConsent()).resolves.toBeUndefined();
