@@ -3,6 +3,7 @@ import type { AdminAnnouncement, AnnouncementDraft } from "@/lib/notices";
 import type { AdminFeedback, FeedbackChange } from "@/lib/feedback";
 import type { Loaded } from "@/components/use-loaded";
 import type {
+  AdminAccount,
   CaseUploader,
   OverviewResponse,
   RequestedCourse,
@@ -98,7 +99,7 @@ export interface AdminReports {
 }
 
 export interface AdminAccounts {
-  users: Loaded<readonly User[]>;
+  users: Loaded<readonly AdminAccount[]>;
   moderate: (user: User, draft: LockDraft) => Promise<void>;
 }
 

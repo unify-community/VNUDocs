@@ -169,8 +169,9 @@ export const getRestorable = (signal: AbortSignal) =>
   );
 export const restoreDocument = (id: string) =>
   api.post(`documents/${encodeURIComponent(id)}/restore`);
+export type AdminAccount = User & { currentTermPoints: number };
 export const getAllUsers = (signal?: AbortSignal) =>
-  getAllPages((page) => api.get<User[]>(`admin/users?${page}`, signal));
+  getAllPages((page) => api.get<AdminAccount[]>(`admin/users?${page}`, signal));
 export const sendSanction = (
   id: string,
   {

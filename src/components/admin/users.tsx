@@ -23,6 +23,7 @@ import { stripSamplePrefix } from "@/lib/format";
 import { schoolLabels } from "@/lib/labels";
 import { normalizeText } from "@/lib/search";
 import { useSession } from "@/lib/session/session-provider";
+import type { AdminAccount } from "@/lib/admin-api";
 import type { User } from "@/lib/types";
 import type { AdminAccounts } from "./admin-types";
 import { AccountForm } from "./account-form";
@@ -83,7 +84,7 @@ function UserList({
   moderate,
   onReload,
 }: {
-  users: readonly User[];
+  users: readonly AdminAccount[];
   moderate: AdminAccounts["moderate"];
   onReload: () => void;
 }) {
@@ -241,6 +242,9 @@ function UserList({
                   <div className="user-name">
                     <Text as="p" display="block" weight="semibold">
                       {user.nickname}
+                    </Text>
+                    <Text as="p" display="block" color="secondary">
+                      Điểm kỳ này: {user.currentTermPoints.toLocaleString("vi-VN")}
                     </Text>
                     {state !== "normal" && user.lock !== null && (
                       <Text as="p" display="block" color="secondary">
